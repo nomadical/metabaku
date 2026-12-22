@@ -5,7 +5,7 @@
 import { buildGbaTiles } from './gbaCore.mjs?v=5'
 import { fetchGba } from './packed.mjs?v=1'
 import { makeGround } from './groundSample.mjs?v=1'
-import { makePalette, Rgb } from './palette.mjs?v=5'
+import { makePalette, Rgb } from './palette.mjs?v=8'
 
 let doc = null
 onmessage = async ({ data: m }) => {
