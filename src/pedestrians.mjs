@@ -18,7 +18,7 @@
 import * as THREE from 'three'
 import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { loadGLB, solidify } from './glb.mjs?v=18'
+import { loadGLB, solidify } from './glb.mjs?v=19'
 import { cityPaths, walking } from './cityWalkCore.mjs?v=2'
 
 const NEAR = 320, CALM = 140 // drawn within NEAR m; walkers only come and go further away than CALM
