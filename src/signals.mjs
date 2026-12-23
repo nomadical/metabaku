@@ -5,7 +5,7 @@
 // phases to the bus simulation, so buses wait at red.
 import * as THREE from 'three'
 import { key } from './streetsCore.mjs?v=2'
-import { signalApproaches, CYCLE, GREEN, AMBER } from './signalsCore.mjs?v=1'
+import { signalApproaches, CYCLE, GREEN, AMBER } from './signalsCore.mjs?v=2'
 
 export { CYCLE, GREEN, AMBER }
 const POLE_R = 0.09, HEAD = [0.34, 1.0, 0.26], LAMP_R = 0.11, LAMP_DY = 0.31

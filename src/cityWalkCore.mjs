@@ -2,13 +2,17 @@
 // (scripts/test_city_walk.mjs); pedestrians.mjs moves and draws them.
 // Every street has a line along the middle of each of its pavements (as streetsCore.mjs draws them). Where streets
 // meet, each corner is one point, shared by the pavements of the two streets beside it: so people go round the
-// block, into the side street and back, and never over a carriageway (the cars don't give way to anyone). Footpaths,
+// block, into the side street and back. Over a carriageway only at the mapped zebras (edges with a `zebra`, joined to
+// the pavements on both sides; an avenue's two halves one after the other, with a wait between them), where the cars
+// stop: whoever walks there has to ask first (trafficSim.mjs, crossings). Footpaths,
 // yard lanes and living streets, where no cars drive in this model, are walked down the middle; one that meets a
 // street leads to the corner or the pavement on its own side.
 export const SIDEWALK_W = [4, 4.5, 3.5, 2.5] // as in streetsCore.mjs
 const CELL = 64
 // people per 100 m at the busiest hour, in the centre: pavements by the street's rank, footpaths, yard lanes, living streets
 const ON = [0.6, 3, 2.6, 1.8], ON_PATH = 2.6, ON_LANE = 0.8, ON_LIVING = 3.5
+const ON_ZEBRA = 8 // how much a zebra draws people, against the pavement it leaves from: about two in five cross
+const ROAD_Y = [0.3, 0.28, 0.26, 0.24] // the asphalt's height, as in streetsCore.mjs
 const KERB_R = [12, 12, 9, 6], R_LIVING = 4 // the kerbs' radius at a corner, as in gores.mjs (cornerFillets)
 const FALL = 2600, LEAST = 0.12 // fewer with the distance from the centre (m, e-fold), down to this share
 const keyOf = p => p[0] + ',' + p[1]
@@ -62,8 +66,9 @@ export function roundCorner(a, b) {
 
 // doc: data/roads.json; hwOf: a street's half width to the kerb; skip(r): streets with no pavement to walk on (bridges,
 // ramps); keep(x, z): false where others walk already (the boulevard); walls: [{ P, holes }] projected; centre: [x, z].
+// zebras: the keys (lon,lat) of the crossings where cars give way, or null for none.
 // A generator: it yields now and then, so the page can build it a few milliseconds a frame; returns the network.
-export function* cityPaths(doc, proj, { hwOf, skip = () => false, skipPath = p => !!p.b, keep = () => true, walls = [], centre = [0, 0] }) {
+export function* cityPaths(doc, proj, { hwOf, skip = () => false, skipPath = p => !!p.b, keep = () => true, walls = [], centre = [0, 0], zebras = null }) {
 	const nodes = [], adj = [], edges = [], cells = new Map(), kerbs = new Map(), houses = new Map()
 	let work = 0
 	const node = (x, z) => { nodes.push([x, z]); adj.push([]); return nodes.length - 1 }
@@ -102,7 +107,7 @@ export function* cityPaths(doc, proj, { hwOf, skip = () => false, skipPath = p =
 			const dx = q[0] - P[i][0], dz = q[1] - P[i][1], l = Math.hypot(dx, dz)
 			if (l > 1e-3) put(arms, keyOf(p[i]), { id, i, d, u: [dx / l, dz / l], a: Math.atan2(dz, dx), o, kind, at: P[i], l, on, y, hw: r ? hwOf(r) : 0, R: r ? KERB_R[r.k] : R_LIVING })
 		}
-		if (r) for (let i = 1; i < P.length; i++) { const hw = hwOf(r), s = [...P[i - 1], ...P[i], hw]; cellsAlong(...s.slice(0, 4), hw, k => put(kerbs, k, s)) }
+		if (r) for (let i = 1; i < P.length; i++) { const hw = hwOf(r), s = [...P[i - 1], ...P[i], hw, r]; cellsAlong(...s.slice(0, 4), hw, k => put(kerbs, k, s)) }
 	}
 	for (const r of doc.roads) {
 		if (++work % 100 === 0) yield
@@ -148,18 +153,136 @@ export function* cityPaths(doc, proj, { hwOf, skip = () => false, skipPath = p =
 
 	const inside = (x, z) => (houses.get(cellOf(x, z)) || []).some(w => x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1 && inRing(x, z, w.P) && !w.holes.some(h => inRing(x, z, h)))
 	const onRoad = (x, z) => (kerbs.get(cellOf(x, z)) || []).some(s => segDist(x, z, s[0], s[1], s[2], s[3]) < s[4] - 0.1)
-	return {
-		nodes, adj, edges, inside, onRoad,
-		// can edge e be walked: nowhere on a carriageway or through a wall. Looked at when first asked, then remembered.
-		open(e) {
+	// can edge e be walked: nowhere on a carriageway or through a wall. Looked at when first asked, then remembered.
+	const open = e => {
+		const E = edges[e]
+		if (!E.ok) {
+			const [ax, az] = nodes[E.a], n = Math.max(1, Math.ceil(E.L / 2))
+			E.ok = 1
+			for (let i = 0; i <= n; i++) { const x = ax + E.dx * E.L * i / n, z = az + E.dz * E.L * i / n; if (onRoad(x, z) || inside(x, z)) { E.ok = 2; break } }
+		}
+		return E.ok === 1
+	}
+	if (zebras) yield* cross()
+	// the zebras: where each one's line meets the pavements, those are split and joined over it
+	function* cross() {
+		const found = new Map()
+		for (const r of doc.roads) {
+			if (r.n || r.b || r.p.length < 2 || skip(r)) continue
+			if (++work % 100 === 0) yield
+			r.p.forEach((q, i) => {
+				const k = keyOf(q)
+				if (!zebras.has(k)) return
+				const end = i === 0 || i === r.p.length - 1, was = found.get(k)
+				if (was) { was.arms += end ? 1 : 2; was.roads.add(r); return }
+				const a = proj(...r.p[Math.max(i - 1, 0)]), b = proj(...r.p[Math.min(i + 1, r.p.length - 1)]), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+				found.set(k, { k, c: proj(...q), u: [(b[0] - a[0]) / l, (b[1] - a[1]) / l], hw: hwOf(r), r, arms: end ? 1 : 2, roads: new Set([r]), side: [null, null] })
+			})
+		}
+		const Z = [...found.values()].filter(z => z.arms === 2), at = new Map() // in the middle of a junction it is unclear which street it crosses
+		for (const z of Z) put(at, cellOf(...z.c), z)
+		const out = (z, s) => [-z.u[1] * (s ? 1 : -1), z.u[0] * (s ? 1 : -1)] // the unit vector across, to that side
+		// the other half of the avenue, if that is what lies on this side
+		const other = (z, s) => {
+			if (!z.r.o) return null
+			const [nx, nz] = out(z, s)
+			let best = null, bd = Infinity
+			cellsAlong(...z.c, ...z.c, 45, k => { for (const o of at.get(k) || []) {
+				if (o === z || !o.r.o || z.roads.has(o.r)) continue
+				const x = o.c[0] - z.c[0], y = o.c[1] - z.c[1], d = x * nx + y * nz
+				if (d > 3 && d < z.hw + o.hw + 25 && d < bd && Math.abs(x * z.u[0] + y * z.u[1]) < 6 && Math.abs(z.u[0] * o.u[0] + z.u[1] * o.u[1]) > 0.85) { best = o; bd = d }
+			} })
+			return best
+		}
+		const facing = (z, o) => ((o.c[0] - z.c[0]) * -z.u[1] + (o.c[1] - z.c[1]) * z.u[0]) > 0 ? 1 : 0
+		// the open pavement by the zebra's end: { e, t: metres along it, p; to: the point right opposite the zebra }
+		const pavement = (z, s) => {
+			const [nx, nz] = out(z, s), o = z.hw + SIDEWALK_W[z.r.k] / 2, x = z.c[0] + nx * o, y = z.c[1] + nz * o
+			let best = null, bd = 7
+			const seen = new Set()
+			cellsAlong(x, y, x, y, 7, k => { for (const e of cells.get(k) || []) {
+				if (seen.has(e)) continue
+				seen.add(e)
+				const E = edges[e], a = nodes[E.a]
+				if (E.y !== 0.2 || E.zebra) continue
+				const t = Math.min(Math.max((x - a[0]) * E.dx + (y - a[1]) * E.dz, 0), E.L), p = [a[0] + E.dx * t, a[1] + E.dz * t], d = Math.hypot(p[0] - x, p[1] - y)
+				if (d < bd && open(e)) { bd = d; best = { e, t, p, to: d < 0.8 ? p : [x, y] } }
+			} })
+			return best
+		}
+		// from the pavement to the point opposite the zebra, where they are not the same: clear of streets and walls?
+		const reach = ({ p, to }) => {
+			for (let i = 1, n = Math.ceil(Math.hypot(to[0] - p[0], to[1] - p[1])); i <= n; i++) { const a = p[0] + (to[0] - p[0]) * i / n, b = p[1] + (to[1] - p[1]) * i / n; if (onRoad(a, b) || inside(a, b)) return false }
+			return true
+		}
+		const stop = s => { // a node there
+			const n = split(s)
+			if (s.to === s.p) return n
+			const m = node(...s.to)
+			edge(n, m, 1, 0.2)
+			edges[edges.length - 1].on = edges[s.e].on * ON_ZEBRA
+			return m
+		}
+		const split = ({ e, t, p }) => {
 			const E = edges[e]
-			if (!E.ok) {
-				const [ax, az] = nodes[E.a], n = Math.max(1, Math.ceil(E.L / 2))
-				E.ok = 1
-				for (let i = 0; i <= n; i++) { const x = ax + E.dx * E.L * i / n, z = az + E.dz * E.L * i / n; if (onRoad(x, z) || inside(x, z)) { E.ok = 2; break } }
+			if (t < 0.4) return E.a
+			if (E.L - t < 0.4) return E.b
+			const n = node(...p), f = edges.length, b = E.b
+			edges.push({ ...E, a: n, b, L: E.L - t })
+			E.b = n; E.L = t
+			adj[b][adj[b].indexOf(e)] = f
+			adj[n].push(e, f)
+			cellsAlong(...p, ...nodes[b], 0, k => put(cells, k, f))
+			return n
+		}
+		// may z be walked over from p to q: straight over it, and over no other street
+		const fair = (z, p, q, mine) => {
+			const x = q[0] - p[0], y = q[1] - p[1], l = Math.hypot(x, y)
+			if (l < 3 || Math.abs(x * z.u[0] + y * z.u[1]) > 0.45 * l) return false
+			for (let i = 0, n = Math.ceil(l); i <= n; i++) {
+				const a = p[0] + x * i / n, b = p[1] + y * i / n
+				if (inside(a, b) || (kerbs.get(cellOf(a, b)) || []).some(s => !mine.has(s[5]) && segDist(a, b, s[0], s[1], s[2], s[3]) < s[4] - 0.1)) return false
 			}
-			return E.ok === 1
-		},
+			return true
+		}
+		const done = new Set()
+		for (const z of Z) {
+			if (++work % 20 === 0) yield
+			if (done.has(z)) continue
+			// all the halves in a row, from the first pavement to the last
+			let row = [z]
+			for (const s of [0, 1]) for (let at = z, side = s; row.length < 4;) {
+				const o = other(at, side)
+				if (!o || row.includes(o) || done.has(o) || other(o, facing(o, at)) !== at) break
+				if (s) row.push(o); else row.unshift(o)
+				side = 1 - facing(o, at); at = o
+			}
+			for (const o of row) done.add(o)
+			const first = row[0], last = row[row.length - 1]
+			const s0 = row.length > 1 ? 1 - facing(first, row[1]) : 0, s1 = row.length > 1 ? 1 - facing(last, row[row.length - 2]) : 1
+			const A = pavement(first, s0), B = pavement(last, s1)
+			if (!A || !B || A.e === B.e || !reach(A) || !reach(B)) continue
+			const stops = [A.to]
+			for (let i = 1; i < row.length; i++) { // between two halves: midway between their kerbs
+				const a = row[i - 1], b = row[i], m = out(a, facing(a, b)), n = out(b, facing(b, a))
+				stops.push([(a.c[0] + m[0] * a.hw + b.c[0] + n[0] * b.hw) / 2, (a.c[1] + m[1] * a.hw + b.c[1] + n[1] * b.hw) / 2])
+			}
+			stops.push(B.to)
+			const mine = new Set(row.flatMap(o => [...o.roads]))
+			if (!row.every((o, i) => fair(o, stops[i], stops[i + 1], mine))) continue
+			const on = Math.max(edges[A.e].on, edges[B.e].on) * ON_ZEBRA, N = [stop(A), ...stops.slice(1, -1).map(p => node(...p)), stop(B)]
+			row.forEach((o, i) => {
+				const e = edges.length
+				edge(N[i], N[i + 1], 1, ROAD_Y[o.r.k])
+				if (edges.length === e) return
+				const E = edges[e], a = nodes[E.a], [nx, nz] = [-o.u[1], o.u[0]], d = (o.c[0] - a[0]) * nx + (o.c[1] - a[1]) * nz, v = E.dx * nx + E.dz * nz
+				const mid = d / v, half = o.hw / Math.abs(v)
+				Object.assign(E, { on, ok: 1, zebra: o.k, k0: Math.max(0, mid - half), k1: Math.min(E.L, mid + half) }) // k0-k1: on the carriageway
+			})
+		}
+	}
+	return {
+		nodes, adj, edges, inside, onRoad, open,
 		// the edges with some part within r of (x, z)
 		near(x, z, r) {
 			const out = new Set()
@@ -183,5 +306,51 @@ export function* cityPaths(doc, proj, { hwOf, skip = () => false, skipPath = p =
 				})
 			}
 		},
+	}
+}
+
+// How a group moves on along a network: returns advance(w, dt), which takes w (net, e, dir, s: metres along the edge) past
+// the end of its edge and holds it at a zebra. w.next is set while it waits there. crossings: trafficSim.mjs's.
+export function walking(rnd, crossings) {
+	// where a group goes on at the end of its edge: [edge, direction]
+	const turn = (w, zebras = true) => {
+		const { edges, adj, open } = w.net, E = edges[w.e], at = w.dir === 0 ? E.b : E.a
+		const hx = w.dir === 0 ? E.dx : -E.dx, hz = w.dir === 0 ? E.dz : -E.dz
+		const opts = [], wts = []
+		let sum = 0
+		for (const o of adj[at]) {
+			if (o === w.e || !open(o) || (!zebras && edges[o].zebra)) continue
+			const F = edges[o], d = F.a === at ? 0 : 1, fx = d === 0 ? F.dx : -F.dx, fz = d === 0 ? F.dz : -F.dz
+			const wt = (0.25 + Math.max(0, hx * fx + hz * fz) ** 2 * 3) * (F.on ?? 1) * (w.special && F.prom ? 40 : 1) // mostly straight on
+			sum += wt; opts.push([o, d]); wts.push(sum)
+		}
+		if (!opts.length) return [w.e, w.dir ^ 1] // a dead end: back the way they came
+		const t = rnd() * sum
+		return opts[wts.findIndex(x => x >= t)]
+	}
+	// a zebra is only stepped onto when the cars have stopped, or their light is red (trafficSim.mjs)
+	const GIVE_UP = 60 // s
+	return (w, dt) => {
+		const { edges, nodes } = w.net, on = edges[w.e]
+		if (on.zebra && w.last < on.L) { // in the road, with a bus coming: stand
+			const s = w.dir ? on.L - w.last : w.last, a = nodes[on.a], f = w.dir ? -1 : 1
+			if (crossings.bus(a[0] + on.dx * s, a[1] + on.dz * s, on.dx * f, on.dz * f)) { w.s = w.last; w.v = 0 }
+		}
+		let guard = 0
+		while (w.s >= edges[w.e].L && guard++ < 8) {
+			w.next ??= turn(w)
+			const F = edges[w.next[0]]
+			if (F.zebra && !crossings.ask(F.q ??= crossings.get(F.zebra))) {
+				w.s = edges[w.e].L; w.v = 0; w.waited = (w.waited || 0) + dt
+				if (w.waited > GIVE_UP) { w.next = turn(w, false); w.waited = 0 }
+				if (edges[w.next[0]].zebra) { w.last = w.s; return }
+				continue
+			}
+			w.s -= edges[w.e].L; [w.e, w.dir] = w.next; w.next = null; w.waited = 0
+			if (F.zebra) w.wait = 0
+		}
+		const E = edges[w.e]
+		w.last = w.s
+		if (E.zebra && w.s < (w.dir ? E.L - E.k0 : E.k1) + 0.3) crossings.hold(E.q ??= crossings.get(E.zebra))
 	}
 }

@@ -19,7 +19,7 @@ import * as THREE from 'three'
 import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { loadGLB, solidify } from './glb.mjs?v=18'
-import { cityPaths } from './cityWalkCore.mjs?v=1'
+import { cityPaths, walking } from './cityWalkCore.mjs?v=2'
 
 const NEAR = 320, CALM = 140 // drawn within NEAR m; walkers only come and go further away than CALM
 const FACE = 110 // his face (the crowd's builds) within this many m, box figures beyond
@@ -367,28 +367,13 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 		own.userData.ready = true; reg.userData.ready = false
 	})
 
-	const turn = w => {
-		const { edges, adj, open } = w.net, E = edges[w.e], at = w.dir === 0 ? E.b : E.a
-		const hx = w.dir === 0 ? E.dx : -E.dx, hz = w.dir === 0 ? E.dz : -E.dz
-		const opts = [], wts = []
-		let sum = 0
-		for (const o of adj[at]) {
-			if (o === w.e || !open(o)) continue
-			const F = edges[o], d = F.a === at ? 0 : 1, fx = d === 0 ? F.dx : -F.dx, fz = d === 0 ? F.dz : -F.dz
-			const wt = (0.25 + Math.max(0, hx * fx + hz * fz) ** 2 * 3) * (F.on ?? 1) * (w.special && F.prom ? 40 : 1) // mostly straight on
-			sum += wt; opts.push([o, d]); wts.push(sum)
-		}
-		if (!opts.length) { w.dir ^= 1; return } // a dead end: back the way they came
-		const t = rnd() * sum
-		const [o, d] = opts[wts.findIndex(x => x >= t)]
-		w.e = o; w.dir = d
-	}
+	const advance = walking(rnd, city?.crossings)
 
 	// The rest of the city, 2,900 km of street, is not walked all at once: people are kept up only around the
 	// camera, as many as its pavements hold at this hour. They come and go between CALM and NEAR, out of close
 	// sight; after a jump of the camera, anywhere. The network is built a few milliseconds a frame.
 	const strollers = [], LEAVE = NEAR + 40
-	let cityNet = null, job = city && cityPaths(city.doc, proj, { ...city, keep: (x, z) => !net.mine(x, z) })
+	let cityNet = null, job = city && cityPaths(city.doc, proj, { ...city, keep: (x, z) => !net.mine(x, z), zebras: city.crossings && new Set(city.crossings.keys()) })
 	let near = [], nearSum = 0, nearAt = null, tick = 0, nCity = 0
 	const work = ms => { // the network, then what the satellite houses close (addHouses)
 		const t = performance.now()
@@ -405,7 +390,7 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 		const jump = !nearAt || Math.hypot(cam.x - nearAt[0], cam.z - nearAt[1]) > 100
 		if (jump || Math.hypot(cam.x - nearAt[0], cam.z - nearAt[1]) > 20) {
 			nearAt = [cam.x, cam.z]; near = []; nearSum = 0
-			for (const e of cityNet.near(cam.x, cam.z, NEAR)) if (cityNet.open(e)) { const E = cityNet.edges[e]; nearSum += E.L * E.on / 100; near.push([e, nearSum]) }
+			for (const e of cityNet.near(cam.x, cam.z, NEAR)) if (cityNet.open(e) && !cityNet.edges[e].zebra) { const E = cityNet.edges[e]; nearSum += E.L * E.on / 100; near.push([e, nearSum]) }
 		}
 		const want = Math.min(cityCap, nearSum * at24(CITY_DAY, hour) * (small ? 0.45 : 1))
 		for (let i = strollers.length - 1; i >= 0; i--) {
@@ -443,12 +428,13 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 			if (want !== w.on && (far || d2 > CALM * CALM)) { w.on = want; for (const m of w.members) m.placed = false }
 			if (!w.on) continue
 			// stroll, now and then stand a while
-			if (w.wait > 0) { w.wait -= dt; w.vt = 0 }
+			if (w.next) w.vt = 0 // at the kerb, waiting to cross
+			else if (E0.zebra) w.vt = Math.max(w.v0, 1.25)
+			else if (w.wait > 0) { w.wait -= dt; w.vt = 0 }
 			else { w.vt = w.v0; w.nextStop -= w.v * dt; if (w.nextStop < 0) { w.wait = 4 + rnd() * 25; w.nextStop = 60 + rnd() * 300 } }
 			w.v += Math.sign(w.vt - w.v) * Math.min(Math.abs(w.vt - w.v), 1.2 * dt)
 			w.s += w.v * dt
-			let guard = 0
-			while (w.s > edges[w.e].L && guard++ < 8) { w.s -= edges[w.e].L; turn(w) }
+			advance(w, dt)
 			if (far || d2 > NEAR * NEAR) { for (const m of w.members) m.placed = false; continue }
 			// draw: side by side across the path, to the right of the way they walk
 			const E = edges[w.e], s = w.dir === 0 ? w.s : E.L - w.s
@@ -468,11 +454,12 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 					m.x += (tx - m.x) * k; m.z += (tz - m.z) * k
 					const mx = m.x - ox, mz = m.z - oz
 					let th = null
-					if (still) {
+					if (w.next) { const F = edges[w.next[0]], a = nodes[F.a], b = nodes[F.b], f = w.next[1] ? -1 : 1; th = Math.atan2((b[0] - a[0]) * f, (b[1] - a[1]) * f) } // towards the other side
+					else if (still) {
 						if (w.n > 1) { const side = i - (w.n - 1) / 2 || 0.5; th = Math.atan2(hz * side, -hx * side) } // across the path, to the others
 						else if (E.sea) th = Math.atan2(E.sea[0], E.sea[1])
 					} else if (mx * mx + mz * mz > 1e-6) th = Math.atan2(mx, mz)
-					if (th !== null) { const dh = mod(th - m.h + Math.PI, 2 * Math.PI) - Math.PI; m.h += dh * Math.min(1, dt * (still ? 1.5 : 6)) }
+					if (th !== null) { const dh = mod(th - m.h + Math.PI, 2 * Math.PI) - Math.PI; m.h += dh * Math.min(1, dt * (still || w.next ? 1.5 : 6)) }
 				}
 				const stride = STRIDE * m.scale
 				m.ph += w.v * dt / stride * 2 * Math.PI
