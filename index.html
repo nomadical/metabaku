@@ -428,12 +428,12 @@
 		import { createBusFollow } from './src/busFollow.mjs?v=5'
 		import { buildNetwork, busesAt, attachSignals, attachLanes } from './src/busSim.mjs?v=23'
 		import earcut from 'https://esm.sh/earcut@2.2.4'
-		import { buildGbaTiles, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=12'
+		import { buildGbaTiles, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=13'
 		import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
 		import { buildMetro, trainsAt } from './src/metroSim.mjs?v=6'
-		import { createMetroCars } from './src/metroCars.mjs?v=10'
+		import { createMetroCars } from './src/metroCars.mjs?v=11'
 		import { createCinematic } from './src/cinematic.mjs?v=12'
-		import { createMetroInterior } from './src/metroInterior.mjs?v=17'
+		import { createMetroInterior } from './src/metroInterior.mjs?v=18'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=6'
 		import { createWalk } from './src/walk.mjs?v=8'
 		import { createNav } from './src/nav.mjs?v=1'
@@ -455,7 +455,7 @@
 		import { fitTrees, fitTreesToHouses } from './src/treeFit.mjs?v=6'
 		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=10'
 		import { buildFountains } from './src/fountains.mjs?v=6'
-		import { buildMonuments } from './src/monuments.mjs?v=10'
+		import { buildMonuments } from './src/monuments.mjs?v=11'
 		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=8'
 		import { buildBusModel } from './src/busModel.mjs?v=1'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
@@ -463,14 +463,15 @@
 		import { podiumTop } from './src/flamePodium.mjs?v=2'
 		import { buildFunicular } from './src/funicular.mjs?v=3'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=1'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=95'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=96'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=5'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=3'
-		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=18'
+		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=19'
 		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=6'
 		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=37'
 		import { createWeather } from './src/weather.mjs?v=3'
 		import { createNightSky } from './src/nightSky.mjs?v=1'
+		import { uLit, setWindowHour } from './src/windowHours.mjs?v=1'
 		import { createNotes } from './src/notes.mjs?v=1'
 		import { parseView } from './src/notesCore.mjs?v=1'
 		import { createPicker } from './src/pickPoint.mjs?v=1'
@@ -730,6 +731,7 @@
 			// buildings read as lit at night (window glow), subtle by day
 			buildingMat.emissiveIntensity = mix(0.2, 0.5)
 			uNight.value = dark // lit windows and lamps fade in through the twilight
+			setWindowHour(bakuSeconds(date) / 3600) // and how many windows are lit follows the clock
 			setModelDay(1 - uNight.value)
 			// ground layers: daylight colours fade to near-black at night so the lights carry the scene
 			if (typeof groundMat !== 'undefined') {
@@ -934,12 +936,13 @@
 		// procedural lit windows at night (world-space floor/column grid, random on/off), no windows on roofs
 		buildingMat.onBeforeCompile = (sh) => {
 			sh.uniforms.uNight = uNight
+			sh.uniforms.uLit = uLit
 			sh.vertexShader = sh.vertexShader
 				.replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNrm;\nattribute vec3 aB;\nvarying vec3 vB;')
 				.replace('#include <begin_vertex>', '#include <begin_vertex>\nvWPos = (modelMatrix * vec4(transformed,1.0)).xyz;\nvB = aB;')
 				.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvWNrm = normalize(mat3(modelMatrix) * objectNormal);')
 			sh.fragmentShader = sh.fragmentShader
-				.replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNrm;\nvarying vec3 vB;\nuniform float uNight;\n' + NOISE)
+				.replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNrm;\nvarying vec3 vB;\nuniform float uNight;\nuniform vec2 uLit;\n' + NOISE)
 				// daytime facades: glass, slabs, shopfronts, curtain walls (after roughness/metalness are known)
 				.replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + FACADE_DAY)
 				.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n'
@@ -967,6 +970,8 @@
 					+ ' float lit=house>0.5?step(0.45,rd)*step(0.3,rr)*awake:step(0.5,rr);'
 					// Old City: only its scattered small windows, none on the ground floor
 					+ ' if(old9>0.5){ float yl=fy*fh; row=step(0.95,yl)*step(yl,fh-0.55)*step(fh,vWPos.y); colm=step(abs(cx-0.5)*ww,0.45); lit=step(0.35,rd)*step(0.4,rr)*awake; }'
+					// by the hour (windowHours.mjs): each window has its own time to go out; glass office fronts keep office hours
+					+ ' lit*=step(fract(rr*57.3),vB.x>5.5&&vB.x<7.5?uLit.y:uLit.x);'
 					// Soviet blocks: one window a bay (none on blind ends); the stairwell every sixth bay of the entrance side,
 					// its landing windows half a storey up, nearly all lit in a cool fluorescent light
 					+ ' float svS=0.0; vec2 svW=vec2(0.0);'
