@@ -1,6 +1,7 @@
 // Downloaded models (glTF binary, meshopt-compressed, WebP textures; see README credits). A model that fails
 // to load leaves its holder empty and the scene runs on without it.
 import * as THREE from 'three'
+import { uLit } from './windowHours.mjs?v=1'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -98,18 +99,20 @@ function nightWindows(m, uNight) {
 	m.onBeforeCompile = (sh, r) => {
 		prev?.call(m, sh, r)
 		sh.uniforms.uCwNight = uNight
+		sh.uniforms.uLit = uLit
 		sh.vertexShader = sh.vertexShader
 			.replace('#include <common>', '#include <common>\nvarying vec3 vCwP;')
 			.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCwP = (modelMatrix * vec4(transformed, 1.0)).xyz;')
 		sh.fragmentShader = sh.fragmentShader
-			.replace('#include <common>', '#include <common>\nuniform float uCwNight; varying vec3 vCwP; float cwWin;\nfloat cwHash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }')
+			.replace('#include <common>', '#include <common>\nuniform float uCwNight; uniform vec2 uLit; varying vec3 vCwP; float cwWin;\nfloat cwHash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }')
 			// the texture's alpha, from the shaded colour (the map or a texture array multiplied it in)
 			.replace('#include <map_fragment>', '#include <map_fragment>\n{ float a = diffuseColor.a / max(opacity, 1e-3); cwWin = smoothstep(0.97, 0.86, a) * step(0.7, a); }')
 			.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 			{
 				float rr = cwHash(floor(vCwP / vec3(2.6, 3.2, 2.6)));
 				vec3 lampC = fract(rr * 13.7) < 0.12 ? vec3(0.75, 0.85, 1.0) : vec3(1.0, 0.74, 0.42);
-				totalEmissiveRadiance += cwWin * step(0.45, rr) * lampC * uCwNight * (0.7 + 1.1 * rr);
+				// by the hour (windowHours.mjs); the models are homes and offices alike: half keep each one's hours
+				totalEmissiveRadiance += cwWin * step(0.45, rr) * step(fract(rr * 57.3), fract(rr * 29.1) < 0.5 ? uLit.x : uLit.y) * lampC * uCwNight * (0.7 + 1.1 * rr);
 			}`)
 	}
 	const prevKey = m.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey ? '' : m.customProgramCacheKey()
