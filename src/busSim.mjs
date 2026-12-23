@@ -661,7 +661,7 @@ export function underground(dir, d) {
 }
 
 // point on a direction's lane (or its centre line without lanes) at distance d along the route
-function laneAt(dir, d) {
+export function laneAt(dir, d) {
 	const D = dir.laneD || dir.cum, last = D.length - 1
 	d = Math.min(Math.max(d, 0), dir.total)
 	let lo = 1, hi = last
@@ -726,7 +726,8 @@ function liveTrip(route, dir, k) {
 	if (!c) {
 		if (T.size > 600) T.clear() // after a scrub: drop trips long gone
 		const id = `${route.number}:${dir.direction}:${k}`
-		c = { key: id, ti: 1, seg: 1, bus: { id, route: route.number, direction: dir.direction, destination: dir.destination, lon: 0, lat: 0, bearing: 0, progress: 0, dist: 0, path: dir } }
+		c = { key: id, ti: 1, seg: 1, bus: { id, route: route.number, direction: dir.direction, destination: dir.destination, lon: 0, lat: 0, bearing: 0, progress: 0, dist: 0, due: 0, late: 0, path: dir } }
+		c.bus.trip = c
 		T.set(k, c)
 	}
 	return c
@@ -809,6 +810,14 @@ function placeAlong(dir, frac, c) {
 	return bus
 }
 
+// a bus somewhere else on its route than the timetable has it (busFollow.mjs)
+export function placeBus(bus, dist) {
+	const dir = bus.path
+	placeAlong(dir, dist / dir.total, bus.trip)
+	bus.progress = dist / dir.total; bus.dist = dist
+	bus.under = dir.under ? underground(dir, dist) : false
+}
+
 // the trips of a direction that may run between departures kMin and kMax (the timetable's keep applied), oldest
 // first: rebuilt only when that window moves (a departure, a retirement, a scrub) or the headway changes. The slots
 // live in a small ring by k (a direction has far fewer live trips than its size), so a trip keeps its state
@@ -866,12 +875,14 @@ export function busesForRoute(route, nowSec, headwayMin, keep, out = [], lazy = 
 				if (!s || c.dep !== dep) { s = timeline(route.network, dir, dep, c.key); if (s.ei >= dir.plan.events.length && s.ds[s.ds.length - 1] === dir.total) { c.s = s; c.dep = dep } }
 				dist = distanceOnTimelineAt(s, elapsed, c)
 			} else dist = distanceAtElapsed(dir, elapsed, route.durSec)
-			if (dir.plan && elapsed >= route.durSec && dist >= dir.total) continue
+			// at the terminus: gone, or those that come in early would wait there inside each other. Unless busFollow.mjs
+			// has it still on its way
+			if (dir.plan && dist >= dir.total - 0.01 && !(c.bus.late > 0.5)) continue
 			const frac = dist / dir.total
 			const bus = placeAlong(dir, frac, c)
 			c.placed = true
 			bus.progress = frac
-			bus.dist = dist // metres along `path`; with path, lets a renderer draw the road behind the bus
+			bus.dist = bus.due = dist // metres along `path`; with path, lets a renderer draw the road behind the bus
 			bus.under = dir.under ? underground(dir, dist) : false // in a tunnel (attachLanes)
 			out.push(bus)
 		}
