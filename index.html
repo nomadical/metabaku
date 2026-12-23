@@ -459,11 +459,11 @@
 		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=8'
 		import { buildBusModel } from './src/busModel.mjs?v=1'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
-		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=13'
+		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=14'
 		import { podiumTop } from './src/flamePodium.mjs?v=2'
 		import { buildFunicular } from './src/funicular.mjs?v=3'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=1'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=95'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=96'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=5'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=3'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=18'
@@ -476,6 +476,7 @@
 		import { createSound } from './src/sound.mjs?v=1'
 		import { rainRate } from './src/surfaceWeatherCore.mjs?v=1'
 		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=1'
+		import { installLampLight, lampDimmed, lampFlat, createLampLight } from './src/lampLight.mjs?v=1'
 		import { createTrails } from './src/trails.mjs?v=12'
 		import { createTinyCull } from './src/tinyCull.mjs?v=2'
 		import { detailGround, detailGrass, detailSea, FACADE_DAY, NOISE } from './src/surfaceDetail.mjs?v=21'
@@ -783,6 +784,7 @@
 		// the street worker drapes the streets itself (as drapeFine below)
 		streetWorker?.postMessage({ terrain: { on: terrain.on, grid: terrain.grid, data: terrain.data, tol: SMALL ? 0.05 : 0.02, farTol: 0.25 } })
 		installTerrain(terrain)
+		installLampLight({ size: SMALL ? 1024 : 2048 }) // the lamps' light on the ground and the walls by them, at night
 		installSurfaceWeather() // rain and snow on every surface
 		const ground = terrain.ground
 		// the house build needs the ground under each footprint: start it now, alongside the rest of the loading
@@ -1531,6 +1533,13 @@
 		scene.add(streets.group)
 		const streaks = buildLampStreaks([...streets.lampSpots, ...(parkDetail ? parkDetail.lampSpots.map(([x, z, b]) => [x, 4.55, z, 1, 0.86, 0.66, 0.15 + 0.85 * b]) : [])], terrain.uniforms) // the lamps in wet streets; faint in the parks, over lawns
 		scene.add(streaks.mesh)
+		// and their light on the ground and the walls beside them (lampLight.mjs); a street lamp's y is 7 m over the ground or the deck it stands on
+		const lampLight = createLampLight([
+			...streets.lamps.map(([x, y, z, s, w]) => [x, ground(x, z) + y - 7, z, 7, s, w]),
+			...(parkDetail ? parkDetail.lampSpots.map(([x, z, b]) => [x, ground(x, z), z, 4.55, 0.55 + 0.35 * b, 1]) : []),
+		], { gain: Number(new URLSearchParams(location.search).get('lamps') ?? 1) })
+		lampDimmed(streetSurf.asphaltMat, streetSurf.paveMat, green.material)
+		lampFlat(groundMat, GROUND_DAY)
 		const MAXT = 400
 		const trainGeo = new THREE.BoxGeometry(12, 9, 117) // 6 cars x 19.5 m, widened to read from above
 		// trains run underground: drawn big so they read from altitude, faded out close to the camera
@@ -2195,6 +2204,7 @@
 			// lamp points are sized in drawn pixels: at a lowered ratio smaller, so they keep their size on screen
 			streets.update(uNight.value, renderer.domElement.height / baseDpr)
 			streaks.update(uNight.value)
+			lampLight.update(renderer, camera, uNight.value, 1 - 0.82 * uNight.value, camera.position.y - ground(camera.position.x, camera.position.z))
 			if (parkLamps) parkLamps.update(uNight.value, renderer.domElement.height / baseDpr)
 			if (uNight.value > 0.01) glints.update(camera.position, uTime.value)
 			prof.mark('lamps, glints')
@@ -2231,7 +2241,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { lampLight, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>

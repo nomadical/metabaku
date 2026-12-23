@@ -115,6 +115,8 @@ export function buildStreetLights(doc, proj, uNight, elev = null) {
 	return {
 		group,
 		count: pp.length / 3,
+		// every lamp, also those on bridges: [x, height over the ground (7 + the deck's), z, strength, white 0..1], for their light on the ground (lampLight.mjs)
+		lamps: ps.map((s, i) => [pp[i * 3], pp[i * 3 + 1], pp[i * 3 + 2], s / 11, s >= 14 ? 0 : 1]),
 		// [x, height, z, r, g, b, strength] of the lamps standing on the ground, for their reflections (surfaceWeather.mjs)
 		lampSpots: ps.map((s, i) => [pp[i * 3], pp[i * 3 + 1], pp[i * 3 + 2], pc[i * 3], pc[i * 3 + 1], pc[i * 3 + 2], s / 11]).filter(l => l[1] < 7.5),
 		update(night, viewportHeight) {
