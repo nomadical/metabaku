@@ -13,6 +13,7 @@ const SPEED = [20, 14, 11, 7.5] // m/s cruising, by rank (motorway/trunk, primar
 const DENSITY = [2.6, 1.9, 0.85, 0.1] // cars per lane per 100 m at the busiest hour, by rank
 const TURN_W = [8, 6, 3, 0.7] // weight of turning onto a road of this rank
 export const HALF = 2.3, BUS_HALF = 6
+const BESIDE = 2 // a bus this near the middle of another street's lane is in the way there too (m)
 const ROOM = 2.9, ACC = 2.2, DEC = 4.5 // ROOM: bumper to bumper in a queue (m)
 const TOUCH = 2.2 // paths closer than this (m, centre to centre) can't be driven at once
 const PATIENCE = 6, STUCK = 60 // s
@@ -329,6 +330,7 @@ export function createTraffic(roads, proj, { lanesOf, travelHwOf, medianLimits, 
 			if (d > 0.01 || t.age > 0.5) { t.v = d > 60 || !t.age ? 0 : d / t.age; t.x = b.x; t.z = b.z; t.age = 0 } // buses may move only every few frames
 			t.dx = b.dx; t.dz = b.dz; t.h = b.h || 0; t.w = -1
 			let best = 2.4 // how far off the middle of a lane it may be
+			const beside = new Map() // where mapped streets run into one another it is in a lane of each: way -> { off, dir, lane, s }
 			for (const { w, i } of segs.get(cellKey(Math.floor(b.x / SEG), Math.floor(b.z / SEG))) || []) {
 				const [ax, az] = w.P[i - 1], l = w.cum[i] - w.cum[i - 1] || 1, ex = (w.P[i][0] - ax) / l, ez = (w.P[i][1] - az) / l
 				const cos = ex * b.dx + ez * b.dz, e = (b.x - ax) * ex + (b.z - az) * ez
@@ -337,10 +339,13 @@ export function createTraffic(roads, proj, { lanesOf, travelHwOf, medianLimits, 
 				const dir = cos < 0 ? 1 : 0, right = ((b.z - az) * ex - (b.x - ax) * ez) * (dir ? -1 : 1)
 				for (let lane = 0; lane < w.per; lane++) {
 					const off = Math.abs(right - laneOff(w, lane))
-					if (off < best) { best = off; t.w = w.id; t.dir = dir; t.lane = lane; t.s = dir ? w.L - w.cum[i - 1] - e : w.cum[i - 1] + e }
+					const s = dir ? w.L - w.cum[i - 1] - e : w.cum[i - 1] + e
+					if (off < best) { best = off; t.w = w.id; t.dir = dir; t.lane = lane; t.s = s }
+					if (off < (beside.get(w.id)?.off ?? BESIDE)) beside.set(w.id, { off, dir, lane, s })
 				}
 			}
 			if (t.w >= 0) { enlist(t); ways[t.w].busAt = time; ways[t.w].busLane[t.dir] = t.lane }
+			for (const [w, o] of beside) if (w !== t.w) enlist({ bus: true, half: BUS_HALF, v: t.v, w, dir: o.dir, lane: o.lane, s: o.s })
 			buses.push(t)
 		}
 	}
