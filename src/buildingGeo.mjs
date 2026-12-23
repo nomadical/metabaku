@@ -8,6 +8,16 @@ import { orientedBox } from './footprint.mjs?v=1'
 
 const signedArea = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1] } return a / 2 }
 
+// the ring with every edge moved d along its outward normal (walls' `outward`), corners mitred
+function pushOut(ring, outward, d) {
+	const R = ring.filter((p, i) => { const q = ring[(i + 1) % ring.length]; return Math.hypot(q[0] - p[0], q[1] - p[1]) > 1e-6 })
+	const N = R.map((p, i) => { const q = R[(i + 1) % R.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[1] - p[1]) / l * outward, -(q[0] - p[0]) / l * outward] })
+	return R.map((p, i) => {
+		const a = N[(i + N.length - 1) % N.length], b = N[i], k = d / Math.max(1 + a[0] * b[0] + a[1] * b[1], 0.2) // a needle-sharp corner is not drawn out
+		return [p[0] + (a[0] + b[0]) * k, p[1] + (a[1] + b[1]) * k]
+	})
+}
+
 export { orientedBox } // moved to footprint.mjs (no three.js there: the house worker uses it)
 
 export class BuildingWriter {
@@ -36,6 +46,10 @@ export class BuildingWriter {
 			this.quad([p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]], n, c0, c0, c1, c1, typeof ab === 'function' ? ab(i) : ab)
 		}
 	}
+	// a parapet's inner faces, from the roof at y0 up to y1. They stand 2 cm outside the wall line: on it, they lay in
+	// the wall of a taller neighbour built against this one, facing the same way, and the two flickered. From
+	// outside they are back faces, never drawn; their foot runs on below the roof so no slit shows along its edge.
+	parapet(ring, outward, y0, y1, colour, ab) { this.walls(pushOut(ring, outward, 0.02), outward, y0 - 0.3, y1, colour, 0, ab, true) }
 	cap(P, holes, y, colour, ab, up = true) {
 		const flat = [], hi = []
 		for (const p of P) flat.push(p[0], p[1])
@@ -62,7 +76,7 @@ export class BuildingWriter {
 				this.walls(P, o, y0, top, wall, h, ab)
 				for (const H of holes) this.walls(H, signedArea(H) > 0 ? -1 : 1, y0, top, wall, h, ab)
 				this.cap(P, [...holes, t.ring], t.y, terrace, ab)
-				this.walls(P, o, t.y, top, pc, 0, abIn, true)
+				this.parapet(P, o, t.y, top, pc, abIn)
 				P = t.ring; holes = []; base = t.y
 			}
 		}
@@ -76,8 +90,8 @@ export class BuildingWriter {
 			this.cap(P, holes, h - parapet, roof.colour, ab)
 			if (parapet) {
 				const pc = new THREE.Color(wall.r * 0.72, wall.g * 0.72, wall.b * 0.72)
-				this.walls(P, outward, h - parapet, h, pc, 0, abIn, true)
-				for (const H of holes) this.walls(H, signedArea(H) > 0 ? -1 : 1, h - parapet, h, pc, 0, abIn, true)
+				this.parapet(P, outward, h - parapet, h, pc, abIn)
+				for (const H of holes) this.parapet(H, signedArea(H) > 0 ? -1 : 1, h - parapet, h, pc, abIn)
 			}
 			return
 		}
