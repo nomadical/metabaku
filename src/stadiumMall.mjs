@@ -262,7 +262,8 @@ export function bahramovStadium(spec, proj, uNight, ground = null) {
 	const back = (p, q, t) => lerp(p, q, t)
 	const blk = [back(D, A, 0.0), back(Cc, B, 0.0), back(Cc, B, 0.45), back(D, A, 0.45)]
 	m.prism(blk, 0, 19, 0xd9d0bf, { k: 5 }, 0x8d9195)
-	m.wall([back(D, A, 0.45), back(Cc, B, 0.45)], 13, 18, 0x33414c, { k: 2 }) // glazed boxes facing the pitch
+	const glass = (p, q) => back(p, q, 0.45 + 0.15 / len(sub(q, p))) // 15 cm proud of the block's front: in its plane, they flickered
+	m.wall([glass(D, A), glass(Cc, B)], 13, 18, 0x33414c, { k: 2 }) // glazed boxes facing the pitch
 	for (const t of [0.04, 0.35, 0.65, 0.96]) {
 		const p = back(lerp(D, Cc, t), lerp(A, B, t), 0.1)
 		m.strut([p[0], 0, p[1]], [p[0], 26, p[1]], 0.5, 0xe6e6e4)

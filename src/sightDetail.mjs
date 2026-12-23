@@ -718,7 +718,7 @@ export function buildSightDetail(doc, proj, uNight, stoneMat) {
 	const waterMat = new THREE.MeshStandardMaterial({ color: 0x3f7f9c, roughness: 0.05, metalness: 0.3 })
 	surfaceKind(waterMat, 'off'); surfaceKind(jetMat, 'off')
 	jets.forEach(([x, z], i) => {
-		const pool = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.3, 0.1, 24), waterMat); pool.position.set(x, 1.4, z); group.add(pool)
+		const pool = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.3, 0.1, 24), waterMat); pool.position.set(x, 1.48, z); group.add(pool) // its top 8 cm over the basin's (1.45): level with it, they flickered
 		const jet = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.9, 1, 10, 1, true), jetMat); group.add(jet)
 		const crown = new THREE.Mesh(new THREE.SphereGeometry(1.4, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), jetMat); group.add(crown)
 		anim.push(t => {

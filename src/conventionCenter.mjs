@@ -1,7 +1,7 @@
 // Baku Convention Center (Coop Himmelb(l)au, 2015), from Wikimedia Commons photos and Esri aerial imagery
 // (reference only) over OSM's outline (w399442046): a dark glass hall whose facades lean outwards under
 // one silver shell roof that cantilevers past them, domed gently over the middle, with an oval skylight.
-import { Mesher, material } from './stadiumMall.mjs?v=6'
+import { Mesher, material } from './stadiumMall.mjs?v=7'
 
 const SOLAR = 0x2b3a52, ROOF = 0xb9bdc0, ROOF_DARK = 0x7f878d, GLASS = 0x26333d, FASCIA = 0xcfd2d4, PLINTH = 0x8e8a83
 
