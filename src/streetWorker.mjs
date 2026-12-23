@@ -7,8 +7,8 @@
 // The answer: { near, far, draped }, each version { asphalt, pave } typed arrays for streets.streetMeshes,
 // or { error }.
 import { fetchJSON } from './packed.mjs?v=1'
-import { streetArrays } from './streetsCore.mjs?v=2'
-import { elevationProfiles } from './elevationCore.mjs?v=2'
+import { streetArrays } from './streetsCore.mjs?v=3'
+import { elevationProfiles } from './elevationCore.mjs?v=3'
 import { makeGround } from './groundSample.mjs?v=1'
 import { curvature, tessellateArrays } from './drapeCore.mjs?v=1'
 

@@ -444,9 +444,9 @@
 		import { buildRailPlatforms } from './src/railPlatforms.mjs?v=1'
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
 		import { buildTerrainLod } from './src/terrainLod.mjs?v=2'
-		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=19'
-		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=7'
-		import { buildTraffic } from './src/traffic.mjs?v=9'
+		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=20'
+		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=8'
+		import { buildTraffic } from './src/traffic.mjs?v=10'
 		import { buildPedestrians } from './src/pedestrians.mjs?v=17'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { installProfiler } from './src/profiler.mjs?v=5'
@@ -478,11 +478,11 @@
 		import { createTrails } from './src/trails.mjs?v=12'
 		import { createTinyCull } from './src/tinyCull.mjs?v=2'
 		import { detailGround, detailGrass, detailSea, FACADE_DAY, NOISE } from './src/surfaceDetail.mjs?v=21'
-		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=26'
-		import { buildTunnelPortals } from './src/tunnels.mjs?v=6'
+		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=27'
+		import { buildTunnelPortals } from './src/tunnels.mjs?v=7'
 		import { junctionAsphalt } from './src/gores.mjs?v=4'
-		import { buildElevation } from './src/elevation.mjs?v=14'
-		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=16'
+		import { buildElevation } from './src/elevation.mjs?v=15'
+		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=17'
 		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=13'
 		import { standOn } from './src/stand.mjs?v=1'
 		import { buildBalconies } from './src/balconies.mjs?v=2'
@@ -748,7 +748,7 @@
 		let streetWorker = null
 		const streetsReq = new Promise(res => {
 			try {
-				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=3', location.href), { type: 'module' })
+				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=4', location.href), { type: 'module' })
 				const done = d => { clearTimeout(late); res(d); w.terminate() }, late = setTimeout(() => done({ error: 'no answer in 30 s' }), 30000)
 				w.onmessage = e => done(e.data)
 				w.onerror = e => { e.preventDefault(); done({ error: e.message || 'worker error' }) }
