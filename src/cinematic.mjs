@@ -1,6 +1,7 @@
 // Cinematic camera: a looping drone flight over Baku, a chase cam that rides a metro train,
 // 'follow' — the same chase cam locked onto any clicked vehicle (bus, metro or suburban train),
 // 'sight' — fly to a landmark and circle it slowly, and 'walk' — first person on foot (walk.mjs).
+// 'note' — a still view from a map note or a #view link, kept exactly as it was taken (notes.mjs).
 // Any mouse/touch input on the canvas hands control back to the free orbit camera, except in walk.
 import * as THREE from 'three'
 import { SIGHTS } from './sights.mjs?v=4'
@@ -50,6 +51,12 @@ export function createCinematic({ camera, controls, canvas, proj, walk, onChange
 		}
 		const prev = mode
 		mode = m
+		if (prev === 'note') {
+			camera.fov = 55; camera.near = 1; camera.updateProjectionMatrix()
+			// a note may look kilometres off; orbiting something that far away would fling the camera across the city
+			const h = camera.position.y - ground(camera.position.x, camera.position.z), d = look.sub(camera.position).length()
+			look.multiplyScalar(Math.min(1, Math.max(60, h * 4) / d)).add(camera.position)
+		}
 		controls.enabled = m === 'free'
 		if (firstPerson(m)) walk.enter(camera.position.clone(), (prev === 'free' ? controls.target : look).clone(), m === 'fly')
 		if (m !== 'sight') sight = null
@@ -101,6 +108,13 @@ export function createCinematic({ camera, controls, canvas, proj, walk, onChange
 		info = `${sight.name} · ${sight.note}`
 		onSight?.(sight)
 	}
+	// hold a still view: from a point, looking at another, with the field of view it was taken with
+	function hold(from, to, fov) {
+		setMode('note')
+		camera.position.copy(from); look.copy(to)
+		camera.fov = fov; camera.near = fov > 70 ? 0.05 : 1; camera.updateProjectionMatrix() // on foot: walk.mjs's
+		camera.lookAt(look)
+	}
 	const nextSight = d => visit(sight ? sight.index + d : 0)
 	// inside a metro car, dragging looks round the car (metroInterior.mjs) and does not hand back the camera
 	canvas.addEventListener('pointerdown', () => { if (!firstPerson(mode) && !inside) setMode('free') })
@@ -109,6 +123,7 @@ export function createCinematic({ camera, controls, canvas, proj, walk, onChange
 	function update(dt, trains, fleet = {}) {
 		dt = Math.min(dt, 0.1) // no lurch after a stalled frame or a background tab
 		if (firstPerson(mode)) { walk.update(dt); return }
+		if (mode === 'note') { camera.lookAt(look); return }
 		if (mode === 'sight' && sight) {
 			sightAng += dt * Math.PI * 2 / 120 // a slow lap every two minutes
 			goal.set(focus.x + Math.cos(sightAng) * sight.r, focus.y + sight.up, focus.z + Math.sin(sightAng) * sight.r)
@@ -187,5 +202,5 @@ export function createCinematic({ camera, controls, canvas, proj, walk, onChange
 	// jump to a point of the flight (0..1); handy for recording a specific shot
 	function seek(t) { droneT = ((t % 1) + 1) % 1; camera.position.copy(posCurve.getPoint(droneT)); look.copy(lookCurve.getPoint(droneT)) }
 
-	return { update, setMode, seek, follow, visit, nextSight, sights: SIGHTS, get sight() { return sight }, get mode() { return mode }, get info() { return info }, get target() { return target }, get current() { return mode === 'follow' ? current : null }, get riding() { return mode === 'ride' ? riding : null }, set inside(b) { inside = b }, get inside() { return inside } }
+	return { update, setMode, seek, follow, visit, hold, nextSight, sights: SIGHTS, get sight() { return sight }, get mode() { return mode }, get info() { return info }, get target() { return target }, get current() { return mode === 'follow' ? current : null }, get riding() { return mode === 'ride' ? riding : null }, set inside(b) { inside = b }, get inside() { return inside } }
 }
