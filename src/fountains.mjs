@@ -2,6 +2,7 @@
 // a round basin of an assumed size; jets play in each (points inside a mapped basin mark its jets, else
 // they are spread over it). Jets are lit at night.
 import * as THREE from 'three'
+import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 import earcut from 'https://esm.sh/earcut@2.2.4'
 
@@ -122,6 +123,7 @@ export function buildFountains(doc, proj, { exclude = [] } = {}) {
 	}
 	// jets: a tapering column and a spray crown, bobbing; instanced, matrices updated per frame
 	const jetMat = new THREE.MeshStandardMaterial({ color: 0xe8f4ff, emissive: 0x9fd8ff, emissiveIntensity: 0, transparent: true, opacity: 0.55, roughness: 0.1, depthWrite: false })
+	surfaceKind(waterMat, 'off'); surfaceKind(jetMat, 'off')
 	const col = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.6, 1, 10, 1, true).translate(0, 0.5, 0), jetMat, jets.length)
 	const crown = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), jetMat, jets.length)
 	group.add(col, crown)

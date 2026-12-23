@@ -4,6 +4,7 @@
 // Island, shoal and the line of the walls traced on Esri aerial imagery (reference only); the OSM ruins node
 // (Bayıl Qəsri, n9925349670) fixes the centre. Wall and tower heights are rubble, not a reconstruction.
 import * as THREE from 'three'
+import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 import { NOISE } from './surfaceDetail.mjs?v=21'
 
@@ -43,6 +44,7 @@ export function buildBayilCastle(proj) {
 		float n = sdFbm(bW.xz * 0.04);
 		diffuseColor.rgb *= 0.8 + 0.4 * n;`))
 	shoal.renderOrder = 1
+	surfaceKind(shoal, 'off')
 	// the dry spit: sand, wet and dark at its edges, with patches of scrub
 	const sand = new THREE.Mesh(slab(SAND, proj, -0.4, SAND_Y), noisy(new THREE.MeshStandardMaterial({ color: 0xb9aa88, roughness: 0.95 }), `
 		float scrub = smoothstep(0.55, 0.7, sdFbm(bW.xz * 0.09));

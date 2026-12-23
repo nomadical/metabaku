@@ -3,6 +3,7 @@
 // at the ridden train's speed; when the train stands at a station a lit platform with the station's name slides in.
 // Drag to look round.
 import * as THREE from 'three'
+import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { loadGLB } from './glb.mjs?v=18'
 import { terrainMode } from './terrain.mjs?v=7'
@@ -107,6 +108,7 @@ export function createMetroInterior(url, canvas) {
 	plat.visible = false
 	// the city's shaders lift everything onto the terrain: not in here
 	terrainMode(scene, 'off')
+	surfaceKind(scene, 'off') // nor rain on it
 
 	// state
 	let active = false, last = null, lastId = null, speed = 0, run = 0, wasDwelling = false, platZ = 0, station = ''

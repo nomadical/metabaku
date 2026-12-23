@@ -115,6 +115,8 @@ export function buildStreetLights(doc, proj, uNight, elev = null) {
 	return {
 		group,
 		count: pp.length / 3,
+		// [x, height, z, r, g, b, strength] of the lamps standing on the ground, for their reflections (surfaceWeather.mjs)
+		lampSpots: ps.map((s, i) => [pp[i * 3], pp[i * 3 + 1], pp[i * 3 + 2], pc[i * 3], pc[i * 3 + 1], pc[i * 3 + 2], s / 11]).filter(l => l[1] < 7.5),
 		update(night, viewportHeight) {
 			roadMat.opacity = 0.03 + 0.42 * night
 			lampMat.uniforms.uScale.value = viewportHeight / 2

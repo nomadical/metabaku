@@ -6,6 +6,7 @@
 // linear interpolation between vertices is exact.
 import * as THREE from 'three'
 import { NOISE } from './surfaceDetail.mjs?v=21'
+import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { streetArrays } from './streetsCore.mjs?v=2'
 export { key, lanesOf, travelHwOf, sideOf, hwOf, kerbLaneOf, streetArrays } from './streetsCore.mjs?v=2'
 
@@ -109,6 +110,7 @@ export function streetMaterials() {
 	patch(asphaltMat, [['aRd', 'vec4'], ['aRx', 'vec4']], ASPHALT_GLSL, 'streets-asphalt')
 	const paveMat = new THREE.MeshStandardMaterial({ color: 0x8f8a80, roughness: 0.9, envMapIntensity: 0.3 })
 	patch(paveMat, [['aPv', 'vec3']], PAVE_GLSL, 'streets-pave')
+	surfaceKind(asphaltMat, 'road'); surfaceKind(paveMat, 'pave')
 	return { asphaltMat, paveMat }
 }
 

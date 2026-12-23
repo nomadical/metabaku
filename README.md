@@ -12,7 +12,7 @@ MetaBaku is a 3D model of Baku on the real clock and the real weather: sun, sky,
 - **Landmarks:** Flame Towers, Heydar Aliyev Center, Crescent Hotel, Maiden Tower, the Old City wall (its surviving north and west runs) with the Double Gates, the funicular, stadiums, about 120 monuments and more, hand-modelled from photos and aerial imagery. The shapes are approximations.
 - **Black City and the refinery:** about 350 oil tanks, the refinery's process units, columns and stack, and the larger sheds the building data lacks, traced on aerial imagery. Positions and sizes are approximate.
 - **Transit:** about 160 bus routes, all metro lines and the Absheron suburban trains on OSM geometry. Positions are simulated from timetables, not a live feed. Click a vehicle to follow it.
-- **Time and weather:** live, or a day in 60 seconds (`T`). Weather from [Open-Meteo](https://open-meteo.com), refreshed every 15 minutes.
+- **Time and weather:** live, or a day in 60 seconds (`T`). Weather from [Open-Meteo](https://open-meteo.com), refreshed every 15 minutes. Streets, squares and roofs get wet in rain, stay wet for a few hours after it, and go white in snow; `?weather=rain` (or `storm`, `wet`, `snow`, `clear`) shows that weather instead of the real one.
 - **Cameras:** free orbit (`1`), drone (`2`), ride the metro (`3`), walk (`4`), fly (`5`), and a sightseeing tour of 28 landmarks. `L` shows all controls.
 
 ## Run it
@@ -26,7 +26,7 @@ python3 -m http.server 8000
 
 three.js, SunCalc and earcut load from CDNs.
 
-Checks, no packages needed (Node 24+): `node scripts/check_versions.mjs` (the `?v=` numbers on module imports; `--fix` corrects them) and `node scripts/test_traffic.mjs` (drives the cars and fails if they overlap, snap round or jam).
+Checks, no packages needed (Node 24+): `node scripts/check_versions.mjs` (the `?v=` numbers on module imports; `--fix` corrects them) `node scripts/test_traffic.mjs` (drives the cars and fails if they overlap, snap round or jam) and `node scripts/test_surface_weather.mjs` (how wet the ground is on made-up days).
 
 ## Rebuilding the data
 

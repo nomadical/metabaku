@@ -1,11 +1,16 @@
 // Real weather over Baku from Open-Meteo (free, no key; https://open-meteo.com, CC BY 4.0).
 // Current conditions drive a cloud deck, rain or snow, haze from visibility, a dimmer sun under
 // cloud, and the wind (direction + speed) that the flag and precipitation follow.
+// The past day's rain says how wet the ground is (surfaceWeatherCore.mjs), so streets are still wet after a shower.
 // Weather is always "now": time-lapse and scrubbing move the sun, not the weather.
+// ?weather=rain (or storm, wet, snow, clear) shows that weather instead of the real one.
 import * as THREE from 'three'
+import { isSnow, rainRate, surfaceFrom } from './surfaceWeatherCore.mjs?v=1'
+import { setSurfaceWeather } from './surfaceWeather.mjs?v=1'
 
 const URL = 'https://api.open-meteo.com/v1/forecast?latitude=40.375&longitude=49.85'
-	+ '&current=temperature_2m,cloud_cover,wind_speed_10m,wind_direction_10m,precipitation,weather_code,visibility'
+	+ '&current=temperature_2m,cloud_cover,wind_speed_10m,wind_direction_10m,precipitation,weather_code,visibility,snow_depth'
+	+ '&hourly=precipitation,snowfall,temperature_2m,shortwave_radiation,wind_speed_10m&past_hours=24&forecast_hours=1'
 	+ '&wind_speed_unit=ms&timezone=Asia%2FBaku'
 const REFRESH_MS = 15 * 60 * 1000 // the API's current values update every 15 min
 
@@ -18,9 +23,13 @@ const WMO = {
 	95: 'thunderstorm', 96: 'thunderstorm, hail', 97: 'heavy thunderstorm', 99: 'thunderstorm, hail'
 }
 const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW']
-const isSnow = c => (c >= 71 && c <= 77) || c === 85 || c === 86
-const isRain = c => (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95
-const rainRate = c => [51, 56, 61, 80].includes(c) ? 0.35 : [53, 63, 66, 81, 95].includes(c) ? 0.65 : 1
+const PRESETS = {
+	rain: { temp: 11, cloud: 1, code: 63, visibility: 12000, surface: { wet: 1, puddle: 0.7, snow: 0 } },
+	storm: { temp: 14, cloud: 1, code: 82, visibility: 6000, windSpeed: 13, surface: { wet: 1, puddle: 1, snow: 0 } },
+	wet: { temp: 12, cloud: 0.45, code: 2, visibility: 30000, surface: { wet: 0.85, puddle: 0.6, snow: 0 } }, // after the rain
+	snow: { temp: -2, cloud: 1, code: 73, visibility: 8000, surface: { wet: 0.2, puddle: 0, snow: 0.85 } },
+	clear: { temp: 18, cloud: 0, code: 0, visibility: 40000, surface: { wet: 0, puddle: 0, snow: 0 } },
+}
 
 const NOISE = `
 	float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -72,7 +81,7 @@ function precip(count, box, snow, uniforms) {
 }
 
 export function createWeather({ scene, camera, uTime, onChange }) {
-	const state = { ok: false, temp: null, cloud: 0, windSpeed: 0, windFrom: 0, precip: 0, code: 0, visibility: 30000, text: 'loading…', windText: '—' }
+	const state = { ok: false, temp: null, cloud: 0, windSpeed: 0, windFrom: 0, precip: 0, code: 0, visibility: 30000, text: 'loading…', windText: '—', surface: { wet: 0, puddle: 0, snow: 0 } }
 	const group = new THREE.Group()
 	scene.add(group)
 
@@ -112,16 +121,28 @@ export function createWeather({ scene, camera, uTime, onChange }) {
 	const snow = precip(7000, 500, true, sU)
 	group.add(rain, snow)
 
+	const shown = { wet: 0, puddle: 0, snow: 0, rain: 0 } // on screen: follows state.surface over some seconds
+	let settled = false
+	const skyC = new THREE.Color(), cloudDay = new THREE.Color()
+	const windText = () => `${Math.round(state.windSpeed)} m/s ${COMPASS[Math.round(state.windFrom / 22.5) % 16]}`
+
+	const preset = PRESETS[new URLSearchParams(location.search).get('weather')]
 	async function load() {
+		if (preset) {
+			Object.assign(state, { ok: true, windSpeed: 5, windFrom: 350 }, preset)
+			state.windText = windText()
+			state.text = `${state.temp}°C ${WMO[state.code]} (not the real weather)`
+			return onChange?.(state)
+		}
 		try {
 			const r = await fetch(URL)
 			if (!r.ok) throw new Error(r.status)
-			const c = (await r.json()).current
+			const answer = await r.json(), c = answer.current
 			Object.assign(state, {
 				ok: true, temp: c.temperature_2m, cloud: c.cloud_cover / 100, windSpeed: c.wind_speed_10m,
-				windFrom: c.wind_direction_10m, precip: c.precipitation, code: c.weather_code, visibility: c.visibility ?? 30000
+				windFrom: c.wind_direction_10m, precip: c.precipitation, code: c.weather_code, visibility: c.visibility ?? 30000, surface: surfaceFrom(answer)
 			})
-			state.windText = `${Math.round(state.windSpeed)} m/s ${COMPASS[Math.round(state.windFrom / 22.5) % 16]}`
+			state.windText = windText()
 			state.text = `${Math.round(state.temp)}°C ${WMO[state.code] ?? 'code ' + state.code}`
 		} catch (e) {
 			state.text = 'unavailable'
@@ -129,12 +150,12 @@ export function createWeather({ scene, camera, uTime, onChange }) {
 		onChange?.(state)
 	}
 	load()
-	setInterval(load, REFRESH_MS)
+	if (!preset) setInterval(load, REFRESH_MS)
 
 	let drift = new THREE.Vector2()
 	let lastT = null
 	// call every frame after the sun/sky have been set; scales lighting for cloud and haze
-	function update({ sun, hemi, fog, night }) {
+	function update({ sun, hemi, fog, night, dark = night ? 1 : 0 }) {
 		const t = uTime.value, dt = lastT == null ? 0 : Math.min(t - lastT, 0.25)
 		lastT = t
 		const cc = state.cloud
@@ -148,20 +169,30 @@ export function createWeather({ scene, camera, uTime, onChange }) {
 		cloudU.uCover.value = state.ok ? cc : 0
 		// cloud colour follows the light: sunlit white by day, a dim city-lit grey at night
 		const day = night ? 0 : Math.min(Math.max(sun.intensity / 4, 0), 1)
-		cloudU.uLight.value.setRGB(0.09, 0.09, 0.11).lerp(new THREE.Color(0.93, 0.94, 0.96).multiplyScalar(1 - 0.35 * cc), day)
+		cloudU.uLight.value.setRGB(0.09, 0.09, 0.11).lerp(cloudDay.setRGB(0.93, 0.94, 0.96).multiplyScalar(1 - 0.35 * cc), day)
 
 		// overcast cuts direct sun; fog density from visibility (Koschmieder: 3.9 / range)
 		sun.intensity *= 1 - 0.7 * cc
 		hemi.intensity *= 1 + 0.4 * cc
 		fog.density = Math.max(0.00009, 3.0 / Math.max(state.visibility, 500))
 
-		const wet = isRain(state.code) ? rainRate(state.code) : 0
+		const wet = rainRate(state.code)
 		const snowy = isSnow(state.code) ? 1 : 0
 		pU.uCam.value.copy(camera.position)
 		pU.uVel.value.set(wx * 0.6, -9, wz * 0.6)
 		pU.uAmount.value = wet
 		sU.uVel.value.set(wx * 0.5, -1.2, wz * 0.5)
 		sU.uAmount.value = snowy
+		if (state.ok) {
+			const k = settled ? 1 - Math.exp(-dt / 20) : 1
+			settled = true
+			for (const n of ['wet', 'puddle', 'snow']) shown[n] += (state.surface[n] - shown[n]) * k
+			shown.rain = wet
+		}
+		// what wet ground mirrors: blue or cloud by day, the city's glow on the clouds at night
+		skyC.setRGB(0.3, 0.42, 0.62).lerp(cloudDay, 0.25 + 0.75 * cc).multiplyScalar(0.3 * day)
+		skyC.r += 0.035 * dark; skyC.g += 0.032 * dark; skyC.b += 0.036 * dark
+		setSurfaceWeather(shown, skyC, dark, t)
 		rain.visible = wet > 0
 		snow.visible = snowy > 0
 	}

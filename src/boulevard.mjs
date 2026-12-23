@@ -7,6 +7,7 @@
 //   at both ends, over a glazed ground floor; the flat central block with its skylight; the two glass
 //   bubbles at the ends.
 import * as THREE from 'three'
+import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { Mesher, material } from './stadiumMall.mjs?v=6'
 import { orientedBox } from './footprint.mjs?v=1'
 
@@ -176,6 +177,7 @@ export function littleVenice(spec, proj, ground, uNight) {
 	const water = new Mesher()
 	capAny(water, P, W, 0x2d8793)
 	const wm = water.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.1 }))
+	surfaceKind(wm, 'off')
 	wm.castShadow = false
 	group.add(wm)
 	return group
