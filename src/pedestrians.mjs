@@ -17,6 +17,7 @@
 // without the code, they are the box figures.
 import * as THREE from 'three'
 import { surfaceKind } from './surfaceWeather.mjs?v=1'
+import { lampLit } from './lampLight.mjs?v=1'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { loadGLB, solidify } from './glb.mjs?v=19'
 import { cityPaths, walking } from './cityWalkCore.mjs?v=3'
@@ -90,6 +91,7 @@ function figure(kind) {
 export function material(map = null, crowd = false) {
 	const mat = new THREE.MeshStandardMaterial(map && !crowd ? { map, roughness: 0.8, metalness: 0 } : { map, vertexColors: true, roughness: 0.85, metalness: 0 })
 	surfaceKind(mat, 'off')
+	lampLit(mat) // not rained on (they'd turn glossy), but lit by the lamps they walk under
 	mat.onBeforeCompile = sh => {
 		sh.vertexShader = sh.vertexShader
 			.replace('#include <common>', `#include <common>

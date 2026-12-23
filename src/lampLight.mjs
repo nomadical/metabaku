@@ -19,13 +19,13 @@ const maps = { 0: null, length: 1 } // not an Array: see installLampLight
 let rt = null
 
 const PARS = `
-#ifndef WX_OFF
+#if !defined(WX_OFF) || defined(LAMP_ON)
 uniform vec4 uLamp[2];
 uniform sampler2D uLampMap[1];
 #endif
 `
 const BODY = `
-#ifndef WX_OFF
+#if !defined(WX_OFF) || defined(LAMP_ON)
 if (uLamp[0].w > 0.001) {
 	vec3 lpP = cameraPosition + (vec4(-vViewPosition, 0.0) * viewMatrix).xyz;
 	vec2 lpUv = (lpP.xz - uLamp[0].xy) / uLamp[0].z + 0.5, lpE = min(lpUv, 1.0 - lpUv);
@@ -75,6 +75,8 @@ export function installLampLight({ size = 2048 } = {}) {
 
 // materials whose colour the frame loop darkens at night (asphalt, paving, lawns)
 export function lampDimmed(...mats) { for (const m of mats) if (m) { m.defines = { ...m.defines, LAMP_DIM: '' }; m.needsUpdate = true } }
+// a material kept out of the weather (surfaceKind 'off': people) that the lamps light all the same
+export function lampLit(m) { m.defines = { ...m.defines, LAMP_ON: '' }; m.needsUpdate = true }
 // a material that takes another colour at night: lit as this one (a THREE.Color)
 export function lampFlat(m, c) { m.defines = { ...m.defines, LAMP_FLAT: `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})` }; m.needsUpdate = true }
 
