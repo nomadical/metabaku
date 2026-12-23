@@ -104,15 +104,27 @@ function nightWindows(m, uNight) {
 			.replace('#include <common>', '#include <common>\nvarying vec3 vCwP;')
 			.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCwP = (modelMatrix * vec4(transformed, 1.0)).xyz;')
 		sh.fragmentShader = sh.fragmentShader
-			.replace('#include <common>', '#include <common>\nuniform float uCwNight; uniform vec2 uLit; varying vec3 vCwP; float cwWin;\nfloat cwHash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }')
+			.replace('#include <common>', '#include <common>\nuniform float uCwNight; uniform vec2 uLit; varying vec3 vCwP; float cwWin;\nfloat cwHash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }\n'
+				// a room's light (the cells are rooms, 2.6 x 3.2 x 2.6 m): lit or not, its colour and strength. By the hour
+				// (windowHours.mjs); the models are homes and offices alike: half keep each one's hours
+				+ 'vec3 cwRoom(vec3 cell) { float rr = cwHash(cell); return step(0.45, rr) * step(fract(rr * 57.3), fract(rr * 29.1) < 0.5 ? uLit.x : uLit.y) * (fract(rr * 13.7) < 0.12 ? vec3(0.75, 0.85, 1.0) : vec3(1.0, 0.74, 0.42)) * (0.7 + 1.1 * rr); }')
 			// the texture's alpha, from the shaded colour (the map or a texture array multiplied it in)
 			.replace('#include <map_fragment>', '#include <map_fragment>\n{ float a = diffuseColor.a / max(opacity, 1e-3); cwWin = smoothstep(0.97, 0.86, a) * step(0.7, a); }')
 			.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 			{
-				float rr = cwHash(floor(vCwP / vec3(2.6, 3.2, 2.6)));
-				vec3 lampC = fract(rr * 13.7) < 0.12 ? vec3(0.75, 0.85, 1.0) : vec3(1.0, 0.74, 0.42);
-				// by the hour (windowHours.mjs); the models are homes and offices alike: half keep each one's hours
-				totalEmissiveRadiance += cwWin * step(0.45, rr) * step(fract(rr * 57.3), fract(rr * 29.1) < 0.5 ? uLit.x : uLit.y) * lampC * uCwNight * (0.7 + 1.1 * rr);
+				// The windows' outlines are the texture's (filtered with it); the hard edge was where one room's light
+				// ends and the next's begins, cutting across the glass. A pixel that straddles such a border takes
+				// each room's light by its share of the pixel; and where rooms are smaller than a pixel, their average.
+				vec3 c = vCwP / vec3(2.6, 3.2, 2.6), w = clamp(fwidth(c), vec3(1e-4), vec3(1.0));
+				vec3 ia = floor(c - 0.5 * w), ib = floor(c + 0.5 * w), t = (1.0 - step(ib, ia)) * clamp((c + 0.5 * w - ib) / w, 0.0, 1.0);
+				vec3 room;
+				if (ia == ib) room = cwRoom(ia);
+				else room = mix(
+					mix(mix(cwRoom(ia), cwRoom(vec3(ib.x, ia.yz)), t.x), mix(cwRoom(vec3(ia.x, ib.y, ia.z)), cwRoom(vec3(ib.xy, ia.z)), t.x), t.y),
+					mix(mix(cwRoom(vec3(ia.xy, ib.z)), cwRoom(vec3(ib.x, ia.y, ib.z)), t.x), mix(cwRoom(vec3(ia.x, ib.yz)), cwRoom(ib), t.x), t.y), t.z);
+				vec3 mean = 0.55 * 0.5 * (uLit.x + uLit.y) * vec3(0.97, 0.753, 0.49) * 1.5;
+				vec3 cw = fwidth(c);
+				totalEmissiveRadiance += cwWin * mix(room, mean, smoothstep(0.5, 1.5, max(cw.x, max(cw.y, cw.z)))) * uCwNight;
 			}`)
 	}
 	const prevKey = m.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey ? '' : m.customProgramCacheKey()
