@@ -7,8 +7,8 @@
 import * as THREE from 'three'
 import { NOISE } from './surfaceDetail.mjs?v=21'
 import { surfaceKind } from './surfaceWeather.mjs?v=1'
-import { streetArrays } from './streetsCore.mjs?v=2'
-export { key, lanesOf, travelHwOf, sideOf, hwOf, kerbLaneOf, streetArrays } from './streetsCore.mjs?v=2'
+import { streetArrays } from './streetsCore.mjs?v=3'
+export { key, lanesOf, travelHwOf, sideOf, hwOf, kerbLaneOf, streetArrays } from './streetsCore.mjs?v=3'
 
 const ASPHALT_GLSL = `
 	float u = vRd.x, s = vRd.y, hw = vRd.z, clr = vRd.w;

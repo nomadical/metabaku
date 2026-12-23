@@ -14,7 +14,7 @@ const PARK_W = 2.2, GUTTER_W = [0.75, 0.5, 0.5, 0.5], PARKED = [false, false, tr
 const LIVING_HW = 2.6, MEDIAN = 0.6
 const SIDEWALK_W = [4, 4.5, 3.5, 2.5]
 // carriageway heights by rank: wider streets lie on top where they cross (log depth keeps cm apart)
-const ROAD_Y = [0.3, 0.28, 0.26, 0.24], GORE_Y = 0.22, MINOR_Y = 0.21, WALK_Y = 0.18, PATH_Y = 0.16, PLAZA_Y = 0.14
+const ROAD_Y = [0.3, 0.28, 0.26, 0.24], GORE_Y = 0.22, MINOR_Y = 0.21, WALK_Y = 0.18, KERB_UP = 0.02, PATH_Y = 0.16, PLAZA_Y = 0.14
 const JUNCTION_PAD = 1.5, CLR_MAX = 2, DC_MAX = 5
 
 export const key = ([lon, lat]) => lon + ',' + lat
@@ -89,15 +89,14 @@ function samplePoints(cum, specials) {
 class Ribbons {
 	constructor(attrs) { this.pos = []; this.idx = []; this.attrs = Object.fromEntries(attrs.map(([n, s]) => [n, { s, a: [] }])); this.list = Object.entries(this.attrs).map(([n, at]) => [n, at.a]) }
 	// one strip: rows of vertices across (offsets, or offsets(i) per sample) at each sample; vals(i, j)
-	// gives attribute values
+	// gives attribute values; y: one height, one per sample (bridges and their ramps) or y(i, j)
 	strip(samples, offsets, y, vals) {
 		const base = this.pos.length / 3, n = (typeof offsets === 'function' ? offsets(0) : offsets).length
 		samples.forEach(([x, z, dx, dz, miter], i) => {
-			const yy = typeof y === 'number' ? y : y[i] // per-sample heights: bridges and their ramps
 			const offs = typeof offsets === 'function' ? offsets(i) : offsets
 			for (let j = 0; j < n; j++) {
 				const o = offs[j] * miter
-				this.pos.push(x - dz * o, yy, z + dx * o) // offset > 0 = right of travel
+				this.pos.push(x - dz * o, typeof y === 'number' ? y : typeof y === 'function' ? y(i, j) : y[i], z + dx * o) // offset > 0 = right of travel
 				const v = vals(i, j)
 				for (const [name, a] of this.list) for (const x of v[name]) a.push(x)
 			}
@@ -127,7 +126,9 @@ class Ribbons {
 	}
 }
 
-export function medianLimits(roads, proj) {
+// middle: how far it is to the middle of the median instead (its pavement ends there, or the two halves' pavements
+// would lie on each other), for halves up to that many metres of median apart
+export function medianLimits(roads, proj, { middle = 0 } = {}) {
 	const C = 40, grid = new Map(), cell = (x, z) => Math.floor(x / C) * 100003 + Math.floor(z / C)
 	for (const r of roads) {
 		if (!r.o || r.n) continue
@@ -156,8 +157,8 @@ export function medianLimits(roads, proj) {
 			if (t < -2 || t > s.l + 2) continue
 			const px = s.ax + s.ux * Math.max(0, Math.min(s.l, t)), pz = s.az + s.uz * Math.max(0, Math.min(s.l, t))
 			const wx = px - x, wz = pz - z, d = Math.hypot(wx, wz)
-			if (d > hw + s.hw + MEDIAN || wx * dz - wz * dx <= 0) continue // only halves on the left
-			lim = Math.min(lim, d * hw / (hw + s.hw) - MEDIAN / 2)
+			if (d > hw + s.hw + Math.max(MEDIAN, middle) || wx * dz - wz * dx <= 0) continue // only halves on the left
+			lim = Math.min(lim, !middle ? d * hw / (hw + s.hw) - MEDIAN / 2 : d > hw + s.hw + MEDIAN ? (d + hw - s.hw) / 2 : d * hw / (hw + s.hw))
 		}
 		return lim
 	}
@@ -184,7 +185,7 @@ export function streetArrays(doc, proj, elev = null, { far = false } = {}) {
 		})
 	}
 	const crossings = new Set((doc.crossings || []).map(key))
-	const innerLimit = medianLimits(roads, proj)
+	const innerLimit = medianLimits(roads, proj), medianMiddle = medianLimits(roads, proj, { middle: 2 * Math.max(...SIDEWALK_W) })
 
 	const asphalt = new Ribbons([['aRd', 4], ['aRx', 4]])
 	const pave = new Ribbons([['aPv', 3]])
@@ -209,12 +210,18 @@ export function streetArrays(doc, proj, elev = null, { far = false } = {}) {
 		// left edge per sample; the travel lanes span [-tl, tw], the shader sees them centred (s - m, half width hl)
 		const lw = S.map(([x, z, dx, dz]) => Math.max(Math.min(hw, innerLimit(r, x, z, dx, dz)), Math.min(hw, 1.5)))
 		const tl = lw.map(e => Math.min(tw, e)), m = tl.map(t => (tw - t) / 2), hl = tl.map(t => (tw + t) / 2)
-		asphalt.strip(S, i => [-lw[i], rw], ys(ROAD_Y[r.k]), (i, j) => ({ aRd: [us[i], (j ? rw : -lw[i]) - m[i], hl[i], clr[i]], aRx: [dc[i], L, r.o ? 1 : 0, mode] }))
+		// a one-lane slip road lies a little lower than the avenue it leaves or joins, whose markings run on over it
+		const slip = r.o && L === 1 && r.k < 3 ? 0.01 : 0
+		asphalt.strip(S, i => [-lw[i], rw], ys(ROAD_Y[r.k] - slip), (i, j) => ({ aRd: [us[i], (j ? rw : -lw[i]) - m[i], hl[i], clr[i]], aRx: [dc[i], L, r.o ? 1 : 0, mode] }))
 		if (r.n || r.m) continue
 		const sw = SIDEWALK_W[r.k]
 		for (const side of [-1, 1]) {
-			const as = far ? [0, sw] : [0, 0.3, sw]
-			pave.strip(S, i => as.map(a => side > 0 ? rw + a : -(lw[i] + a)), ys(WALK_Y), (i, j) => ({ aPv: [us[i], as[j], 0] }))
+			const wide = side > 0 ? null : S.map(([x, z, dx, dz], i) => Math.min(sw, Math.max(0, medianMiddle(r, x, z, dx, dz) - lw[i])))
+			const as = i => { const w = wide ? wide[i] : sw; return far ? [0, w] : [0, Math.min(0.3, w), w] }
+			// the kerb's edge stands up, the slabs behind it fall away a little: so where two streets' pavements meet at a
+			// corner, a kerb shows above slabs
+			const slope = (i, j) => WALK_Y + (j ? KERB_UP * 0.15 * (1 - as(i)[j] / sw) : KERB_UP) + (lift ? lift[i] : 0)
+			pave.strip(S, i => as(i).map(a => side > 0 ? rw + a : -(lw[i] + a)), slope, (i, j) => ({ aPv: [us[i], as(i)[j], 0] }))
 		}
 	}
 	// asphalt between carriageways that split or merge at a shallow angle, the rounded kerbs at junction
