@@ -8,6 +8,7 @@ import * as THREE from 'three'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 import { tileInstances } from './tiles.mjs?v=8'
 import { batchTiles } from './batch.mjs?v=4'
+import { spreadTwins } from './treeFit.mjs?v=6'
 
 // full: height (m) of a full-grown city tree; r0 + r1 x trunk cm: crown radius (m); hsl: foliage
 const FORMS = {
@@ -134,6 +135,7 @@ export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1
 			t.hidden = true
 			if (fitted.inWall(t.x, t.z)) fitted.inWalls++; else fitted.onRoad++
 		})
+		Object.assign(fitted, spreadTwins(trees, fitted))
 		delete fitted.free; delete fitted.inWall; delete fitted.crown // they hold the fit's road and wall grids: only the counts are kept
 	}
 	const drawn = trees.filter(t => !t.hidden)
