@@ -1,6 +1,6 @@
 // Moving traffic: private cars and taxis on the OSM road network around the camera. Each car keeps to a
 // lane on its side of the road (traffic keeps right), follows the car or bus ahead, waits at red lights
-// (signals.mjs phases, the same clock the buses obey), gives way at junctions and turns through them on a
+// (signals.mjs phases, the same clock the buses obey) and for people at zebras, gives way at junctions and turns through them on a
 // curve: trafficSim.mjs. Main roads carry most of them, residential streets few, and fewer still at night (a
 // daily curve). Cars live within RADIUS of the camera: one that falls behind is placed again ahead. Headlights
 // and tail lights at night. Models are the parked cars' (parkedCars.mjs); Baku's taxis are the purple
@@ -8,14 +8,14 @@
 import * as THREE from 'three'
 import { carGeometry, carMaterial } from './parkedCars.mjs?v=7'
 import { lanesOf, travelHwOf, medianLimits } from './streetsCore.mjs?v=2'
-import { CYCLE, GREEN, AMBER } from './signalsCore.mjs?v=1'
-import { createTraffic } from './trafficSim.mjs?v=1'
+import { CYCLE, GREEN, AMBER } from './signalsCore.mjs?v=2'
+import { createTraffic } from './trafficSim.mjs?v=2'
 
 const PAINT = [[0xeeeeec, 26], [0xb9bcc0, 17], [0x7b7f85, 11], [0x16181b, 20], [0x1f2d4a, 8], [0x7a1414, 5], [0xb7a88c, 4], [0x5b2a86, 9]]
 const PAINT_SUM = PAINT.reduce((a, p) => a + p[1], 0)
 
 export function buildTraffic(roadsDoc, proj, { elev = null, signalNodes = null, ground = () => 0, capacity = 1600, radius = 1400 } = {}) {
-	const sim = createTraffic(roadsDoc.roads, proj, { lanesOf, travelHwOf, medianLimits, elev, signalNodes, cycle: { CYCLE, GREEN, AMBER }, capacity, radius })
+	const sim = createTraffic(roadsDoc.roads, proj, { lanesOf, travelHwOf, medianLimits, elev, signalNodes, zebraNodes: roadsDoc.crossings || [], cycle: { CYCLE, GREEN, AMBER }, capacity, radius })
 	const cars = sim.cars
 	let seed = 11
 	const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
