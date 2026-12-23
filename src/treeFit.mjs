@@ -111,6 +111,36 @@ export function fitTrees(t, roadsDoc, footprints, proj, hwOf, { slack = Infinity
 	return { drop, free, inWall, crown, moved, trimmed, dropped: drop.reduce((a, v) => a + v, 0) }
 }
 
+// Surveyed trees registered at one and the same point (a crew entering a whole row from where it stood): drawn
+// there they stand inside one another, and flicker where their faces meet. The tallest keeps the point; each of
+// the others goes to the nearest free spot within `reach` metres, `gap` from any other trunk, or is left out.
+// trees: [{ x, z, h, r, hidden }], edited in place; free, crown: fitTrees'. Returns { spread, crowded }.
+export function spreadTwins(trees, { free, crown }, { gap = 1.8, reach = 10 } = {}) {
+	const cells = new Map(), key = (x, z) => Math.floor(x / gap) * 100003 + Math.floor(z / gap)
+	const add = t => { const k = key(t.x, t.z); let a = cells.get(k); if (!a) cells.set(k, a = []); a.push(t) }
+	const clear = (x, z) => {
+		for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++)
+			for (const t of cells.get(key(x + i * gap, z + j * gap)) || []) if (Math.hypot(t.x - x, t.z - z) < gap) return false
+		return true
+	}
+	const at = new Map() // the trees at each point (to the centimetre)
+	for (const t of trees) if (!t.hidden) { const k = Math.round(t.x * 100) + ',' + Math.round(t.z * 100); let a = at.get(k); if (!a) at.set(k, a = []); a.push(t) }
+	const rest = []
+	for (const a of at.values()) { a.sort((p, q) => q.h - p.h); add(a[0]); for (let i = 1; i < a.length; i++) rest.push(a[i]) }
+	let spread = 0, crowded = 0
+	for (const t of rest) {
+		const turn = t.x * 1.3 + t.z * 0.7 // each point's spiral starts its own way
+		let found = false
+		for (let i = 1, d; (d = 0.9 * Math.sqrt(i)) <= reach && !found; i++) { // a sunflower spiral: even cover, nearest first
+			const x = t.x + Math.cos(turn + i * 2.39996) * d, z = t.z + Math.sin(turn + i * 2.39996) * d
+			if (!clear(x, z) || !free(x, z)) continue
+			t.x = x; t.z = z; t.r = Math.max(crown(x, z, t.r), 0.3); add(t); found = true
+		}
+		if (found) spread++; else { t.hidden = true; crowded++ }
+	}
+	return { spread, crowded }
+}
+
 // The same wall rules for the GlobalBuildingAtlas houses, which load after the trees are drawn: tiles is
 // tileInstances(...).tiles (instance matrices edited in place: dropped trees scaled to nothing, trimmed
 // crowns narrowed); houses is decodeGba's flat { n, start, xz }. Returns { dropped, trimmed }.
