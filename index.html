@@ -425,8 +425,9 @@
 		import { Sky } from './src/sky160.mjs?v=2'
 		import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 		import SunCalc from 'https://esm.sh/suncalc@1.9.0'
-		import { createBusFollow } from './src/busFollow.mjs?v=5'
-		import { buildNetwork, busesAt, attachSignals, attachLanes } from './src/busSim.mjs?v=23'
+		import { createBusFollow } from './src/busFollow.mjs?v=6'
+		import { headwayOf, keepTrip } from './src/busService.mjs?v=1'
+		import { buildNetwork, busesAt, attachSignals, attachLanes } from './src/busSim.mjs?v=24'
 		import earcut from 'https://esm.sh/earcut@2.2.4'
 		import { buildGbaTiles, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=13'
 		import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
@@ -790,7 +791,7 @@
 			} catch (e) { res({ error: String(e) }) }
 		})
 		let laneWorker = null
-		try { laneWorker = new Worker(new URL('./src/laneWorker.mjs?v=7', location.href), { type: 'module' }); laneWorker.onerror = e => { laneWorker.failed = e.message || 'worker error' } } catch (e) { laneWorker = null }
+		try { laneWorker = new Worker(new URL('./src/laneWorker.mjs?v=8', location.href), { type: 'module' }); laneWorker.onerror = e => { laneWorker.failed = e.message || 'worker error' } } catch (e) { laneWorker = null }
 		const [buildingsDoc, routesDoc, waterDoc, metroDoc, roadsDoc, greenDoc, landmarksDoc, railDoc, piersDoc, detailDoc, treesBuf, inventoryDoc] = await Promise.all([
 			must('./data/buildings.json?v=31'),
 			// a local data/bus_routes.json (not shipped) wins; otherwise the published OSM routes
@@ -1847,16 +1848,7 @@
 		})
 
 
-		// bus demand over a Baku day (share of peak trips that run); trips are thinned at departure
-		const DEMAND = [0.03, 0, 0, 0, 0, 0.06, 0.35, 0.85, 1, 0.85, 0.65, 0.6, 0.6, 0.62, 0.62, 0.66, 0.78, 0.95, 1, 0.85, 0.62, 0.45, 0.3, 0.12]
-		function keepTrip(route, depSec, k) {
-			const hr = bakuSeconds(new Date(depSec * 1000)) / 3600
-			const h0 = Math.floor(hr), f = hr - h0
-			const want = DEMAND[h0] * (1 - f) + DEMAND[(h0 + 1) % 24] * f
-			let hsh = 2166136261
-			for (const ch of route.number + ':' + k) hsh = Math.imul(hsh ^ ch.charCodeAt(0), 16777619)
-			return ((hsh >>> 0) / 4294967296) < want
-		}
+		// when each route runs and how often: busService.mjs (headwayOf, keepTrip)
 
 		// time control: live, or a whole day in 60 s; the scrubber jumps to a time of day in Baku
 		const LAPSE = 1440
@@ -2061,7 +2053,7 @@
 			bloom.enabled = glow; renderer.shadowMap.needsUpdate = true
 			// the first frame's simulation: every running trip's timetable and its road's elevation profile
 			const date = new Date(virtual)
-			for (const b of busesAt(net, date, { headwayMin: 6, keep: keepTrip })) { elev.along(b.path, b.dist); elev.along(b.path, b.dist + 4) }
+			for (const b of busesAt(net, date, { headwayMin: headwayOf, keep: keepTrip })) { elev.along(b.path, b.dist); elev.along(b.path, b.dist + 4) }
 			trainsAt(metroNet, date); trainsAt(railNet, date)
 		}
 		// every lighting state's shaders compiled in the background once the city shows (the bloom's were
@@ -2102,7 +2094,7 @@
 			busView.setFromProjectionMatrix(busViewM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth)
 			if (busViewChanged()) { busCam++; busWakeDue = true }
 			if (busWakeDue && busFrame - busWakeAt >= 4) { busWake++; busWakeAt = busFrame; busWakeDue = false }
-			const list = busesAt(net, date, { headwayMin: 6, keep: keepTrip, lazy: busLazy, wake: busWake })
+			const list = busesAt(net, date, { headwayMin: headwayOf, keep: keepTrip, lazy: busLazy, wake: busWake })
 			nearBuses.length = 0
 			for (const b of list) if (b._inv && !b.under && (b._d < 1500 || b.late > 0.5)) nearBuses.push(b)
 			followBuses(nearBuses, virtual / 1000, speed === 1 ? traffic.sim.cars : [])

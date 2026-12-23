@@ -165,7 +165,8 @@ export function buildNetwork(data, { urbanKmh = 18, dwellSec = 12 } = {}) {
 			durSec = (km / urbanKmh) * 3600
 		}
 		for (const dir of dirs) dir.sched = buildSchedule(dir, durSec, dwellSec)
-		routes.push({ id: r.id, number: r.number, from: r.from, to: r.to, durSec, dirs, phase: hash01(String(r.number)) })
+		// carrier, headwayMin, service: for the timetable (busService.mjs)
+		routes.push({ id: r.id, number: r.number, from: r.from, to: r.to, carrier: r.carrier, headwayMin: r.headwayMin, service: r.service, durSec, dirs, phase: hash01(String(r.number)) })
 	}
 	return { routes }
 }
