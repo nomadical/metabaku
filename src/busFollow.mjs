@@ -15,9 +15,10 @@ export function createBusFollow(proj) {
 	const known = new Map() // bus -> { d: where it is (m along its route), v, due, t: when due last changed, vDue, ei }
 	let last = NaN
 
-	// metres to the back of the nearest bus ahead on b's way, and that bus's state
+	// how far b can go (m along its route) before it is at the back of the nearest bus ahead on its way, and that bus's
+	// state. The room between them is measured on the lane: where that cuts a corner it is shorter than the route
 	function ahead(b, s, near) {
-		let gap = Infinity, who = null, way = null
+		let gap = Infinity, who = null, way = null, run = null
 		for (const o of near) {
 			if (o === b || o.parked) continue
 			const x = o.fx - b.fx, z = o.fz - b.fz
@@ -25,14 +26,18 @@ export function createBusFollow(proj) {
 			if (b.ux * o.ux + b.uz * o.uz < 0.5) continue // oncoming, or crossing
 			const front = x * (b.ux + o.ux) + z * (b.uz + o.uz) // which of the two leads: both must agree
 			if (front < 0 || (front === 0 && b.id > o.id)) continue
-			if (!way) { way = []; for (let a = 0; a <= LOOK; a += STEP) { if (s.d + a > b.path.total) break; way.push(proj(...laneAt(b.path, s.d + a))) } }
+			if (!way) { way = []; for (let a = 0; a <= LOOK; a += STEP) { if (s.d + a > b.path.total) break; way.push(proj(...laneAt(b.path, s.d + a))) }
+				run = [0]; for (let i = 1; i < way.length; i++) run.push(run[i - 1] + Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1])) }
 			let best = WIDE, at = -1
 			for (let i = 1; i < way.length; i++) {
 				const [ax, az] = way[i - 1], dx = way[i][0] - ax, dz = way[i][1] - az, l = Math.hypot(dx, dz) || 1
 				const t = Math.min(Math.max(((o.fx - ax) * dx + (o.fz - az) * dz) / l, 0), l), d = Math.hypot(o.fx - ax - dx / l * t, o.fz - az - dz / l * t)
-				if (d < best) { best = d; at = (i - 1) * STEP + t }
+				if (d < best) { best = d; at = run[i - 1] + t }
 			}
-			if (at >= 0 && at - LENGTH - ROOM < gap) { gap = at - LENGTH - ROOM; who = known.get(o) }
+			if (at < 0) continue
+			let free = at - LENGTH - ROOM
+			if (free > 0) { let i = 1; while (i < run.length - 1 && run[i] < free) i++; free = (i - 1 + (free - run[i - 1]) / (run[i] - run[i - 1] || 1)) * STEP }
+			if (free < gap) { gap = free; who = known.get(o) }
 		}
 		return [gap, who]
 	}
