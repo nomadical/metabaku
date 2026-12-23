@@ -470,6 +470,7 @@
 		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=6'
 		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=37'
 		import { createWeather } from './src/weather.mjs?v=3'
+		import { createNightSky } from './src/nightSky.mjs?v=1'
 		import { createNotes } from './src/notes.mjs?v=1'
 		import { parseView } from './src/notesCore.mjs?v=1'
 		import { createPicker } from './src/pickPoint.mjs?v=1'
@@ -654,6 +655,8 @@
 		// level, the whole 7.2 km of the old fixed one from high above), so casters out of sight are left out
 		// of the shadow pass by three.js's own culling, and near shadows are sharper. It moves in steps of an
 		// eighth of its size, each step a redraw; between steps the map and its matrix stay as drawn.
+		const moonDir = new THREE.Vector3(0, -1, 0) // to the moon, set with the sun's (updateSun)
+		// sunDir: where the one directional light shines from. The sun by day; at night the moon, when it is up
 		const sunDir = new THREE.Vector3(-1, 1, 1).normalize(), shadowAt3 = new THREE.Vector3(), camFwd = new THREE.Vector3()
 		let shadowKey = ''
 		function followShadow() {
@@ -690,8 +693,10 @@
 			const SKY_OUT = 2.3 * Math.PI / 180, CIVIL = 6 * Math.PI / 180
 			const skyAlt = alt >= 0 ? alt : alt > -CIVIL ? alt * SKY_OUT / CIVIL : alt + CIVIL - SKY_OUT
 			sky.material.uniforms.sunPosition.value.set(Math.cos(skyAlt) * sx, Math.sin(skyAlt), Math.cos(skyAlt) * sz)
-			sunDir.copy(dir)
-			sun.position.copy(sun.target.position).addScaledVector(dir, 10000)
+			// the moon: where it is and how much of it is lit
+			const mp = SunCalc.getMoonPosition(date, LAT0, LON0), moonLit = SunCalc.getMoonIllumination(date).fraction
+			const mb = mp.azimuth + Math.PI, moonAlt = mp.altitude * 180 / Math.PI
+			moonDir.set(Math.cos(mp.altitude) * Math.sin(mb), Math.sin(mp.altitude), -Math.cos(mp.altitude) * Math.cos(mb))
 
 			const day = Math.max(0, Math.sin(alt))          // 0 at/below horizon, 1 overhead
 			// Twilight, by the sun's height in degrees. dark: 0 while the sun is up, 1 from the end of
@@ -704,8 +709,19 @@
 			const dark = 1 - ease(deg, -6, 0), sunUp = ease(deg, -3, 1), mix = (a, b) => a + (b - a) * dark
 			const night = deg < -6
 			// key-to-fill ratio ~4:1 by day so cast shadows actually read
-			sun.intensity = (1.2 + Math.min(day * 2.5, 1) * 2.6) * sunUp + 0.3 * dark
-			sun.color.setHSL(0.09 + day * 0.04, 0.6, 0.55 + day * 0.35) // warm low, white high
+			// Once the sun's light is gone the same lamp is the moon: from where the moon stands, cool, and as strong as its
+			// phase and height make it (a half moon gives far less than half a full one's light; none when it is down).
+			// It was the sun still shining at 0.3 from under the horizon all night.
+			const byMoon = sunUp === 0
+			sunDir.copy(byMoon ? moonDir : dir)
+			sun.position.copy(sun.target.position).addScaledVector(sunDir, 10000)
+			if (byMoon) {
+				sun.intensity = 0.4 * (1 - ease(deg, -6, -3)) * Math.pow(moonLit, 1.5) * ease(moonAlt, -1, 10)
+				sun.color.setRGB(0.72, 0.8, 1)
+			} else {
+				sun.intensity = (1.2 + Math.min(day * 2.5, 1) * 2.6) * sunUp
+				sun.color.setHSL(0.09 + day * 0.04, 0.6, 0.55 + day * 0.35) // warm low, white high
+			}
 			// with the sun on the horizon its light only grazes the ground, and the sky does the lighting: more of it then,
 			// as an eye or a camera opens up at that hour (none by 12 degrees up, none once it is dark)
 			const low = (1 - dark) * (1 - ease(deg, 0, 12))
@@ -743,7 +759,7 @@
 				// with no sky to reflect at night the bay would vanish into the land: faint moonlit blue keeps the coastline
 				seaMat.emissive.setRGB(0.012, 0.035, 0.065).multiplyScalar(uNight.value)
 			}
-			return { alt, day, night }
+			return { alt, day, night, dark, dir, moonAlt, moonLit }
 		}
 
 		// --- load data, build geometry ---
@@ -1034,6 +1050,9 @@
 
 		// real weather (Open-Meteo): clouds, rain/snow, haze, wind for the flag
 		const elWeather = document.getElementById('weather'), elWind = document.getElementById('wind')
+		// the moon at its real place and phase, and the stars turning with the real sky (nightSky.mjs)
+		const nightSky = createNightSky({ lat: LAT0, lon: LON0, uTime })
+		scene.add(nightSky.group)
 		const weather = createWeather({ scene, camera, uTime, onChange: w => {
 			elWeather.textContent = w.text
 			elWind.textContent = w.windText
@@ -2069,6 +2088,7 @@
 			const date = new Date(virtual)
 			const s = updateSun(date)
 			weather.update({ sun, hemi, fog: scene.fog, night: s.night, dark: uNight.value })
+			nightSky.update({ date, dark: s.dark, sun: s.dir, moonDir, moonAlt: s.moonAlt, fraction: s.moonLit, px: renderer.getPixelRatio() })
 			if (now - lastEnv > (speed > 1 ? 400 : 15000)) { refreshEnv(); lastEnv = now } // sky changes fast in time-lapse
 			prof.mark('sun, weather')
 
@@ -2246,7 +2266,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>
