@@ -4,6 +4,7 @@
 // roof and pitch, fountains, gate towers). Footprints are OSM (data/city_detail.json `sights`, built by
 // scripts/build_sight_detail.mjs); the forms are hand-modelled from photos and approximate.
 import * as THREE from 'three'
+import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const STYLE = { classic: 1, gothic: 2, arcade: 3, stalinist: 4, modern: 5, fins: 6, stone: 7, stadium: 8, pavilion: 7, venetian: 2, academy: 4, ogive: 9, constructivist: 10 }
@@ -715,6 +716,7 @@ export function buildSightDetail(doc, proj, uNight, stoneMat) {
 	}
 	const jetMat = new THREE.MeshStandardMaterial({ color: 0xe8f4ff, transparent: true, opacity: 0.6, roughness: 0.1, depthWrite: false })
 	const waterMat = new THREE.MeshStandardMaterial({ color: 0x3f7f9c, roughness: 0.05, metalness: 0.3 })
+	surfaceKind(waterMat, 'off'); surfaceKind(jetMat, 'off')
 	jets.forEach(([x, z], i) => {
 		const pool = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.3, 0.1, 24), waterMat); pool.position.set(x, 1.4, z); group.add(pool)
 		const jet = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.9, 1, 10, 1, true), jetMat); group.add(jet)

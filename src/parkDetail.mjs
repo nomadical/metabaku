@@ -5,6 +5,7 @@
 // Pitches get their surface, markings and goals or hoops by sport; playgrounds a rubber surface and a
 // climbing frame with a slide, swings and a dome. Furniture is instanced in 500 m tiles (hidden far off).
 import * as THREE from 'three'
+import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import earcut from 'https://esm.sh/earcut@2.2.4'
 import { terrainMode } from './terrain.mjs?v=7'
@@ -403,6 +404,7 @@ export function buildParkDetail(doc, { paths, roads, proj, hwOf, ground, green =
 	}
 	if (pondGeo.length) {
 		const ponds = new THREE.Mesh(mergeGeometries(pondGeo), new THREE.MeshStandardMaterial({ color: 0x2c5f6e, roughness: 0.18, metalness: 0.25, envMapIntensity: 0.7 }))
+		surfaceKind(ponds, 'off')
 		ponds.receiveShadow = true
 		terrainMode(ponds, 'base')
 		group.add(ponds)

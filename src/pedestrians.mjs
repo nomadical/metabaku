@@ -15,6 +15,7 @@
 // head a third bigger, all in their own colours, broader or slighter. Further out, until that has loaded, and
 // without the code, they are the box figures.
 import * as THREE from 'three'
+import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { loadGLB, solidify } from './glb.mjs?v=18'
 
@@ -83,6 +84,7 @@ function figure(kind) {
 // a white swatch and take the person's colours as the box figures do
 export function material(map = null, crowd = false) {
 	const mat = new THREE.MeshStandardMaterial(map && !crowd ? { map, roughness: 0.8, metalness: 0 } : { map, vertexColors: true, roughness: 0.85, metalness: 0 })
+	surfaceKind(mat, 'off')
 	mat.onBeforeCompile = sh => {
 		sh.vertexShader = sh.vertexShader
 			.replace('#include <common>', `#include <common>
