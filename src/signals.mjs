@@ -4,53 +4,19 @@
 // junction starts at its own offset. The clock is uSig, seconds mod CYCLE; `nodes` hands the same
 // phases to the bus simulation, so buses wait at red.
 import * as THREE from 'three'
-import { key, hwOf } from './streets.mjs?v=21'
+import { key } from './streetsCore.mjs?v=2'
+import { signalApproaches, CYCLE, GREEN, AMBER } from './signalsCore.mjs?v=1'
 
-export const CYCLE = 60, GREEN = 27, AMBER = 3
+export { CYCLE, GREEN, AMBER }
 const POLE_R = 0.09, HEAD = [0.34, 1.0, 0.26], LAMP_R = 0.11, LAMP_DY = 0.31
 
 export function buildSignals(doc, proj, uSig) {
-	const at = new Map() // node -> [{ road, i }]
-	const arms = new Map()
-	for (const r of doc.roads) {
-		if (r.p.length < 2) continue
-		r.p.forEach((c, i) => {
-			const k = key(c)
-			arms.set(k, (arms.get(k) || 0) + (i === 0 || i === r.p.length - 1 ? 1 : 2))
-			if (!at.has(k)) at.set(k, [])
-			at.get(k).push({ r, i })
-		})
-	}
 	const poles = [], arms_ = [], heads = [], lamps = []
-	const nodes = new Map() // node key -> [{ d, phase, back }], one per approach
-	let seed = 11
-	const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-	for (const s of doc.signals || []) {
-		const list = at.get(key(s))
-		if (!list) continue
-		const [px, pz] = proj(s[0], s[1])
-		const junction = arms.get(key(s)) >= 3
-		// approaches: directions of travel arriving at the node
-		const app = []
-		let maxHw = 0
-		for (const { r } of list) maxHw = Math.max(maxHw, hwOf(r))
-		for (const { r, i } of list) {
-			const P = r.p.map(([lon, lat]) => proj(lon, lat)), hw = hwOf(r)
-			const dirTo = (a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l] }
-			if (i > 0) app.push({ d: dirTo(P[i - 1], P[i]), hw, r })
-			if (i < P.length - 1 && !r.o) app.push({ d: dirTo(P[i + 1], P[i]), hw, r })
-		}
-		const kept = []
-		for (const a of app) if (!kept.some(b => a.d[0] * b.d[0] + a.d[1] * b.d[1] > 0.94)) kept.push(a)
-		if (!kept.length) continue
-		const offset = rnd() * CYCLE, axis = kept[0].d
-		const approaches = []
-		nodes.set(key(s), approaches)
-		for (const { d, hw, r } of kept) {
-			const group = Math.abs(d[0] * axis[0] + d[1] * axis[1]) > 0.82 ? 0 : 1
-			const phase = offset + group * CYCLE / 2
-			const back = junction ? maxHw + 2 : 3.2 // behind the crossing street, or the stop line
-			approaches.push({ d, phase, back })
+	const nodes = signalApproaches(doc, proj)
+	const at = new Map((doc.signals || []).map(s => [key(s), s]))
+	for (const [k, approaches] of nodes) {
+		const [px, pz] = proj(...at.get(k))
+		for (const { d, phase, back, hw, r } of approaches) {
 			const rx = -d[1], rz = d[0] // right of travel
 			const x = px - d[0] * back + rx * (hw + 0.7), z = pz - d[1] * back + rz * (hw + 0.7)
 			const face = Math.atan2(-d[0], -d[1]) // +z of the head turned towards oncoming traffic

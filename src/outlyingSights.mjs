@@ -9,7 +9,7 @@
 //   wings (2019). Traced on Esri aerial imagery (reference only); the OSM point n2768993504 marks it.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { NOISE } from './surfaceDetail.mjs?v=20'
+import { NOISE } from './surfaceDetail.mjs?v=21'
 
 // courtyard: OSM's ring without the little notch of the gate passage
 const COURT = [[50.0087492, 40.4156705], [50.0087939, 40.4153589], [50.0086575, 40.4152688], [50.0083005, 40.4155097], [50.0084288, 40.4156315]]

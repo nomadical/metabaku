@@ -26,6 +26,8 @@ python3 -m http.server 8000
 
 three.js, SunCalc and earcut load from CDNs.
 
+Checks, no packages needed (Node 24+): `node scripts/check_versions.mjs` (the `?v=` numbers on module imports; `--fix` corrects them) and `node scripts/test_traffic.mjs` (drives the cars and fails if they overlap, snap round or jam).
+
 ## Rebuilding the data
 
 `scripts/fetch_osm.sh` downloads the OSM extracts into `raw/` and rebuilds `data/`. Terrain, trees and GBA buildings have their own scripts in `scripts/`; the steps are at the top of each file. Buses use `data/bus_routes.json` if present (not shipped), else `data/bus_routes_osm.json` built from OSM.

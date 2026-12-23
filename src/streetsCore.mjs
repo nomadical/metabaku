@@ -127,7 +127,7 @@ class Ribbons {
 	}
 }
 
-function medianLimits(roads, proj) {
+export function medianLimits(roads, proj) {
 	const C = 40, grid = new Map(), cell = (x, z) => Math.floor(x / C) * 100003 + Math.floor(z / C)
 	for (const r of roads) {
 		if (!r.o || r.n) continue
