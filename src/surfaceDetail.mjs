@@ -86,9 +86,25 @@ export function detailSea(mat, uTime, uWave) {
 	mat.needsUpdate = true
 }
 
+// Edges drawn inside a surface (a window's opening, its frame, a sill) get no help from multisampling: step()
+// is 0 or 1 a pixel, and the edge crawls as the view moves. aaStep is step with the edge spread over the pixel it
+// falls in: how far the value is past the edge, in pixels. Where the value does not vary (a building's class, a
+// cell's random number) it is plain step.
+// The value's change a pixel is taken twice, the second time half a turn round fract: where a coordinate wraps (fy
+// from 1 to 0 at a floor line) the first is huge for that pixel and the second is right, and the other way round.
+export const AA_STEP = `
+float aaStep(float e, float x) {
+	float d = x - e, w = min(fwidth(d), fwidth(fract(d + 0.5)));
+	return w > 0.0 ? clamp(d / w + 0.5, 0.0, 1.0) : step(e, x);
+}
+`
+// GLSL with every step() made aaStep() (smoothstep is left alone); the shader needs AA_STEP
+export function antialias(glsl) { return glsl.replace(/\bstep\(/g, 'aaStep(') }
+
+
 // GLSL for the merged building mesh: daytime facades. Expects vWPos, vWNrm, aB = (class, height, seed),
 // and the same window grid the night shader lights (fh 3.6 m, ww 4.2 m), so lit windows sit in the glass.
-export const FACADE_DAY = `
+export const FACADE_DAY = antialias(`
 	{
 		float k = vB.x, bh = vB.y, seed = vB.z;
 		float wallF = (1.0 - step(0.6, abs(vWNrm.y))) * step(-0.5, k); // k -1: inner parapet faces
@@ -400,5 +416,5 @@ export const FACADE_DAY = `
 			roughnessFactor = mix(roughnessFactor, 0.12, sGlass);
 		}
 	}
-`
+`)
 
