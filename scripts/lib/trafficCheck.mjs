@@ -14,7 +14,7 @@ const LON0 = 49.85, LAT0 = 40.375, KX = Math.cos(LAT0 * Math.PI / 180) * 111320,
 export const proj = (lon, lat) => [(lon - LON0) * KX, -(lat - LAT0) * KY]
 export const PLACES = { station: [49.8487, 40.3795], centre: [49.8372, 40.3716], narimanov: [49.8705, 40.4025], airport: [49.95, 40.41] }
 
-export async function city({ buses = true } = {}) {
+export async function city({ buses = true, follow: apart = true } = {}) {
 	const roads = json('roads.json')
 	const { signalApproaches, CYCLE, GREEN, AMBER } = await import('../../src/signalsCore.mjs')
 	const { lanesOf, travelHwOf, medianLimits, hwOf, kerbLaneOf } = await import('../../src/streetsCore.mjs')
@@ -22,14 +22,20 @@ export async function city({ buses = true } = {}) {
 	let busesNow = () => []
 	if (buses) {
 		const { buildNetwork, attachSignals, attachLanes, busesAt } = await import('../../src/busSim.mjs')
+		const { createBusFollow } = await import('../../src/busFollow.mjs'), follow = createBusFollow(proj)
 		const net = buildNetwork(json('bus_routes_osm.json'))
 		attachSignals(net, signalNodes, proj, { cycle: CYCLE, green: GREEN })
 		attachLanes(net, [...roads.roads.map(r => ({ p: r.p, hw: hwOf(r), lo: kerbLaneOf(r) })), ...roads.minor.map(m => ({ p: m.p, hw: 2.2 }))], proj, { tunnels: roads.tunnels })
 		busesNow = (ms, cx, cz, reach) => {
-			const out = []
+			const out = [], near = []
 			for (const b of busesAt(net, new Date(ms), { headwayMin: 6 })) {
 				const [x, z] = proj(b.lon, b.lat)
-				if (b.under || Math.hypot(x - cx, z - cz) > reach) continue
+				if (!b.under && Math.hypot(x - cx, z - cz) < reach + 200) near.push(b)
+			}
+			if (apart) follow(near, ms / 1000)
+			for (const b of near) {
+				const [x, z] = proj(b.lon, b.lat)
+				if (b.under || b.parked || Math.hypot(x - cx, z - cz) > reach) continue
 				const a = b.bearing * Math.PI / 180
 				b.x = x; b.z = z; b.dx = Math.sin(a); b.dz = -Math.cos(a)
 				out.push(b)
