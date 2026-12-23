@@ -447,7 +447,7 @@
 		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=19'
 		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=7'
 		import { buildTraffic } from './src/traffic.mjs?v=8'
-		import { buildPedestrians } from './src/pedestrians.mjs?v=15'
+		import { buildPedestrians } from './src/pedestrians.mjs?v=16'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
@@ -1134,15 +1134,16 @@
 		// moving traffic around the camera: cars and taxis in their lanes, stopping at the lights (traffic.mjs)
 		const traffic = buildTraffic(roadsDoc, proj, { elev, signalNodes: signals.nodes, ground, capacity: SMALL ? 700 : 2600, radius: SMALL ? 800 : 1400 })
 		scene.add(traffic.group)
-		// people strolling on the Seaside Boulevard: its footpaths and the promenade by the balustrade (pedestrians.mjs)
-		const pedestrians = buildPedestrians({ paths: roadsDoc.paths, parks: greenDoc.parks, rail: landmarksDoc.boulevardRail?.lines || [], sea: waterDoc.sea, proj, small: SMALL, regularUrl: new URL('./data/models/eyyub.glb?v=5', location.href), crowdUrl: new URL('./data/models/crowd.glb?v=1', location.href) })
+		// people strolling on the Seaside Boulevard, and on the pavements and paths of the city around the camera (pedestrians.mjs)
+		const pedestrians = buildPedestrians({ paths: roadsDoc.paths, parks: greenDoc.parks, rail: landmarksDoc.boulevardRail?.lines || [], sea: waterDoc.sea, proj, small: SMALL, regularUrl: new URL('./data/models/eyyub.glb?v=5', location.href), crowdUrl: new URL('./data/models/crowd.glb?v=1', location.href),
+			city: { doc: roadsDoc, hwOf, skip: r => !!elev?.of(r), skipPath: p => !!(p.b || elev?.ofPath(p)), walls: walkColliders(detailDoc, buildingsDoc.buildings, proj), centre: CENTRE } })
 		scene.add(pedestrians.group)
-		// cheat codes, typed anywhere on the map (cheats.mjs): everyone on the boulevard with Eyyub Yaqubov's face
+		// cheat codes, typed anywhere on the map (cheats.mjs): everyone in the streets with Eyyub Yaqubov's face
 		const elToast = document.getElementById('toast')
 		let toastT = 0
 		const toast = msg => { elToast.textContent = msg; elToast.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { elToast.hidden = true }, 3000) }
 		cheatCodes({
-			eyyubyagubovich: () => pedestrians.setFaces() ? 'Everyone on the boulevard is Eyyub Yaqubov' : 'Everyone is themselves again',
+			eyyubyagubovich: () => pedestrians.setFaces() ? 'Everyone in the city is Eyyub Yaqubov' : 'Everyone is themselves again',
 		}, toast)
 		scene.add(parkedCars.mesh)
 		// fountains from OSM (Fountains Square has its own, modelled from photos)
@@ -1964,6 +1965,7 @@
 				freeze(gbaMesh, gbaFar)
 				walk.resetColliders()
 				streetTrees.hideInHouses(gbaHouses)
+				pedestrians.addHouses(gbaHouses)
 				treeFit.houses = fitTreesToHouses(parkTrees.tiles, gbaHouses)
 				parkTrees.refresh()
 				if (inventory) { inventory.fitted.houses = fitTreesToHouses(inventory.tiles, gbaHouses, 1); inventory.refresh() }

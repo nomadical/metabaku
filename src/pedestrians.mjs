@@ -1,4 +1,5 @@
-// People strolling on the Seaside Boulevard: the OSM footpaths inside the paved parks (green k 3) and the
+// People in the streets: on the Seaside Boulevard, and around the camera in the rest of the city (cityWalkCore.mjs:
+// pavements, footpaths, yard lanes; further down, `city`). The boulevard: the OSM footpaths inside the paved parks (green k 3) and the
 // promenade along the sea balustrade, joined where a path ends near it. Walkers go alone or in twos and
 // threes side by side, keep to the right of the path, mostly carry straight on at junctions, now and then
 // stop for a while. How many are out follows the hour (the boulevard is fullest on summer-style evenings,
@@ -18,6 +19,7 @@ import * as THREE from 'three'
 import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { loadGLB, solidify } from './glb.mjs?v=18'
+import { cityPaths } from './cityWalkCore.mjs?v=1'
 
 const NEAR = 320, CALM = 140 // drawn within NEAR m; walkers only come and go further away than CALM
 const FACE = 110 // his face (the crowd's builds) within this many m, box figures beyond
@@ -26,6 +28,9 @@ const STRIDE = 1.45 // m per gait cycle (two steps)
 const PROM_IN = 3.5 // the promenade: this far inland of the balustrade
 // share of the busiest hour's walkers out, by hour (Baku time)
 const DAY = [0.4, 0.25, 0.14, 0.07, 0.05, 0.06, 0.12, 0.2, 0.24, 0.27, 0.3, 0.34, 0.38, 0.4, 0.4, 0.42, 0.5, 0.62, 0.78, 0.92, 1.0, 1.0, 0.85, 0.6]
+// the same in the city's streets: errands and work by day, the evening walk after
+const CITY_DAY = [0.16, 0.09, 0.05, 0.04, 0.05, 0.1, 0.22, 0.48, 0.7, 0.72, 0.75, 0.82, 0.9, 0.92, 0.88, 0.88, 0.92, 1.0, 1.0, 0.95, 0.85, 0.68, 0.45, 0.28]
+const at24 = (day, hour) => { const h = Math.floor(mod(hour, 24)); return day[h] + (day[(h + 1) % 24] - day[h]) * mod(hour, 1) }
 // no greys or whites: the regular is the only one in a grey jacket, so he can be told from the rest
 const TOPS = [0x2f6f8f, 0x1b1d22, 0x2c3e66, 0x8a1c1c, 0xa0522d, 0xc9b79c, 0x3f6b4a, 0xd4883a, 0x7c3f7a, 0x9fb8d0, 0xe0c341, 0x4b3a6b]
 const LOWS = [0x1f2a44, 0x23262b, 0x2e3a59, 0x6b5b45, 0x2e3a59, 0x8b6f47, 0x15171a]
@@ -239,12 +244,13 @@ function buildNetwork({ paths, parks, rail = [], sea = null, proj }) {
 		compLen.push(len)
 	}
 	const live = edges.map(E => compLen[comp[E.a]] >= 40)
-	return { nodes, adj, edges, live, length: edges.reduce((a, E, i) => a + (live[i] ? E.L : 0), 0) }
+	return { nodes, adj, edges, live, mine: (x, z) => inside(x, z) || nearRail(x, z, 30), length: edges.reduce((a, E, i) => a + (live[i] ? E.L : 0), 0) }
 }
 
-export function buildPedestrians({ paths, parks, rail, sea, proj, small = false, seed = 7, regularUrl = null, crowdUrl = null }) {
+export function buildPedestrians({ paths, parks, rail, sea, proj, small = false, seed = 7, regularUrl = null, crowdUrl = null, city = null }) {
 	const net = buildNetwork({ paths, parks, rail, sea, proj })
-	const { nodes, adj, edges, live } = net
+	const { edges, live } = net
+	net.open = e => live[e]
 	const group = new THREE.Group()
 	group.name = 'pedestrians'
 	const rnd = mulberry(seed)
@@ -257,11 +263,9 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 	edges.forEach((E, i) => { if (live[i]) { tot += E.L; cum.push(tot); liveIdx.push(i) } })
 	const walkers = []
 	let nPeople = 0
-	while (tot > 0 && nPeople < people) {
-		const t = rnd() * tot
-		let lo = 0, hi = cum.length - 1
-		while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < t) lo = m + 1; else hi = m }
-		const e = liveIdx[lo], r = rnd(), n = r < 0.5 ? 1 : r < 0.85 ? 2 : 3
+	// a group of one to three on edge e of a network, somewhere along it
+	const party = (net, e, side) => {
+		const r = rnd(), n = r < 0.5 ? 1 : r < 0.85 ? 2 : 3
 		const v0 = 1.05 + rnd() * 0.45
 		const members = []
 		for (let k = 0; k < n; k++) {
@@ -275,18 +279,25 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 				x: 0, z: 0, h: 0, ph: rnd() * 6.28, placed: false,
 			})
 		}
-		walkers.push({
-			e, dir: rnd() < 0.5 ? 0 : 1, s: rnd() * edges[e].L, v: v0, v0, vt: v0, n, members,
-			off: 0.5 + rnd() * 0.8, wait: 0, nextStop: 20 + rnd() * 200, r: rnd(), on: false,
-		})
-		nPeople += n
+		return {
+			net, e, dir: rnd() < 0.5 ? 0 : 1, s: rnd() * net.edges[e].L, v: v0, v0, vt: v0, n, members,
+			off: side(n), wait: 0, nextStop: 20 + rnd() * 200, r: rnd(), on: false,
+		}
+	}
+	while (tot > 0 && nPeople < people) {
+		const t = rnd() * tot
+		let lo = 0, hi = cum.length - 1
+		while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < t) lo = m + 1; else hi = m }
+		const w = party(net, liveIdx[lo], () => 0.5 + rnd() * 0.8)
+		walkers.push(w)
+		nPeople += w.n
 	}
 	// the regular on the promenade: always out, never in a hurry, stops now and then to look at the sea
 	const promIdx = liveIdx.filter(i => edges[i].prom)
 	if (promIdx.length) {
 		const e = pickR(promIdx)
 		walkers.push({
-			e, dir: rnd() < 0.5 ? 0 : 1, s: rnd() * edges[e].L, v: 0.95, v0: 0.95, vt: 0.95, n: 1, special: true,
+			net, e, dir: rnd() < 0.5 ? 0 : 1, s: rnd() * edges[e].L, v: 0.95, v0: 0.95, vt: 0.95, n: 1, special: true,
 			members: [{ kind: 2, face: 2, scale: 1.13, wide: 1, top: 0xc8c8c2, low: 0x2a2d33, tone: 0.3, x: 0, z: 0, h: 0, ph: 0, placed: false }],
 			off: 0.9, wait: 0, nextStop: 40 + rnd() * 120, r: -1, on: false,
 		})
@@ -295,7 +306,8 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 
 	// drawing: one mesh per build, instance colour = top, aLow = trousers or dress + skin tone, aWalk =
 	// gait phase and swing
-	const cap = Math.min(nPeople, small ? 900 : 2400), faceCap = Math.min(nPeople, small ? 250 : 600)
+	const cityCap = city ? small ? 220 : 700 : 0
+	const cap = Math.min(nPeople + cityCap, small ? 900 : 2400), faceCap = Math.min(nPeople + cityCap, small ? 250 : 600)
 	const mat = material()
 	const caps = [cap, cap, 1, faceCap, faceCap, faceCap / 2, faceCap / 2]
 	const meshes = [0, 1, 2, 3, 4, 5, 6].map(kind => {
@@ -356,14 +368,14 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 	})
 
 	const turn = w => {
-		const E = edges[w.e], at = w.dir === 0 ? E.b : E.a
+		const { edges, adj, open } = w.net, E = edges[w.e], at = w.dir === 0 ? E.b : E.a
 		const hx = w.dir === 0 ? E.dx : -E.dx, hz = w.dir === 0 ? E.dz : -E.dz
 		const opts = [], wts = []
 		let sum = 0
 		for (const o of adj[at]) {
-			if (o === w.e || !live[o]) continue
+			if (o === w.e || !open(o)) continue
 			const F = edges[o], d = F.a === at ? 0 : 1, fx = d === 0 ? F.dx : -F.dx, fz = d === 0 ? F.dz : -F.dz
-			const wt = (0.25 + Math.max(0, hx * fx + hz * fz) ** 2 * 3) * (w.special && F.prom ? 40 : 1) // mostly straight on
+			const wt = (0.25 + Math.max(0, hx * fx + hz * fz) ** 2 * 3) * (F.on ?? 1) * (w.special && F.prom ? 40 : 1) // mostly straight on
 			sum += wt; opts.push([o, d]); wts.push(sum)
 		}
 		if (!opts.length) { w.dir ^= 1; return } // a dead end: back the way they came
@@ -372,22 +384,62 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 		w.e = o; w.dir = d
 	}
 
+	// The rest of the city, 2,900 km of street, is not walked all at once: people are kept up only around the
+	// camera, as many as its pavements hold at this hour. They come and go between CALM and NEAR, out of close
+	// sight; after a jump of the camera, anywhere. The network is built a few milliseconds a frame.
+	const strollers = [], LEAVE = NEAR + 40
+	let cityNet = null, job = city && cityPaths(city.doc, proj, { ...city, keep: (x, z) => !net.mine(x, z) })
+	let near = [], nearSum = 0, nearAt = null, tick = 0, nCity = 0
+	const work = ms => { // the network, then what the satellite houses close (addHouses)
+		const t = performance.now()
+		while (job && performance.now() - t < ms) { const r = job.next(); if (r.done) { cityNet ??= r.value; near = []; nearAt = null; job = queue.length ? cityNet.closeUnder(queue.shift()) : null } }
+	}
+	const queue = []
+	const addHouses = houses => { if (!city) return; queue.push(houses); if (!job) job = cityNet.closeUnder(queue.shift()) }
+	const spot = w => { const E = w.net.edges[w.e], s = w.dir === 0 ? w.s : E.L - w.s, a = w.net.nodes[E.a]; return [a[0] + E.dx * s, a[1] + E.dz * s] }
+	function populate(dt, cam, hour, far) {
+		if (job) { work(4); return }
+		if (!cityNet || (tick -= dt) > 0) return
+		tick = 0.4
+		if (far) { strollers.length = 0; nCity = 0; nearAt = null; return }
+		const jump = !nearAt || Math.hypot(cam.x - nearAt[0], cam.z - nearAt[1]) > 100
+		if (jump || Math.hypot(cam.x - nearAt[0], cam.z - nearAt[1]) > 20) {
+			nearAt = [cam.x, cam.z]; near = []; nearSum = 0
+			for (const e of cityNet.near(cam.x, cam.z, NEAR)) if (cityNet.open(e)) { const E = cityNet.edges[e]; nearSum += E.L * E.on / 100; near.push([e, nearSum]) }
+		}
+		const want = Math.min(cityCap, nearSum * at24(CITY_DAY, hour) * (small ? 0.45 : 1))
+		for (let i = strollers.length - 1; i >= 0; i--) {
+			const w = strollers[i], [x, z] = spot(w), d = Math.hypot(x - cam.x, z - cam.z)
+			if (d > LEAVE || !cityNet.open(w.e) || (nCity > want + 3 && d > CALM)) { nCity -= w.n; strollers[i] = strollers[strollers.length - 1]; strollers.pop() }
+		}
+		for (let tries = 0; nCity < want - 1 && near.length && tries < (jump ? 4000 : 60); tries++) {
+			const t = rnd() * nearSum
+			let lo = 0, hi = near.length - 1
+			while (lo < hi) { const m = (lo + hi) >> 1; if (near[m][1] < t) lo = m + 1; else hi = m }
+			const w = party(cityNet, near[lo][0], n => (rnd() - 0.5) * (n > 2 ? 0.3 : 0.9)) // a pavement is narrow: about its middle
+			const [x, z] = spot(w), d = Math.hypot(x - cam.x, z - cam.z)
+			if (d > NEAR || (!jump && d < CALM)) continue
+			w.on = true
+			strollers.push(w); nCity += w.n
+		}
+	}
+
 	const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v3 = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color()
 	const FACE2 = FACE * FACE
 	let drawn = 0
 
 	function update(dt, { cam, hour, y = 0.08 }) {
 		dt = Math.min(Math.max(dt, 0), 0.25)
-		const h0 = Math.floor(mod(hour, 24)), f = mod(hour, 1)
-		const share = DAY[h0] + (DAY[(h0 + 1) % 24] - DAY[h0]) * f
+		const share = at24(DAY, hour)
 		const cx = cam.x, cz = cam.z, far = cam.y > NEAR * 1.5 // too high up to see anyone
 		const n = [0, 0, 0, 0, 0, 0, 0]
-		for (const w of walkers) {
-			const E0 = edges[w.e], s0 = w.dir === 0 ? w.s : E0.L - w.s
+		populate(dt, cam, hour, far)
+		for (const crowd of [walkers, strollers]) for (const w of crowd) {
+			const { nodes, edges } = w.net, E0 = edges[w.e], s0 = w.dir === 0 ? w.s : E0.L - w.s
 			const px = nodes[E0.a][0] + E0.dx * s0, pz = nodes[E0.a][1] + E0.dz * s0
 			const d2 = (px - cx) ** 2 + (pz - cz) ** 2
 			// out or home with the hour, but never in sight of the camera
-			const want = w.r < share
+			const want = w.net !== net || w.r < share
 			if (want !== w.on && (far || d2 > CALM * CALM)) { w.on = want; for (const m of w.members) m.placed = false }
 			if (!w.on) continue
 			// stroll, now and then stand a while
@@ -430,7 +482,7 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 				const mesh = meshes[kind], j = n[kind]
 				if (j >= caps[kind]) return
 				n[kind]++
-				mesh.setMatrixAt(j, m4.compose(v3.set(m.x, y, m.z), q.setFromAxisAngle(up, m.h), sc.set(m.scale * m.wide, m.scale, m.scale * (0.4 + 0.6 * m.wide))))
+				mesh.setMatrixAt(j, m4.compose(v3.set(m.x, E.y ?? y, m.z), q.setFromAxisAngle(up, m.h), sc.set(m.scale * m.wide, m.scale, m.scale * (0.4 + 0.6 * m.wide))))
 				mesh.setColorAt(j, col.setHex(m.top))
 				col.setHex(m.low)
 				mesh.userData.low.setXYZW(j, col.r, col.g, col.b, m.tone)
@@ -448,12 +500,13 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 		return drawn
 	}
 	return {
-		group, update, net, setFaces,
+		group, update, net, setFaces, addHouses,
+		get city() { return { net: cityNet, people: nCity, strollers } },
 		get faces() { return wantFaces },
 		get count() { return walkers.reduce((a, w) => a + (w.on ? w.n : 0), 0) },
 		get drawn() { return drawn },
 		total: nPeople,
 		// where the regular is (for finding him from the console): [x, z]
-		get regular() { const w = walkers.find(w => w.special); if (!w) return null; const E = edges[w.e], s = w.dir === 0 ? w.s : E.L - w.s; return [nodes[E.a][0] + E.dx * s, nodes[E.a][1] + E.dz * s] },
+		get regular() { const w = walkers.find(w => w.special); if (!w) return null; const E = net.edges[w.e], s = w.dir === 0 ? w.s : E.L - w.s; return [net.nodes[E.a][0] + E.dx * s, net.nodes[E.a][1] + E.dz * s] },
 	}
 }
