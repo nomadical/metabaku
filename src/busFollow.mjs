@@ -3,7 +3,7 @@
 // stops, and a faster one would drive through a slower one. Here a bus that comes up behind another holds back, falls
 // behind its timetable (bus.late, m), stops at the lights on its own account while it is, and makes the time up
 // when the road is clear. One that cannot leave its terminus yet is not on the road (bus.parked: not drawn). One that is on time and has room is left exactly where the timetable has it. No three.js.
-import { laneAt, placeBus } from './busSim.mjs?v=21'
+import { laneAt, placeBus } from './busSim.mjs?v=22'
 
 const LENGTH = 12, ROOM = 1.5 // m, bumper to bumper
 const LOOK = 45, STEP = 3 // how far along its own way a bus looks, in steps (m)
