@@ -566,6 +566,9 @@
 		// depth from 1 m to 160 km: a reversed depth buffer where the browser has EXT_clip_control (keeps the GPU's
 		// early depth test), else the logarithmic one (written per pixel, which turns that test off)
 		const REVERSED_Z = !/[?&]logz\b/.test(location.search) && !!document.createElement('canvas').getContext('webgl2')?.getExtension('EXT_clip_control') // ?logz: the logarithmic one, to compare
+		// ?scan: every shader gets the flicker test (flickerScan.mjs, scripts/scan_flicker.mjs), so before the first one
+		const flicker = /[?&]scan\b/.test(location.search) ? await import('./src/flickerScan.mjs?v=1') : null
+		if (flicker) flicker.installScan()
 		const renderer = new THREE.WebGLRenderer({ antialias: false, reversedDepthBuffer: REVERSED_Z, logarithmicDepthBuffer: !REVERSED_Z })
 		prof.attach(renderer)
 		renderer.setSize(innerWidth, innerHeight)
@@ -2222,7 +2225,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>
