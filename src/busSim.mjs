@@ -505,6 +505,51 @@ export function attachLanes(network, carriageways, proj, { laneW = 3.4, near = 1
 	}
 	// bus footprint corners and side midpoints (half length 6, half width 1.27)
 	const FOOT = [[6, 1.27], [6, -1.27], [-6, 1.27], [-6, -1.27], [0, 1.27], [0, -1.27]]
+	// What one shift per turn leaves over the kerb: the path (points 1 m apart) is nudged sideways where the bus sticks
+	// out most, a little at a time, as long as that brings more of it onto the asphalt. Its ends stay where they are,
+	// unless the route itself begins (open0) or ends (open1) there. Without a street within 5 m there is nothing to fit.
+	function settle(P, open0, open1, offAsphalt, unit, FOOT, done) {
+		const N = P.length - 1, H = AXLE_HALF, over = new Float64Array(N + 1)
+		if (N < 20) return
+		const foot = (P, j) => {
+			const c = P[j], [ux, uz] = unit(P[Math.max(0, j - H)], P[Math.min(N, j + H)])
+			let w = 0
+			for (const [a, b] of FOOT) w = Math.max(w, offAsphalt(c[0] + ux * a - uz * b, c[1] + uz * a + ux * b))
+			return w
+		}
+		// a stretch that runs where the map has no street is left alone: only its odd corner could be mended
+		let away = 0
+		for (let j = 0; j <= N; j += 2) if ((over[j] = foot(P, j)) >= 5 && ++away > 4) return
+		let moved = false
+		const stuck = new Set()
+		for (let round = 0; round < 24; round++) {
+			let at = -1, most = 0.25
+			for (let j = 0; j <= N; j += 2) if (over[j] > most && over[j] < 5 && !stuck.has(j)) { most = over[j]; at = j }
+			if (at < 0) break
+			let best = null, gain = 0.03
+			for (const W of [7, 11, 17]) for (const m of [at, at - 6, at + 6]) {
+				if (m < 0 || m > N || (m - W < 1 && !open0) || (m + W > N - 1 && !open1)) continue
+				const j0 = Math.max(0, m - W - H), j1 = Math.min(N, m + W + H), first = j0 + (j0 & 1)
+				let was = 0
+				for (let j = first; j <= j1; j += 2) was += over[j] ** 2
+				for (const A of [-1.5, -0.7, -0.3, 0.3, 0.7, 1.5]) {
+					if (Math.abs(A) > W * 0.15) continue
+					const Q = P.slice()
+					for (let j = Math.max(0, m - W + 1); j < Math.min(N + 1, m + W); j++) {
+						const [ux, uz] = unit(P[Math.max(0, j - H)], P[Math.min(N, j + H)]), w = A * 0.5 * (1 + Math.cos(Math.PI * (j - m) / W))
+						Q[j] = [P[j][0] - uz * w, P[j][1] + ux * w]
+					}
+					let now = 0.02 * Math.abs(A)
+					for (let j = first; j <= j1 && was - now > gain; j += 2) now += foot(Q, j) ** 2
+					if (was - now > gain) { gain = was - now; best = { Q, first, j1 } }
+				}
+			}
+			if (!best) { stuck.add(at); continue }
+			P = best.Q; moved = true
+			for (let j = best.first; j <= best.j1; j += 2) over[j] = foot(P, j)
+		}
+		if (moved) done(P)
+	}
 	function fitTurnsXZ(XZ, D) {
 		const n = XZ.length, total = D[n - 1]
 		// position at distance d; calls come close together, so the segment search walks from the last one
@@ -554,7 +599,21 @@ export function attachLanes(network, carriageways, proj, { laneW = 3.4, near = 1
 			}
 			const J = []
 			for (let j = 6; j <= N - 6; j += 2) J.push(j)
-			const own = J.map(j => overhang(SM, j, Infinity))
+			let own = J.map(j => overhang(SM, j, Infinity))
+			// where the kerb lane jumps sideways (a road that narrows) the path can fold back on itself, and the bus would
+			// swing round on the spot: evened out until it runs forward all along, if the bus fits as well that way
+			const folds = P => { const F = []; for (let j = 6; j < N - 6; j++) { const [ux, uz] = unit(P[j - 6], P[j + 6]); if ((P[j + 1][0] - P[j][0]) * ux + (P[j + 1][1] - P[j][1]) * uz < 0.3) F.push(j) } return F }
+			let F = folds(SM)
+			if (F.length) {
+				let Q = SM
+				for (let k = 0; k < 60 && F.length; k++, F = folds(Q)) {
+					const R = Q.slice()
+					for (let j = Math.max(1, F[0] - 7); j <= Math.min(N - 1, F[F.length - 1] + 7); j++) R[j] = [(Q[j - 1][0] + 2 * Q[j][0] + Q[j + 1][0]) / 4, (Q[j - 1][1] + 2 * Q[j][1] + Q[j + 1][1]) / 4]
+					Q = R
+				}
+				const o = J.map(j => overhang(Q, j, Infinity))
+				if (Math.max(...o) <= Math.max(0.3, ...own)) { SM.splice(0, N + 1, ...Q); own = o }
+			}
 			let pos = SM
 			const base = own.reduce((a, b) => Math.max(a, b), 0)
 			if (base > 0.3) {
@@ -577,6 +636,7 @@ export function attachLanes(network, carriageways, proj, { laneW = 3.4, near = 1
 					if (score < bestScore - 0.1) { bestScore = score; pos = cand }
 				}
 			}
+			settle(pos, lo <= 0, hi >= total, offAsphalt, unit, FOOT, p => { pos = p })
 			edits.push({ d0: lo, d1: lo + N, pts: pos })
 		}
 		// rebuild: original points outside the stretches, 1 m samples inside them

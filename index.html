@@ -425,8 +425,8 @@
 		import { Sky } from './src/sky160.mjs?v=2'
 		import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 		import SunCalc from 'https://esm.sh/suncalc@1.9.0'
-		import { createBusFollow } from './src/busFollow.mjs?v=2'
-		import { buildNetwork, busesAt, attachSignals, attachLanes } from './src/busSim.mjs?v=22'
+		import { createBusFollow } from './src/busFollow.mjs?v=3'
+		import { buildNetwork, busesAt, attachSignals, attachLanes } from './src/busSim.mjs?v=23'
 		import earcut from 'https://esm.sh/earcut@2.2.4'
 		import { buildGbaTiles, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=12'
 		import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
@@ -757,7 +757,7 @@
 			} catch (e) { res({ error: String(e) }) }
 		})
 		let laneWorker = null
-		try { laneWorker = new Worker(new URL('./src/laneWorker.mjs?v=6', location.href), { type: 'module' }); laneWorker.onerror = e => { laneWorker.failed = e.message || 'worker error' } } catch (e) { laneWorker = null }
+		try { laneWorker = new Worker(new URL('./src/laneWorker.mjs?v=7', location.href), { type: 'module' }); laneWorker.onerror = e => { laneWorker.failed = e.message || 'worker error' } } catch (e) { laneWorker = null }
 		const [buildingsDoc, routesDoc, waterDoc, metroDoc, roadsDoc, greenDoc, landmarksDoc, railDoc, piersDoc, detailDoc, treesBuf, inventoryDoc] = await Promise.all([
 			must('./data/buildings.json?v=31'),
 			// a local data/bus_routes.json (not shipped) wins; otherwise the published OSM routes
