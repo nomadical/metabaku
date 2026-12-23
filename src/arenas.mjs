@@ -1,6 +1,6 @@
 // National Gymnastics Arena (2014), from Wikimedia Commons photos over OSM's outline (w337131956): an oval
 // wrapped in white bands that wave up and down round it, dark glass between them, under a low pale dome.
-import { Mesher, material } from './stadiumMall.mjs?v=6'
+import { Mesher, material } from './stadiumMall.mjs?v=7'
 
 const BAND = 0xeceae4, GLASS = 0x2c3742, ROOF = 0xc9ccce
 export function gymnasticsArena(spec, proj, uNight) {
