@@ -5,7 +5,7 @@ import { city, drive, proj, PLACES } from './lib/trafficCheck.mjs'
 import { createTraffic } from '../src/trafficSim.mjs'
 
 const args = process.argv.slice(2), at = args.indexOf('--seconds'), seconds = at < 0 ? 60 : +args.splice(at, 2)[1]
-const LIMITS = { carOverlapPct: 2, busOverlapPct: 12, snapsPerMin: 30, jumpsPerMin: 5, stuckPct: 3 } // buses can't give way: some do run into a queue
+const LIMITS = { carOverlapPct: 2, busOverlapPct: 5, busBehindPct: 15, snapsPerMin: 30, jumpsPerMin: 5, stuckPct: 3 } // where mapped streets overlap, cars still brush past a bus. busBehindPct: for the 60 s; at rush hour delays go on growing
 const C = await city()
 let bad = 0
 for (const name of args.length ? args : Object.keys(PLACES)) {

@@ -26,13 +26,13 @@ export async function city({ buses = true, follow: apart = true } = {}) {
 		const net = buildNetwork(json('bus_routes_osm.json'))
 		attachSignals(net, signalNodes, proj, { cycle: CYCLE, green: GREEN })
 		attachLanes(net, [...roads.roads.map(r => ({ p: r.p, hw: hwOf(r), lo: kerbLaneOf(r) })), ...roads.minor.map(m => ({ p: m.p, hw: 2.2 }))], proj, { tunnels: roads.tunnels })
-		busesNow = (ms, cx, cz, reach) => {
+		busesNow = (ms, cx, cz, reach, cars) => {
 			const out = [], near = []
 			for (const b of busesAt(net, new Date(ms), { headwayMin: 6 })) {
 				const [x, z] = proj(b.lon, b.lat)
 				if (!b.under && Math.hypot(x - cx, z - cz) < reach + 200) near.push(b)
 			}
-			if (apart) follow(near, ms / 1000)
+			if (apart) follow(near, ms / 1000, cars)
 			for (const b of near) {
 				const [x, z] = proj(b.lon, b.lat)
 				if (b.under || b.parked || Math.hypot(x - cx, z - cz) > reach) continue
@@ -59,11 +59,11 @@ function overlap(a, la, b, lb) {
 // step(dt, { cam, sig, hour, buses }) moves the traffic; cars() gives [{ id, x, z, dx, dz, v, h }] of those on the road
 export function drive({ step, cars, busesNow, cycle, place, seconds = 180, warm = 40, hour = 8.5, fps = 30, onHit = null, onSnap = null }) {
 	const [cx, cz] = proj(...place), dt = 1 / fps, t0 = Date.UTC(2026, 11, 22, 0) + (hour - 4) * 3600000
-	const out = { frames: 0, cars: 0, buses: 0, carHits: 0, busHits: 0, snaps: 0, jumps: 0, speed: 0, ms: 0, parked: 0 }
+	const out = { frames: 0, cars: 0, buses: 0, carHits: 0, busHits: 0, snaps: 0, jumps: 0, speed: 0, ms: 0, parked: 0, late: 0, behind: 0 }
 	let last = new Map(), n = 0
 	const cost = []
 	for (let f = 0; f < (seconds + warm) * fps; f++) {
-		const ms = t0 + f * dt * 1000, buses = busesNow(ms, cx, cz, 1500)
+		const ms = t0 + f * dt * 1000, buses = busesNow(ms, cx, cz, 1500, cars())
 		const a = performance.now()
 		step(dt, { cam: { x: cx, y: 100, z: cz }, sig: (ms / 1000) % cycle.CYCLE, hour, buses })
 		if (f < warm * fps) continue
@@ -82,6 +82,7 @@ export function drive({ step, cars, busesNow, cycle, place, seconds = 180, warm 
 		last = seen
 		if (f % 10) continue
 		out.frames++; out.cars += list.length; out.buses += buses.length
+		for (const b of buses) { out.late += b.late; if (b.late > 150) out.behind++ }
 		for (const c of list) { out.speed += c.v; if (c.still > 45) out.parked++ }
 		const grid = new Map(), k = (i, j) => i * 100003 + j
 		for (const c of list) { const g = k(Math.floor(c.x / 16), Math.floor(c.z / 16)); if (!grid.has(g)) grid.set(g, []); grid.get(g).push(c) }
@@ -92,6 +93,7 @@ export function drive({ step, cars, busesNow, cycle, place, seconds = 180, warm 
 	cost.sort((a, b) => a - b)
 	return { cars: Math.round(out.cars / out.frames), buses: Math.round(out.buses / out.frames),
 		carOverlapPct: +(200 * out.carHits / out.cars).toFixed(2), busOverlapPct: +(100 * out.busHits / Math.max(out.buses, 1)).toFixed(2), // cars inside a car; buses with a car inside
+		busLate: Math.round(out.late / Math.max(out.buses, 1)), busBehindPct: +(100 * out.behind / Math.max(out.buses, 1)).toFixed(1), // m behind the timetable; more than 150 m
 		snapsPerMin: +(out.snaps / seconds * 60).toFixed(1), jumpsPerMin: +(out.jumps / seconds * 60).toFixed(1),
 		speed: +(out.speed / out.cars).toFixed(2), stuckPct: +(100 * out.parked / out.cars).toFixed(2), msMedian: +cost[cost.length >> 1].toFixed(2), msP99: +cost[Math.floor(cost.length * 0.99)].toFixed(2) }
 }

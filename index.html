@@ -425,7 +425,7 @@
 		import { Sky } from './src/sky160.mjs?v=2'
 		import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 		import SunCalc from 'https://esm.sh/suncalc@1.9.0'
-		import { createBusFollow } from './src/busFollow.mjs?v=4'
+		import { createBusFollow } from './src/busFollow.mjs?v=5'
 		import { buildNetwork, busesAt, attachSignals, attachLanes } from './src/busSim.mjs?v=23'
 		import earcut from 'https://esm.sh/earcut@2.2.4'
 		import { buildGbaTiles, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=12'
@@ -447,7 +447,7 @@
 		import { buildTerrainLod } from './src/terrainLod.mjs?v=2'
 		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=20'
 		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=8'
-		import { buildTraffic } from './src/traffic.mjs?v=10'
+		import { buildTraffic } from './src/traffic.mjs?v=11'
 		import { buildPedestrians } from './src/pedestrians.mjs?v=17'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { installProfiler } from './src/profiler.mjs?v=5'
@@ -2065,7 +2065,7 @@
 			const list = busesAt(net, date, { headwayMin: 6, keep: keepTrip, lazy: busLazy, wake: busWake })
 			nearBuses.length = 0
 			for (const b of list) if (b._inv && !b.under && (b._d < 1500 || b.late > 0.5)) nearBuses.push(b)
-			followBuses(nearBuses, virtual / 1000)
+			followBuses(nearBuses, virtual / 1000, speed === 1 ? traffic.sim.cars : [])
 			const n = Math.min(list.length, MAX)
 			const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z
 			let nf = 0, nn = 0
