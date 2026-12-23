@@ -448,7 +448,7 @@
 		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=20'
 		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=8'
 		import { buildTraffic } from './src/traffic.mjs?v=11'
-		import { buildPedestrians } from './src/pedestrians.mjs?v=17'
+		import { buildPedestrians } from './src/pedestrians.mjs?v=18'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
@@ -685,20 +685,35 @@
 			const bearingN = pos.azimuth + Math.PI // SunCalc azimuth is from south
 			const sx = Math.sin(bearingN), sz = -Math.cos(bearingN)
 			const dir = new THREE.Vector3(Math.cos(alt) * sx, Math.sin(alt), Math.cos(alt) * sz)
-			sky.material.uniforms.sunPosition.value.copy(dir)
+			// the sky shader goes black once the sun is 2.3 degrees down, when the real sky is still light: it is shown
+			// a sun that sinks more slowly below the horizon, 2.3 degrees down at the end of civil twilight (6 down)
+			const SKY_OUT = 2.3 * Math.PI / 180, CIVIL = 6 * Math.PI / 180
+			const skyAlt = alt >= 0 ? alt : alt > -CIVIL ? alt * SKY_OUT / CIVIL : alt + CIVIL - SKY_OUT
+			sky.material.uniforms.sunPosition.value.set(Math.cos(skyAlt) * sx, Math.sin(skyAlt), Math.cos(skyAlt) * sz)
 			sunDir.copy(dir)
 			sun.position.copy(sun.target.position).addScaledVector(dir, 10000)
 
 			const day = Math.max(0, Math.sin(alt))          // 0 at/below horizon, 1 overhead
-			const night = alt < -0.1
+			// Twilight, by the sun's height in degrees. dark: 0 while the sun is up, 1 from the end of
+			// civil twilight (6 below), and everything between daylight and night is blended by it: the lights' strengths,
+			// the ground's colours, the lamps and windows. It was 1 - 4 sin(height): full night with the sun on the horizon
+			// under a sky still bright (black land at sunrise and sunset), and partly night until 14 degrees up, most of a
+			// December day. sunUp: the sun's own light and, just after it has set, the glow where it went down; gone 3 degrees
+			// below the horizon, where the sky alone lights the city.
+			const deg = alt * 180 / Math.PI, ease = (x, a, b) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t) }
+			const dark = 1 - ease(deg, -6, 0), sunUp = ease(deg, -3, 1), mix = (a, b) => a + (b - a) * dark
+			const night = deg < -6
 			// key-to-fill ratio ~4:1 by day so cast shadows actually read
-			sun.intensity = night ? 0.3 : 1.2 + Math.min(day * 2.5, 1) * 2.6
+			sun.intensity = (1.2 + Math.min(day * 2.5, 1) * 2.6) * sunUp + 0.3 * dark
 			sun.color.setHSL(0.09 + day * 0.04, 0.6, 0.55 + day * 0.35) // warm low, white high
-			hemi.intensity = night ? 0.5 : 0.22 + day * 0.12
-			ambient.intensity = night ? 0.85 : 0.06
+			// with the sun on the horizon its light only grazes the ground, and the sky does the lighting: more of it then,
+			// as an eye or a camera opens up at that hour (none by 12 degrees up, none once it is dark)
+			const low = (1 - dark) * (1 - ease(deg, 0, 12))
+			hemi.intensity = mix(0.22 + day * 0.12 + 0.45 * low, 0.5)
+			ambient.intensity = mix(0.06, 0.85)
 			// buildings read as lit at night (window glow), subtle by day
-			buildingMat.emissiveIntensity = night ? 0.5 : 0.2
-			uNight.value = Math.min(Math.max(1 - day * 4, 0), 1) // lit windows fade in at dusk
+			buildingMat.emissiveIntensity = mix(0.2, 0.5)
+			uNight.value = dark // lit windows and lamps fade in through the twilight
 			setModelDay(1 - uNight.value)
 			// ground layers: daylight colours fade to near-black at night so the lights carry the scene
 			if (typeof groundMat !== 'undefined') {
@@ -715,16 +730,16 @@
 			bloom.threshold = 1.35 + 2.0 * (1 - uNight.value)
 			bloom.radius = 0.25
 			bloom.enabled = uNight.value > 0.02 // by day nothing clears the threshold: skip its five blur passes
-			sun.castShadow = !night                              // no upward shadows when sun is down
+			sun.castShadow = sunUp > 0                           // no upward shadows when sun is down
 			// the Sky shader stays bright long after sunset and bloom smears it over the city: hand over to a dark night sky
 			const deep = alt < -0.2
 			if (sky.visible === deep) { sky.visible = !deep; refreshEnv() }
 			scene.background = deep ? NIGHT_SKY : null
-			renderer.toneMappingExposure = night ? 0.85 : 0.78
+			renderer.toneMappingExposure = mix(0.78, 0.85)
 			// water: deep teal at night, brighter by day; reflects the env map either way
 			if (typeof seaMat !== 'undefined') {
-				seaMat.color.setHSL(0.56, 0.6, night ? 0.045 : 0.11 + day * 0.05)
-				seaMat.envMapIntensity = night ? 0.3 : 0.35 + day * 0.15
+				seaMat.color.setHSL(0.56, 0.6, mix(0.11 + day * 0.05, 0.045))
+				seaMat.envMapIntensity = mix(0.35 + day * 0.15, 0.3)
 				// with no sky to reflect at night the bay would vanish into the land: faint moonlit blue keeps the coastline
 				seaMat.emissive.setRGB(0.012, 0.035, 0.065).multiplyScalar(uNight.value)
 			}
@@ -2217,7 +2232,7 @@
 			elClock.textContent = date.toLocaleTimeString('en-GB', { timeZone: 'Asia/Baku' })
 			elHudMini.textContent = elClock.textContent
 			elCount.textContent = hasBuses ? n.toLocaleString() : 'no data'
-			elSun.textContent = (s.alt * 180 / Math.PI).toFixed(0) + '° ' + (s.night ? 'night' : s.day > 0.4 ? 'day' : 'dusk')
+			elSun.textContent = (s.alt * 180 / Math.PI).toFixed(0) + '° ' + (s.night ? 'night' : s.alt < 0 ? 'twilight' : 'day')
 			requestAnimationFrame(tick)
 		}
 		requestAnimationFrame(tick)
