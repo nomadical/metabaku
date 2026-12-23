@@ -92,7 +92,7 @@
 		#scale { position: absolute; right: 14px; bottom: 12px; z-index: 4; display: flex; align-items: center; gap: 6px; font-size: 12px; color: #cfe3f2; text-shadow: 0 1px 2px #000; }
 		#scaleBar { height: 6px; border: 2px solid #cfe3f2; border-top: 0; box-shadow: 0 1px 2px #000; }
 		#scale[hidden] { display: none; }
-		.legend-open #nav, .legend-open #scale { right: 326px; }
+		.legend-open #nav, .legend-open #scale { right: 358px; }
 		/* legend: controls and what's on the map */
 		#legend { position: absolute; top: 12px; right: 12px; bottom: 12px; z-index: 5; width: 300px; overflow: auto; background: rgba(5, 7, 11, 0.86); backdrop-filter: blur(8px); border: 1px solid #1d2a38; border-radius: 10px; padding: 12px 16px 16px; font-size: 12px; line-height: 1.55; }
 		#legend[hidden] { display: none; }
@@ -124,6 +124,32 @@
 			#nav { flex-direction: row; align-items: flex-end; bottom: 36px; right: 10px; }
 			#nav .grp { flex-direction: row; }
 			#nav .grp button + button { border-top: 0; border-left: 1px solid #1d2a38; }
+		}
+		/* map notes: pins, the list (where the legend goes) and the editor */
+		.notePin { font: 600 11px/1 ui-monospace, Menlo, monospace; min-width: 22px; height: 22px; padding: 0 5px; color: #05070b; background: #e8b14a; border: 2px solid #05070b; border-radius: 11px 11px 11px 2px; cursor: pointer; pointer-events: auto; }
+		.notePin:hover, .notePin:focus-visible { background: #ffd27a; }
+		#notes { position: absolute; top: 12px; right: 12px; bottom: 12px; z-index: 5; width: 300px; overflow: auto; }
+		#noteEdit { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 6; width: min(420px, calc(100vw - 32px)); box-sizing: border-box; }
+		#notes, #noteEdit { background: rgba(5, 7, 11, 0.9); backdrop-filter: blur(8px); border: 1px solid #1d2a38; border-radius: 10px; padding: 12px 16px 16px; font-size: 12px; line-height: 1.55; }
+		#notes[hidden], #noteEdit[hidden], #notes [hidden] { display: none; }
+		#notes h2, #noteEdit h2 { font-size: 13px; margin: 0; font-weight: 600; color: #eaf4fb; }
+		#notes p, #noteEdit p { margin: 4px 0 8px; color: #9fb3c6; }
+		#notes .head { display: flex; justify-content: space-between; align-items: center; }
+		#notes .head button { font: inherit; font-size: 16px; color: #9fb3c6; background: none; border: 0; cursor: pointer; padding: 2px 6px; }
+		#notes ol { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 12px; }
+		#notes .go { display: grid; gap: 4px; width: 100%; padding: 0; font: inherit; text-align: left; color: #eaf4fb; background: none; border: 0; cursor: pointer; }
+		#notes .go img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; }
+		#notes .go span { white-space: pre-wrap; overflow-wrap: anywhere; }
+		.acts { display: flex; gap: 4px; margin-top: 5px; }
+		.acts button { flex: 1; font: inherit; font-size: 11px; color: #9fb3c6; background: #0c131c; border: 1px solid #1d2a38; border-radius: 5px; padding: 5px 4px; cursor: pointer; }
+		.acts button.main { color: #05070b; background: #e8b14a; border-color: #e8b14a; }
+		#noteEdit textarea { width: 100%; box-sizing: border-box; font: 13px/1.5 ui-monospace, Menlo, monospace; color: #eaf4fb; background: #0c131c; border: 1px solid #2a3a4c; border-radius: 6px; padding: 7px 9px; resize: vertical; }
+		body.noting canvas { cursor: crosshair !important; }
+		@media (max-width: 640px), (max-height: 500px) {
+			#notes { top: 8px; right: 8px; bottom: 8px; left: 8px; width: auto; }
+			#noteEdit { top: 8px; bottom: auto; } /* clear of the on-screen keyboard */
+			#noteEdit textarea { font-size: 16px; } /* under 16 px iOS zooms the page in */
+			.acts button { padding: 9px 4px; }
 		}
 		#loading { position: absolute; inset: 0; display: grid; place-items: center; z-index: 3; color: #5f7488; }
 	</style>
@@ -173,6 +199,7 @@
 		<div class="grp">
 			<button id="navHome" title="reset view (H)" aria-label="reset view">⌂</button>
 			<button id="navSound" title="sound (M)" aria-label="sound" aria-pressed="false">♪</button>
+			<button id="navNotes" title="map notes (P pins one)" aria-label="map notes" aria-pressed="false">✎</button>
 			<button id="navFull" title="fullscreen (F)" aria-label="fullscreen" aria-pressed="false">⛶</button>
 			<button id="navLegend" title="legend and controls (L)" aria-label="legend and controls" aria-pressed="false">?</button>
 			<button id="navInfo" class="small" aria-label="credits and data sources" aria-controls="credits" aria-expanded="false">ⓘ</button>
@@ -301,6 +328,7 @@
 				<dt><kbd>Esc</kbd></dt><dd>stop following or sightseeing</dd>
 				<dt><kbd>T</kbd></dt><dd>a whole day in 60 s</dd>
 				<dt><kbd>M</kbd></dt><dd>sound on / off</dd>
+				<dt><kbd>P</kbd></dt><dd>pin a note to a spot (on foot or flying: to what the crosshair is on)</dd>
 				<dt><kbd>L</kbd></dt><dd>this legend</dd>
 			</dl>
 		</section>
@@ -380,6 +408,8 @@
 		<div id="hint">click a bus or train to follow it · <kbd>L</kbd> legend</div>
 		</div>
 	</div>
+	<aside id="notes" hidden aria-label="map notes"></aside>
+	<div id="noteEdit" role="dialog" aria-label="map note" hidden></div>
 	<div id="toast" role="status" hidden></div>
 
 	<script type="importmap">
@@ -401,7 +431,7 @@
 		import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
 		import { buildMetro, trainsAt } from './src/metroSim.mjs?v=6'
 		import { createMetroCars } from './src/metroCars.mjs?v=10'
-		import { createCinematic } from './src/cinematic.mjs?v=11'
+		import { createCinematic } from './src/cinematic.mjs?v=12'
 		import { createMetroInterior } from './src/metroInterior.mjs?v=17'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=6'
 		import { createWalk } from './src/walk.mjs?v=8'
@@ -439,6 +469,9 @@
 		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=5'
 		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=36'
 		import { createWeather } from './src/weather.mjs?v=3'
+		import { createNotes } from './src/notes.mjs?v=1'
+		import { parseView } from './src/notesCore.mjs?v=1'
+		import { createPicker } from './src/pickPoint.mjs?v=1'
 		import { createSound } from './src/sound.mjs?v=1'
 		import { rainRate } from './src/surfaceWeatherCore.mjs?v=1'
 		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=1'
@@ -559,6 +592,7 @@
 		const baseDpr = renderer.getPixelRatio()
 		const dpr = adaptiveResolution(renderer, composer, { max: baseDpr, min: Math.max(0.75, baseDpr / 2) })
 		const labelRenderer = new CSS2DRenderer()
+		const labelView = new Float64Array(34) // the view the labels were last laid out for (labelsStale)
 		// the labels' camera: the view's, with an ordinary projection. With a reversed depth buffer the view camera's
 		// puts points behind it inside CSS2DRenderer's -1..1 depth test, so labels behind it showed, mirrored, in the sky
 		const labelCam = new THREE.PerspectiveCamera()
@@ -1103,9 +1137,10 @@
 		// cheat codes, typed anywhere on the map (cheats.mjs): everyone on the boulevard with Eyyub Yaqubov's face
 		const elToast = document.getElementById('toast')
 		let toastT = 0
+		const toast = msg => { elToast.textContent = msg; elToast.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { elToast.hidden = true }, 3000) }
 		cheatCodes({
 			eyyubyagubovich: () => pedestrians.setFaces() ? 'Everyone on the boulevard is Eyyub Yaqubov' : 'Everyone is themselves again',
-		}, msg => { elToast.textContent = msg; elToast.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { elToast.hidden = true }, 3000) })
+		}, toast)
 		scene.add(parkedCars.mesh)
 		// fountains from OSM (Fountains Square has its own, modelled from photos)
 		const fountains = buildFountains(await fetch('./data/fountains.json?v=5').then(r => r.ok ? r.json() : {}).catch(() => ({})), proj,
@@ -1547,7 +1582,7 @@
 				elUnfollow.textContent = m === 'sight' ? 'free camera' : 'stop following'
 				marker.visible = false
 				if (m !== 'sight') { elSightSel.value = ''; elSightSel.classList.remove('on') }
-				const keep = { follow: '#follow=', sight: '#sight=' }[m]
+				const keep = { follow: '#follow=', sight: '#sight=', note: '#view=' }[m]
 				if (location.hash && !(keep && location.hash.startsWith(keep))) history.replaceState(null, '', location.pathname + location.search)
 			},
 			// a sight was chosen: reflect it in the picker and the URL
@@ -1600,9 +1635,17 @@
 		renderer.domElement.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() } })
 		renderer.domElement.addEventListener('pointerup', e => {
 			if (cine.mode === 'walk' || cine.mode === 'fly' || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5 || performance.now() - down.t > 400) return
+			if (notes.armed) return // placed on the click below
 			const hit = pick(e.clientX, e.clientY)
 			if (hit) followVehicle(hit)
 			showTree(!hit && inventory ? inventory.at(camera, renderer.domElement.getBoundingClientRect(), e.clientX, e.clientY) : null)
+		})
+		// a note is placed on click, the last event of a tap: on pointerup, the mouse events a touch screen sends after it
+		// took the focus back from the note's text
+		renderer.domElement.addEventListener('click', e => {
+			if (!notes.armed || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) return
+			const r = renderer.domElement.getBoundingClientRect()
+			notes.placeAt(e.clientX - r.left, e.clientY - r.top)
 		})
 		let hoverPending = false
 		renderer.domElement.addEventListener('pointermove', e => {
@@ -1615,7 +1658,7 @@
 			try { await navigator.clipboard.writeText(location.href); elCopy.textContent = 'copied' } catch { elCopy.textContent = 'copy failed' }
 			setTimeout(() => { elCopy.textContent = 'copy link' }, 1500)
 		})
-		addEventListener('keydown', e => { if (e.key === 'Escape' && (cine.mode === 'follow' || cine.mode === 'sight')) cine.setMode('free') })
+		addEventListener('keydown', e => { if (e.key === 'Escape' && !notes.armed && (cine.mode === 'follow' || cine.mode === 'sight' || cine.mode === 'note')) cine.setMode('free') })
 		// a shared link: #follow=<bus|metro|rail>/<trip id>; picked up once the first frame has vehicles
 		let pendingFollow = (() => {
 			const m = /^#follow=(bus|metro|rail)\/(.+)$/.exec(location.hash)
@@ -1656,7 +1699,7 @@
 		addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'M') && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.closest?.('input, select, textarea')) sound.toggle() })
 		// legend: controls for each mode (the current one marked) and what the map shows
 		const elLegend = $('legend')
-		function toggleLegend(open = elLegend.hidden) { elLegend.hidden = !open; document.body.classList.toggle('legend-open', open); $('navLegend').setAttribute('aria-pressed', String(open)) }
+		function toggleLegend(open = elLegend.hidden) { if (open && !$('notes').hidden) notes.open(false); elLegend.hidden = !open; document.body.classList.toggle('legend-open', open); $('navLegend').setAttribute('aria-pressed', String(open)) }
 		function legendHere(m) { for (const sec of elLegend.querySelectorAll('section[data-for]')) sec.classList.toggle('here', sec.dataset.for === m) }
 		$('navLegend').addEventListener('click', () => toggleLegend())
 		// credits: shown while the (i) button is hovered; a click or tap pins them until the next click elsewhere
@@ -1681,6 +1724,83 @@
 		}
 		addEventListener('keydown', e => { if (e.key === 'Escape' && !elLegend.hidden) toggleLegend(false) })
 		{ const m = /^#sight=([\w-]+)$/.exec(location.hash); if (m) cine.visit(m[1]) }
+
+		// map notes (notes.mjs): pinned to a spot, with the view and a picture, to hand over as a list of fixes
+		const pickPoint = createPicker(renderer, scene, camera)
+		const lonLat = p => [p.x / KX + LON0, -p.z / KY + LAT0, p.y]
+		// what stands at a point, as the data knows it, so a note can be traced to its row
+		function whatIsAt(p) {
+			const inRing = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c }
+			const [lon, lat] = lonLat(p), out = []
+			const mark = Object.keys(landmarksDoc).find(k => [landmarksDoc[k]].flat().some(it => it?.ring && inRing(it.ring, lon, lat)))
+			if (mark) out.push(`landmarks.json ${mark}`)
+			const found = out.length
+			buildingsDoc.buildings.forEach((b, i) => { if (inRing(b.r, lon, lat) && !(b.i || []).some(h => inRing(h, lon, lat))) out.push(`building ${i} in buildings.json, ${+b.h.toFixed(1)} m high, first corner ${b.r[0][1]}, ${b.r[0][0]}`) })
+			if (out.length === found && gbaHouses) {
+				const g = gbaHouses
+				for (let b = 0; b < g.n; b++) {
+					const s = g.start[b]
+					if (Math.abs(g.xz[s * 2] - p.x) > 300 || Math.abs(g.xz[s * 2 + 1] - p.z) > 300) continue
+					const P = []; for (let v = s; v < g.start[b + 1]; v++) P.push([g.xz[v * 2], g.xz[v * 2 + 1]])
+					if (inRing(P, p.x, p.z)) { out.push(`GlobalBuildingAtlas house, ${g.h[b].toFixed(1)} m high`); break }
+				}
+			}
+			let best = null, bd = 250
+			for (const s of cine.sights) { const [x, z] = proj(...s.at), d = Math.hypot(x - p.x, z - p.z); if (d < bd) { bd = d; best = s } }
+			if (best) out.push(`${Math.round(bd)} m from ${best.name}`)
+			return out.join('; ')
+		}
+		// the frame as it is on screen, at most 1280 px wide, with a ring round the spot
+		function picture(x, y) {
+			composer.render() // the canvas keeps its picture only until the browser shows it
+			const c = renderer.domElement, k = Math.min(1, 1280 / c.width), o = document.createElement('canvas'), q = c.width * k / c.clientWidth
+			o.width = Math.round(c.width * k); o.height = Math.round(c.height * k)
+			const g = o.getContext('2d')
+			g.drawImage(c, 0, 0, o.width, o.height)
+			for (const [w, col] of [[6, '#05070b'], [3, '#e8b14a']]) { g.lineWidth = w; g.strokeStyle = col; g.beginPath(); g.arc(x * q, y * q, 16, 0, 7); g.stroke() }
+			return new Promise(ok => o.toBlob(ok, 'image/jpeg', 0.85))
+		}
+		const notes = createNotes({
+			panel: $('notes'), editor: $('noteEdit'), button: $('navNotes'), toast,
+			look: (x, y) => {
+				const p = pickPoint(x, y)
+				if (!p) return null
+				const fwd = camera.getWorldDirection(new THREE.Vector3()), far = Math.max(5, p.distanceTo(camera.position))
+				const back = p.clone().addScaledVector(p.clone().sub(camera.position).normalize(), 0.3) // just inside the wall it hit
+				return {
+					at: lonLat(p), up: Math.max(0, p.y - ground(p.x, p.z)), // far ground is drawn a little low
+					 what: whatIsAt(back), mode: cine.mode, weather: weather.state.code,
+					view: { pos: lonLat(camera.position), look: lonLat(fwd.multiplyScalar(far).add(camera.position)), fov: camera.fov, t: virtual },
+					picture: picture(x, y),
+				}
+			},
+			pin: (n, b) => {
+				const holder = document.createElement('div'); holder.append(b) // the renderer places the holder; the pin's corner points at the spot
+				b.style.transform = 'translate(50%, -50%)'
+				const o = new CSS2DObject(holder)
+				const [x, z] = proj(n.at[0], n.at[1]); o.position.set(x, n.at[2], z)
+				scene.add(o); o.updateMatrixWorld(true); labelView[32] = 0 // lay the labels out again
+				return () => { scene.remove(o); labelView[32] = 0 }
+			},
+			show: v => showView(v),
+			onArm: on => { document.body.classList.toggle('noting', on); if (on) { if (cine.mode === 'note') cine.setMode('free') // now, not under the click
+				 toast(SMALL ? 'tap the spot to note' : 'click the spot to note · Esc cancels'); if (innerWidth <= 640 || innerHeight <= 500) notes.open(false) } },
+			onOpen: on => { if (on && !elLegend.hidden) toggleLegend(false); document.body.classList.toggle('legend-open', on) },
+		})
+		function showView(v) {
+			const at = ([lon, lat, y]) => { const [x, z] = proj(lon, lat); return new THREE.Vector3(x, y, z) }
+			cine.hold(at(v.pos), at(v.look), v.fov)
+		}
+		addEventListener('keydown', e => {
+			if (e.key === 'Escape' && notes.armed) notes.arm(false)
+			else if (e.key === 'Escape' && !$('notes').hidden) notes.open(false)
+			if ((e.key !== 'p' && e.key !== 'P') || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, select, textarea')) return
+			if (interior.active) { toast('Step out of the car to pin a note'); return }
+			if (cine.mode !== 'walk' && cine.mode !== 'fly') { notes.arm(!notes.armed); return }
+			e.preventDefault() // or the P lands in the note
+			notes.placeAt(renderer.domElement.clientWidth / 2, renderer.domElement.clientHeight / 2)
+			if (notes.editing) document.exitPointerLock?.()
+		})
 
 
 		// bus demand over a Baku day (share of peak trips that run); trips are thinned at departure
@@ -1717,6 +1837,8 @@
 		addEventListener('keydown', e => { if (e.key === 't' || e.key === 'T') elLapse.click() })
 
 		let virtual = Date.now(), last = performance.now(), lastEnv = -1e9, shadowAt = -1e9
+		// a note's link: its view, at its time of day
+		{ const v = parseView(location.hash); if (v) { virtual = v.t; showView(v); setSpeed(1) } }
 		const elClock = document.getElementById('clock'), elCount = document.getElementById('count'), elSun = document.getElementById('sun'), elTrains = document.getElementById('trains'), elRail = document.getElementById('rail')
 
 		// the streets from their worker, or built here if it failed
@@ -1908,7 +2030,6 @@
 			return Promise.all(jobs)
 		}
 
-		const labelView = new Float64Array(34)
 		function labelsStale() {
 			const e = camera.matrixWorld.elements, p = camera.projectionMatrix.elements, L = labelView
 			let stale = L[32] !== innerWidth || L[33] !== innerHeight
@@ -2036,7 +2157,7 @@
 				const tg = ground(controls.target.x, controls.target.z)
 				if (controls.target.y < tg) { const gap = tg - controls.target.y, dy = gap < 0.01 ? gap : gap * Math.min(1, dtSec * 4); controls.target.y += dy; camera.position.y += dy }
 			} else cine.update(dtSec, tl, fleet)
-			if (cine.mode !== 'walk' && cine.mode !== 'fly') { const gc = ground(camera.position.x, camera.position.z) + 6; if (camera.position.y < gc) camera.position.y = gc }
+			if (cine.mode !== 'walk' && cine.mode !== 'fly' && cine.mode !== 'note') { const gc = ground(camera.position.x, camera.position.z) + 6; if (camera.position.y < gc) camera.position.y = gc }
 			if (cine.mode === 'ride' || cine.mode === 'follow' || cine.mode === 'sight') elRide.textContent = cine.info
 			else if (cine.mode === 'walk') elRide.textContent = walk.noclip ? 'noclip' : walk.locked ? `on foot · ${(walk.speed * 3.6).toFixed(0)} km/h` : ''
 			else if (cine.mode === 'fly') elRide.textContent = walk.locked ? `flying · ${(walk.speed * 3.6).toFixed(0)} km/h · ${walk.altitude.toFixed(0)} m up` : ''
@@ -2101,7 +2222,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { prof, sound, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>

@@ -14,6 +14,7 @@ MetaBaku is a 3D model of Baku on the real clock and the real weather: sun, sky,
 - **Transit:** about 160 bus routes, all metro lines and the Absheron suburban trains on OSM geometry. Positions are simulated from timetables, not a live feed. Click a vehicle to follow it.
 - **Time and weather:** live, or a day in 60 seconds (`T`). Weather from [Open-Meteo](https://open-meteo.com), refreshed every 15 minutes. Streets, squares and roofs get wet in rain, stay wet for a few hours after it, and go white in snow; `?weather=rain` (or `storm`, `wet`, `snow`, `clear`) shows that weather instead of the real one.
 - **Sound:** `M` or the ♪ button. Passing cars and buses, rain, wind, waves, gulls, fountains, footsteps and the metro from inside, all synthesized in the browser.
+- **Notes:** `P` (or the ✎ button) pins a remark to a spot, with the view and a picture. They stay in your browser; copy them as text or download them with the pictures. A note's link (`#view=…`) reopens its view at its time of day.
 - **Cameras:** free orbit (`1`), drone (`2`), ride the metro (`3`), walk (`4`), fly (`5`), and a sightseeing tour of 28 landmarks. `L` shows all controls.
 
 ## Run it
@@ -27,7 +28,7 @@ python3 -m http.server 8000
 
 three.js, SunCalc and earcut load from CDNs.
 
-Checks, no packages needed (Node 24+): `node scripts/check_versions.mjs` (the `?v=` numbers on module imports; `--fix` corrects them) `node scripts/test_traffic.mjs` (drives the cars and fails if they overlap, snap round or jam) `node scripts/test_surface_weather.mjs` (how wet the ground is on made-up days) and `node scripts/test_sound.mjs` (what is heard where).
+Checks, no packages needed (Node 24+): `node scripts/check_versions.mjs` (the `?v=` numbers on module imports; `--fix` corrects them) `node scripts/test_traffic.mjs` (drives the cars and fails if they overlap, snap round or jam) `node scripts/test_surface_weather.mjs` (how wet the ground is on made-up days) `node scripts/test_sound.mjs` (what is heard where) and `node scripts/test_notes.mjs` (the notes' links, text and .zip).
 
 ## Rebuilding the data
 
