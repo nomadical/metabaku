@@ -172,6 +172,7 @@
 		</div>
 		<div class="grp">
 			<button id="navHome" title="reset view (H)" aria-label="reset view">⌂</button>
+			<button id="navSound" title="sound (M)" aria-label="sound" aria-pressed="false">♪</button>
 			<button id="navFull" title="fullscreen (F)" aria-label="fullscreen" aria-pressed="false">⛶</button>
 			<button id="navLegend" title="legend and controls (L)" aria-label="legend and controls" aria-pressed="false">?</button>
 			<button id="navInfo" class="small" aria-label="credits and data sources" aria-controls="credits" aria-expanded="false">ⓘ</button>
@@ -299,6 +300,7 @@
 				<dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>sightseeing: previous / next landmark</dd>
 				<dt><kbd>Esc</kbd></dt><dd>stop following or sightseeing</dd>
 				<dt><kbd>T</kbd></dt><dd>a whole day in 60 s</dd>
+				<dt><kbd>M</kbd></dt><dd>sound on / off</dd>
 				<dt><kbd>L</kbd></dt><dd>this legend</dd>
 			</dl>
 		</section>
@@ -402,7 +404,7 @@
 		import { createCinematic } from './src/cinematic.mjs?v=11'
 		import { createMetroInterior } from './src/metroInterior.mjs?v=17'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=6'
-		import { createWalk } from './src/walk.mjs?v=7'
+		import { createWalk } from './src/walk.mjs?v=8'
 		import { createNav } from './src/nav.mjs?v=1'
 		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=8'
 		import { tileMesh, adoptTiles, tileInstances, distanceLod } from './src/tiles.mjs?v=8'
@@ -421,7 +423,7 @@
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
 		import { fitTrees, fitTreesToHouses } from './src/treeFit.mjs?v=5'
 		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=9'
-		import { buildFountains } from './src/fountains.mjs?v=5'
+		import { buildFountains } from './src/fountains.mjs?v=6'
 		import { buildMonuments } from './src/monuments.mjs?v=10'
 		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=8'
 		import { buildBusModel } from './src/busModel.mjs?v=1'
@@ -437,6 +439,8 @@
 		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=5'
 		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=36'
 		import { createWeather } from './src/weather.mjs?v=3'
+		import { createSound } from './src/sound.mjs?v=1'
+		import { rainRate } from './src/surfaceWeatherCore.mjs?v=1'
 		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=1'
 		import { createTrails } from './src/trails.mjs?v=12'
 		import { createTinyCull } from './src/tinyCull.mjs?v=2'
@@ -1642,6 +1646,14 @@
 			home: { position: new THREE.Vector3(-1700, 620, 1150), target: new THREE.Vector3(-500, 40, 300) },
 			els: { zoomIn: $('navIn'), zoomOut: $('navOut'), rotL: $('navRotL'), rotR: $('navRotR'), compass: $('navCompass'), needle: $('needle'), tilt: $('navTilt'), home: $('navHome'), full: $('navFull'), scale: $('scale'), scaleBar: $('scaleBar'), scaleTxt: $('scaleTxt') }
 		})
+		// sound: off until asked for (sound.mjs)
+		const ringsOf = rs => rs.map(r => r.map(([lon, lat]) => proj(lon, lat)))
+		const sound = createSound({
+			shores: ringsOf([waterDoc.sea, ...(waterDoc.islands || [])]), jets: fountains.spots, ground, button: $('navSound'),
+			onChange: b => $('navSound').setAttribute('aria-pressed', String(b)),
+		})
+		$('navSound').addEventListener('click', () => sound.toggle())
+		addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'M') && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.closest?.('input, select, textarea')) sound.toggle() })
 		// legend: controls for each mode (the current one marked) and what the map shows
 		const elLegend = $('legend')
 		function toggleLegend(open = elLegend.hidden) { elLegend.hidden = !open; document.body.classList.toggle('legend-open', open); $('navLegend').setAttribute('aria-pressed', String(open)) }
@@ -1905,6 +1917,7 @@
 			return stale
 		}
 		const roadBuses = []
+		const soundFwd = new THREE.Vector3()
 		function tick(now) {
 			prof.frameBegin()
 			dpr.update(now)
@@ -2059,6 +2072,11 @@
 			prof.mark('traffic')
 			pedestrians.update(dtSec, { cam: camera.position, hour: virtual / 3600000 + 4 })
 			prof.mark('pedestrians')
+			if (sound.on) sound.update(dtSec, {
+				cam: camera.position, fwd: camera.getWorldDirection(soundFwd), cars: traffic.sim.cars, buses: traffic.sim.buses, weather: weather.state, rain: rainRate(weather.state.code), night: uNight.value,
+				inside: interior.active, trainSpeed: interior.speed, walkSpeed: cine.mode === 'walk' && walk.grounded ? walk.speed : 0, airSpeed: cine.mode === 'fly' ? walk.speed : 0,
+			})
+			prof.mark('sound')
 			if (interior.active) { interior.update(dtSec, cine.riding, proj); interior.render(renderer) }
 			else {
 				prof.renderBegin(); composer.render(); prof.renderEnd(); dpr.end()
@@ -2083,7 +2101,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { prof, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { prof, sound, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>
