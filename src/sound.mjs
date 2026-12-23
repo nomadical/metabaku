@@ -1,0 +1,146 @@
+// The city's sound, made in the browser from noise and oscillators: no recordings. The traffic's hum and the nearest
+// cars and buses one by one (left or right of the view, their pitch bending as they pass), rain, wind, waves on the
+// shore, gulls by day, fountains, footsteps, and the metro car from inside. What is how loud: soundCore.mjs.
+// Off until asked for; browsers allow sound only after a click or a key anyway. The choice is remembered.
+import { levels, trafficEnergy, fountainLevel, loudest, shoreDistance } from './soundCore.mjs?v=1'
+
+const VOICES = 8, KEY = 'metabaku.sound', RAIL = 12.5 // m between rail joints
+
+// shores: rings of [x, z]; jets: [{ x, z }]; button: its switch on the page; onChange(on)
+export function createSound({ shores, jets, ground, button, onChange }) {
+	let A = null // the audio graph, built the first time it is switched on
+	let on = false, since = 0, shoreAge = 1, shore = Infinity, railRun = 0, stepRun = 0, sleep = 0
+	const heard = new Map() // vehicle -> voice
+
+	function build() {
+		const ctx = new AudioContext({ latencyHint: 'playback' }), rate = ctx.sampleRate
+		const master = ctx.createGain(), limit = ctx.createDynamicsCompressor(), outside = ctx.createGain()
+		master.gain.value = 0
+		limit.threshold.value = -14; limit.ratio.value = 8
+		outside.connect(master); master.connect(limit); limit.connect(ctx.destination)
+		// 5 s of noise that loops without a seam: white, and brown (each sample leaning on the last; run round
+		// twice so that its end meets its start)
+		const buffer = fill => { const b = ctx.createBuffer(1, rate * 5, rate); fill(b.getChannelData(0)); return b }
+		const white = buffer(d => { for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1 })
+		const brown = buffer(d => { const w = white.getChannelData(0); let y = 0; for (let k = 0; k < 2; k++) for (let i = 0; i < d.length; i++) { y = y * 0.985 + w[i] * 0.1; d[i] = y } })
+		const loop = (buf, to) => { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(to); s.start(0, Math.random() * 5); return s }
+		const filter = (type, f, Q = 0.7) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = Q; return n }
+		// noise through filters into a gain that starts at 0
+		const layer = (buf, filters, to = outside) => {
+			const g = ctx.createGain(); g.gain.value = 0
+			filters.forEach((f, i) => f.connect(filters[i + 1] || g))
+			loop(buf, filters[0]); g.connect(to)
+			return { gain: g.gain, freq: filters[0].frequency }
+		}
+		const voices = Array.from({ length: VOICES }, () => {
+			const pan = ctx.createStereoPanner(); pan.connect(outside)
+			const tyre = layer(white, [filter('bandpass', 700, 0.6)], pan)
+			const low = filter('lowpass', 260), eg = ctx.createGain(), osc = ctx.createOscillator()
+			eg.gain.value = 0; osc.type = 'sawtooth'; osc.frequency.value = 50
+			osc.connect(low); low.connect(eg); eg.connect(pan); osc.start()
+			return { pan: pan.pan, tyre, engine: eg.gain, pitch: osc.frequency, who: null, d: 0, quietTill: 0 }
+		})
+		return {
+			ctx, master, outside, white, filter, voices,
+			hum: layer(brown, [filter('lowpass', 420)]),
+			rain: layer(white, [filter('highpass', 900), filter('lowpass', 7500)]),
+			wind: layer(brown, [filter('bandpass', 350, 0.9)]),
+			waves: layer(white, [filter('lowpass', 900)]),
+			fountain: layer(white, [filter('bandpass', 2600, 0.5)]),
+			train: layer(brown, [filter('lowpass', 240)], master),
+			whine: layer(white, [filter('bandpass', 620, 9)], master),
+		}
+	}
+	const to = (param, v, secs = 0.12) => param.setTargetAtTime(v, A.ctx.currentTime, secs)
+
+	// a short burst of filtered noise: footsteps, rail joints
+	function knock(freq, gain, secs, dest, delay = 0) {
+		const t = A.ctx.currentTime + delay, s = A.ctx.createBufferSource(), g = A.ctx.createGain(), f = A.filter('bandpass', freq, 1.2)
+		s.buffer = A.white; g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0005, t + secs)
+		s.connect(f); f.connect(g); g.connect(dest); s.start(t, Math.random() * 4, secs)
+	}
+	function gull(gain) {
+		const n = 2 + Math.floor(Math.random() * 4), f0 = 1500 + Math.random() * 500, pan = A.ctx.createStereoPanner()
+		pan.pan.value = Math.random() * 1.6 - 0.8; pan.connect(A.outside)
+		for (let i = 0; i < n; i++) {
+			const t = A.ctx.currentTime + i * 0.33, o = A.ctx.createOscillator(), g = A.ctx.createGain()
+			o.type = 'triangle'
+			o.frequency.setValueAtTime(f0 * 0.75, t); o.frequency.linearRampToValueAtTime(f0, t + 0.06); o.frequency.exponentialRampToValueAtTime(f0 * 0.6, t + 0.28)
+			g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.05); g.gain.linearRampToValueAtTime(0, t + 0.28)
+			o.connect(g); g.connect(pan); o.start(t); o.stop(t + 0.3)
+		}
+	}
+
+	function set(want) {
+		if (want === on) return
+		on = want
+		if (on) A ||= build()
+		clearTimeout(sleep)
+		if (on) { if (!document.hidden) A.ctx.resume(); to(A.master.gain, 0.8, 0.3) }
+		else { to(A.master.gain, 0, 0.08); sleep = setTimeout(() => A.ctx.suspend(), 500) }
+		try { localStorage.setItem(KEY, on ? '1' : '0') } catch { /* private window */ }
+		onChange?.(on)
+	}
+	document.addEventListener('visibilitychange', () => { if (A && on) document.hidden ? A.ctx.suspend() : A.ctx.resume() })
+	// left on last time: from the first click or key (unless that one is for the switch itself)
+	let saved = null
+	try { saved = localStorage.getItem(KEY) } catch { /* private window */ }
+	if (saved === '1') {
+		const events = ['pointerup', 'keyup'], start = ev => { for (const e of events) removeEventListener(e, start); if (saved === '1' && !button?.contains(ev.target)) set(true) }
+		for (const e of events) addEventListener(e, start)
+	}
+
+	// every frame; s: cam (position), fwd (view direction), cars, buses, weather (weather.mjs' state), rain 0..1, night 0..1, hour,
+	// inside, trainSpeed, walkSpeed (0 off the ground), airSpeed
+	function update(dt, s) {
+		if (!on || (since += dt) < 1 / 15) return
+		const step = Math.min(since, 0.5), { x, y, z } = s.cam, h = Math.max(0, y - ground(x, z)), sf = s.weather.surface
+		since = 0
+		if ((shoreAge += step) > 0.5) { shoreAge = 0; shore = shoreDistance(shores, x, z) }
+		const L = levels({
+			h, shore, rain: s.rain, wet: sf.wet, snow: sf.snow, windSpeed: s.weather.windSpeed, inside: s.inside, trainSpeed: s.trainSpeed, airSpeed: s.airSpeed,
+			traffic: s.inside ? 0 : trafficEnergy(s.cars, x, z, h), fountain: s.inside ? 0 : fountainLevel(jets, x, z, h),
+		})
+		const t = A.ctx.currentTime
+		to(A.outside.gain, L.outside, 0.2)
+		to(A.hum.gain, L.hum, 0.4)
+		to(A.rain.gain, L.rain, 0.5)
+		const gust = 1 + 0.35 * Math.sin(t * 0.5) * Math.sin(t * 0.23 + 1)
+		to(A.wind.gain, L.wind * gust, 0.5); to(A.wind.freq, 300 * gust + 4 * Math.min(s.airSpeed, 150), 0.5)
+		const swell = Math.max(Math.sin(t * 0.72) ** 3, 0.8 * Math.sin(t * 0.55 + 2) ** 3, 0) // one breaking wave after another
+		to(A.waves.gain, L.waves * (0.25 + 0.75 * swell), 0.25); to(A.waves.freq, 500 + 1300 * swell, 0.3)
+		to(A.fountain.gain, L.fountain, 0.3)
+		to(A.train.gain, L.train, 0.3); to(A.whine.gain, s.inside ? 0.25 * Math.min(1, s.trainSpeed / 15) : 0, 0.3); to(A.whine.freq, 200 + 38 * s.trainSpeed, 0.2)
+
+		if (s.inside) {
+			railRun += s.trainSpeed * step
+			if (railRun > RAIL) { railRun %= RAIL; for (const k of [0, 2.1 / Math.max(s.trainSpeed, 3)]) knock(190, 0.5, 0.09, A.master, k) } // the bogie's two axles
+		} else {
+			if (s.night < 0.3 && s.rain < 0.2 && h < 300 && shore < 400 && Math.random() < 0.09 * step) gull(0.05 * (1 - shore / 500))
+			stepRun += s.walkSpeed * step
+			if (s.walkSpeed < 0.5) stepRun = 0
+			else if (stepRun > 1.1 + 0.16 * s.walkSpeed) { stepRun = 0; knock(sf.snow > 0.4 ? 1700 : sf.wet > 0.4 ? 1100 : 420, 0.16 + 0.05 * Math.random(), sf.snow > 0.4 ? 0.16 : 0.07, A.outside) }
+		}
+
+		// the nearest vehicles, each on a voice of its own
+		const near = s.inside ? [] : loudest(s.cars, s.buses, x, y, z, ground, heard, VOICES), stay = new Set(near.map(n => n.who))
+		for (const [who, v] of heard) if (!stay.has(who)) { heard.delete(who); v.who = null; v.quietTill = t + 0.25; to(v.tyre.gain, 0, 0.05); to(v.engine, 0, 0.05) }
+		const rl = Math.hypot(s.fwd.x, s.fwd.z) || 1, rx = -s.fwd.z / rl, rz = s.fwd.x / rl // to the right of the view
+		for (const n of near) {
+			let v = heard.get(n.who)
+			const fresh = !v
+			if (fresh) {
+				v = A.voices.find(o => !o.who && o.quietTill <= t) // a voice just let go fades out first
+				if (!v) continue
+				v.who = n.who; heard.set(n.who, v)
+			}
+			const away = fresh ? 0 : (n.d - v.d) / step, bend = 1 - Math.max(-0.12, Math.min(0.12, away / 343))
+			v.d = n.d
+			const roll = Math.min(n.v / 12, 1), wet = 1 + 1.3 * sf.wet * (1 - sf.snow) // tyres hiss on a wet road
+			to(v.pan, 0.85 * (n.dx * rx + n.dz * rz) / (n.d + 4), fresh ? 0.001 : 0.1)
+			to(v.tyre.gain, n.level * roll * 1.6 * wet, 0.12); to(v.tyre.freq, (450 + 45 * n.v) * wet * bend, 0.12)
+			to(v.engine, n.level * (n.bus ? 0.8 : 0.45), 0.12); to(v.pitch, (n.bus ? 38 + 3.4 * n.v : 55 + 4.5 * n.v) * bend, 0.12)
+		}
+	}
+	return { update, set, toggle() { saved = null; set(!on) }, get on() { return on }, get graph() { return A }, get heard() { return heard.size } }
+}

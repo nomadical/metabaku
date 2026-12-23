@@ -322,5 +322,5 @@ export function createWalk({ camera, canvas, colliders: getColliders, onHelp, on
 
 	// colliders changed (houses that load late): rebuild the grid now if walking, else on the next enter
 	function resetColliders() { grid = null; if (active) ensureGrid() }
-	return { enter, exit, update, ahead, resetColliders, setFlying, get flying() { return flying }, get altitude() { return pos.y - ground(pos.x, pos.z) }, get flySpeed() { return flySpeed }, get active() { return active }, get locked() { return engaged() }, get noclip() { return noclip }, get speed() { return flying ? vel.length() : Math.hypot(vel.x, vel.z) } }
+	return { enter, exit, update, ahead, resetColliders, setFlying, get flying() { return flying }, get altitude() { return pos.y - ground(pos.x, pos.z) }, get flySpeed() { return flySpeed }, get active() { return active }, get locked() { return engaged() }, get noclip() { return noclip }, get grounded() { return onGround && !flying && !noclip }, get speed() { return flying ? vel.length() : Math.hypot(vel.x, vel.z) } }
 }

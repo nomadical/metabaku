@@ -141,5 +141,5 @@ export function buildFountains(doc, proj, { exclude = [] } = {}) {
 		jetMat.emissiveIntensity = 0.9 * night
 	}
 	update(0)
-	return { group, update, count: basins.length + own.length, jets: jets.length }
+	return { group, update, count: basins.length + own.length, jets: jets.length, spots: jets }
 }
