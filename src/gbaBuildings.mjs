@@ -3,6 +3,7 @@
 // array per vertex, so everything stays in flat typed arrays: the decoded, projected footprints, then
 // indexed walls (4 vertices per edge) and an earcut roof, uploaded once and dropped from the CPU.
 import * as THREE from 'three'
+import { uLit } from './windowHours.mjs?v=1'
 export { decodeGba, gbaColliders, buildGbaArrays, buildGbaTiles } from './gbaCore.mjs?v=5'
 
 // The far houses' material: each roof stands in for the whole house. Its corners on the camera's side
@@ -16,6 +17,7 @@ export function gbaFarMaterial(params, uNight) {
 	const mat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, ...params })
 	mat.onBeforeCompile = sh => {
 		sh.uniforms.uNight = uNight
+		sh.uniforms.uLit = uLit
 		sh.vertexShader = sh.vertexShader
 			.replace('#include <common>', `#include <common>
 attribute vec3 aB; attribute vec3 aW; attribute vec2 aC; attribute float aS;
@@ -34,7 +36,7 @@ varying vec3 vW; varying float vK; varying vec3 vWPos; varying float vSeed;`)
 }`)
 		sh.fragmentShader = sh.fragmentShader
 			.replace('#include <common>', `#include <common>
-uniform float uNight; varying vec3 vW; varying float vK; varying vec3 vWPos; varying float vSeed;`)
+uniform float uNight; uniform vec2 uLit; varying vec3 vW; varying float vK; varying vec3 vWPos; varying float vSeed;`)
 			.replace('#include <color_fragment>', `#include <color_fragment>
 diffuseColor.rgb = mix(diffuseColor.rgb, vW, vK);`)
 			.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -43,8 +45,8 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vW, vK);`)
 	vec2 wpx = max(fwidth(wc), vec2(1e-4)); // a pixel, in cells
 	float rr = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
 	float awake = step(0.22, fract(vSeed * 7.31 + 0.13));
-	float share = 0.07 * vK; // of the cells, lit
-	float lit = step(1.0 - share, fract(rr * 91.7)) * awake;
+	float share = 0.07 * vK * uLit.x; // of the cells, lit at this hour (windowHours.mjs)
+	float lit = step(1.0 - 0.07 * vK, fract(rr * 91.7)) * awake * step(fract(rr * 57.3), uLit.x);
 	vec3 lampC = fract(rr * 13.7) < 0.12 ? vec3(0.75, 0.85, 1.0) : vec3(1.0, 0.74, 0.42);
 	// the window: the middle 0.8 of the cell each way (0.64 of it, made up in brightness)
 	vec2 wb = clamp((0.4 - abs(fract(wc) - 0.5)) / wpx + 0.5, 0.0, 1.0);
