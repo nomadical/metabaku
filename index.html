@@ -563,7 +563,7 @@
 		const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 1, 160000)
 		camera.position.set(-1700, 620, 1150)
 
-		// no canvas MSAA: the scene is drawn into the composer's render targets, the canvas only gets the final quad
+		// no canvas MSAA: the scene is drawn into the composer's render targets (multisampled there: AA, below), the canvas only gets the final quad
 		// depth from 1 m to 160 km: a reversed depth buffer where the browser has EXT_clip_control (keeps the GPU's
 		// early depth test), else the logarithmic one (written per pixel, which turns that test off)
 		const REVERSED_Z = !/[?&]logz\b/.test(location.search) && !!document.createElement('canvas').getContext('webgl2')?.getExtension('EXT_clip_control') // ?logz: the logarithmic one, to compare
@@ -588,9 +588,22 @@
 		// bloom: windows, lamps, trains and the Flame Towers bleed light at night
 		const composer = new EffectComposer(renderer)
 		composer.addPass(new RenderPass(scene, camera))
+		// Anti-aliasing: the scene's own target is multisampled (the canvas can't be: see above). RenderPass draws into
+		// the composer's read buffer, and no pass here swaps the two (bloom adds onto it; OutputPass is told not to,
+		// below), so only that one needs the samples. 4 on an ordinary screen, where every stair-step shows; 2 where the screen
+		// has two or more pixels a point or is a phone's (4 at 2880 x 1620 would be over 200 MB of video memory).
+		// ?aa=0 (or 2, 4, 8) to compare. The samples are averaged before tone mapping, so the edge of something far
+		// brighter than white (a lamp, the sun's glint) still shows steps.
+		const aaAsked = new URLSearchParams(location.search).get('aa')
+		const AA = Math.min(renderer.capabilities.maxSamples, aaAsked !== null && aaAsked !== '' && Number(aaAsked) >= 0 ? Number(aaAsked) : SMALL || renderer.getPixelRatio() >= 2 ? 2 : 4)
+		composer.readBuffer.samples = AA
 		const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.9, 0.55, 0.8)
 		composer.addPass(bloom)
-		composer.addPass(new OutputPass())
+		// the last pass draws to the screen and leaves the two buffers as they are: by default it would swap them every
+		// frame, and every other frame the scene would be drawn into the one without the samples
+		const outputPass = new OutputPass()
+		outputPass.needsSwap = false
+		composer.addPass(outputPass)
 		// fewer pixels while frames run long, back up when they don't (adaptiveRes.mjs): at most half the
 		// screen's ratio, never under 0.75
 		const baseDpr = renderer.getPixelRatio()
@@ -2231,7 +2244,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { AA, composer, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>
