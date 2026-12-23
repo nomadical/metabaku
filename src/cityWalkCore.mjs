@@ -70,6 +70,10 @@ export function roundCorner(a, b) {
 // A generator: it yields now and then, so the page can build it a few milliseconds a frame; returns the network.
 export function* cityPaths(doc, proj, { hwOf, skip = () => false, skipPath = p => !!p.b, keep = () => true, walls = [], centre = [0, 0], zebras = null }) {
 	const nodes = [], adj = [], edges = [], cells = new Map(), kerbs = new Map(), houses = new Map()
+	// the carriageways, for onRoad: five numbers a piece (ax, az, bx, bz, half width) in one flat list and its street
+	// in another, `kerbs` holding their numbers by cell.
+	const kerbAt = [], kerbOf = []
+	const onKerb = (x, z, i) => segDist(x, z, kerbAt[i], kerbAt[i + 1], kerbAt[i + 2], kerbAt[i + 3]) < kerbAt[i + 4] - 0.1
 	let work = 0
 	const node = (x, z) => { nodes.push([x, z]); adj.push([]); return nodes.length - 1 }
 	const edge = (a, b, on, y) => {
@@ -107,7 +111,7 @@ export function* cityPaths(doc, proj, { hwOf, skip = () => false, skipPath = p =
 			const dx = q[0] - P[i][0], dz = q[1] - P[i][1], l = Math.hypot(dx, dz)
 			if (l > 1e-3) put(arms, keyOf(p[i]), { id, i, d, u: [dx / l, dz / l], a: Math.atan2(dz, dx), o, kind, at: P[i], l, on, y, hw: r ? hwOf(r) : 0, R: r ? KERB_R[r.k] : R_LIVING })
 		}
-		if (r) for (let i = 1; i < P.length; i++) { const hw = hwOf(r), s = [...P[i - 1], ...P[i], hw, r]; cellsAlong(...s.slice(0, 4), hw, k => put(kerbs, k, s)) }
+		if (r) for (let i = 1; i < P.length; i++) { const hw = hwOf(r), s = kerbAt.length; kerbAt.push(P[i - 1][0], P[i - 1][1], P[i][0], P[i][1], hw); kerbOf.push(r); cellsAlong(P[i - 1][0], P[i - 1][1], P[i][0], P[i][1], hw, k => put(kerbs, k, s)) }
 	}
 	for (const r of doc.roads) {
 		if (++work % 100 === 0) yield
@@ -152,7 +156,7 @@ export function* cityPaths(doc, proj, { hwOf, skip = () => false, skipPath = p =
 	for (const w of walls) { if (++work % 300 === 0) yield; if ((w.bottom || 0) < 2.2) wall(w.P, w.holes || []) }
 
 	const inside = (x, z) => (houses.get(cellOf(x, z)) || []).some(w => x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1 && inRing(x, z, w.P) && !w.holes.some(h => inRing(x, z, h)))
-	const onRoad = (x, z) => (kerbs.get(cellOf(x, z)) || []).some(s => segDist(x, z, s[0], s[1], s[2], s[3]) < s[4] - 0.1)
+	const onRoad = (x, z) => { const K = kerbs.get(cellOf(x, z)); if (K) for (let i = 0; i < K.length; i++) if (onKerb(x, z, K[i])) return true; return false }
 	// can edge e be walked: nowhere on a carriageway or through a wall. Looked at when first asked, then remembered.
 	const open = e => {
 		const E = edges[e]
@@ -163,6 +167,9 @@ export function* cityPaths(doc, proj, { hwOf, skip = () => false, skipPath = p =
 		}
 		return E.ok === 1
 	}
+	// the plan it was built from is done with: without this it would stay for good, since the functions handed back
+	// (inside, onRoad, open) share this scope, and it is several times the size of the network itself
+	lines.length = 0; arms.clear(); uses.clear()
 	if (zebras) yield* cross()
 	// the zebras: where each one's line meets the pavements, those are split and joined over it
 	function* cross() {
@@ -241,7 +248,7 @@ export function* cityPaths(doc, proj, { hwOf, skip = () => false, skipPath = p =
 			if (l < 3 || Math.abs(x * z.u[0] + y * z.u[1]) > 0.45 * l) return false
 			for (let i = 0, n = Math.ceil(l); i <= n; i++) {
 				const a = p[0] + x * i / n, b = p[1] + y * i / n
-				if (inside(a, b) || (kerbs.get(cellOf(a, b)) || []).some(s => !mine.has(s[5]) && segDist(a, b, s[0], s[1], s[2], s[3]) < s[4] - 0.1)) return false
+				if (inside(a, b) || (kerbs.get(cellOf(a, b)) || []).some(s => !mine.has(kerbOf[s / 5]) && onKerb(a, b, s))) return false
 			}
 			return true
 		}
@@ -281,6 +288,9 @@ export function* cityPaths(doc, proj, { hwOf, skip = () => false, skipPath = p =
 			})
 		}
 	}
+	// lists that grew one by one hold room for 17 or more, most of them for one to three: cut to what they hold
+	for (let i = 0; i < adj.length; i++) { if (++work % 20000 === 0) yield; adj[i] = adj[i].slice() }
+	for (const M of [cells, kerbs, houses]) for (const [k, v] of M) { if (++work % 20000 === 0) yield; M.set(k, v.slice()) }
 	return {
 		nodes, adj, edges, inside, onRoad, open,
 		// the edges with some part within r of (x, z)

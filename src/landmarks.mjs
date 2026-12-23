@@ -12,7 +12,7 @@ import { conventionCenter } from './conventionCenter.mjs?v=4'
 import { heydarMosque } from './heydarMosque.mjs?v=3'
 import { tazaPir, jumaMosque, bibiHeybat } from './mosques.mjs?v=2'
 import { gymnasticsArena } from './arenas.mjs?v=2'
-import { loadGLB, solidify, cityLike, placeModel, mergeByMaterial, atlasModel, atlasPending, joinAtlases, singlePass } from './glb.mjs?v=18'
+import { loadGLB, solidify, cityLike, placeModel, mergeByMaterial, atlasModel, atlasPending, joinAtlases, singlePass } from './glb.mjs?v=19'
 import { flagSquare, FLAG_BASE } from './flagSquare.mjs?v=5'
 import { hilton, parkBulvar } from './boulevard.mjs?v=6'
 

@@ -5,7 +5,7 @@
 // and its signed distance to the nearest crossing; extra vertices sit wherever those functions kink, so
 // linear interpolation between vertices is exact.
 import * as THREE from 'three'
-import { NOISE } from './surfaceDetail.mjs?v=21'
+import { NOISE } from './surfaceDetail.mjs?v=22'
 import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { streetArrays } from './streetsCore.mjs?v=3'
 export { key, lanesOf, travelHwOf, sideOf, hwOf, kerbLaneOf, streetArrays } from './streetsCore.mjs?v=3'
@@ -21,9 +21,12 @@ const ASPHALT_GLSL = `
 	float inLane = abs(fract((s + hw) / lw) - 0.5) * 2.0; // 0 mid-lane, 1 at lane lines
 	float tracks = mode > -0.5 ? smoothstep(0.25, 0.45, inLane) * (1.0 - smoothstep(0.55, 0.75, inLane)) : 0.0;
 	diffuseColor.rgb *= mix(1.0, mix(0.88, 1.1, grain) * mix(1.0, 0.84, patchy) * (1.0 - 0.07 * tracks), near);
-	// markings, antialiased across by the screen-space width of a metre
-	float aa = max(fwidth(s), 0.02);
+	// markings, antialiased by the screen-space width of a metre: across the street (aa), along it (au), and
+	// towards a crossing (ad)
+	float aa = max(fwidth(s), 0.02), au = max(fwidth(u), 0.02), ad = max(fwidth(dc), 0.02);
 	#define LINE(x, c, w) (1.0 - smoothstep(w * 0.5 - aa, w * 0.5 + aa, abs((x) - (c))))
+	// a dash of on metres every p, from u = 0: by the distance from the dash's middle
+	#define DASH(p, on) (1.0 - smoothstep((on) * 0.5 - au, (on) * 0.5 + au, abs(fract(u / (p) - 0.5 * (on) / (p) + 0.5) - 0.5) * (p)))
 	float m = 0.0, open = step(0.0, clr);
 	if (mode > 0.5) {
 		float centreI = ow > 0.5 ? -1.0 : floor(L * 0.5);
@@ -34,22 +37,26 @@ const ASPHALT_GLSL = `
 			if (fi == centreI) {
 				if (mode > 2.5) m = max(m, max(LINE(s, c - 0.16, 0.12), LINE(s, c + 0.16, 0.12)));
 				else if (mode > 1.5) m = max(m, LINE(s, c, 0.15));
-				else m = max(m, LINE(s, c, 0.12) * step(fract(u / 6.0), 0.5));
+				else m = max(m, LINE(s, c, 0.12) * DASH(6.0, 3.0));
 			} else if (mode > 1.5 || ow > 0.5) {
-				m = max(m, LINE(s, c, 0.12) * step(fract(u / 12.0), 0.25)); // lane lines: 3 m dash, 9 m gap
+				m = max(m, LINE(s, c, 0.12) * DASH(12.0, 3.0)); // lane lines: 3 m dash, 9 m gap
 			}
 		}
 		if (mode > 1.5) m = max(m, max(LINE(s, -hw + 0.35, 0.15), LINE(s, hw - 0.35, 0.15))); // edge lines
 		m *= open;
 		// stop lines before a crossing, on the inbound half (traffic keeps right)
 		if (mode > 1.5) {
-			float before = 1.0 - smoothstep(0.2, 0.2 + aa, abs(dc + 3.0));
-			float after = 1.0 - smoothstep(0.2, 0.2 + aa, abs(dc - 3.0));
+			float before = 1.0 - smoothstep(0.2 - ad, 0.2 + ad, abs(dc + 3.0));
+			float after = 1.0 - smoothstep(0.2 - ad, 0.2 + ad, abs(dc - 3.0));
 			m = max(m, ow > 0.5 ? before : before * step(0.0, s) + after * step(s, 0.0));
 		}
 	}
 	// zebra crossing: 4 m deep, 0.6 m stripes along the street
-	if (abs(dc) < 2.0 && mode > -0.5) m = max(m, step(fract((s + hw) / 1.2), 0.5) * step(abs(s), hw - 0.3));
+	if (abs(dc) < 2.0 + ad && mode > -0.5) {
+		float stripe = 1.0 - smoothstep(0.3 - aa, 0.3 + aa, abs(fract((s + hw) / 1.2 + 0.25) - 0.5) * 1.2);
+		float ends = 1.0 - smoothstep(hw - 0.3 - aa, hw - 0.3 + aa, abs(s));
+		m = max(m, stripe * ends * (1.0 - smoothstep(2.0 - ad, 2.0 + ad, abs(dc))));
+	}
 	m *= (1.0 - smoothstep(350.0, 1100.0, dist)) * mix(0.55, 0.95, sdNoise(sdW.xz / 3.0 + 9.1));
 	diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.78, 0.78, 0.74), m);
 `
