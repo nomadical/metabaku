@@ -114,13 +114,31 @@ function buildSchedule(dir, durSec, dwellSec) {
 	return { ts, ds }
 }
 
+// A route's line starts and ends at the end of a street, a bus is placed by its middle: with half a bus cut off at
+// both ends it stands on the street there, not halfway over the pavement beyond. Short lines stay as they are.
+const HALF_BUS = 6
+function trimEnds(pts, cut) {
+	const from = P => {
+		let left = cut
+		for (let i = 1; i < P.length; i++) {
+			const l = haversine(P[i - 1], P[i])
+			if (l > left) { const t = left / l, a = P[i - 1], b = P[i]; return [[a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], ...P.slice(i)] }
+			left -= l
+		}
+		return P
+	}
+	let len = 0
+	for (let i = 1; i < pts.length; i++) len += haversine(pts[i - 1], pts[i])
+	return len < 100 ? pts : from(from(pts).reverse()).reverse()
+}
+
 // Precompute per-direction cumulative distance so a fraction [0,1] maps to a point.
 export function buildNetwork(data, { urbanKmh = 18, dwellSec = 12 } = {}) {
 	const routes = []
 	for (const r of data.routes || []) {
 		const dirs = []
 		for (const d of r.directions || []) {
-			const pts = (d.geometry || []).map(normalizePoint).filter(Boolean)
+			const pts = trimEnds((d.geometry || []).map(normalizePoint).filter(Boolean), HALF_BUS)
 			if (pts.length < 2) continue
 			const cum = [0]
 			for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + haversine(pts[i - 1], pts[i]))
