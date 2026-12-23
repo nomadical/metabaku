@@ -68,10 +68,11 @@ const PAVE_GLSL = `
 		// the Old City's lanes (kind 4): worn Absheron limestone setts, about 0.35 x 0.25 m in staggered rows,
 		// each its own shade, dark sand in the joints, smoothed and darkened down the middle where people walk
 		vec2 q = sdW.xz / vec2(0.36, 0.26);
+		vec2 qw = fwidth(q); float fine = smoothstep(0.3, 0.8, max(qw.x, qw.y)); // setts smaller than a pixel: their average
 		q.x += 0.5 * floor(q.y);
 		vec2 f = abs(fract(q) - 0.5);
-		float joint = smoothstep(0.40, 0.5, max(f.x * 1.1, f.y));
-		float sett = sdNoise(floor(q) * 0.61);
+		float joint = mix(smoothstep(0.40, 0.5, max(f.x * 1.1, f.y)), 0.2, fine);
+		float sett = mix(sdNoise(floor(q) * 0.61), 0.5, fine);
 		float nearS = 1.0 - smoothstep(40.0, 260.0, dist);
 		diffuseColor.rgb *= vec3(1.6, 1.36, 1.0);
 		diffuseColor.rgb *= mix(1.0, (0.86 + 0.24 * sett) * (1.0 - 0.3 * joint), nearS);
@@ -79,8 +80,10 @@ const PAVE_GLSL = `
 	} else {
 	vec2 t = kind > 1.5 ? sdW.xz / 0.9 : vec2(u / 0.6, a / 0.6); // squares: larger slabs on a world grid
 	vec2 f = abs(fract(t) - 0.5);
-	float joint = smoothstep(0.43, 0.5, max(f.x, f.y));
-	float slab = sdNoise(floor(t) * 0.37);
+	// joints thinner than a pixel flicker and band (moire) as the view moves: from there on, the slabs' average
+	vec2 tw = fwidth(t); float fine = smoothstep(0.3, 0.8, max(tw.x, tw.y));
+	float joint = mix(smoothstep(0.43, 0.5, max(f.x, f.y)), 0.13, fine);
+	float slab = mix(sdNoise(floor(t) * 0.37), 0.5, fine);
 	diffuseColor.rgb *= mix(1.0, (0.92 + 0.14 * slab) * (1.0 - 0.18 * joint), near);
 	diffuseColor.rgb *= mix(0.86, 1.06, sdFbm(sdW.xz / 40.0)); // grime
 	// granite kerb along the carriageway edge
