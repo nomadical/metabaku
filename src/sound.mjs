@@ -149,6 +149,8 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 	}
 	// someone landed on the pavement (walk.mjs' slip): the slide, then the thud
 	function thud() { if (!on) return; knock(2400, 0.12, 0.22, A.master); knock(110, 0.9, 0.2, A.master, 0.26); knock(320, 0.35, 0.08, A.master, 0.27) }
+	// dice thrown on a wooden board (mehelle.mjs): a few dry clicks, running down
+	function dice() { if (!on) return; [0, 0.07, 0.12, 0.2, 0.25, 0.36].forEach((t, i) => knock(2600 + Math.random() * 1400, 0.5 - i * 0.06, 0.035, A.master, t)) }
 	// a cat (cats.mjs): a rising, falling cry with a waver in it
 	function miaow() {
 		if (!on) return
@@ -159,5 +161,5 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 		g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.07); g.gain.setValueAtTime(0.5, t + 0.25); g.gain.linearRampToValueAtTime(0, t + 0.52)
 		o.connect(f); f.connect(g); g.connect(A.master); o.start(t); o.stop(t + 0.55)
 	}
-	return { update, set, thud, miaow, toggle() { saved = null; set(!on) }, get on() { return on }, get graph() { return A }, get heard() { return heard.size } }
+	return { update, set, thud, miaow, dice, toggle() { saved = null; set(!on) }, get on() { return on }, get graph() { return A }, get heard() { return heard.size } }
 }
