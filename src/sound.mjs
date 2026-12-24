@@ -147,5 +147,7 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 			to(v.engine, n.level * (n.bus ? 0.8 : 0.45), 0.12); to(v.pitch, (n.bus ? 38 + 3.4 * n.v : 55 + 4.5 * n.v) * bend, 0.12)
 		}
 	}
-	return { update, set, toggle() { saved = null; set(!on) }, get on() { return on }, get graph() { return A }, get heard() { return heard.size } }
+	// someone landed on the pavement (walk.mjs' slip): the slide, then the thud
+	function thud() { if (!on) return; knock(2400, 0.12, 0.22, A.master); knock(110, 0.9, 0.2, A.master, 0.26); knock(320, 0.35, 0.08, A.master, 0.27) }
+	return { update, set, thud, toggle() { saved = null; set(!on) }, get on() { return on }, get graph() { return A }, get heard() { return heard.size } }
 }

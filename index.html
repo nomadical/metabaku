@@ -436,7 +436,7 @@
 		import { createCinematic } from './src/cinematic.mjs?v=12'
 		import { createMetroInterior } from './src/metroInterior.mjs?v=20'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=8'
-		import { createWalk } from './src/walk.mjs?v=8'
+		import { createWalk } from './src/walk.mjs?v=9'
 		import { createNav } from './src/nav.mjs?v=1'
 		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=8'
 		import { tileMesh, adoptTiles, tileInstances, distanceLod } from './src/tiles.mjs?v=8'
@@ -452,6 +452,7 @@
 		import { buildPedestrians } from './src/pedestrians.mjs?v=18'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
+		import { buildSlip } from './src/slip.mjs?v=1'
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
 		import { fitTrees, fitTreesToHouses } from './src/treeFit.mjs?v=6'
@@ -477,7 +478,7 @@
 		import { createNotes } from './src/notes.mjs?v=1'
 		import { parseView } from './src/notesCore.mjs?v=1'
 		import { createPicker } from './src/pickPoint.mjs?v=1'
-		import { createSound } from './src/sound.mjs?v=2'
+		import { createSound } from './src/sound.mjs?v=3'
 		import { rainRate } from './src/surfaceWeatherCore.mjs?v=1'
 		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=1'
 		import { installLampLight, lampDimmed, lampFlat, createLampLight } from './src/lampLight.mjs?v=1'
@@ -1655,6 +1656,9 @@
 		})
 		if (landmarks.maiden) landmarks.maiden.userData.onReady = () => walk.resetColliders()
 		let inHall = false // in the Maiden Tower's hall (maidenInside.mjs)
+		// a rind on the pavement where «Бриллиантовая рука» was shot (slip.mjs)
+		const rindSlip = buildSlip(proj, ground, () => { sound.thud(); toast('Чёрт побери! · «Бриллиантовая рука», 1968, was shot here') })
+		scene.add(rindSlip.rind)
 		const elSightSel = document.getElementById('sightSel'), elUnfollow = document.getElementById('unfollow')
 		// ride mode can sit inside the car: its own small scene (metroInterior.mjs)
 		const elInside = document.getElementById('inside')
@@ -2291,6 +2295,7 @@
 			prof.mark('traffic')
 			pedestrians.update(dtSec, { cam: camera.position, hour: virtual / 3600000 + 4 })
 			prof.mark('pedestrians')
+			if (cine.mode === 'walk') rindSlip.update(camera.position, walk)
 			const hall = landmarks.maiden?.userData.inside?.update(camera.position) ?? null
 			if (hall && !!hall.in !== inHall && (inHall = !!hall.in)) toast(sound.on ? 'Qız Qalası, after hours' : 'Qız Qalası, after hours · M for the music')
 			if (sound.on) sound.update(dtSec, {
