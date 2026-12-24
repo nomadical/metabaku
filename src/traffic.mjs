@@ -9,13 +9,13 @@ import * as THREE from 'three'
 import { carGeometry, carMaterial } from './parkedCars.mjs?v=9'
 import { lanesOf, travelHwOf, medianLimits } from './streetsCore.mjs?v=3'
 import { CYCLE, GREEN, AMBER } from './signalsCore.mjs?v=3'
-import { createTraffic } from './trafficSim.mjs?v=3'
+import { createTraffic } from './trafficSim.mjs?v=4'
 
 const PAINT = [[0xeeeeec, 26], [0xb9bcc0, 17], [0x7b7f85, 11], [0x16181b, 20], [0x1f2d4a, 8], [0x7a1414, 5], [0xb7a88c, 4], [0x5b2a86, 9]]
 const PAINT_SUM = PAINT.reduce((a, p) => a + p[1], 0)
 
 export function buildTraffic(roadsDoc, proj, { elev = null, signalNodes = null, ground = () => 0, capacity = 1600, radius = 1400 } = {}) {
-	const sim = createTraffic(roadsDoc.roads, proj, { lanesOf, travelHwOf, medianLimits, elev, signalNodes, zebraNodes: roadsDoc.crossings || [], cycle: { CYCLE, GREEN, AMBER }, capacity, radius })
+	const sim = createTraffic(roadsDoc.roads, proj, { lanesOf, travelHwOf, medianLimits, elev, signalNodes, zebraNodes: roadsDoc.crossings || [], tunnels: roadsDoc.tunnels || [], cycle: { CYCLE, GREEN, AMBER }, capacity, radius })
 	const cars = sim.cars
 	let seed = 11
 	const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
@@ -80,7 +80,7 @@ export function buildTraffic(roadsDoc, proj, { elev = null, signalNodes = null, 
 		const n = [0, 0, 0]
 		let nl = 0
 		for (const c of cars) {
-			if (!c.on) continue
+			if (!c.on || c.under) continue // in a tunnel: on its way, unseen
 			const p = c // trafficSim keeps each car's place and heading on it
 			const mesh = meshes[c.kind], j = n[c.kind]++
 			const y = 0.3 + p.h
