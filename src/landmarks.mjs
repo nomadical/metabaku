@@ -33,7 +33,7 @@ const ringCentroid = r => {
 
 // buildings whose generic extrusion is replaced by a landmark model
 export function makeLandmarkFilter(doc) {
-	const rings = [doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.parkBulvar, doc.tazaPir, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, ...(doc.warehouse || []).flatMap(w => (w.rings || [w.ring]).map(ring => ({ ring }))), doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
+	const rings = [doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.parkBulvar, doc.tazaPir, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
 	// the residence comb is matched by its exact outline: the mall interlocking with it has its centroid inside
 	const res = doc.portBakuResidence && doc.portBakuResidence.ring
 	const isRes = b => res && b.r.length === res.length && b.r[0][0] === res[0][0] && b.r[0][1] === res[0][1]
@@ -42,8 +42,16 @@ export function makeLandmarkFilter(doc) {
 	const fr = doc.flagSquare && doc.flagSquare.ring, fc = fr && ringCentroid(fr)
 	const flag = fr && fr.map(([x, y]) => [fc[0] + (x - fc[0]) * 1.12, fc[1] + (y - fc[1]) * 1.12])
 	// the blocks a copy of a 3D Warehouse block model stands on (data/block_reuse.json), by their first vertex
-	const copies = new Set((doc.blockReuse || []).map(c => c.key))
-	return b => isRes(b) || copies.has(`${b.r[0][0]},${b.r[0][1]}`) || rings.some(r => pointInRing(ringCentroid(b.r), r)) || !!flag && b.r.some(p => pointInRing(p, flag))
+	const copies = new Map((doc.blockReuse || []).map(c => [c.key, c.model]))
+	// the downloaded models' outlines (data/warehouse.json), kept apart: the page stands a plain building in for
+	// one whose model has not loaded yet (modelOf)
+	const wh = (doc.warehouse || []).flatMap(w => (w.rings || [w.ring]).filter(Boolean).map(ring => ({ ring, name: w.name })))
+	const fixed = b => isRes(b) || rings.some(r => pointInRing(ringCentroid(b.r), r)) || !!flag && b.r.some(p => pointInRing(p, flag))
+	const model = b => copies.get(`${b.r[0][0]},${b.r[0][1]}`) ?? wh.find(w => pointInRing(ringCentroid(b.r), w.ring))?.name ?? null
+	const f = b => fixed(b) || model(b) !== null
+	// the name of the downloaded model (or the model copied) that alone takes this building's place, else null
+	f.modelOf = b => fixed(b) ? null : model(b)
+	return f
 }
 
 // ---------- Port Baku Residences: three slabs stepping up in terraces ----------
@@ -1047,7 +1055,8 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	}
 	// 3D Warehouse models: georeferenced (origin at their lon/lat, north -Z, metres), base already at y = 0
 	// 3D Warehouse models stream in nearest the camera first, three at a time, so the page does not wait on
-	// their ~20 MB (the generic buildings under them are already gone: a far one is briefly a gap).
+	// their ~20 MB (the page stands the plain building in for each until it is in: makeLandmarkFilter's modelOf,
+	// api.onModel).
 	// And only those within sight: a model further than WH_NEAR + WH_RISE x the camera's height is left in the
 	// queue until the view comes that near (a visit to the centre need not fetch the airport road's blocks). A
 	// model's distance is to the nearest of its site and its copies' (copyBlocks). The Flame Towers always load:
@@ -1112,10 +1121,12 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	}
 	let whBusy = 0
 	const NO_ATLAS = /[?&]noatlas\b/.test(location.search) // for comparing: the models merged by material only
-	// once every model is in, their texture arrays are joined (glb.mjs joinAtlases); ?nojoin for comparing
+	// once the models within sight are in, their texture arrays are joined (glb.mjs joinAtlases); ?nojoin for comparing
 	let join = /[?&]nojoin\b/.test(location.search) ? 'done' : 'waiting'
 	const joinWhenIn = () => {
-		if (join !== 'waiting' || whWanted || whBusy || atlasPending()) return // those that arrive later, as the view moves, stay as they are
+		// those that arrive later, as the view moves, stay as they are: joining them too was tried and left the draw
+		// calls where they were (238 against 247 a frame at Hazi Aslanov, 2,468 against 2,414 from 6 km up)
+		if (join !== 'waiting' || whWanted || whBusy || atlasPending()) return
 		join = 'joining'
 		joinAtlases(group, { minPx: 5, others: [reuse] }).catch(e => console.warn('joinAtlases', e)).finally(() => { join = 'done' })
 	}
@@ -1135,7 +1146,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 			const { w, holder } = whQueue.splice(best, 1)[0]
 			whWanted--
 			whBusy++
-			loadGLB(new URL(`../${w.file}?v=6`, import.meta.url)).then(m => { if (m) { holder.add(solidify(m)); if (w.style) cityLike(m, w.win ? null : uNight); if (w.name === 'flame_towers') flameModel(m); if (FLOODLIT.has(w.name)) floodlit(m, uNight); if (w.win) litWindows(m, uNight, w.win); if (w.glass) glassy(m, w.glass); mergeByMaterial(m); terrainMode(holder, 'off'); const done = () => { terrainMode(holder, 'off'); copyBlocks(w, m); settle(m) }; if (w.name === 'flame_towers' || NO_ATLAS) done(); else atlasModel(m).then(done, e => { console.warn('atlas', w.name, e); done() }) } }).finally(() => whBusy--)
+			loadGLB(new URL(`../${w.file}?v=6`, import.meta.url)).then(m => { if (m) { holder.add(solidify(m)); if (w.style) cityLike(m, w.win ? null : uNight); if (w.name === 'flame_towers') flameModel(m); if (FLOODLIT.has(w.name)) floodlit(m, uNight); if (w.win) litWindows(m, uNight, w.win); if (w.glass) glassy(m, w.glass); mergeByMaterial(m); terrainMode(holder, 'off'); const done = () => { terrainMode(holder, 'off'); copyBlocks(w, m); settle(m); api.onModel?.(w.name) }; if (w.name === 'flame_towers' || NO_ATLAS) done(); else atlasModel(m).then(done, e => { console.warn('atlas', w.name, e); done() }) } }).finally(() => whBusy--)
 		}
 	}
 	if (doc.flamePodium && ground) group.add(flamePodium(doc.flamePodium, proj, uNight, ground))
@@ -1169,6 +1180,6 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 		api.onFlameModel?.()
 	}
 
-	const api = { group, reuse, lights: av.obj, setWind: fp.setWind, onFlameModel: null, waiting: () => whQueue.length, busy: () => whWanted + whBusy + atlasPending() + (join === 'done' ? 0 : 1), update(cam) { fp.update(); eye.update(); av.update(uTime.value); if (cam && whQueue.length) whPump(cam); joinWhenIn() } }
+	const api = { group, reuse, lights: av.obj, setWind: fp.setWind, onFlameModel: null, onModel: null, waiting: () => whQueue.length, busy: () => whWanted + whBusy + atlasPending() + (join === 'done' ? 0 : 1), update(cam) { fp.update(); eye.update(); av.update(uTime.value); if (cam && whQueue.length) whPump(cam); joinWhenIn() } }
 	return api
 }

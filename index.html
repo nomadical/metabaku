@@ -464,7 +464,7 @@
 		import { podiumTop } from './src/flamePodium.mjs?v=2'
 		import { buildFunicular } from './src/funicular.mjs?v=3'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=1'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=97'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=98'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=6'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=4'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=19'
@@ -872,9 +872,24 @@
 		let bi = 0
 		const GLASS_K = 6 // facade class for buildings flagged glass in the data (b.g), whatever their height
 		const isLandmark = makeLandmarkFilter(landmarksDoc), isDetail = makeDetailFilter(detailDoc)
+		const standIns = {} // per downloaded model, the plain buildings standing in for it (below)
 		for (const b of buildingsDoc.buildings) {
 			if (isFlameTower(b)) { flameTowers.push(b); continue } // replaced by lofted flames below
-			if (isLandmark(b) || isDetail(b)) continue // Crystal Hall, Heydar Aliyev Center, Carpet Museum: own models
+			if (isLandmark(b) || isDetail(b)) { // Crystal Hall, Heydar Aliyev Center, Carpet Museum: own models
+				// under a downloaded model that loads only when the view comes near (landmarks.mjs): the plain building
+				// stands in until then, in a mesh of its model's own, removed as the model arrives
+				const name = isDetail(b) ? null : isLandmark.modelOf(b)
+				if (name) try {
+					const ring = b.r.map(([lon, lat]) => proj(lon, lat)); ring.pop()
+					const holes = (b.i || []).map(h => { const H = h.map(([lon, lat]) => proj(lon, lat)); H.pop(); return H })
+					if (ring.length >= 3) {
+						const w = standIns[name] ||= new BuildingWriter(), r1 = fract(Math.sin(ring[0][0] * 0.129898) * 43758.5453), r2 = fract(Math.sin(ring[0][1] * 0.78233) * 24634.6345)
+						w.base = b.base || 0; w.foot = b.foot || 0
+						w.building(ring, holes, b.h, b.mh || 0, b.g ? GLASS_K : b.k, r1, wallColour(b, r1, r2), { kind: 'flat', colour: roofColour(b, r1, r2) })
+					}
+				} catch (e) {}
+				continue
+			}
 			const ring = b.r.map(([lon, lat]) => proj(lon, lat)); ring.pop() // closed ring -> open
 			const holes = (b.i || []).map(h => { const H = h.map(([lon, lat]) => proj(lon, lat)); H.pop(); return H })
 			if (ring.length < 3) continue
@@ -1015,6 +1030,12 @@
 		buildingMesh.receiveShadow = true
 		terrainMode(buildingMesh, 'base')
 		scene.add(buildingMesh)
+		for (const k in standIns) {
+			const m = standIns[k] = new THREE.Mesh(standIns[k].geometry(), buildingMat)
+			m.castShadow = m.receiveShadow = true
+			terrainMode(m, 'base')
+			scene.add(m)
+		}
 		const balconies = buildBalconies(balconyList, uNight)
 		terrainMode(balconies.group, 'off') // lifted onto their building's base above
 		scene.add(balconies.group)
@@ -1049,6 +1070,7 @@
 		scene.add(landmarks.group)
 		const landmarkTiny = createTinyCull(landmarks.group) // parts a few pixels across are not drawn
 		landmarks.onFlameModel = () => { flames.group.visible = false } // the downloaded towers took over
+		landmarks.onModel = name => { const m = standIns[name]; if (m) { delete standIns[name]; m.removeFromParent(); m.geometry.dispose() } } // its stand-in goes
 		scene.add(landmarks.reuse)
 		// Baku Funicular, its two cars on the virtual clock
 		const funicular = landmarksDoc.funicular ? buildFunicular(landmarksDoc.funicular, proj, ground, uNight) : null
@@ -2286,7 +2308,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>
