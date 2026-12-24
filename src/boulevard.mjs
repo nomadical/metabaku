@@ -8,7 +8,7 @@
 //   bubbles at the ends.
 import * as THREE from 'three'
 import { surfaceKind } from './surfaceWeather.mjs?v=1'
-import { Mesher, material } from './stadiumMall.mjs?v=8'
+import { Mesher, material } from './stadiumMall.mjs?v=9'
 import { orientedBox } from './footprint.mjs?v=1'
 
 const open = P => (P.length > 1 && P[0][0] === P.at(-1)[0] && P[0][1] === P.at(-1)[1] ? P.slice(0, -1) : P)

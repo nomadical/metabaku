@@ -110,11 +110,13 @@ const AILING = /unsatisf/i
 // -> { group, update(camera position), at(camera, rect, x, y): the tree under a screen point, count, trees }
 export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1200, far = 3500, shadowDist = 1500 } = {}) {
 	const looks = doc.species.map(speciesLook), byForm = {}, trees = []
+	let row = -1
 	for (const [no, lon, lat, sp, height, trunk, age, cond] of doc.trees) {
+		row++
 		if (!looks[sp] || !Number.isFinite(lon) || !Number.isFinite(lat)) continue
 		const condition = doc.conditions[cond]
 		const [x, z] = proj(lon, lat), look = looks[sp]
-		const t = { no: String(no), x, z, species: doc.species[sp], height: num(height), trunk: num(trunk), age: num(age), condition, look, ...treeSize(look, height, trunk, age) }
+		const t = { no: no == null ? null : String(no), row, x, z, species: doc.species[sp], height: num(height), trunk: num(trunk), age: num(age), condition, look, ...treeSize(look, height, trunk, age) }
 		trees.push(t)
 	}
 	// phone GPS is a few metres off: a trunk on the asphalt moves to the kerb and crowns stop at the walls and
@@ -262,9 +264,10 @@ export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1
 	return { group, trees, fitted, count: trees.length, at, tiles: sets.flatMap(s => s.tiles), refresh, update }
 }
 
-// the card's rows: only what the register says
-export function treeCard(t) {
-	const rows = [['inventory no.', t.no], ['species', [t.species.name, t.species.latin].filter(Boolean).join(' · ')], ['kind', [t.species.kind, t.species.category].filter(Boolean).join(' · ')],
+// the card's rows: only what the register says. ids: the register's inventory numbers by row, where the packed
+// register left them out (data/tree_inventory.ids.json)
+export function treeCard(t, ids = null) {
+	const rows = [['inventory no.', t.no ?? (ids && ids[t.row])], ['species', [t.species.name, t.species.latin].filter(Boolean).join(' · ')], ['kind', [t.species.kind, t.species.category].filter(Boolean).join(' · ')],
 		['height', t.height && t.height + ' m'], ['trunk', t.trunk && t.trunk + ' cm'], ['age', t.age ? t.age + ' years' : 'not recorded'], ['condition', t.condition]]
 	return rows.filter(r => r[1])
 }

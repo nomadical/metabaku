@@ -6,7 +6,7 @@
 // Messages in: { roadsUrl, detailUrl, LON0, LAT0, KX, KY, far }, then { terrain: { on, grid, data, tol, farTol } }.
 // The answer: { near, far, draped }, each version { asphalt, pave } typed arrays for streets.streetMeshes,
 // or { error }.
-import { fetchJSON } from './packed.mjs?v=2'
+import { fetchJSON } from './packed.mjs?v=3'
 import { streetArrays } from './streetsCore.mjs?v=3'
 import { elevationProfiles } from './elevationCore.mjs?v=3'
 import { makeGround } from './groundSample.mjs?v=1'

@@ -4,7 +4,7 @@
 // four 95 m minarets round the main dome (not mapped: placed square to the hall); a tall arched portal
 // over the steps on the side facing the square; crenellated parapets.
 import * as THREE from 'three'
-import { Mesher, material } from './stadiumMall.mjs?v=8'
+import { Mesher, material } from './stadiumMall.mjs?v=9'
 import { orientedBox } from './footprint.mjs?v=1'
 
 export const STONE = 0xdccbaa, TRIM = 0xc6b18c, DOME = 0xd7c7a4, RIB = 0xbfa982, DARK = 0x3b332a, GOLD = 0xc9a24a

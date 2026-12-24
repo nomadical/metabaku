@@ -1,6 +1,8 @@
 // Smaller files for the wire (scripts/pack_data.mjs writes them from the data/*.json the scripts keep using):
 // - data/<name>.pack.json: the same document, each list of [lon, lat] points as { $d: [x, y, dx, dy, ...] }
 //   in millionths of a degree (ten-millionths with $q: 7, as OSM's own), which gzips to about 60%;
+// - data/tree_inventory.pack.json: the tree register's table column by column, without the inventory numbers
+//   (data/tree_inventory.ids.json, which the page fetches when a tree's card is first opened);
 // - data/buildings_gba.bin: the satellite-traced houses as numbers of a byte or two each;
 // - data/terrain.bin: the ground's heights, each as what it differs by from its neighbours' plane.
 // All decode to exactly the documents they were made from. No three.js: the house worker imports it too.
@@ -14,9 +16,24 @@ export function unpackJSON(v) {
 		for (let i = 0; i < d.length; i += 2) { x += d[i]; y += d[i + 1]; out[i / 2] = [x / Q, y / Q] }
 		return out
 	}
+	if (v.$rows) return unpackRows(v.$rows)
 	if (v.$packed) return unpackJSON(v.data)
 	for (const k in v) v[k] = unpackJSON(v[k])
 	return v
+}
+
+// a table kept column by column -> its rows. A column is null (left out: null in every row), a plain list, { $i: [...] }
+// (each value as the change from the one before) or { $v: [...] }; with $k, the numbers are divided by it
+function unpackRows(cols) {
+	const list = c => (Array.isArray(c) ? c : c.$i || c.$v), first = cols.find(c => c)
+	const rows = Array.from({ length: first ? list(first).length : 0 }, () => new Array(cols.length).fill(null))
+	cols.forEach((c, j) => {
+		if (!c) return
+		const k = c.$k || 1, a = list(c)
+		let sum = 0
+		for (let i = 0; i < a.length; i++) rows[i][j] = c.$i ? (sum += a[i]) / k : a[i] === null ? null : a[i] / k
+	})
+	return rows
 }
 
 // the packed variant of a JSON file if there is one, else the file itself; null if neither loads
