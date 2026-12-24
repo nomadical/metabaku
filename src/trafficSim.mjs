@@ -6,6 +6,7 @@
 // but whoever has waited PATIENCE goes before all. Two junctions too close together to stop between are claimed
 // (and their lights read) as one. Buses keep to their timetable and never give way: cars queue behind them, keep
 // out of a junction one is crossing, and where there is a free lane move over for one coming up behind.
+// Tunnels are part of the network: a car in one is `under`, not drawn, and comes out at the other mouth.
 // At a zebra cars stop for people who are on it or waiting to cross (`crossings`, further down); at one with lights
 // people wait for the cars' red. Nobody steps out in front of a bus or a car too close to stop.
 
@@ -20,13 +21,14 @@ const PATIENCE = 6, STUCK = 60 // s
 const LINE = 3 // the stop line before a zebra: this far from its middle (m), as drawn (streets.mjs)
 const FLOW = 12, REST = 8 // a zebra without lights: people keep stepping out for FLOW s, then the cars have REST s
 const CELL = 300, SEG = 40
+const UNDER = -8 // the height given to a car in a tunnel (m): out of the way of whatever is above
 // share of the busiest hour's traffic, by hour of the day (Baku time)
 const DAY = [0.12, 0.08, 0.05, 0.04, 0.05, 0.12, 0.35, 0.75, 1.0, 0.9, 0.75, 0.72, 0.75, 0.75, 0.72, 0.78, 0.88, 1.0, 1.0, 0.9, 0.72, 0.55, 0.38, 0.22]
 const mod = (a, n) => ((a % n) + n) % n
 const keyOf = p => p[0] + ',' + p[1]
 const cellKey = (i, j) => (i + 4096) * 8192 + j + 4096
 
-export function createTraffic(roads, proj, { lanesOf, travelHwOf, medianLimits, cycle, elev = null, signalNodes = null, zebraNodes = [], capacity = 1600, radius = 1400, seed = 7 }) {
+export function createTraffic(roads, proj, { lanesOf, travelHwOf, medianLimits, cycle, elev = null, signalNodes = null, zebraNodes = [], tunnels = [], capacity = 1600, radius = 1400, seed = 7 }) {
 	const { CYCLE, GREEN, AMBER } = cycle
 	let state = seed
 	const rnd = () => (state = (state * 16807) % 2147483647) / 2147483647
@@ -36,7 +38,9 @@ export function createTraffic(roads, proj, { lanesOf, travelHwOf, medianLimits, 
 	// ---- the network ----
 	const ways = [], nodes = new Map(), uses = new Map()
 	const innerLimit = medianLimits(roads, proj)
-	const drivable = roads.filter(r => !r.n && r.p.length > 1)
+	// tunnels are ways like the others, unseen (traffic.mjs draws no car that is `under`): a car that drives into one
+	// comes out at its other end. They meet the streets only at their mouths
+	const drivable = [...roads.filter(r => !r.n && r.p.length > 1), ...tunnels.filter(t => t.p.length > 1).map(t => ({ ...t, under: true }))]
 	for (const r of drivable) for (const p of r.p) uses.set(keyOf(p), (uses.get(keyOf(p)) || 0) + 1)
 	const nodeAt = (k) => { let n = nodes.get(k); if (!n) nodes.set(k, n = { ends: [], r: 0, junction: false, holds: [], waits: [] }); return n }
 	// a zebra: want: cars are to stop for it; go: people may step out; held, asked: the last frame someone was on it, or
@@ -56,7 +60,7 @@ export function createTraffic(roads, proj, { lanesOf, travelHwOf, medianLimits, 
 		// the halves of an avenue are often mapped closer than they are wide: drawn, they are cut at the median
 		// (streetsCore.medianLimits), so here too, with fewer lanes if they no longer fit
 		let lanes = lanesOf(r), left = hw
-		if (r.o) for (let i = 1; i < P.length; i++) {
+		if (r.o && !r.under) for (let i = 1; i < P.length; i++) {
 			const l = cum[i] - cum[i - 1], n = Math.ceil(l / 12)
 			for (let j = 0; j <= n; j++) {
 				const u = cum[i - 1] + l * j / n
@@ -67,9 +71,9 @@ export function createTraffic(roads, proj, { lanesOf, travelHwOf, medianLimits, 
 		}
 		left = Math.max(left, 3 - hw)
 		if (left < hw) lanes = Math.max(1, Math.min(lanes, Math.floor((hw + left) / 2.8)))
-		const w = { id, P, cum, L, u0, k: r.k, one: !!r.o, E: elev?.of(r) || null, lw: (hw + left) / lanes, hw, left, busAt: -Infinity, busLane: [-1, -1], zebras: [[], []], clear: [[], []], open: [[], []], per: r.o ? lanes : Math.max(1, Math.floor(lanes / 2)), stops: [[], []], ends: [nodeAt(keyOf(p[0])), nodeAt(keyOf(p.at(-1)))] }
+		const w = { id, P, cum, L, u0, k: r.k, one: !!r.o, under: !!r.under, E: (!r.under && elev?.of(r)) || null, lw: (hw + left) / lanes, hw, left, busAt: -Infinity, busLane: [-1, -1], zebras: [[], []], clear: [[], []], open: [[], []], per: r.o ? lanes : Math.max(1, Math.floor(lanes / 2)), stops: [[], []], ends: [nodeAt(keyOf(p[0])), nodeAt(keyOf(p.at(-1)))] }
 		// zebras for each direction of travel; one between two ways belongs to the way that arrives at it
-		if (!w.E) p.forEach((q, i) => {
+		if (!w.E && !w.under) p.forEach((q, i) => {
 			const k = keyOf(q)
 			if (!zebraKeys.has(k)) return
 			const a = P[Math.max(i - 1, 0)], b = P[Math.min(i + 1, P.length - 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
@@ -242,6 +246,8 @@ export function createTraffic(roads, proj, { lanesOf, travelHwOf, medianLimits, 
 		if (next && c.s > w.L - next.rA) bend(next, (c.s - w.L + next.rA) / next.len, out)
 		else if (c.in && c.s < c.in.rB) bend(c.in, (c.in.rA + c.s) / c.in.len, out)
 		if (c.shift) { out.x -= out.dz * c.shift; out.z += out.dx * c.shift }
+		out.under = w.under
+		if (w.under) out.h = UNDER
 		return out
 	}
 
@@ -334,7 +340,7 @@ export function createTraffic(roads, proj, { lanesOf, travelHwOf, medianLimits, 
 			for (const { w, i } of segs.get(cellKey(Math.floor(b.x / SEG), Math.floor(b.z / SEG))) || []) {
 				const [ax, az] = w.P[i - 1], l = w.cum[i] - w.cum[i - 1] || 1, ex = (w.P[i][0] - ax) / l, ez = (w.P[i][1] - az) / l
 				const cos = ex * b.dx + ez * b.dz, e = (b.x - ax) * ex + (b.z - az) * ez
-				if (Math.abs(cos) < 0.8 || (cos < 0 && w.one) || e < -1 || e > l + 1) continue
+				if (w.under || Math.abs(cos) < 0.8 || (cos < 0 && w.one) || e < -1 || e > l + 1) continue // (the buses here are those in the streets)
 				if (Math.abs((w.E ? w.E.h(w.u0 + w.cum[i - 1] + e) : 0) - t.h) > 3) continue // over or under a bridge
 				const dir = cos < 0 ? 1 : 0, right = ((b.z - az) * ex - (b.x - ax) * ez) * (dir ? -1 : 1)
 				for (let lane = 0; lane < w.per; lane++) {
