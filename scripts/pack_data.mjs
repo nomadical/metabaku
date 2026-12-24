@@ -1,10 +1,11 @@
 // Writes the wire versions of the big data files (src/packed.mjs reads them): data/<name>.pack.json for
-// the JSON documents full of coordinates, data/buildings_gba.bin for the satellite-traced houses. Each is
+// the JSON documents full of coordinates, data/buildings_gba.bin for the satellite-traced houses, data/terrain.bin for the ground. Each is
 // decoded again and compared with its source before it is written. Run after rebuilding any of them:
 //   node scripts/pack_data.mjs          (write)
 //   node scripts/pack_data.mjs --check  (exit 1 if a packed file no longer matches its source)
 import fs from 'fs'
-import { unpackJSON, gbaFromBin } from '../src/packed.mjs'
+import zlib from 'zlib'
+import { unpackJSON, gbaFromBin, terrainFromBin } from '../src/packed.mjs'
 
 const JSONS = ['roads', 'buildings', 'green', 'water', 'park_detail', 'bus_routes_osm', 'rail']
 const check = process.argv.includes('--check')
@@ -42,32 +43,61 @@ for (const name of JSONS) {
 	console.log(`${out}: ${(text.length / 1024) | 0} -> ${(packed.length / 1024) | 0} KB`)
 }
 
-// the houses
+const ints = a => { const o = []; for (let v of a) { v = ((v << 1) ^ (v >> 31)) >>> 0; while (v > 127) { o.push((v & 127) | 128); v >>>= 7 } o.push(v) } return Buffer.from(o) }
+const put = (out, bytes, from) => {
+	if (check) { if (!fs.existsSync(out) || !fs.readFileSync(out).equals(bytes)) { console.log(`stale: ${out}`); stale++ } }
+	else { fs.writeFileSync(out, bytes); console.log(`${out}: ${(fs.statSync(from).size / 1024) | 0} -> ${(bytes.length / 1024) | 0} KB (${(zlib.gzipSync(bytes).length / 1024) | 0} KB gzipped)`) }
+}
+
+// the houses (the layout: packed.mjs gbaFromBin)
 {
 	const src = 'data/buildings_gba.json', out = 'data/buildings_gba.bin'
 	const doc = JSON.parse(fs.readFileSync(src, 'utf8')), B = doc.buildings, n = B.length
-	let k = 0
-	for (const a of B) k += a.length - 3
-	const buf = new ArrayBuffer(32 + n * 12 + k * 2), v = new DataView(buf)
-	v.setUint32(0, 0x31414247, true); v.setUint32(4, n, true)
-	v.setFloat64(8, doc.center[0], true); v.setFloat64(16, doc.center[1], true); v.setFloat64(24, doc.q, true)
-	const H = new Uint16Array(buf, 32, n), C = new Uint16Array(buf, 32 + n * 2, n)
-	const X = new Int32Array(buf, 32 + n * 4, n), Y = new Int32Array(buf, 32 + n * 8, n)
-	const lo = new Uint8Array(buf, 32 + n * 12, k), hi = new Uint8Array(buf, 32 + n * 12 + k, k)
-	let px = 0, py = 0, j = 0
+	const H = [], C = [], X = [], Y = [], S4 = [], R4 = [], S = []
+	let px = 0, py = 0
 	B.forEach((a, i) => {
-		if (a[0] > 65535 || (a.length - 1) / 2 > 65535) throw new Error(`house ${i}: out of range`)
-		H[i] = a[0]; C[i] = (a.length - 1) / 2
-		X[i] = a[1] - px; Y[i] = a[2] - py; px = a[1]; py = a[2]
-		for (let t = 3; t < a.length; t++, j++) {
-			if (a[t] < -32768 || a[t] > 32767) throw new Error(`house ${i}: a step too long for 16 bits`)
-			lo[j] = a[t] & 255; hi[j] = (a[t] >> 8) & 255
-		}
+		for (let t = 3; t < a.length; t++) if (a[t] < -32768 || a[t] > 32767) throw new Error(`house ${i}: a step too long`)
+		H.push(a[0]); C.push((a.length - 1) / 2); X.push(a[1] - px); Y.push(a[2] - py); px = a[1]; py = a[2]
+		if (a.length === 9) { S4.push(a[3], a[4], a[5], a[6]); R4.push(a[7] + a[3], a[8] + a[4]) }
+		else for (let t = 3; t < a.length; t++) S.push(a[t])
 	})
-	const back = gbaFromBin(buf)
-	if (!same(back.buildings, B) || back.q !== doc.q || !same(back.center, doc.center)) throw new Error('buildings_gba: the binary would not decode to its source')
-	const bytes = Buffer.from(buf)
-	if (check) { if (!fs.existsSync(out) || !fs.readFileSync(out).equals(bytes)) { console.log(`stale: ${out}`); stale++ } }
-	else { fs.writeFileSync(out, bytes); console.log(`${out}: ${(fs.statSync(src).size / 1024) | 0} -> ${(bytes.length / 1024) | 0} KB`) }
+	const planes = a => { const b = Buffer.alloc(a.length * 2); a.forEach((v, i) => { const z = ((v << 1) ^ (v >> 15)) & 65535; b[i] = z & 255; b[a.length + i] = z >> 8 }); return b }
+	const parts = [ints(H), ints(C), ints(X), ints(Y), planes(S4), ints(R4), planes(S)]
+	const head = Buffer.alloc(60)
+	head.writeUInt32LE(0x32414247, 0); head.writeUInt32LE(n, 4)
+	head.writeDoubleLE(doc.center[0], 8); head.writeDoubleLE(doc.center[1], 16); head.writeDoubleLE(doc.q, 24)
+	parts.forEach((p, i) => head.writeUInt32LE(p.length, 32 + i * 4))
+	const bytes = Buffer.concat([head, ...parts])
+	const back = gbaFromBin(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length))
+	if (!back || !same(back.buildings, B) || back.q !== doc.q || !same(back.center, doc.center)) throw new Error('buildings_gba: the binary would not decode to its source')
+	put(out, bytes, src)
+}
+
+// the ground (the layout: packed.mjs terrainFromBin), from the picture scripts/build_terrain.mjs writes: 8-bit RGB
+// rows without a filter, a height's high byte in red and its low byte in green
+{
+	const src = 'data/terrain.png', out = 'data/terrain.bin', png = fs.readFileSync(src)
+	let p = 8, w = 0, h = 0
+	const idat = []
+	while (p < png.length) {
+		const len = png.readUInt32BE(p), type = png.toString('ascii', p + 4, p + 8), data = png.subarray(p + 8, p + 8 + len)
+		if (type === 'IHDR') { w = data.readUInt32BE(0); h = data.readUInt32BE(4); if (data[8] !== 8 || data[9] !== 2 || data[12]) throw new Error('terrain.png: not 8-bit RGB') }
+		if (type === 'IDAT') idat.push(data)
+		p += 12 + len
+	}
+	const raw = zlib.inflateSync(Buffer.concat(idat)), row = w * 3 + 1, V = new Uint16Array(w * h), d = new Array(w * h)
+	for (let y = 0, i = 0; y < h; y++) {
+		if (raw[y * row]) throw new Error('terrain.png: a filtered row')
+		for (let x = 0; x < w; x++, i++) {
+			V[i] = raw[y * row + 1 + x * 3] * 256 + raw[y * row + 2 + x * 3]
+			d[i] = V[i] - ((x ? V[i - 1] : 0) + (y ? V[i - w] : 0) - (x && y ? V[i - w - 1] : 0))
+		}
+	}
+	const head = Buffer.alloc(12)
+	head.writeUInt32LE(0x31524554, 0); head.writeUInt32LE(w, 4); head.writeUInt32LE(h, 8)
+	const bytes = Buffer.concat([head, ints(d)])
+	const back = terrainFromBin(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length))
+	if (!back || back.w !== w || back.h !== h || !Buffer.from(back.data.buffer).equals(Buffer.from(V.buffer))) throw new Error('terrain: the binary would not decode to its source')
+	put(out, bytes, src)
 }
 if (check) { console.log(stale ? `${stale} stale` : 'all packed files match their sources'); process.exit(stale ? 1 : 0) }

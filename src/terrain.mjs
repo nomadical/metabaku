@@ -1,5 +1,5 @@
 // Topography: the city's ground rises from the bay to the upland (data/terrain.png, built by
-// scripts/build_terrain.mjs from SRTM). Everything is still built on a flat y = 0 plane; the heights are
+// scripts/build_terrain.mjs from SRTM; the page reads its packed copy, data/terrain.bin). Everything is still built on a flat y = 0 plane; the heights are
 // added in the vertex shader by patching three.js' shared chunks, so every built-in material follows:
 //  - default: each vertex is lifted by the ground under it (streets, parks, water, route lines drape)
 //  - instanced meshes: the whole instance by the ground under its origin (trees, lamps, buses stay upright)
@@ -9,6 +9,7 @@
 import * as THREE from 'three'
 import { makeGround } from './groundSample.mjs?v=1'
 import { curvature, tessellateArrays } from './drapeCore.mjs?v=1'
+import { terrainFromBin } from './packed.mjs?v=2'
 
 const GLSL_COMMON = `
 uniform highp sampler2D uTerrain;
@@ -77,13 +78,18 @@ export async function loadTerrain(url = './data/terrain') {
 	let meta = null, H = null
 	if (url) try {
 		meta = await fetch(url + '.json').then(r => r.json())
-		const blob = await fetch(url + '.png?v=2').then(r => r.blob())
-		const bmp = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
-		const cv = new OffscreenCanvas(bmp.width, bmp.height), cx = cv.getContext('2d', { willReadFrequently: true })
-		cx.drawImage(bmp, 0, 0)
-		const px = cx.getImageData(0, 0, bmp.width, bmp.height).data
 		H = new Float32Array(meta.w * meta.h)
-		for (let k = 0; k < H.length; k++) H[k] = (px[k * 4] * 256 + px[k * 4 + 1]) * meta.unit
+		// the heights packed for the wire (packed.mjs; a third of the picture's size), else the picture itself
+		const bin = await fetch(url + '.bin?v=1').then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null), t = bin && terrainFromBin(bin)
+		if (t && t.w === meta.w && t.h === meta.h) for (let k = 0; k < H.length; k++) H[k] = t.data[k] * meta.unit
+		else {
+			const blob = await fetch(url + '.png?v=2').then(r => r.blob())
+			const bmp = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
+			const cv = new OffscreenCanvas(bmp.width, bmp.height), cx = cv.getContext('2d', { willReadFrequently: true })
+			cx.drawImage(bmp, 0, 0)
+			const px = cx.getImageData(0, 0, bmp.width, bmp.height).data
+			for (let k = 0; k < H.length; k++) H[k] = (px[k * 4] * 256 + px[k * 4 + 1]) * meta.unit
+		}
 	} catch (e) { console.warn('terrain: flat', e); meta = null }
 	const on = !!meta
 	const W = on ? meta.w : 2, Hh = on ? meta.h : 2, step = on ? meta.step : 1, x0 = on ? meta.x0 : 0, z0 = on ? meta.z0 : 0
