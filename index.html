@@ -458,6 +458,7 @@
 		import { buildSlip } from './src/slip.mjs?v=1'
 		import { buildCats } from './src/cats.mjs?v=1'
 		import { buildMehelle } from './src/mehelle.mjs?v=1'
+		import { buildTirtir } from './src/tirtir.mjs?v=1'
 		import { at as towerAt, OUT as TOWER_STAIRS, SILL as TOWER_SILL } from './src/maidenCore.mjs?v=1'
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
@@ -484,7 +485,7 @@
 		import { createNotes } from './src/notes.mjs?v=1'
 		import { parseView } from './src/notesCore.mjs?v=1'
 		import { createPicker } from './src/pickPoint.mjs?v=1'
-		import { createSound } from './src/sound.mjs?v=5'
+		import { createSound } from './src/sound.mjs?v=6'
 		import { rainRate } from './src/surfaceWeatherCore.mjs?v=1'
 		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=1'
 		import { installLampLight, lampDimmed, lampFlat, createLampLight } from './src/lampLight.mjs?v=1'
@@ -1678,6 +1679,10 @@
 		// the məhəllə (mehelle.mjs): a nard table at Papanin, a tea table behind Təzəpir
 		const mehelle = buildMehelle(proj, ground, s => { if (s.kind === 'nard') sound.dice(); toast(s.say) })
 		scene.add(mehelle.group)
+		// the məhəllə's tır-tır (tirtir.mjs): an old moped up and down the street at Papanin
+		let tirtirMet = false, tirtirHeard = 0
+		const tirtir = buildTirtir(proj, ground, () => { if (!tirtirMet) { tirtirMet = true; toast('Tır-tır · every məhəllə has one') } })
+		scene.add(tirtir.mesh)
 		const elSightSel = document.getElementById('sightSel'), elUnfollow = document.getElementById('unfollow')
 		// ride mode can sit inside the car: its own small scene (metroInterior.mjs)
 		const elInside = document.getElementById('inside')
@@ -2317,10 +2322,11 @@
 			if (cine.mode === 'walk') rindSlip.update(camera.position, walk)
 			cats.update(camera.position, dtSec, cine.mode === 'walk')
 			mehelle.update(camera.position, cine.mode === 'walk')
+			tirtirHeard = tirtir.update(camera.position, dtSec, cine.mode === 'walk')
 			const hall = landmarks.maiden?.userData.inside?.update(camera.position) ?? null
 			if (hall && !!hall.in !== inHall && (inHall = !!hall.in)) toast(sound.on ? 'Qız Qalası, after hours' : 'Qız Qalası, after hours · M for the music')
 			if (sound.on) sound.update(dtSec, {
-				rave: hall,
+				rave: hall, tirtir: tirtirHeard,
 				cam: camera.position, fwd: camera.getWorldDirection(soundFwd), cars: traffic.sim.cars, buses: traffic.sim.buses, weather: weather.state, rain: rainRate(weather.state.code), night: uNight.value,
 				inside: interior.active, trainSpeed: interior.speed, walkSpeed: cine.mode === 'walk' && walk.grounded ? walk.speed : 0, airSpeed: cine.mode === 'fly' ? walk.speed : 0,
 			})

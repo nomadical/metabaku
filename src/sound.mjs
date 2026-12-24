@@ -12,6 +12,7 @@ const VOICES = 8, KEY = 'metabaku.sound', RAIL = 12.5 // m between rail joints
 export function createSound({ shores, jets, ground, button, onChange }) {
 	let A = null // the audio graph, built the first time it is switched on
 	let rave = null // the hall's music, built the first time it is in earshot
+	let putt = null // the tır-tır's engine (tirtir.mjs), built the first time it is in earshot
 	let on = false, since = 0, shoreAge = 1, shore = Infinity, railRun = 0, stepRun = 0, sleep = 0
 	const heard = new Map() // vehicle -> voice
 
@@ -94,7 +95,7 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 	}
 
 	// every frame; s: cam (position), fwd (view direction), cars, buses, weather (weather.mjs' state), rain 0..1, night 0..1, hour,
-	// inside, trainSpeed, walkSpeed (0 off the ground), airSpeed, rave ({ level, open } from maidenCore.mjs' heard, or null)
+	// tirtir (0–1, how near the moped is); inside, trainSpeed, walkSpeed (0 off the ground), airSpeed, rave ({ level, open } from maidenCore.mjs' heard, or null)
 	function update(dt, s) {
 		if (!on || (since += dt) < 1 / 15) return
 		const step = Math.min(since, 0.5), { x, y, z } = s.cam, h = Math.max(0, y - ground(x, z)), sf = s.weather.surface
@@ -106,6 +107,16 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 		})
 		const t = A.ctx.currentTime
 		const hall = s.inside ? null : s.rave
+		// the tır-tır: a small two-stroke, a dry rattle chopped some twenty times a second
+		const moped = s.inside ? 0 : s.tirtir || 0
+		if (!putt && moped > 0.002) {
+			const g = A.ctx.createGain(), chop = A.ctx.createGain(), lfo = A.ctx.createOscillator(), depth = A.ctx.createGain(), f = A.filter('bandpass', 420, 1.4), src = A.ctx.createBufferSource()
+			g.gain.value = 0; chop.gain.value = 0.5; depth.gain.value = 0.5; lfo.type = 'square'; lfo.frequency.value = 21
+			src.buffer = A.white; src.loop = true; src.connect(f); f.connect(chop); chop.connect(g); g.connect(A.outside)
+			lfo.connect(depth); depth.connect(chop.gain); src.start(); lfo.start()
+			putt = { gain: g.gain, rate: lfo.frequency }
+		}
+		if (putt) { to(putt.gain, moped * 0.5, 0.15); to(putt.rate, 19 + moped * 5, 0.3) }
 		if (rave || hall?.level > 0.002) (rave ||= createRaveSound(A.ctx, A.master)).update(hall || { level: 0, open: 0 })
 		to(A.outside.gain, L.outside * (1 - 0.85 * (hall?.open ?? 0)), 0.2) // the city stays outside the wall
 		to(A.hum.gain, L.hum, 0.4)
