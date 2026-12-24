@@ -43,7 +43,7 @@ export async function city({ buses = true, follow: apart = true } = {}) {
 			return out
 		}
 	}
-	return { roads, signalNodes, cycle, lanesOf, travelHwOf, medianLimits, busesNow }
+	return { roads, tunnels: roads.tunnels || [], signalNodes, cycle, lanesOf, travelHwOf, medianLimits, busesNow }
 }
 
 // boxes a and b (half length, half width) overlap
@@ -88,7 +88,7 @@ export function drive({ step, cars, busesNow, cycle, place, seconds = 180, warm 
 		for (const c of list) { const g = k(Math.floor(c.x / 16), Math.floor(c.z / 16)); if (!grid.has(g)) grid.set(g, []); grid.get(g).push(c) }
 		const near = (o, test) => { const i = Math.floor(o.x / 16), j = Math.floor(o.z / 16); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const c of grid.get(k(i + a, j + b)) || []) test(c) }
 		for (const c of list) near(c, o => { if (o.id > c.id && Math.abs(o.h - c.h) < 3 && overlap(c, 2.1, o, 2.1)) { out.carHits++; onHit?.(c, o) } })
-		for (const b of buses) near(b, c => { if (c.h < 3 && overlap(b, 5.8, c, 2.1)) { out.busHits++; onHit?.(b, c) } })
+		for (const b of buses) near(b, c => { if (Math.abs(c.h) < 3 && overlap(b, 5.8, c, 2.1)) { out.busHits++; onHit?.(b, c) } })
 	}
 	cost.sort((a, b) => a - b)
 	return { cars: Math.round(out.cars / out.frames), buses: Math.round(out.buses / out.frames),
