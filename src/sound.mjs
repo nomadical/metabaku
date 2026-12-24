@@ -1,14 +1,17 @@
 // The city's sound, made in the browser from noise and oscillators: no recordings. The traffic's hum and the nearest
 // cars and buses one by one (left or right of the view, their pitch bending as they pass), rain, wind, waves on the
 // shore, gulls by day, fountains, footsteps, and the metro car from inside. What is how loud: soundCore.mjs.
+// And the music from the Maiden Tower's hall, near it and in it (raveSound.mjs).
 // Off until asked for; browsers allow sound only after a click or a key anyway. The choice is remembered.
 import { levels, trafficEnergy, fountainLevel, loudest, shoreDistance } from './soundCore.mjs?v=1'
+import { createRaveSound } from './raveSound.mjs?v=1'
 
 const VOICES = 8, KEY = 'metabaku.sound', RAIL = 12.5 // m between rail joints
 
 // shores: rings of [x, z]; jets: [{ x, z }]; button: its switch on the page; onChange(on)
 export function createSound({ shores, jets, ground, button, onChange }) {
 	let A = null // the audio graph, built the first time it is switched on
+	let rave = null // the hall's music, built the first time it is in earshot
 	let on = false, since = 0, shoreAge = 1, shore = Infinity, railRun = 0, stepRun = 0, sleep = 0
 	const heard = new Map() // vehicle -> voice
 
@@ -91,7 +94,7 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 	}
 
 	// every frame; s: cam (position), fwd (view direction), cars, buses, weather (weather.mjs' state), rain 0..1, night 0..1, hour,
-	// inside, trainSpeed, walkSpeed (0 off the ground), airSpeed
+	// inside, trainSpeed, walkSpeed (0 off the ground), airSpeed, rave ({ level, open } from maidenCore.mjs' heard, or null)
 	function update(dt, s) {
 		if (!on || (since += dt) < 1 / 15) return
 		const step = Math.min(since, 0.5), { x, y, z } = s.cam, h = Math.max(0, y - ground(x, z)), sf = s.weather.surface
@@ -102,7 +105,9 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 			traffic: s.inside ? 0 : trafficEnergy(s.cars, x, z, h), fountain: s.inside ? 0 : fountainLevel(jets, x, z, h),
 		})
 		const t = A.ctx.currentTime
-		to(A.outside.gain, L.outside, 0.2)
+		const hall = s.inside ? null : s.rave
+		if (rave || hall?.level > 0.002) (rave ||= createRaveSound(A.ctx, A.master)).update(hall || { level: 0, open: 0 })
+		to(A.outside.gain, L.outside * (1 - 0.85 * (hall?.open ?? 0)), 0.2) // the city stays outside the wall
 		to(A.hum.gain, L.hum, 0.4)
 		to(A.rain.gain, L.rain, 0.5)
 		const gust = 1 + 0.35 * Math.sin(t * 0.5) * Math.sin(t * 0.23 + 1)

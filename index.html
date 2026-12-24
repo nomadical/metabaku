@@ -451,6 +451,7 @@
 		import { buildTraffic } from './src/traffic.mjs?v=12'
 		import { buildPedestrians } from './src/pedestrians.mjs?v=18'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
+		import { withTower } from './src/maidenCore.mjs?v=1'
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
 		import { fitTrees, fitTreesToHouses } from './src/treeFit.mjs?v=6'
@@ -464,7 +465,7 @@
 		import { podiumTop } from './src/flamePodium.mjs?v=4'
 		import { buildFunicular } from './src/funicular.mjs?v=5'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=3'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=100'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=101'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=6'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=4'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=19'
@@ -476,7 +477,7 @@
 		import { createNotes } from './src/notes.mjs?v=1'
 		import { parseView } from './src/notesCore.mjs?v=1'
 		import { createPicker } from './src/pickPoint.mjs?v=1'
-		import { createSound } from './src/sound.mjs?v=1'
+		import { createSound } from './src/sound.mjs?v=2'
 		import { rainRate } from './src/surfaceWeatherCore.mjs?v=1'
 		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=1'
 		import { installLampLight, lampDimmed, lampFlat, createLampLight } from './src/lampLight.mjs?v=1'
@@ -1638,7 +1639,12 @@
 		const elCross = document.getElementById('cross'), elWalkHelp = document.getElementById('walkHelp')
 		const walk = createWalk({
 			camera, canvas: renderer.domElement, ground,
-			colliders: () => [...walkColliders(detailDoc, buildingsDoc.buildings, proj).map(c => { const b = c.base ?? baseOf(ground, c.P); return { ...c, bottom: c.bottom + b, top: c.top + b } }), ...(gbaHouses ? gbaColliders(gbaHouses) : [])],
+			colliders: () => {
+				const all = [...walkColliders(detailDoc, buildingsDoc.buildings, proj).map(c => { const b = c.base ?? baseOf(ground, c.P); return { ...c, bottom: c.bottom + b, top: c.top + b } }), ...(gbaHouses ? gbaColliders(gbaHouses) : [])]
+				// the Maiden Tower can be gone into: its stairs, door and hall in place of its outline (maidenCore.mjs)
+				const m = landmarks.maiden
+				return m?.userData.inside ? withTower(all, m.position.x, m.position.z, m.position.y) : all
+			},
 			onHelp: show => {
 				elWalkHelp.innerHTML = walk.flying
 					? '<b>click to fly</b><br>mouse steer · WASD move · Space/E up · Ctrl/Q down<br>Shift boost · wheel cruise speed · F land<br>Esc releases the mouse · 1 back to the map'
@@ -1647,6 +1653,8 @@
 			},
 			onMode: m => cine.setMode(m)
 		})
+		if (landmarks.maiden) landmarks.maiden.userData.onReady = () => walk.resetColliders()
+		let inHall = false // in the Maiden Tower's hall (maidenInside.mjs)
 		const elSightSel = document.getElementById('sightSel'), elUnfollow = document.getElementById('unfollow')
 		// ride mode can sit inside the car: its own small scene (metroInterior.mjs)
 		const elInside = document.getElementById('inside')
@@ -2283,7 +2291,10 @@
 			prof.mark('traffic')
 			pedestrians.update(dtSec, { cam: camera.position, hour: virtual / 3600000 + 4 })
 			prof.mark('pedestrians')
+			const hall = landmarks.maiden?.userData.inside?.update(camera.position) ?? null
+			if (hall && !!hall.in !== inHall && (inHall = !!hall.in)) toast(sound.on ? 'Qız Qalası, after hours' : 'Qız Qalası, after hours · M for the music')
 			if (sound.on) sound.update(dtSec, {
+				rave: hall,
 				cam: camera.position, fwd: camera.getWorldDirection(soundFwd), cars: traffic.sim.cars, buses: traffic.sim.buses, weather: weather.state, rain: rainRate(weather.state.code), night: uNight.value,
 				inside: interior.active, trainSpeed: interior.speed, walkSpeed: cine.mode === 'walk' && walk.grounded ? walk.speed : 0, airSpeed: cine.mode === 'fly' ? walk.speed : 0,
 			})

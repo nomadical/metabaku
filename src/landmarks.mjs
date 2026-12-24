@@ -15,6 +15,7 @@ import { gymnasticsArena } from './arenas.mjs?v=4'
 import { loadGLB, solidify, cityLike, placeModel, mergeByMaterial, atlasModel, atlasPending, joinAtlases, singlePass } from './glb.mjs?v=19'
 import { flagSquare, FLAG_BASE } from './flagSquare.mjs?v=7'
 import { hilton, parkBulvar } from './boulevard.mjs?v=8'
+import { buildMaidenInside, uRave, RAVE_GLSL } from './maidenInside.mjs?v=1'
 
 const DEG = Math.PI / 180
 
@@ -92,8 +93,9 @@ export function terracedResidence(spec, proj) {
 // ---------- Maiden Tower: geometry from the Maiden Tower simulator ----------
 // Drum, buttress, raised entrance and window slits as built by Ramin Nəsrəddinzadə's
 // maiden-tower-simulator (Apache-2.0 / data CC BY 4.0), packed by scripts/build_maiden_tower.ts.
-// Loaded asynchronously; the mesh joins the group when it arrives.
-function maidenTower(spec, proj, uNight, url) {
+// Loaded asynchronously; the mesh joins the group when it arrives, and with it the flights to the door and down
+// into the first hall and what goes on there (maidenInside.mjs: holder.userData.inside).
+function maidenTower(spec, proj, uNight, url, ground) {
 	const holder = new THREE.Group()
 	const [x, z] = proj(spec.at[0], spec.at[1])
 	holder.position.set(x, 0, z)
@@ -107,12 +109,15 @@ function maidenTower(spec, proj, uNight, url) {
 	mat.onBeforeCompile = sh => {
 		sh.uniforms.uNight = uNight
 		sh.uniforms.uGrade = uGrade
+		sh.uniforms.uRave = uRave
 		sh.vertexShader = sh.vertexShader
 			.replace('#include <common>', '#include <common>\nvarying vec3 vLP; varying vec3 vLN;')
 			.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLP = position + vec3(0.0, -2.0, 0.0); vLN = normal;')
 		sh.fragmentShader = sh.fragmentShader
 			.replace('#include <common>', `#include <common>
 				uniform float uNight; uniform vec3 uGrade; varying vec3 vLP; varying vec3 vLN;
+				${RAVE_GLSL}
+				vec3 gHallStone; float gHall, gHallWay;
 				float mHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
 				float mNoise(vec2 p) { vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
 					return mix(mix(mHash(i), mHash(i + vec2(1.0, 0.0)), u.x), mix(mHash(i + vec2(0.0, 1.0)), mHash(i + vec2(1.0, 1.0)), u.x), u.y); }`)
@@ -154,9 +159,15 @@ function maidenTower(spec, proj, uNight, url) {
 					float rr = length(vLP.xz);
 					float radial = dot(vLN.xz, vLP.xz / max(rr, 0.001));
 					float below = 1.0 - step(25.5, vLP.y);
-					float inward = smoothstep(-0.2, -0.6, radial) * below;
+					float inward = smoothstep(-0.2, -0.6, radial) * below * (1.0 - step(8.1, rr)); // not the flight outside
 					float reveal = (1.0 - smoothstep(0.3, 0.55, abs(radial))) * (1.0 - smoothstep(7.4, 7.9, rr)) * (1.0 - step(0.7, abs(vLN.y))) * below;
-					stone *= min(mix(1.0, 0.08, inward), mix(1.0, 0.4, reveal));
+					// the first hall (maidenInside.mjs): out of the daylight, lit by its own lamps, whose light
+					// spills down the passage to the door
+					float hall = (1.0 - step(3.62, rr)) * step(-0.2, vLP.y) * (1.0 - step(7.4, vLP.y));
+					float way = step(abs(vLP.z), 0.7) * step(vLP.x, -3.3) * step(rr, 8.3) * step(1.9, vLP.y) * (1.0 - step(4.2, vLP.y));
+					gHall = hall; gHallWay = way * exp((3.4 - rr) * 0.3);
+					gHallStone = stone;
+					stone *= min(min(mix(1.0, 0.08, inward), mix(1.0, 0.4, reveal)), mix(1.0, 0.1, hall));
 					diffuseColor.rgb *= stone / max(uLight, vec3(0.001));
 					// calibrated against the simulator's render: this scene's cool sky and ambient light
 					// lift and grey warm stone, so the albedo is taken down and warmed to land on the same tone
@@ -175,7 +186,9 @@ function maidenTower(spec, proj, uNight, url) {
 				roughnessFactor = clamp(roughnessFactor + (1.0 - smoothstep(0.0, 0.28, fract(vLP.y / 0.35))) * 0.06, 0.0, 1.0);`)
 			.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 				// floodlit from the ground at night: warm, fading upward
-				totalEmissiveRadiance += vec3(1.0, 0.72, 0.42) * diffuseColor.rgb * (0.55 - 0.3 * clamp(vLP.y / 30.0, 0.0, 1.0)) * uNight;`)
+				totalEmissiveRadiance += vec3(1.0, 0.72, 0.42) * diffuseColor.rgb * (0.55 - 0.3 * clamp(vLP.y / 30.0, 0.0, 1.0)) * uNight;
+				if (gHall > 0.001) totalEmissiveRadiance += gHallStone * raveLight(vLP);
+				if (gHallWay > 0.001) totalEmissiveRadiance += gHallStone * rvPal(0.5 + 0.5 * sin(uRave.x * 0.39)) * (0.8 + 2.2 * rvKick()) * gHallWay * uRave.y;`)
 	}
 	fetch(url).then(r => r.arrayBuffer()).then(buf => {
 		// 'MTW2': uint32 json length, json {parts}, then per part int16 positions (mm) and int8 normals
@@ -200,6 +213,8 @@ function maidenTower(spec, proj, uNight, url) {
 			const N = new Int8Array(buf, off, n * 3); off += Math.ceil(n * 3 / 4) * 4
 			const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3)
 			for (let i = 0; i < n * 3; i++) { pos[i] = P[i] / 1000; nor[i] = N[i] / 127 }
+			// the door's surround was packed from its own origin, the sill: up to the door, 2 m over the first floor
+			if (p.name === 'EntranceArchivolt') for (let i = 1; i < n * 3; i += 3) pos[i] += 2
 			const g = new THREE.BufferGeometry()
 			g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
 			g.setAttribute('normal', new THREE.BufferAttribute(nor, 3))
@@ -208,7 +223,9 @@ function maidenTower(spec, proj, uNight, url) {
 			m.castShadow = p.kind !== 'glass'; m.receiveShadow = true
 			holder.add(m)
 		}
+		holder.userData.inside = buildMaidenInside(holder, mat, ground)
 		terrainMode(holder, 'off') // the holder is lifted onto the ground as a whole (index.html)
+		holder.userData.onReady?.()
 	}).catch(e => console.warn('Maiden Tower model not loaded:', e.message))
 	holder.userData.uGrade = uGrade
 	return holder
@@ -1150,7 +1167,8 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 		}
 	}
 	if (doc.flamePodium && ground) group.add(flamePodium(doc.flamePodium, proj, uNight, ground))
-	if (doc.maidenTower) group.add(maidenTower(doc.maidenTower, proj, uNight, new URL('../data/models/maiden_tower.bin?v=2', import.meta.url)))
+	const maiden = doc.maidenTower ? maidenTower(doc.maidenTower, proj, uNight, new URL('../data/models/maiden_tower.bin?v=2', import.meta.url), ground) : null
+	if (maiden) group.add(maiden)
 
 	// obstruction lights: TV tower (tip + pod), flagpole, every roof above 75 m
 	const tops = [tv.top, ...tv.extra, fp.top, ...cres.tips, ...socar.tips, ...pbt.flatMap(t => t.tips)]
@@ -1180,6 +1198,6 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 		api.onFlameModel?.()
 	}
 
-	const api = { group, reuse, lights: av.obj, setWind: fp.setWind, onFlameModel: null, onModel: null, waiting: () => whQueue.length, busy: () => whWanted + whBusy + atlasPending() + (join === 'done' ? 0 : 1), update(cam) { fp.update(); eye.update(); av.update(uTime.value); if (cam && whQueue.length) whPump(cam); joinWhenIn() } }
+	const api = { group, reuse, maiden, lights: av.obj, setWind: fp.setWind, onFlameModel: null, onModel: null, waiting: () => whQueue.length, busy: () => whWanted + whBusy + atlasPending() + (join === 'done' ? 0 : 1), update(cam) { fp.update(); eye.update(); av.update(uTime.value); if (cam && whQueue.length) whPump(cam); joinWhenIn() } }
 	return api
 }
