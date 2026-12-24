@@ -1,5 +1,6 @@
 // Writes the wire versions of the big data files (src/packed.mjs reads them): data/<name>.pack.json for
-// the JSON documents full of coordinates, data/buildings_gba.bin for the satellite-traced houses, data/terrain.bin for the ground. Each is
+// the JSON documents full of coordinates, data/buildings_gba.bin for the satellite-traced houses, data/terrain.bin for the ground,
+// data/tree_inventory.pack.json + .ids.json for the tree register. Each is
 // decoded again and compared with its source before it is written. Run after rebuilding any of them:
 //   node scripts/pack_data.mjs          (write)
 //   node scripts/pack_data.mjs --check  (exit 1 if a packed file no longer matches its source)
@@ -41,6 +42,29 @@ for (const name of JSONS) {
 	if (check) { if (!fs.existsSync(out) || fs.readFileSync(out, 'utf8') !== packed) { console.log(`stale: ${out}`); stale++ } continue }
 	fs.writeFileSync(out, packed)
 	console.log(`${out}: ${(text.length / 1024) | 0} -> ${(packed.length / 1024) | 0} KB`)
+}
+
+// the tree register: its table column by column (packed.mjs unpackRows), the inventory numbers in a file of their own
+{
+	const src = 'data/tree_inventory.json', out = 'data/tree_inventory.pack.json', outIds = 'data/tree_inventory.ids.json'
+	if (fs.existsSync(src)) {
+		const doc = JSON.parse(fs.readFileSync(src, 'utf8')), T = doc.trees, W = T[0].length
+		const cols = [null]
+		for (let j = 1; j < W; j++) {
+			const a = T.map(r => r[j])
+			const scaled = k => { const o = a.map(v => (v === null ? null : Math.round(v * k))); return o.every((v, i) => (v === null ? a[i] === null : v / k === a[i])) ? o : null }
+			if (a.every(v => v === null || Number.isInteger(v))) cols.push(a)
+			else if (a.every(v => typeof v === 'number') && scaled(1e6)) { const o = scaled(1e6); cols.push({ $i: o.map((v, i) => v - (i ? o[i - 1] : 0)), $k: 1e6 }) } // lon, lat
+			else if (scaled(100)) cols.push({ $v: scaled(100), $k: 100 })
+			else cols.push(a)
+		}
+		const ids = JSON.stringify(T.map(r => r[0])), packed = JSON.stringify({ $packed: 1, data: { ...doc, trees: { $rows: cols } } })
+		if (!same(unpackJSON(JSON.parse(packed)).trees, T.map(r => [null, ...r.slice(1)])) || !same(JSON.parse(ids), T.map(r => r[0]))) throw new Error('tree_inventory: the packed files would not decode to their source')
+		for (const [f, text] of [[out, packed], [outIds, ids]]) {
+			if (check) { if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== text) { console.log(`stale: ${f}`); stale++ } }
+			else { fs.writeFileSync(f, text); console.log(`${f}: ${(text.length / 1024) | 0} KB (${(zlib.gzipSync(text).length / 1024) | 0} KB gzipped; the register: ${(zlib.gzipSync(fs.readFileSync(src)).length / 1024) | 0} KB)`) }
+		}
+	}
 }
 
 const ints = a => { const o = []; for (let v of a) { v = ((v << 1) ^ (v >> 31)) >>> 0; while (v > 127) { o.push((v & 127) | 128); v >>>= 7 } o.push(v) } return Buffer.from(o) }

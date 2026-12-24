@@ -3,7 +3,7 @@
 // crossing at grade, so nothing may stand up over the road: where a tunnel meets a surface street the
 // carriageway darkens into the mouth, between low retaining walls, with a railing along the street above.
 import * as THREE from 'three'
-import { Mesher, material } from './stadiumMall.mjs?v=8'
+import { Mesher, material } from './stadiumMall.mjs?v=9'
 import { travelHwOf } from './streets.mjs?v=28'
 
 const CONCRETE = 0xb4b0a6
