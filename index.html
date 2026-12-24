@@ -435,10 +435,10 @@
 		import { buildGbaTiles, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=13'
 		import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
 		import { buildMetro, trainsAt } from './src/metroSim.mjs?v=6'
-		import { createMetroCars } from './src/metroCars.mjs?v=13'
+		import { createMetroCars } from './src/metroCars.mjs?v=14'
 		import { createCinematic } from './src/cinematic.mjs?v=12'
-		import { createMetroInterior } from './src/metroInterior.mjs?v=20'
-		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=8'
+		import { createMetroInterior } from './src/metroInterior.mjs?v=21'
+		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=9'
 		import { createWalk } from './src/walk.mjs?v=8'
 		import { createNav } from './src/nav.mjs?v=1'
 		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=8'
@@ -459,19 +459,19 @@
 		import { fitTrees, fitTreesToHouses } from './src/treeFit.mjs?v=6'
 		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=11'
 		import { buildFountains } from './src/fountains.mjs?v=6'
-		import { buildMonuments } from './src/monuments.mjs?v=13'
-		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=10'
+		import { buildMonuments } from './src/monuments.mjs?v=14'
+		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=11'
 		import { buildBusModel } from './src/busModel.mjs?v=1'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
 		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=14'
-		import { podiumTop } from './src/flamePodium.mjs?v=4'
-		import { buildFunicular } from './src/funicular.mjs?v=5'
-		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=3'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=100'
+		import { podiumTop } from './src/flamePodium.mjs?v=5'
+		import { buildFunicular } from './src/funicular.mjs?v=6'
+		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=4'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=101'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=6'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=4'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=19'
-		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=8'
+		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=9'
 		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=37'
 		import { createWeather } from './src/weather.mjs?v=3'
 		import { createNightSky } from './src/nightSky.mjs?v=1'
@@ -487,19 +487,19 @@
 		import { createTinyCull } from './src/tinyCull.mjs?v=2'
 		import { detailGround, detailGrass, detailSea, FACADE_DAY, NOISE, AA_STEP, antialias } from './src/surfaceDetail.mjs?v=22'
 		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=28'
-		import { buildTunnelPortals } from './src/tunnels.mjs?v=10'
+		import { buildTunnelPortals } from './src/tunnels.mjs?v=11'
 		import { junctionAsphalt } from './src/gores.mjs?v=4'
 		import { buildElevation } from './src/elevation.mjs?v=16'
 		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=17'
 		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=13'
 		import { standOn } from './src/stand.mjs?v=1'
 		import { buildBalconies } from './src/balconies.mjs?v=2'
-		import { loadTerrain, installTerrain, terrainMode, baseOf, FootprintIndex, baseFromFootprints, baseConstant, drapeFine, liftBounds } from './src/terrain.mjs?v=9'
+		import { loadTerrain, installTerrain, terrainMode, baseOf, FootprintIndex, baseFromFootprints, baseConstant, drapeFine, liftBounds } from './src/terrain.mjs?v=10'
 		import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 		import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 		import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 		import { adaptiveResolution } from './src/adaptiveRes.mjs?v=4'
-		import { fetchJSON, fetchGba } from './src/packed.mjs?v=3'
+		import { fetchJSON, fetchGba } from './src/packed.mjs?v=4'
 		import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 
 		const LON0 = 49.85, LAT0 = 40.375
@@ -792,7 +792,7 @@
 		// the GBA houses: downloaded, parsed and built into tiles by a worker (gbaWorker.mjs), started now
 		const GBA_URL = new URL('./data/buildings_gba.json?v=17', location.href).href
 		let gbaWorker = null
-		try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=12', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
+		try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=13', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
 		// the bus lane worker (laneWorker.mjs), started now so it has loaded by the time it gets the roads: a
 		// worker's script loads through this thread, which is then busy building the city for seconds
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
@@ -800,7 +800,7 @@
 		let streetWorker = null
 		const streetsReq = new Promise(res => {
 			try {
-				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=6', location.href), { type: 'module' })
+				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=7', location.href), { type: 'module' })
 				const done = d => { clearTimeout(late); res(d); w.terminate() }, late = setTimeout(() => done({ error: 'no answer in 30 s' }), 30000)
 				w.onmessage = e => done(e.data)
 				w.onerror = e => { e.preventDefault(); done({ error: e.message || 'worker error' }) }
