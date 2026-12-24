@@ -813,7 +813,7 @@
 			must('./data/buildings.json?v=31'),
 			// a local data/bus_routes.json (not shipped) wins; otherwise the published OSM routes
 			fetch('./data/bus_routes.json').then(r => r.ok ? r.json() : Promise.reject())
-				.catch(() => fetchJSON('./data/bus_routes_osm.json?v=2').then(d => d || { routes: [] }))
+				.catch(() => fetchJSON('./data/bus_routes_osm.json?v=3').then(d => d || { routes: [] }))
 				.catch(() => ({ routes: [] })),
 			must('./data/water.json?v=3'),
 			fetch('./data/metro.json').then(r => r.json()),
@@ -1135,7 +1135,7 @@
 				const done = d => { clearTimeout(late); res(d); w.terminate() }, late = setTimeout(() => done({ error: 'no answer in 20 s' }), 20000)
 				w.onmessage = e => done(e.data)
 				w.onerror = e => done({ error: e.message || 'worker error' })
-				w.postMessage({ routesUrl: new URL('./data/bus_routes.json', location.href).href, routesFallback: new URL('./data/bus_routes_osm.json?v=2', location.href).href,
+				w.postMessage({ routesUrl: new URL('./data/bus_routes.json', location.href).href, routesFallback: new URL('./data/bus_routes_osm.json?v=3', location.href).href,
 					LON0, LAT0, KX, KY, tunnels: roadsDoc.tunnels || [], minor: (roadsDoc.minor || []).map(w => ({ p: w.p })),
 					roads: roadsDoc.roads.map(r => ({ ...r, hw: hwOf(r), lo: kerbLaneOf(r), elevated: !!elev?.of(r) })) }) // whole roads: the gores read their class and one-way flags
 			} catch (e) { res({ error: String(e) }) }
