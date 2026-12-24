@@ -457,8 +457,9 @@
 		import { withTower } from './src/maidenCore.mjs?v=1'
 		import { buildSlip } from './src/slip.mjs?v=1'
 		import { buildCats } from './src/cats.mjs?v=1'
-		import { buildMehelle } from './src/mehelle.mjs?v=1'
+		import { buildMehelle } from './src/mehelle.mjs?v=2'
 		import { buildTirtir } from './src/tirtir.mjs?v=1'
+		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=1'
 		import { at as towerAt, OUT as TOWER_STAIRS, SILL as TOWER_SILL } from './src/maidenCore.mjs?v=1'
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
@@ -485,7 +486,7 @@
 		import { createNotes } from './src/notes.mjs?v=1'
 		import { parseView } from './src/notesCore.mjs?v=1'
 		import { createPicker } from './src/pickPoint.mjs?v=1'
-		import { createSound } from './src/sound.mjs?v=6'
+		import { createSound } from './src/sound.mjs?v=7'
 		import { rainRate } from './src/surfaceWeatherCore.mjs?v=1'
 		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=1'
 		import { installLampLight, lampDimmed, lampFlat, createLampLight } from './src/lampLight.mjs?v=1'
@@ -1683,6 +1684,11 @@
 		let tirtirMet = false, tirtirHeard = 0
 		const tirtir = buildTirtir(proj, ground, () => { if (!tirtirMet) { tirtirMet = true; toast('Tır-tır · every məhəllə has one') } })
 		scene.add(tirtir.mesh)
+		// by the calendar and the clock (streetLife.mjs): Novruz bonfires, the pigeon keeper's flock, a wedding convoy
+		const bonfires = buildBonfires(proj, ground, () => toast('Ağırlığım-uğurluğum odda yansın! · Novruz'))
+		const pigeons = buildPigeons(proj, ground, () => { sound.whistle(); toast("The quşbaz whistles · his pigeons come home") })
+		const wedding = buildWedding(proj, ground, () => { sound.horns(); toast('Toy karvanı · a wedding at the Palace of Happiness') })
+		scene.add(bonfires.group, pigeons.group, wedding.group)
 		const elSightSel = document.getElementById('sightSel'), elUnfollow = document.getElementById('unfollow')
 		// ride mode can sit inside the car: its own small scene (metroInterior.mjs)
 		const elInside = document.getElementById('inside')
@@ -2323,6 +2329,9 @@
 			cats.update(camera.position, dtSec, cine.mode === 'walk')
 			mehelle.update(camera.position, cine.mode === 'walk')
 			tirtirHeard = tirtir.update(camera.position, dtSec, cine.mode === 'walk')
+			bonfires.update(camera.position, dtSec, date, uNight.value, cine.mode === 'walk' ? walk : null)
+			pigeons.update(camera.position, dtSec, uNight.value, cine.mode === 'walk')
+			wedding.update(camera.position, date)
 			const hall = landmarks.maiden?.userData.inside?.update(camera.position) ?? null
 			if (hall && !!hall.in !== inHall && (inHall = !!hall.in)) toast(sound.on ? 'Qız Qalası, after hours' : 'Qız Qalası, after hours · M for the music')
 			if (sound.on) sound.update(dtSec, {

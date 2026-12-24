@@ -62,7 +62,7 @@ export function beside(at, line, proj, side) {
 	const dx = L[best + 1][0] - L[best][0], dz = L[best + 1][1] - L[best][1], l = Math.hypot(dx, dz) || 1
 	return { x: p[0] + dz / l * side, z: p[1] - dx / l * side, turn: Math.atan2(dx, dz) }
 }
-const LINES = { // the stretch of street each spot stands by (OSM)
+export const LINES = { // the stretch of street each spot stands by (OSM)
 	papanin: [[49.828377, 40.39901], [49.828389, 40.398927], [49.828436, 40.398728], [49.828452, 40.398676]],
 	'taza-pir-yard': [[49.828452, 40.371566], [49.828389, 40.371831], [49.828376, 40.371887]],
 }

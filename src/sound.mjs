@@ -162,6 +162,17 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 	function thud() { if (!on) return; knock(2400, 0.12, 0.22, A.master); knock(110, 0.9, 0.2, A.master, 0.26); knock(320, 0.35, 0.08, A.master, 0.27) }
 	// dice thrown on a wooden board (mehelle.mjs): a few dry clicks, running down
 	function dice() { if (!on) return; [0, 0.07, 0.12, 0.2, 0.25, 0.36].forEach((t, i) => knock(2600 + Math.random() * 1400, 0.5 - i * 0.06, 0.035, A.master, t)) }
+	// one note from an oscillator (the whistle, the horns)
+	function note(type, f0, f1, t0, secs, gain) {
+		const t = A.ctx.currentTime + t0, o = A.ctx.createOscillator(), g = A.ctx.createGain()
+		o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f1, t + secs)
+		g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.02); g.gain.setValueAtTime(gain, t + secs - 0.03); g.gain.linearRampToValueAtTime(0, t + secs)
+		o.connect(g); g.connect(A.master); o.start(t); o.stop(t + secs + 0.02)
+	}
+	// the pigeon keeper calls his flock home (streetLife.mjs): two rising whistles
+	function whistle() { if (!on) return; note('sine', 1700, 2700, 0, 0.28, 0.16); note('sine', 1900, 3000, 0.36, 0.4, 0.16) }
+	// a wedding convoy's horns (streetLife.mjs): two cars, short short long, twice
+	function horns() { if (!on) return; [0, 0.22, 0.44, 1.3, 1.52, 1.74].forEach((t, i) => { const long = i % 3 === 2 ? 0.5 : 0.14; for (const f of i < 3 ? [392, 494] : [440, 554]) note('square', f, f, t, long, 0.07) }) }
 	// a cat (cats.mjs): a rising, falling cry with a waver in it
 	function miaow() {
 		if (!on) return
@@ -172,5 +183,5 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 		g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.07); g.gain.setValueAtTime(0.5, t + 0.25); g.gain.linearRampToValueAtTime(0, t + 0.52)
 		o.connect(f); f.connect(g); g.connect(A.master); o.start(t); o.stop(t + 0.55)
 	}
-	return { update, set, thud, miaow, dice, toggle() { saved = null; set(!on) }, get on() { return on }, get graph() { return A }, get heard() { return heard.size } }
+	return { update, set, thud, miaow, dice, whistle, horns, toggle() { saved = null; set(!on) }, get on() { return on }, get graph() { return A }, get heard() { return heard.size } }
 }
