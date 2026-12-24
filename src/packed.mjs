@@ -1,8 +1,9 @@
 // Smaller files for the wire (scripts/pack_data.mjs writes them from the data/*.json the scripts keep using):
 // - data/<name>.pack.json: the same document, each list of [lon, lat] points as { $d: [x, y, dx, dy, ...] }
 //   in millionths of a degree (ten-millionths with $q: 7, as OSM's own), which gzips to about 60%;
-// - data/buildings_gba.bin: the satellite-traced houses as typed arrays (about 80% of the JSON, gzipped).
-// Both decode to exactly the documents they were made from. No three.js: the house worker imports it too.
+// - data/buildings_gba.bin: the satellite-traced houses as numbers of a byte or two each;
+// - data/terrain.bin: the ground's heights, each as what it differs by from its neighbours' plane.
+// All decode to exactly the documents they were made from. No three.js: the house worker imports it too.
 
 export function unpackJSON(v) {
 	if (Array.isArray(v)) { for (let i = 0; i < v.length; i++) v[i] = unpackJSON(v[i]); return v }
@@ -26,32 +27,61 @@ export function fetchJSON(url) {
 	return fetch(packed).then(r => (r.ok ? r.json() : null)).catch(() => null).then(d => (d ? unpackJSON(d) : plain()))
 }
 
+// whole numbers, small ones in one byte: each as (v << 1) ^ (v >> 31), seven bits a byte, the low ones first
+function readInts(u8, o, n) {
+	const out = new Int32Array(n)
+	for (let i = 0; i < n; i++) {
+		let b = u8[o++], v = b & 127, sh = 7
+		while (b > 127) { b = u8[o++]; v |= (b & 127) << sh; sh += 7 }
+		out[i] = (v >>> 1) ^ -(v & 1)
+	}
+	return out
+}
+
 // data/buildings_gba.bin -> the document of data/buildings_gba.json: { center, q, buildings: [[h dm, x0, y0, dx, dy, ...], ...] }
-// Layout (little-endian): 'GBA1', n u32, centre lon, lat f64, q f64; heights u16[n]; points per house u16[n];
-// first point, as the change from the previous house's, i32[n] x then i32[n] y; then every house's steps
-// (int16 dx, dy, ...) as all their low bytes followed by all their high bytes.
+// Layout (little-endian): 'GBA2', n u32, centre lon, lat f64, q f64, the byte lengths of the seven parts u32[7],
+// then the parts. The first four are whole numbers as above, one a house: its height; its number of points; its
+// first point's x, then y, as the change from the previous house's. Then the steps from point to point. Nearly
+// three houses in four have four corners and opposite sides alike, so a four-cornered house has its first two
+// steps (dx, dy, dx, dy) in part five and, in part six, what its third step differs by from the first one turned
+// back (dx, dy: nearly always 0, 0). Part seven has all the steps of the other houses. Parts five and seven are
+// int16 as (v << 1) ^ (v >> 15): all the low bytes, then all the high bytes.
 export function gbaFromBin(buf) {
-	const v = new DataView(buf)
-	if (v.getUint32(0, true) !== 0x31414247) return null // 'GBA1'
+	const v = new DataView(buf), u8 = new Uint8Array(buf)
+	if (buf.byteLength < 60 || v.getUint32(0, true) !== 0x32414247) return null // 'GBA2'
 	const n = v.getUint32(4, true), center = [v.getFloat64(8, true), v.getFloat64(16, true)], q = v.getFloat64(24, true)
-	let o = 32
-	const H = new Uint16Array(buf, o, n); o += n * 2
-	const C = new Uint16Array(buf, o, n); o += n * 2
-	const X = new Int32Array(buf, o, n); o += n * 4
-	const Y = new Int32Array(buf, o, n); o += n * 4
-	let k = 0
-	for (let i = 0; i < n; i++) k += (C[i] - 1) * 2
-	const lo = new Uint8Array(buf, o, k), hi = new Uint8Array(buf, o + k, k)
+	const at = [60]
+	for (let i = 0; i < 7; i++) at.push(at[i] + v.getUint32(32 + i * 4, true))
+	const H = readInts(u8, at[0], n), C = readInts(u8, at[1], n), X = readInts(u8, at[2], n), Y = readInts(u8, at[3], n)
+	let n4 = 0
+	for (let i = 0; i < n; i++) if (C[i] === 4) n4++
+	const R = readInts(u8, at[5], n4 * 2)
+	const k4 = (at[5] - at[4]) / 2, k = (at[7] - at[6]) / 2 // steps' numbers in parts five and seven
+	const s16 = (o, m, j) => { const z = u8[o + j] | (u8[o + m + j] << 8); return (z >>> 1) ^ -(z & 1) }
 	const buildings = new Array(n)
-	let x = 0, y = 0, j = 0
+	let x = 0, y = 0, j4 = 0, r = 0, j = 0
 	for (let i = 0; i < n; i++) {
 		x += X[i]; y += Y[i]
 		const m = (C[i] - 1) * 2, a = new Array(3 + m)
 		a[0] = H[i]; a[1] = x; a[2] = y
-		for (let t = 0; t < m; t++, j++) a[3 + t] = (lo[j] | (hi[j] << 8)) << 16 >> 16
+		if (C[i] === 4) {
+			for (let t = 0; t < 4; t++) a[3 + t] = s16(at[4], k4, j4++)
+			a[7] = R[r++] - a[3]; a[8] = R[r++] - a[4]
+		} else for (let t = 0; t < m; t++) a[3 + t] = s16(at[6], k, j++)
 		buildings[i] = a
 	}
 	return { center, q, buildings }
+}
+
+// data/terrain.bin -> the ground's heights, row by row from the north-west, in the unit of data/terrain.json:
+// 'TER1', w u32, h u32, then one whole number a height as above: what it differs by from left + above - above left
+// (0 for those outside the grid), which is what a plane through the three would give
+export function terrainFromBin(buf) {
+	const v = new DataView(buf)
+	if (buf.byteLength < 12 || v.getUint32(0, true) !== 0x31524554) return null // 'TER1'
+	const w = v.getUint32(4, true), h = v.getUint32(8, true), d = readInts(new Uint8Array(buf), 12, w * h), data = new Uint16Array(w * h)
+	for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) data[i] = d[i] + (x ? data[i - 1] : 0) + (y ? data[i - w] : 0) - (x && y ? data[i - w - 1] : 0)
+	return { w, h, data }
 }
 
 // the houses: the binary file if it loads, else the JSON

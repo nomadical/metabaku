@@ -5,7 +5,7 @@
 // stands a storey above it over the flag museum. The pole rises from an octagonal marble base; glass
 // pavilions (the museum's entrances and lifts) sit on the east terrace, and a long ramp climbs to the plaza
 // from the north-west.
-import { Mesher, material } from './stadiumMall.mjs?v=7'
+import { Mesher, material } from './stadiumMall.mjs?v=8'
 
 const STONE = 0xd9d3c5, STONE_DARK = 0xb9b2a3, PAVING = 0xcfc9bc, MARBLE = 0xf0eee8, GRANITE = 0x5a5752, GLASS = 0x6f8a96
 
