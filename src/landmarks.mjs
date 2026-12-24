@@ -1047,20 +1047,27 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	}
 	// 3D Warehouse models: georeferenced (origin at their lon/lat, north -Z, metres), base already at y = 0
 	// 3D Warehouse models stream in nearest the camera first, three at a time, so the page does not wait on
-	// their ~20 MB (the generic buildings under them are already gone: a far one is briefly a gap)
+	// their ~20 MB (the generic buildings under them are already gone: a far one is briefly a gap).
+	// And only those within sight: a model further than WH_NEAR + WH_RISE x the camera's height is left in the
+	// queue until the view comes that near (a visit to the centre need not fetch the airport road's blocks). A
+	// model's distance is to the nearest of its site and its copies' (copyBlocks). The Flame Towers always load:
+	// the skyline's mark from anywhere, and the page hides its own towers for them. ?bench and ?allmodels load all
+	// (the benchmark's numbers must not depend on what happened to be in).
+	const WH_NEAR = 3500, WH_RISE = 2.5, WH_ALL = /[?&](bench|allmodels)\b/.test(location.search)
 	const whQueue = []
 	for (const w of doc.warehouse || []) {
 		const holder = new THREE.Group(), [x, z] = proj(...w.at)
 		holder.position.set(x, 0, z)
 		if (w.sy) holder.scale.y = w.sy // a model drawn too low (the Heydar Aliyev Center's is 62 m of the real 74)
 		group.add(holder)
-		whQueue.push({ w, holder, x, z })
+		whQueue.push({ w, holder, sites: [[x, z]], always: w.name === 'flame_towers' })
 	}
 	// copies of the ordinary block models on their twins (scripts/reuse_blocks.mjs): one InstancedMesh per
 	// part of the model, each copy level on the lowest ground under its outline. Outside `group`, which the
 	// page grounds as a whole per child.
 	const reuse = new THREE.Group(), byModel = {}
 	for (const c of doc.blockReuse || []) (byModel[c.model] ||= []).push(c)
+	for (const q of whQueue) for (const c of byModel[q.w.name] || []) q.sites.push(proj(...c.at))
 	const copyBlocks = (w, model) => {
 		const C = byModel[w.name]; if (!C) return
 		const [ax, az] = proj(...w.at), R = w.ring.map(p => { const [x, z] = proj(...p); return [x - ax, z - az] })
@@ -1108,15 +1115,25 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	// once every model is in, their texture arrays are joined (glb.mjs joinAtlases); ?nojoin for comparing
 	let join = /[?&]nojoin\b/.test(location.search) ? 'done' : 'waiting'
 	const joinWhenIn = () => {
-		if (join !== 'waiting' || whQueue.length || whBusy || atlasPending()) return
+		if (join !== 'waiting' || whWanted || whBusy || atlasPending()) return // those that arrive later, as the view moves, stay as they are
 		join = 'joining'
 		joinAtlases(group, { minPx: 5, others: [reuse] }).catch(e => console.warn('joinAtlases', e)).finally(() => { join = 'done' })
 	}
+	let whWanted = whQueue.length // of the queue, within sight now
 	const whPump = cam => {
-		while (whBusy < 3 && whQueue.length) {
+		const R = WH_ALL ? Infinity : WH_NEAR + WH_RISE * Math.max(cam.y, 0), R2 = R * R
+		for (const q of whQueue) {
+			q.d = Infinity
+			for (const [x, z] of q.sites) q.d = Math.min(q.d, (x - cam.x) ** 2 + (z - cam.z) ** 2)
+			if (q.always) q.d = Math.min(q.d, R2 - 1)
+		}
+		whWanted = 0
+		for (const q of whQueue) if (q.d < R2) whWanted++
+		while (whBusy < 3 && whWanted) {
 			let best = 0, bd = Infinity
-			for (let i = 0; i < whQueue.length; i++) { const q = whQueue[i], d = (q.x - cam.x) ** 2 + (q.z - cam.z) ** 2; if (d < bd) { bd = d; best = i } }
+			for (let i = 0; i < whQueue.length; i++) if (whQueue[i].d < bd) { bd = whQueue[i].d; best = i }
 			const { w, holder } = whQueue.splice(best, 1)[0]
+			whWanted--
 			whBusy++
 			loadGLB(new URL(`../${w.file}?v=6`, import.meta.url)).then(m => { if (m) { holder.add(solidify(m)); if (w.style) cityLike(m, w.win ? null : uNight); if (w.name === 'flame_towers') flameModel(m); if (FLOODLIT.has(w.name)) floodlit(m, uNight); if (w.win) litWindows(m, uNight, w.win); if (w.glass) glassy(m, w.glass); mergeByMaterial(m); terrainMode(holder, 'off'); const done = () => { terrainMode(holder, 'off'); copyBlocks(w, m); settle(m) }; if (w.name === 'flame_towers' || NO_ATLAS) done(); else atlasModel(m).then(done, e => { console.warn('atlas', w.name, e); done() }) } }).finally(() => whBusy--)
 		}
@@ -1152,6 +1169,6 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 		api.onFlameModel?.()
 	}
 
-	const api = { group, reuse, lights: av.obj, setWind: fp.setWind, onFlameModel: null, busy: () => whQueue.length + whBusy + atlasPending() + (join === 'done' ? 0 : 1), update(cam) { fp.update(); eye.update(); av.update(uTime.value); if (cam && whQueue.length) whPump(cam); joinWhenIn() } }
+	const api = { group, reuse, lights: av.obj, setWind: fp.setWind, onFlameModel: null, waiting: () => whQueue.length, busy: () => whWanted + whBusy + atlasPending() + (join === 'done' ? 0 : 1), update(cam) { fp.update(); eye.update(); av.update(uTime.value); if (cam && whQueue.length) whPump(cam); joinWhenIn() } }
 	return api
 }
