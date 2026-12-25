@@ -3,7 +3,7 @@
 // lines: [[lon, lat], ...] each; ground(x, z): the terrain. Placed at absolute heights (terrainMode 'off').
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { terrainMode } from './terrain.mjs?v=11'
+import { terrainMode } from './terrain.mjs?v=12'
 
 const RISE = 0.16, WIDTH = 2.4, OVER = 0.2, DEEP = 0.7 // OVER: above the lane's own paving (streetsCore PATH_Y)
 

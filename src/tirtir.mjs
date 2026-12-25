@@ -3,7 +3,7 @@
 // one, heard before it is seen. The moped and its rider are ours: box figures, nobody in particular.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { terrainMode } from './terrain.mjs?v=11'
+import { terrainMode } from './terrain.mjs?v=12'
 
 const WAY = [[49.828768, 40.397779], [49.828452, 40.398676], [49.828436, 40.398728], [49.828389, 40.398927], [49.828377, 40.39901], [49.828174, 40.399638], [49.827774, 40.400635]]
 const SPEED = 5.5, LANE = 1.3, ENDS = 14, TURN = 2.2 // m/s; m right of the centre line; m kept clear of each end; s to turn round

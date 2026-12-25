@@ -5,7 +5,7 @@
 // star. Each wing is roofed by a white shell whose outer edge arches up to the point and down into the
 // creases between the wings, the points curling up a little at the ends. The 'flame' in the middle is a
 // glass dome wrapped in copper petals, rising out of the shells to ~70 m.
-import { Mesher, material } from './stadiumMall.mjs?v=11'
+import { Mesher, material } from './stadiumMall.mjs?v=12'
 
 const WHITE = 0xeeede8, WHITE_UNDER = 0xd9d8d2, STONE = 0x34373c, GLASS = 0x58737f, COPPER = 0xa8562c
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }

@@ -1,6 +1,6 @@
 // Which lights hold whom, and when: worked out from the roads alone (no three.js), for the poles and lamps
 // (signals.mjs), the buses and the cars (trafficSim.mjs).
-import { key, hwOf } from './streetsCore.mjs?v=4'
+import { key, hwOf } from './streetsCore.mjs?v=5'
 
 export const CYCLE = 60, GREEN = 27, AMBER = 3 // s; the rest is red
 

@@ -672,6 +672,7 @@ export function buildSightDetail(doc, proj, uNight, stoneMat) {
 		const st = STYLE[s.style]
 		if (s.style === 'stadium') { stadium(s, proj, facades, parts); continue }
 		if (s.style === 'fountains') { jets.push(...fountains(s, proj, parts)); continue }
+		if (s.id === 'shirvanshahs-palace') continue // its own model (shirvanshahs.mjs)
 		if (s.style === 'gate-towers') continue // the Double Gates are drawn with the Old City wall (cityDetail.mjs)
 		for (const b of s.b) {
 			const P = openRing(b.r).map(([lon, lat]) => proj(lon, lat))

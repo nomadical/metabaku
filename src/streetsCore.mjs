@@ -14,7 +14,7 @@ const PARK_W = 2.2, GUTTER_W = [0.75, 0.5, 0.5, 0.5], PARKED = [false, false, tr
 const LIVING_HW = 2.6, MEDIAN = 0.6
 const SIDEWALK_W = [4, 4.5, 3.5, 2.5]
 // carriageway heights by rank: wider streets lie on top where they cross (log depth keeps cm apart)
-const ROAD_Y = [0.3, 0.28, 0.26, 0.24], GORE_Y = 0.22, MINOR_Y = 0.21, WALK_Y = 0.18, KERB_UP = 0.02, PATH_Y = 0.16, PLAZA_Y = 0.14
+const ROAD_Y = [0.3, 0.28, 0.26, 0.24], GORE_Y = 0.22, MINOR_Y = 0.21, WALK_Y = 0.18, KERB_UP = 0.02, PATH_Y = 0.16, PLAZA_Y = 0.14, OLD_Y = 0.03
 const JUNCTION_PAD = 1.5, CLR_MAX = 2, DC_MAX = 5
 
 export const key = ([lon, lat]) => lon + ',' + lat
@@ -233,7 +233,7 @@ export function streetArrays(doc, proj, elev = null, { far = false } = {}) {
 		asphalt.poly(g, [], GORE_Y, () => ({ aRd: [0, 0, 3, -1], aRx: [DC_MAX, 1, 0, -1] }))
 	// the Old City: setts under everything inside the walls, its streets and lanes a little above in the same
 	if (old) {
-		pave.poly(old.slice(0, -1).map(([lon, lat]) => proj(lon, lat)), [], PLAZA_Y, () => ({ aPv: [0, 1, 4] }))
+		pave.poly(old.slice(0, -1).map(([lon, lat]) => proj(lon, lat)), [], OLD_Y, () => ({ aPv: [0, 1, 4] })) // under its gardens' lawns (groundLayers.mjs: 0.1)
 		for (const l of [...doc.roads, ...(doc.minor || [])]) {
 			if (!inOld(l)) continue
 			const P = l.p.map(([lon, lat]) => proj(lon, lat)), cum = cumulative(P), w = l.k != null ? Math.min(hwOf(l), 3.5) : 2.2
@@ -255,7 +255,7 @@ export function streetArrays(doc, proj, elev = null, { far = false } = {}) {
 	}
 	for (const pl of doc.plazas || []) {
 		const P = pl.r.slice(0, -1).map(([lon, lat]) => proj(lon, lat))
-		if (P.length < 3) continue
+		if (P.length < 3 || (pl.y == null && inOld({ p: pl.r.slice(0, -1) }))) continue // a square in the Old City: its setts are down already
 		pave.poly(P, (pl.i || []).map(h => h.slice(0, -1).map(([lon, lat]) => proj(lon, lat))), pl.y ?? PLAZA_Y, () => ({ aPv: [0, 1, pl.c ? 3 : 2] })) // y: parks paved under their lawns
 	}
 	return { asphalt: asphalt.arrays(), pave: pave.arrays() }

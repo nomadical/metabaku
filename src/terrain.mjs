@@ -7,8 +7,8 @@
 //  - TERRAIN_OFF: not at all (the sea, objects placed on the CPU with ground() already added)
 // ground(x, z) on the CPU is the same bilinear lookup as the shader's, for cameras, labels and picking.
 import * as THREE from 'three'
-import { makeGround } from './groundSample.mjs?v=2'
-import { curvature, tessellateArrays } from './drapeCore.mjs?v=2'
+import { makeGround } from './groundSample.mjs?v=3'
+import { curvature, tessellateArrays } from './drapeCore.mjs?v=3'
 import { terrainFromBin } from './packed.mjs?v=4'
 
 const GLSL_COMMON = `
@@ -19,8 +19,11 @@ uniform vec4 uTerrainFineGrid;
 float terrainFineH(vec2 f, ivec2 sz) {
 	ivec2 i = min(ivec2(floor(f)), sz - 2);
 	vec2 a = f - vec2(i);
-	return mix(mix(texelFetch(uTerrainFine, i, 0).r, texelFetch(uTerrainFine, i + ivec2(1, 0), 0).r, a.x),
-		mix(texelFetch(uTerrainFine, i + ivec2(0, 1), 0).r, texelFetch(uTerrainFine, i + ivec2(1, 1), 0).r, a.x), a.y);
+	// on the ground mesh's own two triangles, as groundSample.mjs does
+	float h10 = texelFetch(uTerrainFine, i + ivec2(1, 0), 0).r, h01 = texelFetch(uTerrainFine, i + ivec2(0, 1), 0).r;
+	if (a.x + a.y <= 1.0) { float h00 = texelFetch(uTerrainFine, i, 0).r; return h00 + a.x * (h10 - h00) + a.y * (h01 - h00); }
+	float h11 = texelFetch(uTerrainFine, i + ivec2(1, 1), 0).r;
+	return h11 + (1.0 - a.x) * (h01 - h11) + (1.0 - a.y) * (h10 - h11);
 }
 float terrainH(vec2 p) {
 	if (uTerrainGrid.w < 0.5) return 0.0;

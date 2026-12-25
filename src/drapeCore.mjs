@@ -1,7 +1,10 @@
 // The drape's geometry work (terrain.drapeFine) with no three.js, so a worker can split its own geometry.
 // Triangles (and line segments) are split where a straight edge would leave the curved ground by more than
 // tol metres; attributes are interpolated linearly, as the rasteriser would.
-import { inPatch } from './groundSample.mjs?v=2'
+import { inPatch } from './groundSample.mjs?v=3'
+
+// on the fine piece, with its short steep slopes, an edge is split down to this, and looked at in its quarters too
+const FINE_MIN = 0.8
 
 // max |second difference| / step^2 around each sample (a bound on the bilinear surface's curvature)
 // (a grid with a finer patch, see groundSample.mjs: the patch's own bounds as K.patch)
@@ -37,10 +40,12 @@ export function tessellateArrays(geo, mw, ground, grid, K, tol, minLen, lines) {
 	const ZP = i => e[2] * P[i * 3] + e[6] * P[i * 3 + 1] + e[10] * P[i * 3 + 2] + e[14]
 	const need = (a, b) => {
 		const ax = XP(a), az = ZP(a), bx = XP(b), bz = ZP(b), L2 = (bx - ax) ** 2 + (bz - az) ** 2
-		if (L2 < minLen * minLen) return 0
-		const mx = (ax + bx) / 2, mz = (az + bz) / 2
-		if (L2 / 8 * Math.max(kAt(ax, az), kAt(mx, mz), kAt(bx, bz)) <= tol && L2 < 4 * (inPatch(patch, ax, az) || inPatch(patch, mx, mz) || inPatch(patch, bx, bz) ? patch.step * patch.step : step * step)) return 0
-		return Math.abs(ground(mx, mz) - (ground(ax, az) + ground(bx, bz)) / 2) > tol ? Math.sqrt(L2) : 0
+		const mx = (ax + bx) / 2, mz = (az + bz) / 2, fine = inPatch(patch, ax, az) || inPatch(patch, mx, mz) || inPatch(patch, bx, bz)
+		if (L2 < (fine ? FINE_MIN * FINE_MIN : minLen * minLen)) return 0
+		if (L2 / 8 * Math.max(kAt(ax, az), kAt(mx, mz), kAt(bx, bz)) <= tol && L2 < 4 * (fine ? patch.step * patch.step : step * step)) return 0
+		if (fine && L2 >= 4 * patch.step * patch.step) return Math.sqrt(L2) // too long for a few samples to tell
+		const ga = ground(ax, az), gb = ground(bx, bz), off = t => Math.abs(ground(ax + (bx - ax) * t, az + (bz - az) * t) - ga - (gb - ga) * t) > tol
+		return off(0.5) || (fine && (off(0.25) || off(0.75))) ? Math.sqrt(L2) : 0
 	}
 	// quick pass: anything to split at all?
 	const src = geo.index || null, ni = src ? src.length : n0

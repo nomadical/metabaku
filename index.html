@@ -436,10 +436,10 @@
 		import { buildGbaTiles, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=13'
 		import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
 		import { buildMetro, trainsAt } from './src/metroSim.mjs?v=6'
-		import { createMetroCars } from './src/metroCars.mjs?v=15'
+		import { createMetroCars } from './src/metroCars.mjs?v=16'
 		import { createCinematic } from './src/cinematic.mjs?v=12'
-		import { createMetroInterior } from './src/metroInterior.mjs?v=22'
-		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=10'
+		import { createMetroInterior } from './src/metroInterior.mjs?v=23'
+		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=11'
 		import { createWalk } from './src/walk.mjs?v=9'
 		import { createNav } from './src/nav.mjs?v=1'
 		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=8'
@@ -449,39 +449,40 @@
 		import { makePalette } from './src/palette.mjs?v=8'
 		import { buildRailPlatforms } from './src/railPlatforms.mjs?v=1'
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
-		import { buildTerrainLod } from './src/terrainLod.mjs?v=3'
-		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=22'
-		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=10'
-		import { buildTraffic } from './src/traffic.mjs?v=14'
+		import { buildTerrainLod } from './src/terrainLod.mjs?v=4'
+		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=23'
+		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=11'
+		import { buildTraffic } from './src/traffic.mjs?v=15'
 		import { buildPedestrians } from './src/pedestrians.mjs?v=20'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
-		import { buildSlip } from './src/slip.mjs?v=2'
-		import { buildCats } from './src/cats.mjs?v=2'
-		import { buildMehelle } from './src/mehelle.mjs?v=3'
-		import { buildTirtir } from './src/tirtir.mjs?v=2'
-		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=2'
-		import { buildScenes } from './src/streetScenes.mjs?v=2'
+		import { buildSlip } from './src/slip.mjs?v=3'
+		import { buildCats } from './src/cats.mjs?v=3'
+		import { buildMehelle } from './src/mehelle.mjs?v=4'
+		import { buildTirtir } from './src/tirtir.mjs?v=3'
+		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=3'
+		import { buildScenes } from './src/streetScenes.mjs?v=3'
 		import { at as towerAt, OUT as TOWER_STAIRS, SILL as TOWER_SILL } from './src/maidenCore.mjs?v=1'
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
 		import { fitTrees, fitTreesToHouses } from './src/treeFit.mjs?v=6'
 		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=11'
 		import { buildFountains } from './src/fountains.mjs?v=6'
-		import { buildMonuments } from './src/monuments.mjs?v=15'
-		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=12'
+		import { buildMonuments } from './src/monuments.mjs?v=16'
+		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=13'
 		import { buildBusModel } from './src/busModel.mjs?v=1'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
 		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=14'
-		import { podiumTop } from './src/flamePodium.mjs?v=6'
-		import { buildFunicular } from './src/funicular.mjs?v=7'
-		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=5'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=103'
+		import { podiumTop } from './src/flamePodium.mjs?v=7'
+		import { buildFunicular } from './src/funicular.mjs?v=8'
+		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=6'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=104'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=6'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=4'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=19'
-		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=10'
-		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=37'
+		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=11'
+		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=1'
+		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=38'
 		import { createWeather } from './src/weather.mjs?v=3'
 		import { createNightSky } from './src/nightSky.mjs?v=1'
 		import { uLit, setWindowHour } from './src/windowHours.mjs?v=1'
@@ -495,16 +496,16 @@
 		import { createTrails } from './src/trails.mjs?v=12'
 		import { createTinyCull } from './src/tinyCull.mjs?v=2'
 		import { detailGround, detailGrass, detailSea, FACADE_DAY, NOISE, AA_STEP, antialias } from './src/surfaceDetail.mjs?v=22'
-		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=29'
-		import { buildTunnelPortals } from './src/tunnels.mjs?v=12'
+		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=30'
+		import { buildTunnelPortals } from './src/tunnels.mjs?v=13'
 		import { junctionAsphalt } from './src/gores.mjs?v=4'
-		import { buildElevation } from './src/elevation.mjs?v=17'
-		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=18'
+		import { buildElevation } from './src/elevation.mjs?v=18'
+		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=19'
 		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=13'
 		import { standOn } from './src/stand.mjs?v=1'
 		import { buildBalconies } from './src/balconies.mjs?v=2'
-		import { oldCitySteps } from './src/oldCitySteps.mjs?v=1'
-		import { loadTerrain, installTerrain, terrainMode, baseOf, FootprintIndex, baseFromFootprints, baseConstant, drapeFine, liftBounds } from './src/terrain.mjs?v=11'
+		import { oldCitySteps } from './src/oldCitySteps.mjs?v=2'
+		import { loadTerrain, installTerrain, terrainMode, baseOf, FootprintIndex, baseFromFootprints, baseConstant, drapeFine, liftBounds } from './src/terrain.mjs?v=12'
 		import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 		import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 		import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
@@ -802,7 +803,7 @@
 		// the GBA houses: downloaded, parsed and built into tiles by a worker (gbaWorker.mjs), started now
 		const GBA_URL = new URL('./data/buildings_gba.json?v=18', location.href).href
 		let gbaWorker = null
-		try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=14', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
+		try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=15', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
 		// the bus lane worker (laneWorker.mjs), started now so it has loaded by the time it gets the roads: a
 		// worker's script loads through this thread, which is then busy building the city for seconds
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
@@ -810,7 +811,7 @@
 		let streetWorker = null
 		const streetsReq = new Promise(res => {
 			try {
-				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=8', location.href), { type: 'module' })
+				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=9', location.href), { type: 'module' })
 				const done = d => { clearTimeout(late); res(d); w.terminate() }, late = setTimeout(() => done({ error: 'no answer in 30 s' }), 30000)
 				w.onmessage = e => done(e.data)
 				w.onerror = e => { e.preventDefault(); done({ error: e.message || 'worker error' }) }
@@ -1103,6 +1104,7 @@
 		detail.rebase(ground) // the Old City wall: one level base per piece
 		if (detail.carpet) baseConstant(detail.carpet, baseOf(ground, detail.carpet.userData.footprint)) // the Carpet Museum: one level
 		scene.add(detail.group)
+		if (detailDoc.sights?.some(s => s.id === 'shirvanshahs-palace')) scene.add(shirvanshahsPalace(proj, ground, uNight))
 		{ const steps = detailDoc.steps && oldCitySteps(detailDoc.steps, proj, ground); if (steps) scene.add(steps) }
 
 		// real weather (Open-Meteo): clouds, rain/snow, haze, wind for the flag
@@ -1664,7 +1666,7 @@
 		const walk = createWalk({
 			camera, canvas: renderer.domElement, ground,
 			colliders: () => {
-				const all = [...walkColliders(detailDoc, buildingsDoc.buildings, proj).map(c => { const b = c.base ?? baseOf(ground, c.P); return { ...c, bottom: c.bottom + b, top: c.top + b } }), ...(gbaHouses ? gbaColliders(gbaHouses) : [])]
+				const all = [...walkColliders(detailDoc, buildingsDoc.buildings, proj).map(c => { const b = c.base ?? (c.on ? ground(...c.on) : baseOf(ground, c.P)); return { ...c, bottom: c.bottom + b, top: c.top + b } }), ...(gbaHouses ? gbaColliders(gbaHouses) : [])]
 				// the Maiden Tower can be gone into: its stairs, door and hall in place of its outline (maidenCore.mjs)
 				const m = landmarks.maiden
 				return m?.userData.inside ? withTower(all, m.position.x, m.position.z, m.position.y) : all

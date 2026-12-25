@@ -6,12 +6,14 @@
 // before a light blur. It carries no detail SRTM lacks: slopes are right to a few
 // metres, single steps and terraces are not in it. Outside the walls it blends into the 30 m ground over 75 m, and its
 // edge is exactly that ground.
+// The palace's three courts are levelled (src/shirvanshahsCore.mjs), the ground round them drawn to them over NEAR metres.
 // Run after scripts/build_terrain.mjs (its tiles are in raw/terrain) and scripts/build_old_city.mjs.
 import fs from 'node:fs'
 import { decodePng } from './lib/png.mjs'
+import { COURTS } from '../src/shirvanshahsCore.mjs'
 
 const LON0 = 49.85, LAT0 = 40.375, KX = Math.cos(LAT0 * Math.PI / 180) * 111320, KY = 110540, SEA = -27.2, Z = 13
-const STEP = 5, BLEND = 75, SEEN = 22, SIGMA = 18, CAP = 9
+const STEP = 5, BLEND = 75, SEEN = 22, SIGMA = 18, CAP = 9, NEAR = 30
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8'))
 const proj = ([lon, lat]) => [(lon - LON0) * KX, -(lat - LAT0) * KY]
 const T = read('data/terrain.json'), png = decodePng(fs.readFileSync('data/terrain.png'))
@@ -54,15 +56,30 @@ const blur = (a, s) => {
 const seen = blur(roof, SEEN)
 const bare = blur(Float32Array.from(seen, (v, k) => srtm(X(k % W), ZZ(Math.floor(k / W))) - v), SIGMA)
 
-const edge = (x, z) => { let d = Infinity; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[j], dx = ring[i][0] - a, dz = ring[i][1] - b, t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(x - a - dx * t, z - b - dz * t)) } return d }
-const cm = []
+const edge = (x, z, ring) => { let d = Infinity; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[j], dx = ring[i][0] - a, dz = ring[i][1] - b, t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(x - a - dx * t, z - b - dz * t)) } return d }
+const court = (x, z) => COURTS.find(c => inRing(x, z, c.P))
+function courts(x, z, v) {
+	let near = Infinity, sum = 0, by = 0
+	for (const { y, P } of COURTS) {
+		const d = edge(x, z, P), k = 1 / (d + 1) ** 2
+		near = Math.min(near, d); sum += y * k; by += k
+	}
+	const t = Math.min(1, near / NEAR)
+	return v + (sum / by - v) * (1 - t * t * (3 - 2 * t))
+}
+const V = new Float64Array(w * h)
 let most = 0, sum = 0, n = 0
 for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-	const x = x0 + i * STEP, z = z0 + j * STEP, b = base(x, z), inside = inRing(x, z, ring), t = inside ? 0 : Math.min(1, edge(x, z) / BLEND), k = 1 - t * t * (3 - 2 * t)
-	const v = !i || !j || i === w - 1 || j === h - 1 ? b : b + (Math.max(0.3, bare[(j + pad) * W + i + pad]) - b) * k
+	const x = x0 + i * STEP, z = z0 + j * STEP, b = base(x, z), inside = inRing(x, z, ring), t = inside ? 0 : Math.min(1, edge(x, z, ring) / BLEND), k = 1 - t * t * (3 - 2 * t)
+	const v = !i || !j || i === w - 1 || j === h - 1 ? b : (court(x, z)?.y ?? courts(x, z, b + (Math.max(0.3, bare[(j + pad) * W + i + pad]) - b) * k))
 	if (inside) { most = Math.max(most, Math.abs(v - b)); sum += v - b; n++ }
-	cm.push(Math.round(v * 100))
+	V[j * w + i] = v
 }
+// round the courts the slopes are eased, so the lanes there lie on even ground
+const soft = [], idx = (i, j) => j * w + i
+for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) { const x = x0 + i * STEP, z = z0 + j * STEP; if (!court(x, z)) { const d = Math.min(...COURTS.map(c => edge(x, z, c.P))); if (d < NEAR + 10) soft.push([idx(i, j), 0.95 * (1 - d / (NEAR + 10))]) } }
+for (let n = 0; n < 200; n++) for (const [k, t] of soft) { const m = (V[k - 1] + V[k + 1] + V[k - w] + V[k + w]) / 4; V[k] += (m - V[k]) * t }
+const cm = Array.from(V, v => Math.round(v * 100))
 // row by row, each height as what it differs by from the one before it
 fs.writeFileSync('data/terrain_oldcity.json', JSON.stringify({ x0, z0, step: STEP, w, h, unit: 0.01, source: T.source, d: cm.map((v, i) => v - (i ? cm[i - 1] : 0)) }))
 console.log(`terrain_oldcity: ${w} x ${h} at ${STEP} m; inside the walls ${(sum / n).toFixed(1)} m from the 30 m ground on average, ${most.toFixed(1)} m at most`)

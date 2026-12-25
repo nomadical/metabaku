@@ -7,7 +7,7 @@
 // of different levels meet without cracks.
 // attach(key, near, far): meshes (street tiles) swapped with the tile: `far` where the tile is coarse.
 import * as THREE from 'three'
-import { makeGround } from './groundSample.mjs?v=2'
+import { makeGround } from './groundSample.mjs?v=3'
 
 const TAU = 0.0008, NEAR_MIN = 1100, MARGIN = 0.3
 
