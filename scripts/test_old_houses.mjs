@@ -46,5 +46,10 @@ const count = {}
 for (const { lay } of houses) { for (const f of lay.fits) count[f.part] = (count[f.part] || 0) + 1; const k = 'kind ' + lay.style.kind; count[k] = (count[k] || 0) + 1 }
 check('every part of the kit is used', ['balcony', 'canopy', 'box', 'step', 'pot', 'ac', 'pipe', 'lamp', 'tank', 'dish'].every(p => count[p] > 20), JSON.stringify(count))
 check('laid out the same every time', JSON.stringify(K.layHouse(houses[5].b, ground, roofs)) === JSON.stringify(houses[5].lay))
+{ // the parapets' inner faces against the neighbours' walls
+	const t1 = performance.now(), R = houses.map(h => h.b.P), G = K.partyGaps(R), D = K.parapetSteps(R), hits = d => G.reduce((n, g, i) => n + K.inTheWay(g, d ?? D[i]), 0) / 2
+	const was = hits(0.02), is = hits()
+	check('hardly a parapet stands in a neighbour\'s wall', is < was * 0.15, `${is} m of ${G.flat().length / 2} m, ${was} m if all stood 2 cm out; ${Math.round(performance.now() - t1)} ms`)
+}
 console.log(bad ? `${bad} failed` : 'all good')
 process.exit(bad ? 1 : 0)

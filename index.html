@@ -515,7 +515,7 @@
 		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=14'
 		import { standOn } from './src/stand.mjs?v=1'
 		import { buildBalconies } from './src/balconies.mjs?v=2'
-		import { inside as insideRing } from './src/oldHousesCore.mjs?v=3'
+		import { inside as insideRing, parapetSteps } from './src/oldHousesCore.mjs?v=3'
 		import { buildOldHouses } from './src/oldHouses.mjs?v=3'
 		import { layLife, lifeLines, keptOff, SCENES } from './src/oldLifeCore.mjs?v=1'
 		import { buildOldLife } from './src/oldLife.mjs?v=1'
@@ -902,6 +902,7 @@
 		const uNight = { value: 0 }, uTime = { value: 0 }, uWave = { value: 0.5 } // uWave: sea chop, from the real wind
 		const oldHouses = [], balconyList = [], flameTowers = [], bw = new BuildingWriter(), CENTRE = proj(49.8367, 40.3708) // Fountains Square
 		const fronts = (detailDoc.facades || []).map(f => ({ ...f, p: proj(...f.at), faces: f.faces.map(e => ({ ...e, p: proj(...e.at) })) })) // the Old City's houses copied from photos
+		const oldOnes = buildingsDoc.buildings.filter(b => b.oc), steps = parapetSteps(oldOnes.map(b => b.r.slice(0, -1).map(([lon, lat]) => proj(lon, lat)))), stepOf = new Map(oldOnes.map((b, i) => [b, steps[i]]))
 		let bi = 0
 		const GLASS_K = 6 // facade class for buildings flagged glass in the data (b.g), whatever their height
 		const isLandmark = makeLandmarkFilter(landmarksDoc), isDetail = makeDetailFilter(detailDoc)
@@ -941,7 +942,7 @@
 			const tiers = pitch || sov ? null : setbackTiers(ring, holes, b.h, mh, r3)
 			bw.base = b.base || 0; bw.foot = b.foot || 0
 			const roof = pitch || { kind: 'flat', colour: roofColour(b, r1, r2) }
-			try { bw.building(ring, holes, b.h, mh, b.g ? GLASS_K : sov ? sov.cls : b.k, r1, wall, roof, tiers, sov && sov.edges, !!b.oc) } catch (e) { continue }
+			try { bw.building(ring, holes, b.h, mh, b.g ? GLASS_K : sov ? sov.cls : b.k, r1, wall, roof, tiers, sov && sov.edges, !!b.oc, stepOf.get(b)) } catch (e) { continue }
 			if (b.oc) oldHouses.push({ id: b, front: fronts.find(f => insideRing(...f.p, ring)), P: ring, holes, h: b.h, base: bw.base, foot: bw.foot, wall })
 			if (sov) {
 				// lift machine rooms on the roof over each stairwell of the taller blocks (the shader's stair bays)
