@@ -3,7 +3,7 @@
 // comes right up to it. Box figures like the people; each its own coat.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { terrainMode } from './terrain.mjs?v=10'
+import { terrainMode } from './terrain.mjs?v=12'
 
 const WATCH = 9, NEAR = 2.2, REARM = 5, SHOWN = 250 // m
 

@@ -3,7 +3,7 @@
 // comes up further out and watches, head above the swell, until it is left alone; then it is back on its rock.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { terrainMode } from './terrain.mjs?v=10'
+import { terrainMode } from './terrain.mjs?v=12'
 
 const ROCK = [49.837712, 40.362727], OUT = [49.838066, 40.3628] // the rock, 14 m off the shore and clear of the pier; where it surfaces, 30 m further out
 const SEA = 0, TOP = 0.44 // the water's level; the rock's top above it

@@ -3,7 +3,10 @@
 // Positions and outlines are OSM (data/city_detail.json); the forms are generic, hand-modelled.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { buildSightDetail, sightBuildingKeys, sightKey } from './sightDetail.mjs?v=25'
+import { buildSightDetail, sightBuildingKeys, sightKey } from './sightDetail.mjs?v=26'
+import { palaceSolids } from './shirvanshahsCore.mjs?v=1'
+import { landmarkSolids } from './oldLandmarksCore.mjs?v=3'
+import { monumentSolids, isModelled } from './oldMonumentsCore.mjs?v=2'
 import { orientedBox } from './footprint.mjs?v=1'
 
 function pointInRing([x, y], ring) {
@@ -266,11 +269,9 @@ function rebaseWalls(m, ground) {
 // ---------- mosques: dome on a drum over the prayer hall, a minaret at the far corner ----------
 // The Old City's small neighbourhood mosques are not the generic big-domed kind: a low dome of the same
 // limestone as the walls over the prayer hall, and a short round minaret only where there is one
-// (OSM ways, matched by the mosque point: Khidir w1325630834, 1301, its minaret beside the hall; the Shah
-// Mosque w299450765 in the Shirvanshahs' Palace, 1441, minaret about 22 m; Seyid Murtuza w299418023)
+// (OSM ways, matched by the mosque point: Khidir w1325630834, 1301, its minaret beside the hall; Seyid
+// Murtuza w299418023)
 const OLD_CITY_MOSQUES = [
-	{ at: [49.834222, 40.364904], minaret: 12 }, // Khidir
-	{ at: [49.833003, 40.366063], minaret: 22 }, // Shah Mosque
 	{ at: [49.835331, 40.364722], minaret: 0 },  // Seyid Murtuza
 ]
 const OLD_STONE = 0xc9b48c, OLD_DOME = 0xb9a682
@@ -294,7 +295,7 @@ function oldCityMosque(parts, P, C, rIn, h, minaretH) {
 // bathhouses: OSM's Underground Bathhouse (w1377852174, by the Maiden Tower, Haji Gayib's) and the
 // amenity=public_bath point (n4440388484); their halls under a cluster of low domes, each with a small
 // glazed oculus at the top to light the steam rooms
-const OLD_CITY_HAMMAMS = [[49.832441, 40.365918], [49.8324021, 40.3651643]]
+const OLD_CITY_HAMMAMS = [[49.8324021, 40.3651643]]
 function hammamDomes(parts, P, h) {
 	const box = orientedBox(P)
 	if (!box) return
@@ -332,7 +333,7 @@ function buildMosques(points, buildings, proj, uNight) {
 	const under = (lon, lat) => (grid.get(Math.floor(lon / cell) + ',' + Math.floor(lat / cell)) || []).find(c => pointInRing([lon, lat], c.r))
 	points.forEach(([lon, lat], idx) => {
 		const b = under(lon, lat)
-		if (!b || used.has(b) || b.h > 40) return
+		if (!b || used.has(b) || b.h > 40 || isModelled(b.r)) return
 		used.add(b)
 		const P = openRing(b.r).map(([x, y]) => proj(x, y))
 		const C = centroid(P)
@@ -589,9 +590,10 @@ function buildBoats(loops, proj, uNight) {
 
 export function buildCityDetail(doc, buildings, proj, uNight, loops) {
 	const group = new THREE.Group()
-	const walls = buildWalls(doc.walls || [], doc.gates, proj, uNight, doc.sights)
+	const walls = buildWalls(cityWalls(doc), doc.gates, proj, uNight, doc.sights)
 	if (walls) group.add(walls)
-	const mosques = buildMosques(doc.mosques || [], buildings, proj, uNight)
+	const palace = palaceBuildings(doc) // its mosque is part of its own model
+	const mosques = buildMosques((doc.mosques || []).filter(p => !palace.some(b => pointInRing(p, b.r))), buildings, proj, uNight)
 	if (mosques) group.add(mosques)
 	const carpet = buildCarpetMuseum(carpetFootprint(doc.carpet, buildings), proj, uNight)
 	if (carpet) group.add(carpet)
@@ -604,6 +606,11 @@ export function buildCityDetail(doc, buildings, proj, uNight, loops) {
 	const rebase = ground => { if (walls) rebaseWalls(walls, ground) }
 	return { group, carpet, boats: boats.fleet, rebase, update: t => { boats.update(t); sights.update() } }
 }
+
+// the Palace of the Shirvanshahs has its own model (shirvanshahs.mjs), with its own walls
+const PALACE = 'shirvanshahs-palace'
+const palaceBuildings = doc => (doc.sights || []).filter(s => s.id === PALACE).flatMap(s => s.b)
+const cityWalls = doc => (doc.walls || []).filter(w => w.k !== 'enclosure' || !palaceBuildings(doc).length)
 
 // is a building replaced by a model here (Carpet Museum, glass pyramids)?
 export function makeDetailFilter(doc) {
@@ -628,7 +635,7 @@ export function makeDetailFilter(doc) {
 		return Q.filter(([x, z]) => near(x, z)).length >= Q.length / 2
 	}
 	return b => {
-		if (sightKeys.has(sightKey(b))) return true
+		if (sightKeys.has(sightKey(b)) || isModelled(b.r)) return true
 		if (Math.abs(b.r[0][0] - 49.835) < 0.006 && Math.abs(b.r[0][1] - 40.367) < 0.006 && wallStrip(b.r)) return true
 		if (doc.carpet && sharesEdges(b, doc.carpet)) return true
 		const c = centroid(openRing(b.r)); return rings.some(r => pointInRing(c, r))
@@ -642,14 +649,16 @@ export function makeDetailFilter(doc) {
 export function walkColliders(doc, buildings, proj) {
 	const out = []
 	const pr = ([lon, lat]) => proj(lon, lat)
-	const plazas = (doc.pyramids || []).map(p => p.r)
+	const plazas = (doc.pyramids || []).map(p => p.r), palace = new Set(palaceBuildings(doc).map(sightKey))
+	{ const [ox, oz] = proj(49.85, 40.375), move = ([x, z]) => [x + ox, z + oz]; for (const c of [...(palace.size ? palaceSolids() : []), ...monumentSolids(), ...landmarkSolids()]) out.push({ ...c, P: c.P.map(move), on: move(c.on) }) }
 	for (const b of buildings) {
+		if (palace.has(sightKey(b)) || isModelled(b.r)) continue
 		const r = openRing(b.r)
 		if (plazas.some(pl => pointInRing(centroid(r), pl))) continue
 		out.push({ P: r.map(pr), holes: (b.i || []).map(h => openRing(h).map(pr)), bottom: b.mh || b.foot || 0, top: b.h, base: b.base })
 	}
 	const rect = (a, b, nx, nz, t) => [[a[0] + nx * t, a[1] + nz * t], [b[0] + nx * t, b[1] + nz * t], [b[0] - nx * t, b[1] - nz * t], [a[0] - nx * t, a[1] - nz * t]]
-	const { pieces, bastions, gatehouses } = wallLayout(doc.walls || [], doc.gates, proj, doc.sights)
+	const { pieces, bastions, gatehouses } = wallLayout(cityWalls(doc), doc.gates, proj, doc.sights)
 	for (const w of pieces) out.push({ P: rect(w.a, w.b, w.nx, w.nz, w.T / 2), holes: [], bottom: 0, top: w.H + (w.fortress ? 1.4 : 0.35) })
 	for (const { x, z, nx, nz } of bastions) {
 		const phi = Math.atan2(nx, nz), P = []

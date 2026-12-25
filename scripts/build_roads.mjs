@@ -5,6 +5,7 @@
 // tunnels (centre lines only), so buses can be hidden underground. Usage: node build_roads.mjs hw.geojsonseq data/roads.json
 import fs from 'fs'
 import { coastRuns } from './coast.mjs'
+import { leadRound } from './old_city_paths.mjs'
 const [,, inp, out] = process.argv
 const RANK = { motorway: 0, trunk: 0, motorway_link: 1, trunk_link: 1, primary: 1, primary_link: 1, secondary: 2, secondary_link: 2, tertiary: 2, tertiary_link: 2, residential: 3, unclassified: 3, living_street: 3, busway: 3 }
 const MINOR = new Set(['service', 'track'])
@@ -108,5 +109,6 @@ for (const r of MANUAL_PLAZAS) plazas.push({ r, i: [] })
 // marina, 0.5-13.5 m in from the water, pinkish-beige slabs (Esri / Google imagery)
 for (const run of coastRuns(49.836, 49.8425, 40.3445, 40.3592, 7, 2)) plazas.push({ r: buffer(run, 6.5), i: [], c: 1 }) // c: warm sandstone paving
 const cnt = [0, 0, 0, 0]; roads.forEach(r => cnt[r.k]++)
+leadRound(paths)
 fs.writeFileSync(out, JSON.stringify({ source: 'OpenStreetMap contributors (ODbL)', roads, minor, paths, plazas, crossings, signals, tunnels }))
 console.log('roads', roads.length, cnt, 'minor', minor.length, 'paths', paths.length, 'plazas', plazas.length, 'crossings', crossings.length, 'signals', signals.length, 'tunnels', tunnels.length, 'bytes', fs.statSync(out).size)

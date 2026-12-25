@@ -7,9 +7,9 @@
 // - Bibi-Heybat (rebuilt 1998-2008): not mapped as a building; the hall traced on the aerial imagery, three
 //   fluted domes in a row along it, two minarets at the ends of the facade facing the plaza, a tall portal.
 import * as THREE from 'three'
-import { Mesher, material } from './stadiumMall.mjs?v=10'
+import { Mesher, material } from './stadiumMall.mjs?v=12'
 import { orientedBox } from './footprint.mjs?v=1'
-import { STONE, TRIM, LIT, lathe, dome, minaret, portal } from './heydarMosque.mjs?v=6'
+import { STONE, TRIM, LIT, lathe, dome, minaret, portal } from './heydarMosque.mjs?v=8'
 
 const ring = (r, proj) => r.slice(0, -1).map(([lon, lat]) => proj(lon, lat))
 const centre = P => P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0])

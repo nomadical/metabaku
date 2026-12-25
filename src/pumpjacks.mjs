@@ -4,7 +4,7 @@
 // The spots are free ground picked clear of the mapped buildings, roads and the coastline.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { terrainMode } from './terrain.mjs?v=10'
+import { terrainMode } from './terrain.mjs?v=12'
 
 const SPOTS = [
 	[49.822337, 40.309977], [49.822707, 40.310237], [49.822493, 40.310478], [49.822126, 40.310649], [49.821754, 40.310752],

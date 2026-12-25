@@ -49,7 +49,8 @@ export class BuildingWriter {
 	// a parapet's inner faces, from the roof at y0 up to y1. They stand 2 cm outside the wall line: on it, they lay in
 	// the wall of a taller neighbour built against this one, facing the same way, and the two flickered. From
 	// outside they are back faces, never drawn; their foot runs on below the roof so no slit shows along its edge.
-	parapet(ring, outward, y0, y1, colour, ab) { this.walls(pushOut(ring, outward, 0.02), outward, y0 - 0.3, y1, colour, 0, ab, true) }
+	// step: that distance; the Old City's houses, some mapped just 2 cm apart, bring their own (oldHousesCore.mjs)
+	parapet(ring, outward, y0, y1, colour, ab, step = 0.02) { this.walls(pushOut(ring, outward, step), outward, y0 - 0.3, y1, colour, 0, ab, true) }
 	cap(P, holes, y, colour, ab, up = true) {
 		const flat = [], hi = []
 		for (const p of P) flat.push(p[0], p[1])
@@ -62,8 +63,9 @@ export class BuildingWriter {
 	// b: { h, mh, k }; P, holes: projected [x, z] rings (open); roof: { kind: 'flat'|'hip'|'gable', box, rise, colour }
 	// tiers: optional [{ ring, y }] from setbackTiers: each lower tier ends in a terrace at y (behind a
 	// railing-high parapet), and the next, inset tier rises from it; the top tier carries the roof
+	// noWalls: roof and parapet only, the outer walls are drawn elsewhere (the Old City's houses, oldHouses.mjs)
 	// edgeK: optional class per outer wall (by edge index), as sovietType gives (entrance side, blind ends)
-	building(P, holes, h, mh, k, seed, wall, roof, tiers = null, edgeK = null) {
+	building(P, holes, h, mh, k, seed, wall, roof, tiers = null, edgeK = null, noWalls = false, step = 0.02) {
 		const ab = [k, h, seed], abIn = [-1, h, seed]
 		let base = mh
 		const from = mh > 0 ? mh : Math.min(0, this.foot) // the first walls' bottom
@@ -76,21 +78,21 @@ export class BuildingWriter {
 				this.walls(P, o, y0, top, wall, h, ab)
 				for (const H of holes) this.walls(H, signedArea(H) > 0 ? -1 : 1, y0, top, wall, h, ab)
 				this.cap(P, [...holes, t.ring], t.y, terrace, ab)
-				this.parapet(P, o, t.y, top, pc, abIn)
+				this.parapet(P, o, t.y, top, pc, abIn, step)
 				P = t.ring; holes = []; base = t.y
 			}
 		}
 		const sa = signedArea(P), outward = sa > 0 ? 1 : -1
 		const parapet = roof.kind === 'flat' && h - base >= 5 ? (h >= 40 ? 1.2 : 0.8) : 0
 		const y0 = tiers && tiers.length ? base : from
-		this.walls(P, outward, y0, h, wall, h, edgeK ? i => [edgeK[i], h, seed] : ab)
-		for (const H of holes) this.walls(H, signedArea(H) > 0 ? -1 : 1, y0, h, wall, h, ab)
+		if (!noWalls) this.walls(P, outward, y0, h, wall, h, edgeK ? i => [edgeK[i], h, seed] : ab)
+		if (!noWalls) for (const H of holes) this.walls(H, signedArea(H) > 0 ? -1 : 1, y0, h, wall, h, ab)
 		if (mh > 0 && !tiers) this.cap(P, holes, mh, BuildingWriter.shade(wall, 0, h), ab, false)
 		if (roof.kind === 'flat') {
 			this.cap(P, holes, h - parapet, roof.colour, ab)
 			if (parapet) {
 				const pc = new THREE.Color(wall.r * 0.72, wall.g * 0.72, wall.b * 0.72)
-				this.parapet(P, outward, h - parapet, h, pc, abIn)
+				this.parapet(P, outward, h - parapet, h, pc, abIn, step)
 				for (const H of holes) this.parapet(H, signedArea(H) > 0 ? -1 : 1, h - parapet, h, pc, abIn)
 			}
 			return

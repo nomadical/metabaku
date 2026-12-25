@@ -4,7 +4,7 @@
 // The kid is a box figure, nobody in particular.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { terrainMode } from './terrain.mjs?v=10'
+import { terrainMode } from './terrain.mjs?v=12'
 
 const AT = [49.837483, 40.362727] // on the promenade, a few metres in from the rail
 const LINE = 26, CALM = 2, HAND = 1.25, UP = 0.3 // m of string; m/s under which it will not fly; the hand's height, m; paving over the ground, m

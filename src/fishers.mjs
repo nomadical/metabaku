@@ -5,7 +5,7 @@
 // The men are box figures, nobody in particular.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { terrainMode } from './terrain.mjs?v=10'
+import { terrainMode } from './terrain.mjs?v=12'
 
 const EDGE = [[49.838, 40.362338], [49.8386, 40.362266]] // the deck's north edge, measured off the pier as drawn
 const ALONG = [0.12, 0.47, 0.83], COATS = [0x4a5a3c, 0x3d4f6b, 0x6b4a3a]

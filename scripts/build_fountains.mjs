@@ -8,7 +8,8 @@ const [inp, out, extraPath] = process.argv.slice(2)
 const r6 = v => +v.toFixed(6)
 const basins = [], points = []
 for (const f of JSON.parse(fs.readFileSync(inp)).features) {
-	const g = f.geometry
+	const g = f.geometry, t = f.properties || {}
+	if (t.fountain === 'drinking' || /drinking/i.test(t.name || '')) continue // a tap, not a basin with jets
 	if (g.type === 'Point') points.push(g.coordinates.map(r6))
 	else if (g.type === 'Polygon') basins.push({ r: g.coordinates[0].map(p => p.map(r6)) })
 	else if (g.type === 'MultiPolygon') for (const poly of g.coordinates) basins.push({ r: poly[0].map(p => p.map(r6)) })

@@ -7,15 +7,31 @@
 //  - TERRAIN_OFF: not at all (the sea, objects placed on the CPU with ground() already added)
 // ground(x, z) on the CPU is the same bilinear lookup as the shader's, for cameras, labels and picking.
 import * as THREE from 'three'
-import { makeGround } from './groundSample.mjs?v=1'
-import { curvature, tessellateArrays } from './drapeCore.mjs?v=1'
+import { makeGround } from './groundSample.mjs?v=3'
+import { curvature, tessellateArrays } from './drapeCore.mjs?v=3'
 import { terrainFromBin } from './packed.mjs?v=4'
 
 const GLSL_COMMON = `
 uniform highp sampler2D uTerrain;
 uniform vec4 uTerrainGrid; // x0, z0, 1 / step, on
+uniform highp sampler2D uTerrainFine; // the Old City's finer piece (grid.patch)
+uniform vec4 uTerrainFineGrid;
+float terrainFineH(vec2 f, ivec2 sz) {
+	ivec2 i = min(ivec2(floor(f)), sz - 2);
+	vec2 a = f - vec2(i);
+	// on the ground mesh's own two triangles, as groundSample.mjs does
+	float h10 = texelFetch(uTerrainFine, i + ivec2(1, 0), 0).r, h01 = texelFetch(uTerrainFine, i + ivec2(0, 1), 0).r;
+	if (a.x + a.y <= 1.0) { float h00 = texelFetch(uTerrainFine, i, 0).r; return h00 + a.x * (h10 - h00) + a.y * (h01 - h00); }
+	float h11 = texelFetch(uTerrainFine, i + ivec2(1, 1), 0).r;
+	return h11 + (1.0 - a.x) * (h01 - h11) + (1.0 - a.y) * (h10 - h11);
+}
 float terrainH(vec2 p) {
 	if (uTerrainGrid.w < 0.5) return 0.0;
+	if (uTerrainFineGrid.w > 0.5) {
+		ivec2 fs = textureSize(uTerrainFine, 0);
+		vec2 g = (p - uTerrainFineGrid.xy) * uTerrainFineGrid.z;
+		if (g.x >= 0.0 && g.y >= 0.0 && g.x <= float(fs.x - 1) && g.y <= float(fs.y - 1)) return terrainFineH(g, fs);
+	}
 	ivec2 sz = textureSize(uTerrain, 0);
 	vec2 f = (p - uTerrainGrid.xy) * uTerrainGrid.z;
 	if (f.x < 0.0 || f.y < 0.0 || f.x > float(sz.x - 1) || f.y > float(sz.y - 1)) return 0.0;
@@ -97,9 +113,19 @@ export async function loadTerrain(url = './data/terrain') {
 	const tex = new THREE.DataTexture(data, W, Hh, THREE.RedFormat, THREE.FloatType)
 	tex.minFilter = tex.magFilter = THREE.NearestFilter
 	tex.needsUpdate = true
-	const grid = { x0, z0, step, w: W, h: Hh }
+	// the Old City's finer piece (scripts/build_old_city_terrain.mjs); without it the 30 m ground runs on there
+	let patch = null
+	if (on) try {
+		const d = await fetch(url + '_oldcity.json?v=1').then(r => (r.ok ? r.json() : null))
+		if (d) { const data = new Float32Array(d.w * d.h); let v = 0; d.d.forEach((q, i) => { v += q; data[i] = v * d.unit }); patch = { x0: d.x0, z0: d.z0, step: d.step, w: d.w, h: d.h, data } }
+	} catch (e) { console.warn('terrain: no Old City piece', e) }
+	const fineTex = new THREE.DataTexture(patch ? patch.data : new Float32Array(4), patch ? patch.w : 2, patch ? patch.h : 2, THREE.RedFormat, THREE.FloatType)
+	fineTex.minFilter = fineTex.magFilter = THREE.NearestFilter
+	fineTex.needsUpdate = true
+	const grid = { x0, z0, step, w: W, h: Hh, patch }
 	const ground = makeGround(grid, data, on)
-	const uniforms = { uTerrain: { value: tex }, uTerrainGrid: { value: new THREE.Vector4(x0, z0, 1 / step, on ? 1 : 0) } }
+	const uniforms = { uTerrain: { value: tex }, uTerrainGrid: { value: new THREE.Vector4(x0, z0, 1 / step, on ? 1 : 0) },
+		uTerrainFine: { value: fineTex }, uTerrainFineGrid: { value: patch ? new THREE.Vector4(patch.x0, patch.z0, 1 / patch.step, 1) : new THREE.Vector4() } }
 	return { on, ground, uniforms, tex, grid, data }
 }
 

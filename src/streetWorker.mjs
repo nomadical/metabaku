@@ -1,16 +1,16 @@
 // The streets off the main thread: their near and far geometry (streetsCore.streetArrays) is ~4 s of the
 // start-up and needs only data, so it is built here from the first moment, while the page builds the rest.
-// The roads and the Old City wall are read here (the page reads them too: the second request comes from
+// The roads and the Old City's outline are read here (the page reads them too: the second request comes from
 // the cache), the bridges' profiles worked out again (elevationCore). Then, once the page has sent the
 // terrain, both versions are draped here too (drapeCore: what terrain.drapeFine does on the page).
 // Messages in: { roadsUrl, detailUrl, LON0, LAT0, KX, KY, far }, then { terrain: { on, grid, data, tol, farTol } }.
 // The answer: { near, far, draped }, each version { asphalt, pave } typed arrays for streets.streetMeshes,
 // or { error }.
 import { fetchJSON } from './packed.mjs?v=4'
-import { streetArrays } from './streetsCore.mjs?v=3'
-import { elevationProfiles } from './elevationCore.mjs?v=3'
-import { makeGround } from './groundSample.mjs?v=1'
-import { curvature, tessellateArrays } from './drapeCore.mjs?v=1'
+import { streetArrays } from './streetsCore.mjs?v=6'
+import { elevationProfiles } from './elevationCore.mjs?v=6'
+import { makeGround } from './groundSample.mjs?v=3'
+import { curvature, tessellateArrays } from './drapeCore.mjs?v=3'
 
 const buffers = a => [a.pos.buffer, a.idx.buffer, ...Object.values(a.attrs).map(([x]) => x.buffer)]
 let gotTerrain
@@ -33,8 +33,7 @@ self.onmessage = async ({ data: m }) => {
 			fetch(m.detailUrl).then(r => r.ok ? r.json() : {}).catch(() => ({})),
 		])
 		if (!doc) throw new Error('roads failed to load')
-		const w = (detail.walls || []).find(w => w.k === 'fortress')
-		if (w) doc.oldCity = [...w.p, w.p[0]]
+		if (detail.oldCity) doc.oldCity = detail.oldCity
 		const proj = (lon, lat) => [(lon - m.LON0) * m.KX, -(lat - m.LAT0) * m.KY]
 		const elev = elevationProfiles(doc, proj)
 		const near = streetArrays(doc, proj, elev), far = m.far ? streetArrays(doc, proj, elev, { far: true }) : null

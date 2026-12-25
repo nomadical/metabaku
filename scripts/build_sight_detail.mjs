@@ -12,6 +12,7 @@
 // the object's outline contains, or the one under its point. Styles and extra parts are rendered
 // by src/sightDetail.mjs. Outlines are OSM (ODbL).
 
+import { isModelled } from '../src/oldMonumentsCore.mjs'
 import fs from 'node:fs'
 
 const [geoPath, bldPath, outPath] = process.argv.slice(2)
@@ -113,7 +114,7 @@ add('four-seasons', 'classic', inside(outline(feat('way', 152190583))), { col: 0
 add('drama-theatre', 'fins', inside(outline(feat('way', 174900796))), { col: 0xe3d8bf, h: 22 })
 // Old City monuments in Absheron limestone
 add('shirvanshahs-palace', 'stone', inside(outline(feat('way', 299450008))))
-add('caravanserais', 'stone', near([49.8370, 40.3668], 28, 12))
+add('caravanserais', 'stone', near([49.8370, 40.3668], 28, 12).filter(b => !isModelled(b.r))) // the Bukhara and Multani ones have models of their own
 // Martyrs' Lane: OSM maps the Eternal Flame monument as a building; it becomes the domed pavilion
 add('eternal-flame', 'pavilion', inside(outline(feat('way', 249230198))))
 // Baku Olympic Stadium: the facade ring and its roof, pitch and stands inside

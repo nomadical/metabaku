@@ -14,7 +14,7 @@ const PARK_W = 2.2, GUTTER_W = [0.75, 0.5, 0.5, 0.5], PARKED = [false, false, tr
 const LIVING_HW = 2.6, MEDIAN = 0.6
 const SIDEWALK_W = [4, 4.5, 3.5, 2.5]
 // carriageway heights by rank: wider streets lie on top where they cross (log depth keeps cm apart)
-const ROAD_Y = [0.3, 0.28, 0.26, 0.24], GORE_Y = 0.22, MINOR_Y = 0.21, WALK_Y = 0.18, KERB_UP = 0.02, PATH_Y = 0.16, PLAZA_Y = 0.14
+const ROAD_Y = [0.3, 0.28, 0.26, 0.24], GORE_Y = 0.22, MINOR_Y = 0.21, WALK_Y = 0.18, KERB_UP = 0.02, PATH_Y = 0.16, PLAZA_Y = 0.14, OLD_Y = 0.03
 const JUNCTION_PAD = 1.5, CLR_MAX = 2, DC_MAX = 5
 
 export const key = ([lon, lat]) => lon + ',' + lat
@@ -171,8 +171,30 @@ export function medianLimits(roads, proj, { middle = 0 } = {}) {
 // doc.oldCity: optional [lon, lat] ring (inside the Old City's walls): paved all over in limestone setts,
 // and its streets and lanes in the same setts instead of asphalt
 const insideLL = ([x, z], P) => { let s = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) s = !s } return s }
+// a way is the Old City's if most of its points are (those through the gates begin outside)
+export const oldCityTest = old => l => !!old && l.p.length > 1 && l.p.filter(c => insideLL(c, old)).length * 2 >= l.p.length
+// a way mostly outside that runs in over the edge: cut there, its inner stretches the Old City's
+export function cutAtOldCity(l, old) {
+	const runs = []
+	let p = [l.p[0]]
+	const end = () => { if (p.length > 1) { const [a, b] = p, oc = insideLL([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], old); runs.push({ ...l, p, oc }) } }
+	for (let i = 1; i < l.p.length; i++) {
+		const a = l.p[i - 1], b = l.p[i], ts = []
+		for (let j = 1; j < old.length; j++) {
+			const c = old[j - 1], d = old[j], rx = b[0] - a[0], ry = b[1] - a[1], qx = d[0] - c[0], qy = d[1] - c[1], den = rx * qy - ry * qx
+			if (!den) continue
+			const t = ((c[0] - a[0]) * qy - (c[1] - a[1]) * qx) / den, s = ((c[0] - a[0]) * ry - (c[1] - a[1]) * rx) / den
+			if (t > 1e-6 && t < 1 - 1e-6 && s >= 0 && s < 1) ts.push(t)
+		}
+		for (const t of ts.sort((x, y) => x - y)) { const m = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; p.push(m); end(); p = [m] }
+		p.push(b)
+	}
+	end()
+	return runs
+}
 export function streetArrays(doc, proj, elev = null, { far = false } = {}) {
-	const old = doc.oldCity, inOld = l => old && l.p.length > 1 && l.p.every(c => insideLL(c, old))
+	const old = doc.oldCity, most = oldCityTest(old), inOld = l => l.oc ?? most(l)
+	const minor = !old ? doc.minor || [] : (doc.minor || []).flatMap(m => (m.p.length < 2 || most(m) || !m.p.some(c => insideLL(c, old)) ? [m] : cutAtOldCity(m, old)))
 	const roads = doc.roads.filter(r => r.p.length > 1 && !inOld(r))
 	// junctions: nodes with three or more street arms (an end node is one arm, an inner node two)
 	const arms = new Map(), jhw = new Map()
@@ -231,14 +253,14 @@ export function streetArrays(doc, proj, elev = null, { far = false } = {}) {
 		asphalt.poly(g, [], GORE_Y, () => ({ aRd: [0, 0, 3, -1], aRx: [DC_MAX, 1, 0, -1] }))
 	// the Old City: setts under everything inside the walls, its streets and lanes a little above in the same
 	if (old) {
-		pave.poly(old.slice(0, -1).map(([lon, lat]) => proj(lon, lat)), [], PLAZA_Y, () => ({ aPv: [0, 1, 4] }))
-		for (const l of [...doc.roads, ...(doc.minor || [])]) {
+		pave.poly(old.slice(0, -1).map(([lon, lat]) => proj(lon, lat)), [], OLD_Y, () => ({ aPv: [0, 1, 4] })) // under its gardens' lawns (groundLayers.mjs: 0.1)
+		for (const l of [...doc.roads, ...minor]) {
 			if (!inOld(l)) continue
 			const P = l.p.map(([lon, lat]) => proj(lon, lat)), cum = cumulative(P), w = l.k != null ? Math.min(hwOf(l), 3.5) : 2.2
 			pave.strip(sampleLine(P, cum, cum), [-w, w], MINOR_Y, (i, j) => ({ aPv: [cum[i], j * 2 * w, 4] }))
 		}
 	}
-	for (const m of doc.minor || []) {
+	for (const m of minor) {
 		if (m.p.length < 2 || inOld(m)) continue
 		const P = m.p.map(([lon, lat]) => proj(lon, lat)), cum = cumulative(P)
 		const S = sampleLine(P, cum, cum)
@@ -253,7 +275,7 @@ export function streetArrays(doc, proj, elev = null, { far = false } = {}) {
 	}
 	for (const pl of doc.plazas || []) {
 		const P = pl.r.slice(0, -1).map(([lon, lat]) => proj(lon, lat))
-		if (P.length < 3) continue
+		if (P.length < 3 || (pl.y == null && inOld({ p: pl.r.slice(0, -1) }))) continue // a square in the Old City: its setts are down already
 		pave.poly(P, (pl.i || []).map(h => h.slice(0, -1).map(([lon, lat]) => proj(lon, lat))), pl.y ?? PLAZA_Y, () => ({ aPv: [0, 1, pl.c ? 3 : 2] })) // y: parks paved under their lawns
 	}
 	return { asphalt: asphalt.arrays(), pave: pave.arrays() }

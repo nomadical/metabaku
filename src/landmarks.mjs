@@ -1,20 +1,20 @@
 // Landmarks: hand-made models placed on real OSM positions/footprints (data/landmarks.json):
 // TV Tower, National Flag Square flagpole + flag, Baku Eye, Crystal Hall LED facade,
 // Heydar Aliyev Center shell, and blinking aviation lights on tall buildings.
-import { isFlameTower, flameTips, flameShowOnModel } from './nightLayers.mjs?v=14'
+import { isFlameTower, flameTips, flameShowOnModel } from './nightLayers.mjs?v=15'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { terrainMode } from './terrain.mjs?v=10'
-import { bahramovStadium, ganjlikMall } from './stadiumMall.mjs?v=10'
-import { flamePodium, podiumTop } from './flamePodium.mjs?v=5'
-import { denizMall } from './denizMall.mjs?v=6'
-import { conventionCenter } from './conventionCenter.mjs?v=7'
-import { heydarMosque } from './heydarMosque.mjs?v=6'
-import { tazaPir, jumaMosque, bibiHeybat } from './mosques.mjs?v=5'
-import { gymnasticsArena } from './arenas.mjs?v=5'
+import { terrainMode } from './terrain.mjs?v=12'
+import { bahramovStadium, ganjlikMall } from './stadiumMall.mjs?v=12'
+import { flamePodium, podiumTop } from './flamePodium.mjs?v=7'
+import { denizMall } from './denizMall.mjs?v=8'
+import { conventionCenter } from './conventionCenter.mjs?v=9'
+import { heydarMosque } from './heydarMosque.mjs?v=8'
+import { tazaPir, jumaMosque, bibiHeybat } from './mosques.mjs?v=7'
+import { gymnasticsArena } from './arenas.mjs?v=7'
 import { loadGLB, solidify, cityLike, placeModel, mergeByMaterial, atlasModel, atlasPending, joinAtlases, singlePass } from './glb.mjs?v=19'
-import { flagSquare, FLAG_BASE } from './flagSquare.mjs?v=8'
-import { hilton, parkBulvar } from './boulevard.mjs?v=9'
+import { flagSquare, FLAG_BASE } from './flagSquare.mjs?v=10'
+import { hilton, parkBulvar } from './boulevard.mjs?v=11'
 import { buildMaidenInside, uRave, RAVE_GLSL } from './maidenInside.mjs?v=1'
 
 const DEG = Math.PI / 180

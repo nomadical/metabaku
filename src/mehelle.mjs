@@ -9,7 +9,7 @@
 // you are; the dice on the nard board are thrown again each time.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { terrainMode } from './terrain.mjs?v=10'
+import { terrainMode } from './terrain.mjs?v=12'
 
 export const SPOTS = [
 	{ id: 'papanin', kind: 'nard', at: [49.828436, 40.398728], side: -6.6, say: 'Papanin · the məhəllə off Cəlil Məmmədquluzadə street; a game of nard is always on' },

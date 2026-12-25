@@ -1,5 +1,5 @@
 // Bridges' height profiles (see elevation.mjs), with no three.js, so a worker can work them out too.
-import { key } from './streetsCore.mjs?v=3'
+import { key } from './streetsCore.mjs?v=6'
 export const DECK = [0, 7, 12.5, 18]            // deck surface height by layer (m)
 export const GRADE = 0.055, FOOT_H = 6, FOOT_RAMP = 9
 export const STRAIGHT = Math.cos(35 * Math.PI / 180)

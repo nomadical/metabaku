@@ -5,7 +5,7 @@
 // The car is ours: a plain two-bogie tram of no particular make.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { terrainMode } from './terrain.mjs?v=10'
+import { terrainMode } from './terrain.mjs?v=12'
 
 const WAY = [[49.847227, 40.379759], [49.840621, 40.378019], [49.83972, 40.377774], [49.836004, 40.376739], [49.83258, 40.375764], [49.832477, 40.375739], [49.832168, 40.375697], [49.831671, 40.375664], [49.831257, 40.375616], [49.830137, 40.375438], [49.829774, 40.375371], [49.829515, 40.375309], [49.829312, 40.37525], [49.828502, 40.374969], [49.828279, 40.3749], [49.828014, 40.374835], [49.827685, 40.374775], [49.827281, 40.374714], [49.826588, 40.37462], [49.826129, 40.374566]]
 const BAKU = 4 * 3600e3, FROM = 0, TO = 5 // its hours, Baku time
