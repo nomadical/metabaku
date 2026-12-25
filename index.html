@@ -441,6 +441,7 @@
 		import { createMetroInterior } from './src/metroInterior.mjs?v=23'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=11'
 		import { createWalk } from './src/walk.mjs?v=9'
+		import { buildBikeLanes } from './src/bikeLanes.mjs?v=1'
 		import { createNav } from './src/nav.mjs?v=1'
 		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=8'
 		import { tileMesh, adoptTiles, tileInstances, distanceLod } from './src/tiles.mjs?v=8'
@@ -453,7 +454,7 @@
 		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=24'
 		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=12'
 		import { buildTraffic } from './src/traffic.mjs?v=16'
-		import { buildPedestrians } from './src/pedestrians.mjs?v=20'
+		import { buildPedestrians } from './src/pedestrians.mjs?v=21'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
 		import { buildSlip } from './src/slip.mjs?v=3'
@@ -834,7 +835,7 @@
 			must('./data/buildings.json?v=32'),
 			// a local data/bus_routes.json (not shipped) wins; otherwise the published OSM routes
 			fetch('./data/bus_routes.json').then(r => r.ok ? r.json() : Promise.reject())
-				.catch(() => fetchJSON('./data/bus_routes_osm.json?v=3').then(d => d || { routes: [] }))
+				.catch(() => fetchJSON('./data/bus_routes_osm.json?v=4').then(d => d || { routes: [] }))
 				.catch(() => ({ routes: [] })),
 			must('./data/water.json?v=3'),
 			fetch('./data/metro.json').then(r => r.json()),
@@ -1178,7 +1179,7 @@
 				const done = d => { clearTimeout(late); res(d); w.terminate() }, late = setTimeout(() => done({ error: 'no answer in 20 s' }), 20000)
 				w.onmessage = e => done(e.data)
 				w.onerror = e => done({ error: e.message || 'worker error' })
-				w.postMessage({ routesUrl: new URL('./data/bus_routes.json', location.href).href, routesFallback: new URL('./data/bus_routes_osm.json?v=3', location.href).href,
+				w.postMessage({ routesUrl: new URL('./data/bus_routes.json', location.href).href, routesFallback: new URL('./data/bus_routes_osm.json?v=4', location.href).href,
 					LON0, LAT0, KX, KY, tunnels: roadsDoc.tunnels || [], minor: (roadsDoc.minor || []).map(w => ({ p: w.p })),
 					roads: roadsDoc.roads.map(r => ({ ...r, hw: hwOf(r), lo: kerbLaneOf(r), elevated: !!elev?.of(r) })) }) // whole roads: the gores read their class and one-way flags
 			} catch (e) { res({ error: String(e) }) }
@@ -1626,6 +1627,13 @@
 					pedestrians.addDraws(d.entrances.filter(e => m.stations[e.st]).map(e => { const [x, z] = proj(e.lon, e.lat); return { x, z, v: m.stations[e.st][day] / doors[e.st] } }))
 				})
 			})
+		// the bicycle lanes and bicycle parking the Land Transport Agency lists (bikeLanes.mjs)
+		fetch('./data/bike_lanes.json?v=1').then(r => r.ok ? r.json() : null).catch(() => null).then(d => {
+			if (!d) return
+			const bikes = buildBikeLanes(d, proj, { roads: roadsDoc.roads.filter(r => !elev?.of(r)), hwOf })
+			scene.add(bikes.group)
+			if (terrain.on) drapeFine(bikes.flat, terrain, SMALL ? 0.05 : 0.02)
+		})
 		const metroNet = buildMetro(metroDoc)
 
 		// --- railways: OSM tracks as gravel beds with steel lines; Absheron suburban trains on an assumed timetable ---

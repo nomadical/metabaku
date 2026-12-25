@@ -27,7 +27,10 @@ node scripts/build_bus_osm.mjs raw/bus.opl data/bus_routes_osm.json
 # the routes OSM lacks, from the Land Transport Agency's open data (CC0); see add_open_bus_routes.mjs
 curl -sL --max-time 300 -o raw/bus_open.kmz "$(curl -s 'https://admin.opendata.az/api/3/action/package_show?id=avtobuslarin-hereket-trayektoriyasi' | node -pe 'JSON.parse(fs.readFileSync(0)).result.resources[0].url')"
 unzip -p raw/bus_open.kmz doc.kml > raw/bus_open.kml
-node scripts/add_open_bus_routes.mjs raw/bus_open.kml data/bus_routes_osm.json
+# the names of their ends, where no stop is: the settlements and quarters
+osmium tags-filter raw/azerbaijan.osm.pbf n/place=city,town,village,suburb,neighbourhood,quarter,hamlet -o raw/places.osm.pbf --overwrite
+osmium export raw/places.osm.pbf -f geojson -o raw/places.geojson --overwrite
+node scripts/add_open_bus_routes.mjs raw/bus_open.kml data/bus_routes_osm.json raw/places.geojson
 # streets, footpaths, crossings and signals (lanes, one-way; tunnels dropped)
 # (south to 40.29: the strip with Bibiheybat; the buildings' Overpass box above stops at 40.33, see south_strip.mjs)
 osmium extract -b 49.76,40.29,50.02,40.46 raw/baku.osm.pbf -o raw/city.osm.pbf --overwrite -s complete_ways
@@ -36,6 +39,12 @@ osmium export raw/highways.osm.pbf -f geojsonseq -a type,id -o raw/highways.geoj
 node scripts/build_roads.mjs raw/highways.geojsonseq data/roads.json
 # the open-data bus routes cut corners: lead them along these streets
 node scripts/mend_bus_routes.mjs data/bus_routes_osm.json data/bus_routes_osm.json opendata.az --snap
+# bicycle lanes and bicycle parking, from the Land Transport Agency's open data (CC0); the racks stand by these streets
+for d in velosiped-zolaqlarinin-cografi-koordinatlari velosiped-parkinq-menteqelerinin-cografi-koordinatlari; do
+	curl -sL --max-time 300 -o raw/$d.kmz "$(curl -s "https://admin.opendata.az/api/3/action/package_show?id=$d" | node -pe 'JSON.parse(fs.readFileSync(0)).result.resources[0].url')"
+	unzip -p raw/$d.kmz doc.kml > raw/$d.kml
+done
+node scripts/build_bike_lanes.mjs raw/velosiped-zolaqlarinin-cografi-koordinatlari.kml raw/velosiped-parkinq-menteqelerinin-cografi-koordinatlari.kml
 # buildings and greenery of the strip south of the Overpass box (40.29-40.33: Bibiheybat), from this extract
 node scripts/south_strip.mjs raw/baku.osm.pbf raw/osm_detail_south.json
 node scripts/build_detail.mjs raw/osm_detail_south.json raw/south_buildings.json raw/south_green.json raw/gba_baku.json raw/south_gba.json

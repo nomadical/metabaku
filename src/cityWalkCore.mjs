@@ -19,7 +19,9 @@ const FALL = 2600, LEAST = 0.12 // fewer with the distance from the centre (m, e
 // two minutes on the pavements within DRAW_R of it: about six people round the door for every thousand a day.
 // So v / DRAW_PER more per 100 m at the door (v: entries a day), none at DRAW_R, on a street of the second rank
 // (DRAW_PER set so that over all the stations it comes to those six); DRAW_MOST at most, however busy the station.
-const DRAW_R = 150, DRAW_PER = 2000, DRAW_MOST = 12
+// They thin out fast with the distance, as the cube of what is left of DRAW_R: half of them are within 40 m of the
+// door, where a fall in a straight line had left its pavement no busier than the street's.
+const DRAW_R = 150, DRAW_PER = 870, DRAW_MOST = 30
 const keyOf = p => p[0] + ',' + p[1]
 const cellOf = (x, z) => Math.floor(x / CELL) * 100003 + Math.floor(z / CELL)
 
@@ -307,7 +309,7 @@ export function* cityPaths(doc, proj, { hwOf, skip = () => false, skipPath = p =
 			for (const { x, z, v } of points) cellsAlong(x, z, x, z, DRAW_R, k => {
 				for (const e of cells.get(k) || []) {
 					const E = edges[e], a = nodes[E.a], b = nodes[E.b], d = segDist(x, z, a[0], a[1], b[0], b[1])
-					if (d < DRAW_R) { let m = add.get(e); if (!m) add.set(e, m = new Map()); m.set(x + ',' + z, Math.max(m.get(x + ',' + z) || 0, v / DRAW_PER * (1 - d / DRAW_R))) }
+					if (d < DRAW_R) { let m = add.get(e); if (!m) add.set(e, m = new Map()); m.set(x + ',' + z, Math.max(m.get(x + ',' + z) || 0, v / DRAW_PER * (1 - d / DRAW_R) ** 3)) }
 				}
 			})
 			let people = 0
