@@ -187,5 +187,15 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 		g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.07); g.gain.setValueAtTime(0.5, t + 0.25); g.gain.linearRampToValueAtTime(0, t + 0.52)
 		o.connect(f); f.connect(g); g.connect(A.master); o.start(t); o.stop(t + 0.55)
 	}
-	return { update, set, thud, miaow, dice, whistle, horns, toggle() { saved = null; set(!on) }, get on() { return on }, get graph() { return A }, get heard() { return heard.size } }
+	// the ghost tram's bell (ghostTram.mjs): two strikes, each ringing off
+	function bell() {
+		if (!on) return
+		for (const t0 of [0, 0.42]) for (const [f, g] of [[1760, 0.12], [2637, 0.05], [3520, 0.03]]) {
+			const t = A.ctx.currentTime + t0, o = A.ctx.createOscillator(), v = A.ctx.createGain()
+			o.type = 'sine'; o.frequency.value = f
+			v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + 0.005); v.gain.exponentialRampToValueAtTime(0.0001, t + 1.1)
+			o.connect(v); v.connect(A.master); o.start(t); o.stop(t + 1.15)
+		}
+	}
+	return { update, set, thud, miaow, dice, whistle, horns, bell, toggle() { saved = null; set(!on) }, get on() { return on }, get graph() { return A }, get heard() { return heard.size } }
 }
