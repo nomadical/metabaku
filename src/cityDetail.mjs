@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { buildSightDetail, sightBuildingKeys, sightKey } from './sightDetail.mjs?v=26'
 import { palaceSolids } from './shirvanshahsCore.mjs?v=1'
+import { monumentSolids, isModelled } from './oldMonumentsCore.mjs?v=1'
 import { orientedBox } from './footprint.mjs?v=1'
 
 function pointInRing([x, y], ring) {
@@ -634,7 +635,7 @@ export function makeDetailFilter(doc) {
 		return Q.filter(([x, z]) => near(x, z)).length >= Q.length / 2
 	}
 	return b => {
-		if (sightKeys.has(sightKey(b))) return true
+		if (sightKeys.has(sightKey(b)) || isModelled(b.r)) return true
 		if (Math.abs(b.r[0][0] - 49.835) < 0.006 && Math.abs(b.r[0][1] - 40.367) < 0.006 && wallStrip(b.r)) return true
 		if (doc.carpet && sharesEdges(b, doc.carpet)) return true
 		const c = centroid(openRing(b.r)); return rings.some(r => pointInRing(c, r))
@@ -649,9 +650,9 @@ export function walkColliders(doc, buildings, proj) {
 	const out = []
 	const pr = ([lon, lat]) => proj(lon, lat)
 	const plazas = (doc.pyramids || []).map(p => p.r), palace = new Set(palaceBuildings(doc).map(sightKey))
-	if (palace.size) { const [ox, oz] = proj(49.85, 40.375), move = ([x, z]) => [x + ox, z + oz]; for (const c of palaceSolids()) out.push({ ...c, P: c.P.map(move), on: move(c.on) }) }
+	{ const [ox, oz] = proj(49.85, 40.375), move = ([x, z]) => [x + ox, z + oz]; for (const c of [...(palace.size ? palaceSolids() : []), ...monumentSolids()]) out.push({ ...c, P: c.P.map(move), on: move(c.on) }) }
 	for (const b of buildings) {
-		if (palace.has(sightKey(b))) continue
+		if (palace.has(sightKey(b)) || isModelled(b.r)) continue
 		const r = openRing(b.r)
 		if (plazas.some(pl => pointInRing(centroid(r), pl))) continue
 		out.push({ P: r.map(pr), holes: (b.i || []).map(h => openRing(h).map(pr)), bottom: b.mh || b.foot || 0, top: b.h, base: b.base })

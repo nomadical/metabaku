@@ -6,11 +6,13 @@
 // before a light blur. It carries no detail SRTM lacks: slopes are right to a few
 // metres, single steps and terraces are not in it. Outside the walls it blends into the 30 m ground over 75 m, and its
 // edge is exactly that ground.
-// The palace's three courts are levelled (src/shirvanshahsCore.mjs), the ground round them drawn to them over NEAR metres.
+// The palace's three courts are levelled (src/shirvanshahsCore.mjs), the ground round them drawn to them over NEAR metres,
+// and the market square by the Maiden Tower (src/oldMonumentsCore.mjs), over its own shorter `near`.
 // Run after scripts/build_terrain.mjs (its tiles are in raw/terrain) and scripts/build_old_city.mjs.
 import fs from 'node:fs'
 import { decodePng } from './lib/png.mjs'
 import { COURTS } from '../src/shirvanshahsCore.mjs'
+import { LEVELS } from '../src/oldMonumentsCore.mjs'
 
 const LON0 = 49.85, LAT0 = 40.375, KX = Math.cos(LAT0 * Math.PI / 180) * 111320, KY = 110540, SEA = -27.2, Z = 13
 const STEP = 5, BLEND = 75, SEEN = 22, SIGMA = 18, CAP = 9, NEAR = 30
@@ -79,6 +81,11 @@ for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
 const soft = [], idx = (i, j) => j * w + i
 for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) { const x = x0 + i * STEP, z = z0 + j * STEP; if (!court(x, z)) { const d = Math.min(...COURTS.map(c => edge(x, z, c.P))); if (d < NEAR + 10) soft.push([idx(i, j), 0.95 * (1 - d / (NEAR + 10))]) } }
 for (let n = 0; n < 200; n++) for (const [k, t] of soft) { const m = (V[k - 1] + V[k + 1] + V[k - w] + V[k + w]) / 4; V[k] += (m - V[k]) * t }
+// the small level places: flat to a grid step past their edge, then back to the slope
+for (const { y, near, P } of LEVELS) for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) {
+	const x = x0 + i * STEP, z = z0 + j * STEP, d = inRing(x, z, P) ? 0 : Math.max(0, edge(x, z, P) - STEP), t = Math.min(1, d / near)
+	V[idx(i, j)] += (y - V[idx(i, j)]) * (1 - t * t * (3 - 2 * t))
+}
 const cm = Array.from(V, v => Math.round(v * 100))
 // row by row, each height as what it differs by from the one before it
 fs.writeFileSync('data/terrain_oldcity.json', JSON.stringify({ x0, z0, step: STEP, w, h, unit: 0.01, source: T.source, d: cm.map((v, i) => v - (i ? cm[i - 1] : 0)) }))

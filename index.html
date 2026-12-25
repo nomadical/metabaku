@@ -450,9 +450,9 @@
 		import { buildRailPlatforms } from './src/railPlatforms.mjs?v=1'
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
 		import { buildTerrainLod } from './src/terrainLod.mjs?v=4'
-		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=23'
-		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=11'
-		import { buildTraffic } from './src/traffic.mjs?v=15'
+		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=24'
+		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=12'
+		import { buildTraffic } from './src/traffic.mjs?v=16'
 		import { buildPedestrians } from './src/pedestrians.mjs?v=20'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
@@ -460,7 +460,7 @@
 		import { buildCats } from './src/cats.mjs?v=3'
 		import { buildMehelle } from './src/mehelle.mjs?v=4'
 		import { buildTirtir } from './src/tirtir.mjs?v=3'
-		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=3'
+		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=4'
 		import { buildScenes } from './src/streetScenes.mjs?v=3'
 		import { at as towerAt, OUT as TOWER_STAIRS, SILL as TOWER_SILL } from './src/maidenCore.mjs?v=1'
 		import { installProfiler } from './src/profiler.mjs?v=5'
@@ -481,8 +481,10 @@
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=4'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=19'
 		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=11'
-		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=1'
-		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=38'
+		import { oldMonuments } from './src/oldMonuments.mjs?v=1'
+		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=1'
+		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=2'
+		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=39'
 		import { createWeather } from './src/weather.mjs?v=3'
 		import { createNightSky } from './src/nightSky.mjs?v=1'
 		import { uLit, setWindowHour } from './src/windowHours.mjs?v=1'
@@ -496,11 +498,11 @@
 		import { createTrails } from './src/trails.mjs?v=12'
 		import { createTinyCull } from './src/tinyCull.mjs?v=2'
 		import { detailGround, detailGrass, detailSea, FACADE_DAY, NOISE, AA_STEP, antialias } from './src/surfaceDetail.mjs?v=22'
-		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=30'
-		import { buildTunnelPortals } from './src/tunnels.mjs?v=13'
+		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=31'
+		import { buildTunnelPortals } from './src/tunnels.mjs?v=14'
 		import { junctionAsphalt } from './src/gores.mjs?v=4'
-		import { buildElevation } from './src/elevation.mjs?v=18'
-		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=19'
+		import { buildElevation } from './src/elevation.mjs?v=19'
+		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=20'
 		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=14'
 		import { standOn } from './src/stand.mjs?v=1'
 		import { buildBalconies } from './src/balconies.mjs?v=2'
@@ -809,11 +811,11 @@
 		// the bus lane worker (laneWorker.mjs), started now so it has loaded by the time it gets the roads: a
 		// worker's script loads through this thread, which is then busy building the city for seconds
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
-		const ROADS_URL = './data/roads.json?v=13', DETAIL_URL = './data/city_detail.json?v=24'
+		const ROADS_URL = './data/roads.json?v=14', DETAIL_URL = './data/city_detail.json?v=24'
 		let streetWorker = null
 		const streetsReq = new Promise(res => {
 			try {
-				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=9', location.href), { type: 'module' })
+				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=10', location.href), { type: 'module' })
 				const done = d => { clearTimeout(late); res(d); w.terminate() }, late = setTimeout(() => done({ error: 'no answer in 30 s' }), 30000)
 				w.onmessage = e => done(e.data)
 				w.onerror = e => { e.preventDefault(); done({ error: e.message || 'worker error' }) }
@@ -893,6 +895,7 @@
 		for (const b of buildingsDoc.buildings) {
 			if (isFlameTower(b)) { flameTowers.push(b); continue } // replaced by lofted flames below
 			if (isLandmark(b) || isDetail(b)) { // Crystal Hall, Heydar Aliyev Center, Carpet Museum: own models
+				if (keepsNumber(b.r)) bi++
 				// under a downloaded model that loads only when the view comes near (landmarks.mjs): the plain building
 				// stands in until then, in a mesh of its model's own, removed as the model arrives
 				const name = isDetail(b) ? null : isLandmark.modelOf(b)
@@ -1112,6 +1115,7 @@
 		if (detail.carpet) baseConstant(detail.carpet, baseOf(ground, detail.carpet.userData.footprint)) // the Carpet Museum: one level
 		scene.add(detail.group)
 		if (detailDoc.sights?.some(s => s.id === 'shirvanshahs-palace')) scene.add(shirvanshahsPalace(proj, ground, uNight))
+		scene.add(oldMonuments(proj, ground, uNight))
 		{ const steps = detailDoc.steps && oldCitySteps(detailDoc.steps, proj, ground); if (steps) scene.add(steps) }
 
 		// real weather (Open-Meteo): clouds, rain/snow, haze, wind for the flag
@@ -1248,7 +1252,7 @@
 		}, toast)
 		scene.add(parkedCars.mesh)
 		// fountains from OSM (Fountains Square has its own, modelled from photos)
-		const fountains = buildFountains(await fetch('./data/fountains.json?v=5').then(r => r.ok ? r.json() : {}).catch(() => ({})), proj,
+		const fountains = buildFountains(await fetch('./data/fountains.json?v=6').then(r => r.ok ? r.json() : {}).catch(() => ({})), proj,
 			{ exclude: (detailDoc.sights || []).filter(s => s.style === 'fountains').map(s => s.ring) })
 		scene.add(fountains.group)
 		scene.add(parkTrees.group)

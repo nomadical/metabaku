@@ -4,8 +4,8 @@
 // junction starts at its own offset. The clock is uSig, seconds mod CYCLE; `nodes` hands the same
 // phases to the bus simulation, so buses wait at red.
 import * as THREE from 'three'
-import { key } from './streetsCore.mjs?v=5'
-import { signalApproaches, CYCLE, GREEN, AMBER } from './signalsCore.mjs?v=5'
+import { key } from './streetsCore.mjs?v=6'
+import { signalApproaches, CYCLE, GREEN, AMBER } from './signalsCore.mjs?v=6'
 
 export { CYCLE, GREEN, AMBER }
 const POLE_R = 0.09, HEAD = [0.34, 1.0, 0.26], LAMP_R = 0.11, LAMP_DY = 0.31
