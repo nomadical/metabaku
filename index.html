@@ -460,6 +460,7 @@
 		import { buildMehelle } from './src/mehelle.mjs?v=2'
 		import { buildTirtir } from './src/tirtir.mjs?v=1'
 		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=1'
+		import { buildScenes } from './src/streetScenes.mjs?v=1'
 		import { at as towerAt, OUT as TOWER_STAIRS, SILL as TOWER_SILL } from './src/maidenCore.mjs?v=1'
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
@@ -486,7 +487,7 @@
 		import { createNotes } from './src/notes.mjs?v=1'
 		import { parseView } from './src/notesCore.mjs?v=1'
 		import { createPicker } from './src/pickPoint.mjs?v=1'
-		import { createSound } from './src/sound.mjs?v=7'
+		import { createSound } from './src/sound.mjs?v=8'
 		import { rainRate } from './src/surfaceWeatherCore.mjs?v=1'
 		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=1'
 		import { installLampLight, lampDimmed, lampFlat, createLampLight } from './src/lampLight.mjs?v=1'
@@ -1689,6 +1690,14 @@
 		const pigeons = buildPigeons(proj, ground, () => { sound.whistle(); toast("The quşbaz whistles · his pigeons come home") })
 		const wedding = buildWedding(proj, ground, () => { sound.horns(); toast('Toy karvanı · a wedding at the Palace of Happiness') })
 		scene.add(bonfires.group, pigeons.group, wedding.group)
+		// more of the street (streetScenes.mjs): a trio, chess, Molla Nəsrəddin, the wind, kvas, pomegranates, carpets
+		const SCENE_SAYS = {
+			trio: 'Muğam üçlüyü · tar, kamança, qaval', chess: 'Şahmat · the position has moved on since you last looked', molla: 'Molla Nəsrəddin · facing where he has been',
+			kvas: 'Kvas from the barrel · summer on Fountains Square', nar: 'Nar · pomegranate season', carpets: 'Xalça · no two alike',
+		}
+		let trioHeard = 0
+		const scenes = buildScenes(proj, ground, (what, detail) => toast(what === 'hat' ? `Caught it · ${detail} is blowing` : SCENE_SAYS[what]))
+		scene.add(scenes.group)
 		const elSightSel = document.getElementById('sightSel'), elUnfollow = document.getElementById('unfollow')
 		// ride mode can sit inside the car: its own small scene (metroInterior.mjs)
 		const elInside = document.getElementById('inside')
@@ -2332,10 +2341,11 @@
 			bonfires.update(camera.position, dtSec, date, uNight.value, cine.mode === 'walk' ? walk : null)
 			pigeons.update(camera.position, dtSec, uNight.value, cine.mode === 'walk')
 			wedding.update(camera.position, date)
+			trioHeard = scenes.update(camera.position, dtSec, date, weather.state, cine.mode === 'walk').trio
 			const hall = landmarks.maiden?.userData.inside?.update(camera.position) ?? null
 			if (hall && !!hall.in !== inHall && (inHall = !!hall.in)) toast(sound.on ? 'Qız Qalası, after hours' : 'Qız Qalası, after hours · M for the music')
 			if (sound.on) sound.update(dtSec, {
-				rave: hall, tirtir: tirtirHeard,
+				rave: hall, tirtir: tirtirHeard, trio: trioHeard,
 				cam: camera.position, fwd: camera.getWorldDirection(soundFwd), cars: traffic.sim.cars, buses: traffic.sim.buses, weather: weather.state, rain: rainRate(weather.state.code), night: uNight.value,
 				inside: interior.active, trainSpeed: interior.speed, walkSpeed: cine.mode === 'walk' && walk.grounded ? walk.speed : 0, airSpeed: cine.mode === 'fly' ? walk.speed : 0,
 			})

@@ -5,6 +5,7 @@
 // Off until asked for; browsers allow sound only after a click or a key anyway. The choice is remembered.
 import { levels, trafficEnergy, fountainLevel, loudest, shoreDistance } from './soundCore.mjs?v=1'
 import { createRaveSound } from './raveSound.mjs?v=1'
+import { createTrioSound } from './trioSound.mjs?v=1'
 
 const VOICES = 8, KEY = 'metabaku.sound', RAIL = 12.5 // m between rail joints
 
@@ -12,6 +13,7 @@ const VOICES = 8, KEY = 'metabaku.sound', RAIL = 12.5 // m between rail joints
 export function createSound({ shores, jets, ground, button, onChange }) {
 	let A = null // the audio graph, built the first time it is switched on
 	let rave = null // the hall's music, built the first time it is in earshot
+	let trio = null // the çayxana trio (trioSound.mjs), built the first time it is in earshot
 	let putt = null // the tır-tır's engine (tirtir.mjs), built the first time it is in earshot
 	let on = false, since = 0, shoreAge = 1, shore = Infinity, railRun = 0, stepRun = 0, sleep = 0
 	const heard = new Map() // vehicle -> voice
@@ -95,7 +97,7 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 	}
 
 	// every frame; s: cam (position), fwd (view direction), cars, buses, weather (weather.mjs' state), rain 0..1, night 0..1, hour,
-	// tirtir (0–1, how near the moped is); inside, trainSpeed, walkSpeed (0 off the ground), airSpeed, rave ({ level, open } from maidenCore.mjs' heard, or null)
+	// tirtir, trio (0–1, how near the moped and the musicians are); inside, trainSpeed, walkSpeed (0 off the ground), airSpeed, rave ({ level, open } from maidenCore.mjs' heard, or null)
 	function update(dt, s) {
 		if (!on || (since += dt) < 1 / 15) return
 		const step = Math.min(since, 0.5), { x, y, z } = s.cam, h = Math.max(0, y - ground(x, z)), sf = s.weather.surface
@@ -107,6 +109,8 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 		})
 		const t = A.ctx.currentTime
 		const hall = s.inside ? null : s.rave
+		const band = s.inside ? 0 : s.trio || 0
+		if (trio || band > 0.002) (trio ||= createTrioSound(A.ctx, A.outside)).update(band)
 		// the tır-tır: a small two-stroke, a dry rattle chopped some twenty times a second
 		const moped = s.inside ? 0 : s.tirtir || 0
 		if (!putt && moped > 0.002) {
