@@ -468,6 +468,7 @@
 		import { buildFootball } from './src/football.mjs?v=1'
 		import { buildFishers } from './src/fishers.mjs?v=1'
 		import { buildKite } from './src/kite.mjs?v=1'
+		import { buildGlasses } from './src/glasses.mjs?v=1'
 		import { at as towerAt, OUT as TOWER_STAIRS, SILL as TOWER_SILL } from './src/maidenCore.mjs?v=1'
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
@@ -494,7 +495,7 @@
 		import { createNotes } from './src/notes.mjs?v=1'
 		import { parseView } from './src/notesCore.mjs?v=1'
 		import { createPicker } from './src/pickPoint.mjs?v=1'
-		import { createSound } from './src/sound.mjs?v=11'
+		import { createSound } from './src/sound.mjs?v=12'
 		import { rainRate } from './src/surfaceWeatherCore.mjs?v=1'
 		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=1'
 		import { installLampLight, lampDimmed, lampFlat, createLampLight } from './src/lampLight.mjs?v=1'
@@ -1748,6 +1749,9 @@
 			toast(speed < 2 ? 'Çərpələng · no wind, in the city of winds' : `Çərpələng · up on ${wind}, ${Math.round(speed)} m/s`)
 		})
 		scene.add(kite.group)
+		// the tea hunt (glasses.mjs): seven armudu glasses about the city, kept between visits
+		const glasses = buildGlasses(proj, ground, (n, of, where) => { sound.clink(); toast(n === of ? `Armudu stəkan · all ${of} · çay süfrəsi is laid, nuş olsun` : `Armudu stəkan · ${n} of ${of} · ${where}`) })
+		scene.add(glasses.group)
 		const elSightSel = document.getElementById('sightSel'), elUnfollow = document.getElementById('unfollow')
 		// ride mode can sit inside the car: its own small scene (metroInterior.mjs)
 		const elInside = document.getElementById('inside')
@@ -2398,6 +2402,7 @@
 			football.update(camera.position, dtSec, cine.mode === 'walk')
 			fishers.update(camera.position, dtSec)
 			kite.update(camera.position, dtSec, weather.state)
+			glasses.update(camera.position, dtSec)
 			const hall = landmarks.maiden?.userData.inside?.update(camera.position) ?? null
 			if (hall && !!hall.in !== inHall && (inHall = !!hall.in)) toast(sound.on ? 'Qız Qalası, after hours' : 'Qız Qalası, after hours · M for the music')
 			if (sound.on) sound.update(dtSec, {
