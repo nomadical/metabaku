@@ -187,5 +187,21 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 		g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.07); g.gain.setValueAtTime(0.5, t + 0.25); g.gain.linearRampToValueAtTime(0, t + 0.52)
 		o.connect(f); f.connect(g); g.connect(A.master); o.start(t); o.stop(t + 0.55)
 	}
-	return { update, set, thud, miaow, dice, whistle, horns, toggle() { saved = null; set(!on) }, get on() { return on }, get graph() { return A }, get heard() { return heard.size } }
+	// the ghost tram's bell (ghostTram.mjs): two strikes, each ringing off
+	function bell() {
+		if (!on) return
+		for (const t0 of [0, 0.42]) for (const [f, g] of [[1760, 0.12], [2637, 0.05], [3520, 0.03]]) {
+			const t = A.ctx.currentTime + t0, o = A.ctx.createOscillator(), v = A.ctx.createGain()
+			o.type = 'sine'; o.frequency.value = f
+			v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + 0.005); v.gain.exponentialRampToValueAtTime(0.0001, t + 1.1)
+			o.connect(v); v.connect(A.master); o.start(t); o.stop(t + 1.15)
+		}
+	}
+	// something the size of a seal going into the water, or coming out (seal.mjs)
+	function splash() { if (!on) return; knock(1400, 0.35, 0.45, A.master); knock(420, 0.4, 0.6, A.master, 0.04) }
+	// a foot on a football (football.mjs)
+	function kick() { if (!on) return; knock(190, 0.7, 0.1, A.master); knock(900, 0.2, 0.04, A.master) }
+	// a tea glass set down on its saucer (glasses.mjs)
+	function clink() { if (!on) return; note('sine', 2350, 2350, 0, 0.16, 0.1); note('sine', 3520, 3520, 0.01, 0.12, 0.05) }
+	return { update, set, thud, miaow, dice, whistle, horns, bell, splash, kick, clink, toggle() { saved = null; set(!on) }, get on() { return on }, get graph() { return A }, get heard() { return heard.size } }
 }

@@ -463,6 +463,13 @@
 		import { buildTirtir } from './src/tirtir.mjs?v=3'
 		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=4'
 		import { buildScenes } from './src/streetScenes.mjs?v=4'
+		import { buildGhostTram } from './src/ghostTram.mjs?v=2'
+		import { buildPumpjacks } from './src/pumpjacks.mjs?v=2'
+		import { buildSeal } from './src/seal.mjs?v=2'
+		import { buildFootball } from './src/football.mjs?v=2'
+		import { buildFishers } from './src/fishers.mjs?v=2'
+		import { buildKite } from './src/kite.mjs?v=2'
+		import { buildGlasses } from './src/glasses.mjs?v=2'
 		import { at as towerAt, OUT as TOWER_STAIRS, SILL as TOWER_SILL } from './src/maidenCore.mjs?v=1'
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
@@ -493,7 +500,7 @@
 		import { createNotes } from './src/notes.mjs?v=1'
 		import { parseView } from './src/notesCore.mjs?v=1'
 		import { createPicker } from './src/pickPoint.mjs?v=1'
-		import { createSound } from './src/sound.mjs?v=8'
+		import { createSound } from './src/sound.mjs?v=12'
 		import { rainRate } from './src/surfaceWeatherCore.mjs?v=1'
 		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=1'
 		import { installLampLight, lampDimmed, lampFlat, createLampLight } from './src/lampLight.mjs?v=1'
@@ -841,7 +848,7 @@
 			fetch('./data/metro.json').then(r => r.json()),
 			must(ROADS_URL),
 			must('./data/green.json?v=5'),
-			fetch('./data/landmarks.json?v=26').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=24').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
+			fetch('./data/landmarks.json?v=26').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=25').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
 			must('./data/rail.json?v=2'),
 			fetch('./data/piers.json?v=2').then(r => r.ok ? r.json() : { areas: [], lines: [] }).catch(() => ({ areas: [], lines: [] })),
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),
@@ -1753,6 +1760,34 @@
 		let trioHeard = 0
 		const scenes = buildScenes(proj, ground, (what, detail) => toast(what === 'hat' ? `Caught it · ${detail} is blowing` : SCENE_SAYS[what]))
 		scene.add(scenes.group)
+		// after midnight a tram that stopped running in 2004 (ghostTram.mjs); nodding donkeys at Bibiheybət (pumpjacks.mjs)
+		let tramMet = false, pumpsMet = false
+		const ghostTram = buildGhostTram(proj, ground, () => { sound.bell(); if (!tramMet) { tramMet = true; toast('The last tram left Baku in 2004 · this one still runs after midnight') } })
+		const pumpjacks = buildPumpjacks(proj, ground, () => { if (!pumpsMet) { pumpsMet = true; toast('Bibiheybət · oil drilled here since 1846, and the donkeys still nod') } })
+		scene.add(ghostTram.group, pumpjacks.group)
+		// a Caspian seal on a rock off the boulevard (seal.mjs): it takes to the water when someone comes near
+		let sealMet = false
+		const seal = buildSeal(proj, what => { if (what === 'splash') sound.splash(); else if (!sealMet) { sealMet = true; toast("Xəzər suitisi · the Caspian seal, the sea's only mammal") } })
+		scene.add(seal.group)
+		// məhəllə futbolu (football.mjs): a ball in a yard at Papanin, two schoolbags for a goal
+		let ballMet = false
+		const football = buildFootball(proj, ground, (what, n) => {
+			if (what === 'kick') { sound.kick(); if (!ballMet) { ballMet = true; toast('Məhəllə futbolu · two schoolbags make a goal') } }
+			else toast(what === 'goal' ? `Qol! · ${n}` : 'Saved · the keeper got across')
+		})
+		scene.add(football.group)
+		// fishermen on the boulevard pier (fishers.mjs): come up to one and he lands something
+		const fishers = buildFishers(proj, what => { if (what === 'bite') return; sound.splash(); toast(what === 'fish' ? "Kütüm! · the Caspian's prize catch" : 'A boot · the Caspian gives what it gives') })
+		scene.add(fishers.group)
+		// çərpələng (kite.mjs): a kite on the promenade, flown by the live wind
+		const kite = buildKite(proj, ground, (speed, from) => {
+			const c = Math.cos(from * Math.PI / 180), wind = c > 0.6 ? 'Xəzri' : c < -0.6 ? 'Gilavar' : 'the wind'
+			toast(speed < 2 ? 'Çərpələng · no wind, in the city of winds' : `Çərpələng · up on ${wind}, ${Math.round(speed)} m/s`)
+		})
+		scene.add(kite.group)
+		// the tea hunt (glasses.mjs): seven armudu glasses about the city, kept between visits
+		const glasses = buildGlasses(proj, ground, (n, of, where) => { sound.clink(); toast(n === of ? `Armudu stəkan · all ${of} · çay süfrəsi is laid, nuş olsun` : `Armudu stəkan · ${n} of ${of} · ${where}`) })
+		scene.add(glasses.group)
 		const elSightSel = document.getElementById('sightSel'), elUnfollow = document.getElementById('unfollow')
 		// ride mode can sit inside the car: its own small scene (metroInterior.mjs)
 		const elInside = document.getElementById('inside')
@@ -2398,6 +2433,13 @@
 			pigeons.update(camera.position, dtSec, uNight.value, cine.mode === 'walk')
 			wedding.update(camera.position, date)
 			trioHeard = scenes.update(camera.position, dtSec, date, weather.state, cine.mode === 'walk').trio
+			ghostTram.update(camera.position, dtSec, date)
+			pumpjacks.update(camera.position, dtSec)
+			seal.update(camera.position, dtSec)
+			football.update(camera.position, dtSec, cine.mode === 'walk')
+			fishers.update(camera.position, dtSec)
+			kite.update(camera.position, dtSec, weather.state)
+			glasses.update(camera.position, dtSec)
 			const hall = landmarks.maiden?.userData.inside?.update(camera.position) ?? null
 			if (hall && !!hall.in !== inHall && (inHall = !!hall.in)) toast(sound.on ? 'Qız Qalası, after hours' : 'Qız Qalası, after hours · M for the music')
 			if (sound.on) sound.update(dtSec, {

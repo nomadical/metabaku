@@ -1136,6 +1136,13 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 		m.traverse(o => { o.matrixAutoUpdate = false })
 		m.matrixWorldAutoUpdate = false
 	}
+	// a model that brought its own piece of ground along (the Heydar Aliyev Palace stands on a slab of "relief" 10 m
+	// thick, which showed as a second base under its marble steps): the parts named in w.drop go, and the model is
+	// lowered by w.dy to stand on the city's ground instead
+	const unbase = (m, w) => {
+		if (w.drop) { const out = []; m.traverse(o => { if (o.isMesh && w.drop.includes(o.material.name)) out.push(o) }); for (const o of out) { o.removeFromParent(); o.geometry.dispose() } }
+		if (w.dy) m.position.y += w.dy
+	}
 	let whBusy = 0
 	const NO_ATLAS = /[?&]noatlas\b/.test(location.search) // for comparing: the models merged by material only
 	// once the models within sight are in, their texture arrays are joined (glb.mjs joinAtlases); ?nojoin for comparing
@@ -1163,7 +1170,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 			const { w, holder } = whQueue.splice(best, 1)[0]
 			whWanted--
 			whBusy++
-			loadGLB(new URL(`../${w.file}?v=6`, import.meta.url)).then(m => { if (m) { holder.add(solidify(m)); if (w.style) cityLike(m, w.win ? null : uNight); if (w.name === 'flame_towers') flameModel(m); if (FLOODLIT.has(w.name)) floodlit(m, uNight); if (w.win) litWindows(m, uNight, w.win); if (w.glass) glassy(m, w.glass); mergeByMaterial(m); terrainMode(holder, 'off'); const done = () => { terrainMode(holder, 'off'); copyBlocks(w, m); settle(m); api.onModel?.(w.name) }; if (w.name === 'flame_towers' || NO_ATLAS) done(); else atlasModel(m).then(done, e => { console.warn('atlas', w.name, e); done() }) } }).finally(() => whBusy--)
+			loadGLB(new URL(`../${w.file}?v=6`, import.meta.url)).then(m => { if (m) { unbase(m, w); holder.add(solidify(m)); if (w.style) cityLike(m, w.win ? null : uNight); if (w.name === 'flame_towers') flameModel(m); if (FLOODLIT.has(w.name)) floodlit(m, uNight); if (w.win) litWindows(m, uNight, w.win); if (w.glass) glassy(m, w.glass); mergeByMaterial(m); terrainMode(holder, 'off'); const done = () => { terrainMode(holder, 'off'); copyBlocks(w, m); settle(m); api.onModel?.(w.name) }; if (w.name === 'flame_towers' || NO_ATLAS) done(); else atlasModel(m).then(done, e => { console.warn('atlas', w.name, e); done() }) } }).finally(() => whBusy--)
 		}
 	}
 	if (doc.flamePodium && ground) group.add(flamePodium(doc.flamePodium, proj, uNight, ground))
