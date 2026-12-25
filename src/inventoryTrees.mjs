@@ -8,6 +8,7 @@ import * as THREE from 'three'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 import { tileInstances } from './tiles.mjs?v=8'
 import { batchTiles } from './batch.mjs?v=4'
+import { lump, tinted, crownLight, swaying } from './toon.mjs?v=1'
 import { spreadTwins } from './treeFit.mjs?v=6'
 
 // full: height (m) of a full-grown city tree; r0 + r1 x trunk cm: crown radius (m); hsl: foliage
@@ -70,30 +71,49 @@ const paint = (g, c) => {
 	g.setAttribute('color', new THREE.BufferAttribute(a, 3))
 	return g
 }
-const LEAF = [1, 1, 1], BARK = [1.1, 0.62, 0.5]
-const blob = (r, ry, x, y, z) => paint(new THREE.IcosahedronGeometry(1, 0).scale(r, ry, r).translate(x, y, z), LEAF)
-const trunkTo = (top, r = 0.08) => paint(new THREE.CylinderGeometry(r * 0.7, r, top, 5).translate(0, top / 2, 0), BARK)
-const tier = (r, y0, y1) => paint(new THREE.ConeGeometry(r, y1 - y0, 7).translate(0, (y0 + y1) / 2, 0), LEAF)
+const LEAF = [1, 1, 1], BARK = [0.2, 0.098, 0.052]
+const trunkTo = (top, r = 0.08) => tinted(new THREE.CylinderGeometry(r * 0.6, r * 1.15, top, 6).translate(0, top / 2, 0), (x, y) => BARK.map(v => v * (0.75 + 0.4 * y / top)), 1)
+// lumps: [radius, half height, x, y, z]
+const crown = (y0, y1, ...L) => L.map(l => lump(...l, crownLight(y0, y1)))
+// a skirt of branches: a cone whose hem goes in and out
+const tier = (r, y0, y1, turn) => {
+	const g = tinted(new THREE.ConeGeometry(r, y1 - y0, 12).rotateY(turn).translate(0, (y0 + y1) / 2, 0), [1, 1, 1]), p = g.attributes.position, c = crownLight(y0 - 0.05, y1 - 0.05)
+	for (let i = 0; i < p.count; i++) {
+		const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z)
+		if (d > r * 0.5) { const n = Math.round((Math.atan2(z, x) - turn) / (Math.PI / 6)), k = n % 2 ? 0.8 : 1; p.setXYZ(i, x * k, p.getY(i) + (n % 2 ? 0.03 : 0), z * k) }
+		g.attributes.color.setXYZ(i, ...c(0, p.getY(i)))
+	}
+	return g
+}
 const PARTS = {
-	// Baku's Eldar pines: bare lower trunk, irregular crown
-	pine: () => [trunkTo(0.6), blob(0.95, 0.2, 0.05, 0.52, 0), blob(0.72, 0.2, -0.1, 0.7, 0.08), blob(0.42, 0.16, 0.05, 0.84, -0.04)],
-	cone: () => [trunkTo(0.25), tier(1, 0.12, 0.55), tier(0.75, 0.36, 0.78), tier(0.48, 0.6, 1)],
-	column: () => [trunkTo(0.15, 0.2), paint(new THREE.CylinderGeometry(0.75, 0.9, 0.5, 7).translate(0, 0.32, 0), LEAF), tier(0.78, 0.56, 1)],
+	// Baku's Eldar pines: bare lower trunk, flat clumps leaning this way and that
+	pine: () => [trunkTo(0.82), ...crown(0.4, 0.98, [0.72, 0.12, 0.2, 0.5, 0.1], [0.6, 0.12, -0.34, 0.6, -0.12], [0.6, 0.12, 0.16, 0.71, -0.22], [0.5, 0.11, -0.1, 0.81, 0.14], [0.34, 0.1, 0.05, 0.91, 0])],
+	cone: () => [trunkTo(0.25), tier(1, 0.1, 0.46, 0), tier(0.82, 0.28, 0.64, 0.26), tier(0.62, 0.47, 0.82, 0.1), tier(0.4, 0.66, 1, 0.4)],
+	// a cypress: a plump candle flame
+	column: () => {
+		const g = tinted(new THREE.LatheGeometry([[0.01, 0.07], [0.62, 0.1], [0.92, 0.24], [0.98, 0.4], [0.84, 0.6], [0.52, 0.81], [0.01, 1]].map(p => new THREE.Vector2(...p)), 10), [1, 1, 1]), p = g.attributes.position, c = crownLight(0, 0.95)
+		for (let i = 0; i < p.count; i++) { const k = 0.9 + 0.2 * hash(p.getX(i) * 7 + p.getY(i) * 31 + p.getZ(i) * 13); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); g.attributes.color.setXYZ(i, ...c(0, p.getY(i))) }
+		return [trunkTo(0.15, 0.2), g]
+	},
 	palm: () => {
-		const out = [trunkTo(0.86, 0.09)]
-		for (let i = 0; i < 9; i++) { // fronds: out and up from the top, tips drooping
-			const a = i / 9 * Math.PI * 2, at = (d, y, w) => [Math.cos(a) * d - Math.sin(a) * w, y, Math.sin(a) * d + Math.cos(a) * w]
-			const A = at(0, 0.85, 0), B = at(0.5, 0.98, 0.16), C = at(0.5, 0.98, -0.16), D = at(1, 0.8, 0)
+		const out = [trunkTo(0.87, 0.075), lump(0.16, 0.045, 0, 0.85, 0, BARK, 0.1, 1)]
+		for (let i = 0; i < 13; i++) { // fronds: up and out from the top in an arc, the tips hanging; two rings
+			const a = i / 13 * Math.PI * 2, low = i % 2, at = (d, y, w) => [Math.cos(a) * d - Math.sin(a) * w, y, Math.sin(a) * d + Math.cos(a) * w]
+			const L = low ? [[0, 0.85, 0.03], [0.35, 0.9, 0.15], [0.72, 0.84, 0.13], [0.95, 0.7, 0.01]] : [[0, 0.86, 0.03], [0.32, 0.98, 0.14], [0.7, 0.97, 0.13], [1, 0.84, 0.01]]
+			const pos = []
+			for (let j = 0; j < 3; j++) { // each half of a frond folds down from its rib
+				const [d0, y0, w0] = L[j], [d1, y1, w1] = L[j + 1]
+				for (const s of [1, -1]) { const A = at(d0, y0, 0), B = at(d1, y1, 0), C = at(d0, y0 - 0.03, w0 * s), D = at(d1, y1 - 0.03, w1 * s); pos.push(...(s > 0 ? [A, C, B, B, C, D] : [A, B, C, B, D, C])) }
+			}
 			const g = new THREE.BufferGeometry()
-			g.setAttribute('position', new THREE.Float32BufferAttribute([A, B, C, C, B, D, A, C, B, C, D, B].flat(), 3))
-			g.computeVertexNormals()
-			out.push(paint(g, LEAF))
+			g.setAttribute('position', new THREE.Float32BufferAttribute(pos.flat(), 3))
+			out.push(tinted(g, crownLight(0.66, 1)))
 		}
 		return out
 	},
-	broad: () => [trunkTo(0.45), blob(1, 0.34, 0, 0.6, 0), blob(0.62, 0.22, 0.22, 0.78, 0.12), blob(0.6, 0.22, -0.28, 0.7, -0.15)],
-	spreading: () => [trunkTo(0.45), blob(0.85, 0.28, 0.15, 0.64, 0.1), blob(0.7, 0.24, -0.3, 0.62, -0.1), blob(0.5, 0.2, 0, 0.8, 0)],
-	shrub: () => [blob(0.9, 0.5, 0, 0.48, 0), blob(0.55, 0.35, 0.3, 0.62, 0.2)],
+	broad: () => [trunkTo(0.5), ...crown(0.34, 0.98, [0.7, 0.24, 0, 0.62, 0], [0.5, 0.17, 0.5, 0.56, 0.1], [0.48, 0.17, -0.2, 0.53, 0.5], [0.52, 0.18, -0.46, 0.6, -0.18], [0.46, 0.16, 0.14, 0.57, -0.52], [0.5, 0.18, 0.1, 0.8, 0.06])],
+	spreading: () => [trunkTo(0.5), ...crown(0.4, 0.96, [0.62, 0.2, 0, 0.66, 0], [0.46, 0.15, 0.52, 0.6, 0.12], [0.46, 0.15, -0.18, 0.58, 0.52], [0.48, 0.16, -0.5, 0.63, -0.16], [0.44, 0.15, 0.16, 0.6, -0.54], [0.4, 0.14, -0.05, 0.83, 0.05])],
+	shrub: () => crown(0, 0.95, [0.62, 0.42, 0, 0.44, 0], [0.46, 0.32, 0.45, 0.32, 0.15], [0.46, 0.34, -0.36, 0.34, 0.32], [0.44, 0.32, -0.1, 0.32, -0.48], [0.4, 0.28, 0.1, 0.7, 0.05]),
 }
 const LODS = { pine: [0.95, 0.36, 0.66], cone: [0.85, 0.46, 0.54], column: [0.9, 0.5, 0.5], palm: [0.9, 0.12, 0.88], broad: [1, 0.4, 0.6], spreading: [1, 0.34, 0.64], shrub: [0.95, 0.5, 0.5] }
 function formGeometry(form) {
@@ -142,7 +162,7 @@ export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1
 	}
 	const drawn = trees.filter(t => !t.hidden)
 	for (const t of drawn) (byForm[t.look.form] ||= []).push(t)
-	const material = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.9, flatShading: true, side: THREE.DoubleSide, envMapIntensity: 0.3 })
+	const material = swaying(new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.9, flatShading: true, side: THREE.DoubleSide, envMapIntensity: 0.3 }))
 	const group = new THREE.Group(), sets = [], tileTrees = [], TILE = 500
 	const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Color(), up = new THREE.Vector3(0, 1, 0)
 	for (const [form, list] of Object.entries(byForm)) {
@@ -154,7 +174,7 @@ export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1
 			// young foliage is lighter and fresher, old darker; an ailing tree goes brown
 			const [H, S, L] = t.look.hsl
 			if (t.condition && AILING.test(t.condition)) c.setHSL(0.1, 0.35, 0.16)
-			else c.setHSL(H + (k - 0.5) * 0.03, S, L * (1.3 - 0.4 * t.mature) * (0.9 + 0.2 * hash(k * 91)))
+			else c.setHSL(H + (k - 0.5) * 0.05, Math.min(1, S * 1.2), L * (1.35 - 0.4 * t.mature) * (0.9 + 0.2 * hash(k * 91)))
 			mesh.setColorAt(i, c)
 		})
 		mesh.castShadow = mesh.receiveShadow = true
@@ -177,7 +197,7 @@ export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1
 		const k = t.tx + ',' + t.tz
 		let ft = farTiles.get(k); if (!ft) farTiles.set(k, ft = { srcs: [], tx: t.tx, tz: t.tz, far: false }); ft.srcs.push([t.lod, st.farMatrix])
 	}
-	const farMat = material.clone() // its own: TERRAIN_OFF (the ground is baked in); the near trees' stays instanced
+	const farMat = material.clone() // its own (clone() leaves the swaying behind): TERRAIN_OFF (the ground is baked in); the near trees' stays instanced
 	farMat.defines = { TERRAIN_OFF: '' }
 	const FP = UNIT_FAR.attributes.position.array, FN = UNIT_FAR.attributes.normal.array, FI = UNIT_FAR.index ? UNIT_FAR.index.array : null, FV = FP.length / 3
 	const nm = new THREE.Matrix3(), p3 = new THREE.Vector3()

@@ -8,6 +8,15 @@
 {"name":"School 132-134, İstiqlaliyyət 33a","photos":["Building of 132-134 Education complex.jpg","Building of the School 134 (facade).jpg"],"at":[49.830900,40.366850],"kind":"ashlar","col":"#cbb99b","frame":"brown","even":1,"bay":3.4,"win":[1.25,2.4],"arched":false,"faces":[
 {"at":[49.830987,40.366691],"alone":1,"rows":["rrrrrrrrrrrrrDDDrrrrrrrrrrrrr","aaaaaaaaaaaaaaaaaaaaaaaaaaaaa","rrrrrrrrrrrrrrrrrrrrrrrrrrrrr"],"hang":[["columns",1,13,16],["columns",2,13,16]]}]},
 {"name":"Neftçilər 67 (the ground floor is behind trees in the photo)","photos":["View of Baku 01.jpg"],"at":[49.833900,40.360950],"kind":"ashlar","col":"#d8bd8c","frame":"brown","even":1,"bay":3.6,"win":[1.15,2.1],"arched":true,"faces":[
-{"at":[49.833758,40.360776],"alone":1,"rows":["rrrrrrrrr","rprprrrpr","rprprrrpr","a2a2aaa2a","a2a2aaa2a"],"hang":[["balcony",2,4,7]]}]}
+{"at":[49.833758,40.360776],"alone":1,"rows":["rrrrrrrrr","rprprrrpr","rprprrrpr","a2a2aaa2a","a2a2aaa2a"],"hang":[["balcony",2,4,7]]}]},
+{"name":"İstiqlaliyyət 35 (the ground floor on the avenue is behind trees in the photos)","photos":["Yaşayış evi, İstiqlaliyyət küç., 35.jpg","Building on Istiglaliyyat Street 35.JPG"],"at":[49.831240,40.367450],"kind":"ashlar","col":"#cdbb98","frame":"white","even":1,"bay":3,"win":[1.15,2.2],"arched":false,"faces":[
+{"at":[49.831296,40.367508],"alone":1,"rows":["aaaaaaaDaaaaaaa","rrrrrrrrrrrrrrr","FrFFrrrrrrrrrrr","raaaaaarrraaaaa"],"hang":[["balcony",1,0,1],["balcony",2,2,4]]},
+{"at":[49.831113,40.367339],"alone":1,"rows":["aSSaSa","rrrrrF","rrFrrF","rraa.r"],"hang":[["balcony",1,4,6],["balcony",2,2,4]]}]},
+{"name":"İstiqlaliyyət 35, west part","photos":["Yaşayış evi, İstiqlaliyyət küç., 35.jpg"],"at":[49.830910,40.367440],"kind":"ashlar","col":"#cdbb98","frame":"white","even":1,"bay":3,"win":[1.15,2.2],"arched":false,"faces":[
+{"at":[49.830905,40.367380],"alone":1,"rows":["aaDaa","rrrrr","rFrFr","aaaar"],"hang":[["balcony",2,1,2],["balcony",2,3,4]]}]},
+{"name":"Qərb Universiteti, İstiqlaliyyət 27 (1893-1894)","photos":["Beynəlxalq Əlaqələr mərkəzinin və “Vətən” cəmiyyətinin binası 2015.jpg","Building on Istiglaliyyat Street 27.JPG"],"at":[49.830780,40.365120],"kind":"ashlar","col":"#cbb588","frame":"white","even":1,"bay":3.2,"win":[1.1,2.1],"arched":false,"faces":[
+{"at":[49.830846,40.365100],"rows":["qqqqqDqq",".rrrrrrr","qqqqqqqq","rrrrrrrr"]}]},
+{"name":"Boys' gymnasium, 1911-1912 (its east half is not in the photos)","photos":["Kişi gimnaziyasının binası (1).jpg","4 nömrəli xəctəxana.JPG","Building of Hospital designed by Konstantin Borisoglebskiy.jpg"],"at":[49.841000,40.378320],"kind":"ashlar","col":"#cfc0a0","frame":"brown","even":1,"bay":3.5,"win":[1.6,3.2],"arched":false,"faces":[
+{"at":[49.841012,40.378241],"alone":1,"rows":["..rprDDDrprrrrrrrrrrrrr","..rprrrrrprrrrrrrrrrrrr","..r.r.p.r.rrrrrrrrrrrrr","..r.r.p.r.rrrrrrrrrrrrr"],"hang":[["columns",2,2,11],["columns",3,2,11]]}]}
 ]
 }

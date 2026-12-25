@@ -26,9 +26,10 @@ for (const b of marked) {
 	const f = b.front = F.find(f => K.inside(...f.p, b.P)), { style, walls, fits } = K.layHouse(b, ground, roofs), at = (w, u, d) => [w.p[0] + w.t[0] * u + w.n[0] * d, w.p[1] + w.t[1] * u + w.n[1] * d]
 	const got = walls.filter(w => w.front).reduce((n, w) => n + w.openings.length, 0), want = f.faces.reduce((n, e) => n + e.rows.reduce((s, r) => s + count(r), 0), 0), O = walls.flatMap(w => w.openings.map(o => ({ w, o })))
 	console.log(f.name, `storeys of ${style.fh.toFixed(1)} m, ${O.length} openings`)
-	check('  each face has a wall of its own', walls.filter(w => w.front).length === f.faces.length, walls.filter(w => w.front).map(w => w.L.toFixed(0) + ' m').join(', '))
+	check('  each face has a wall of its own', (n => f.faces.every(e => e.alone) ? n === f.faces.length : n >= f.faces.length)(walls.filter(w => w.front).length), // one mapped in pieces, not `alone`, runs over them all
+		 walls.filter(w => w.front).map(w => w.L.toFixed(0) + ' m').join(', '))
 	check('  every opening read off the photos is on its wall', got >= want * 0.95, `${got} of ${want}`)
-	check('  storeys of a believable height', style.fh > 3.2 && style.fh < 6)
+	check('  storeys of a believable height', style.fh > 3.2 && style.fh < 7) // 6.6: the gymnasium, two of its storeys behind one row of giant columns
 	check('  each opening is whole, inside its wall, over the ground and clear of the neighbours', O.every(({ w, o }) => o.u - o.w / 2 > 0.25 && o.u + o.w / 2 < w.L - 0.25 && o.y1 < w.y1 - 0.3 && o.y0 > ground(...at(w, o.u, 0.35)) && roofs(...at(w, o.u, 0.4), b.id) <= o.y0))
 	check('  no two touch', O.every(({ w, o }) => !w.openings.some(e => e !== o && Math.abs(e.u - o.u) < (e.w + o.w) / 2 + 0.15 && e.y0 < o.y1 + 0.2 && o.y0 < e.y1 + 0.2)))
 	check('  it has a door', O.some(({ o }) => o.type === K.DOOR), Object.entries(fits.reduce((c, f) => ({ ...c, [f.part]: (c[f.part] || 0) + 1 }), {})).join(' '))

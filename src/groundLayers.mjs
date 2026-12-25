@@ -1,5 +1,6 @@
 // Ground detail from OSM: asphalt road surfaces, parks/green areas, and instanced trees.
 import * as THREE from 'three'
+import { crownLight } from './toon.mjs?v=1'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 import earcut from 'https://esm.sh/earcut@2.2.4'
 
@@ -108,13 +109,16 @@ export function buildTrees(t, keep = () => true) {
 	const pts = []
 	for (let i = 0; i < t.n; i++) if (keep(i)) pts.push(i)
 	const count = pts.length
-	const canopy = new THREE.IcosahedronGeometry(1, 0)
+	const canopy = new THREE.IcosahedronGeometry(1, 1), cp = canopy.attributes.position
+	for (let i = 0; i < cp.count; i++) { const v = Math.sin(cp.getX(i) * 127.1 + cp.getY(i) * 311.7 + cp.getZ(i) * 74.7) * 43758.5453, k = 0.86 + 0.22 * (v - Math.floor(v)); cp.setXYZ(i, cp.getX(i) * k, cp.getY(i) * k, cp.getZ(i) * k) }
 	canopy.scale(3.2, 3.8, 3.2); canopy.translate(0, 6, 0)
 	const trunk = new THREE.CylinderGeometry(0.25, 0.35, 3, 5)
 	trunk.translate(0, 1.5, 0)
 	// trunk vertices darker via a colour attribute so one material serves both
 	const tint = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c[0]; a[i * 3 + 1] = c[1]; a[i * 3 + 2] = c[2] } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g }
-	const geo = BufferGeometryUtils.mergeGeometries([tint(canopy, [1, 1, 1]), tint(trunk.toNonIndexed(), [0.45, 0.3, 0.2])], false)
+	// the crown's light painted in: dark and bluish below, sunny on top (as toon.mjs's crownLight)
+	const lit = g => { tint(g, [1, 1, 1]); const p = g.attributes.position; for (let i = 0; i < p.count; i++) g.attributes.color.setXYZ(i, ...crownLight(2.6, 9.4)(0, p.getY(i))); return g }
+	const geo = BufferGeometryUtils.mergeGeometries([lit(canopy), tint(trunk.toNonIndexed(), [0.45, 0.3, 0.2])], false)
 	geo.computeVertexNormals()
 	const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.9, flatShading: true, envMapIntensity: 0.3 })
 	const mesh = new THREE.InstancedMesh(geo, mat, count)

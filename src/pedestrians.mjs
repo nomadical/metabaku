@@ -20,6 +20,7 @@ import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { lampLit } from './lampLight.mjs?v=1'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { loadGLB, solidify } from './glb.mjs?v=19'
+import { toonU, rim } from './toon.mjs?v=1'
 import { cityPaths, walking } from './cityWalkCore.mjs?v=6'
 
 const NEAR = 320, CALM = 140 // drawn within NEAR m; walkers only come and go further away than CALM
@@ -63,25 +64,40 @@ function box(w, h, d, x, y, z, part, slot, taper = 1) {
 	g.setAttribute('slot', new THREE.Float32BufferAttribute(new Float32Array(n).fill(slot), 1))
 	return g
 }
-// kind: 0 trousers, 1 dress, 2 the regular's stand-in (jacket over an open shirt) until his own mesh loads
+// a rounded part: any indexed three.js geometry
+function part(g, part, slot) {
+	g.deleteAttribute('uv')
+	const n = g.attributes.position.count
+	g.setAttribute('part', new THREE.Float32BufferAttribute(new Float32Array(n).fill(part), 1))
+	g.setAttribute('slot', new THREE.Float32BufferAttribute(new Float32Array(n).fill(slot), 1))
+	return g
+}
+const turned = (P, seg = 9) => new THREE.LatheGeometry(P.map(p => new THREE.Vector2(...p)), seg)
+const HIP = 0.62, SHOULDER = 1.1 // m: where the box figures' legs and arms turn (the scanned builds': 0.88 and 1.39)
+// A cartoon person, as tall as a real one (1.7 m) but a quarter of it head: big round head with eyes, plump body,
+// short legs in big shoes. kind: 0 trousers, 1 dress, 2 the regular's stand-in until his own mesh loads
 function figure(kind) {
-	const dress = kind === 1, suit = kind === 2
-	const P = []
-	for (const [s, part] of [[-1, 1], [1, 2]]) {
-		P.push(box(0.13, 0.8, 0.15, 0.09 * s, 0.07, 0, part, dress ? 5 : 2))
-		P.push(box(0.13, 0.07, 0.24, 0.09 * s, 0, 0.04, part, 3))
+	const dress = kind === 1, P = []
+	for (const [s, p] of [[-1, 1], [1, 2]]) {
+		P.push(part(new THREE.CylinderGeometry(dress ? 0.06 : 0.09, dress ? 0.05 : 0.075, 0.56, 7, 1, true).translate(0.095 * s, 0.36, 0), p, dress ? 5 : 2))
+		P.push(part(new THREE.SphereGeometry(1, 8, 5).scale(0.088, 0.075, 0.155).translate(0.095 * s, 0.07, 0.045), p, 3))
 	}
-	for (const [s, part] of [[-1, 3], [1, 4]]) {
-		P.push(box(0.09, 0.5, 0.1, 0.25 * s, 0.9, 0, part, 1))
-		P.push(box(0.08, 0.1, 0.09, 0.25 * s, 0.8, 0, part, 0))
+	for (const [s, p] of [[-1, 3], [1, 4]]) {
+		P.push(part(new THREE.CylinderGeometry(0.062, 0.055, 0.4, 7, 1, true).translate(0.235 * s, 0.92, 0), p, 1))
+		P.push(part(new THREE.SphereGeometry(0.063, 7, 4).translate(0.235 * s, SHOULDER, 0), p, 1))
+		P.push(part(new THREE.SphereGeometry(0.064, 7, 5).translate(0.235 * s, 0.69, 0.005), p, 0))
 	}
-	if (dress) P.push(box(0.44, 0.55, 0.3, 0, 0.42, 0, 0, 2, 0.72), box(0.34, 0.45, 0.2, 0, 0.97, 0, 0, 1, 1.12))
-	else P.push(box(0.32, 0.1, 0.19, 0, 0.84, 0, 0, 2), box(0.33, 0.48, 0.2, 0, 0.94, 0, 0, 1, 1.15))
-	P.push(box(0.1, 0.07, 0.1, 0, 1.42, 0, 0, 0)) // neck
-	P.push(box(0.17, 0.21, 0.2, 0, 1.48, 0.01, 0, 0)) // head
-	if (suit) P.push(box(0.12, 0.24, 0.012, 0, 1.18, 0.108, 0, 6), box(0.19, 0.03, 0.22, 0, 1.68, 0, 0, 4)) // open jacket over the shirt; little hair
-	else P.push(box(0.19, 0.07, 0.22, 0, 1.65, 0, 0, 4)) // hair
-	if (dress) P.push(box(0.19, 0.26, 0.06, 0, 1.4, -0.09, 0, 4)) // long hair down the back
+	if (dress) P.push(part(turned([[0.29, 0.36], [0.24, 0.55], [0.16, 0.82]]).scale(1, 1, 0.85), 0, 2), part(turned([[0.165, 0.8], [0.185, 0.98], [0.17, 1.12], [0.07, 1.19]]).scale(1, 1, 0.8), 0, 1))
+	else P.push(part(turned([[0.02, 0.55], [0.17, 0.57], [0.19, 0.68]]).scale(1, 1, 0.8), 0, 2), part(turned([[0.2, 0.65], [0.205, 0.85], [0.2, 1.06], [0.15, 1.15], [0.07, 1.19]]).scale(1, 1, 0.8), 0, 1))
+	const Y = 1.42 // the middle of the head
+	P.push(part(new THREE.SphereGeometry(1, 12, 9).scale(0.215, 0.235, 0.205).translate(0, Y, 0), 0, 0))
+	for (const s of [-1, 1]) {
+		P.push(part(new THREE.SphereGeometry(1, 6, 4).scale(0.026, 0.04, 0.02).translate(0.078 * s, Y + 0.01, 0.188), 0, 3)) // eyes
+		P.push(part(new THREE.SphereGeometry(0.045, 6, 4).translate(0.21 * s, Y - 0.01, -0.01), 0, 0)) // ears
+	}
+	P.push(part(new THREE.SphereGeometry(0.03, 6, 4).translate(0, Y - 0.035, 0.21), 0, 0)) // nose
+	P.push(part(new THREE.SphereGeometry(1, 11, 5, 0, Math.PI * 2, 0, Math.PI * (kind === 2 ? 0.42 : 0.52)).rotateX(-0.42).scale(0.236, 0.255, 0.23).translate(0, Y + 0.015, -0.008), 0, 4)) // hair
+	if (dress) P.push(part(new THREE.SphereGeometry(1, 8, 6).scale(0.2, 0.27, 0.1).translate(0, Y - 0.12, -0.15), 0, 4)) // long, down the back
 	return mergeGeometries(P)
 }
 
@@ -92,9 +108,12 @@ export function material(map = null, crowd = false) {
 	const mat = new THREE.MeshStandardMaterial(map && !crowd ? { map, roughness: 0.8, metalness: 0 } : { map, vertexColors: true, roughness: 0.85, metalness: 0 })
 	surfaceKind(mat, 'off')
 	lampLit(mat) // not rained on (they'd turn glossy), but lit by the lamps they walk under
+	const own = !map // the cartoon figures: their own hips and shoulders, and something to do while they stand
 	mat.onBeforeCompile = sh => {
+		if (own) { Object.assign(sh.uniforms, { uToon: toonU.uToon }); rim(sh, 0.22) }
 		sh.vertexShader = sh.vertexShader
 			.replace('#include <common>', `#include <common>
+${own ? 'uniform float uToon;' : ''}
 attribute float part; attribute float slot; attribute vec4 aLow; attribute vec2 aWalk;
 // swing about the x axis through height py (a positive angle takes what hangs below backwards)
 vec3 pedSwing(vec3 p, float a, float py) { float c = cos(a), s = sin(a); p.y -= py; return vec3(p.x, py + c * p.y - s * p.z, s * p.y + c * p.z); }
@@ -104,17 +123,26 @@ vec3 pedSwing(vec3 p, float a, float py) { float c = cos(a), s = sin(a); p.y -= 
 vec3 pedPose(vec3 p, float k) {
 	float sw = sin(aWalk.x) * aWalk.y, cw = cos(aWalk.x) * aWalk.y;
 	if (part < 0.5) return p;
-	if (part < 2.5) return pedSwing(p, part < 1.5 ? sw : -sw, 0.88 * k);
-	if (part < 4.5) return pedSwing(p, part < 3.5 ? -0.8 * sw : 0.8 * sw, 1.39 * k);
+	if (part < 2.5) return pedSwing(p, part < 1.5 ? sw : -sw, ${own ? HIP : 0.88} * k);
+${own ? `	if (part < 4.5) {
+		// standing: a third look at a phone, some wave, some talk with both hands, the rest let their arms hang
+		float w = part < 3.5 ? -1.0 : 1.0, who = fract(aLow.w * 17.31), t = uToon + aLow.w * 40.0, g = 0.06 * sin(t * 1.3);
+		if (who < 0.3) g = w > 0.0 ? -1.5 + 0.05 * sin(t * 2.0) : g;
+		else if (who < 0.4) g = w > 0.0 ? -2.75 + 0.3 * sin(t * 7.0) : g;
+		else if (who < 0.7) g = -0.75 + 0.45 * sin(t * 2.3 + w * 0.9) * sin(t * 0.9);
+		return pedSwing(p, 0.9 * w * sw + g * (1.0 - min(1.0, aWalk.y * 2.5)), ${SHOULDER} * k);
+	}` : '	if (part < 4.5) return pedSwing(p, part < 3.5 ? -0.8 * sw : 0.8 * sw, 1.39 * k);'}
 	if (part < 6.5) { bool l = part < 5.5; return pedSwing(pedSwing(p, max(0.0, l ? -cw : cw) * 1.6, 0.47 * k), l ? sw : -sw, 0.88 * k); }
 	bool l = part < 7.5; float a = l ? -0.8 * sw : 0.8 * sw;
 	return pedSwing(pedSwing(p, -(0.2 + max(0.0, -a) * 0.8), 1.044 * k), a, 1.39 * k);
 }`)
 			.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
 	objectNormal = pedPose(objectNormal, 0.0);`)
+			// a waddle: the whole figure rocks over the foot it stands on, and breathes when it stands still
+			.replace('#include <project_vertex>', (own ? `{ float r = 0.07 * aWalk.y * sin(aWalk.x); transformed.xy = vec2(transformed.x + r * transformed.y, transformed.y); transformed.y *= 1.0 + 0.008 * sin(uToon * 1.9 + aLow.w * 30.0) * (1.0 - aWalk.y); }\n` : '') + '#include <project_vertex>')
 			.replace('#include <begin_vertex>', `#include <begin_vertex>
 	transformed = pedPose(transformed, 1.0);
-	transformed.y += 0.06 * aWalk.y * (abs(cos(aWalk.x)) - 0.6); // lowest with the legs apart`)
+	transformed.y += ${own ? '0.09' : '0.06'} * aWalk.y * (abs(cos(aWalk.x)) - 0.6); // lowest with the legs apart`)
 		if (!map || crowd) sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', `vColor = vec4(1.0);
 	vec3 skin = vec3(0.48, 0.22, 0.12); // his (crowd.glb's skin swatch, linear), so no one's skin changes at FACE
 	vec3 hair = mix(vec3(0.04, 0.03, 0.025), vec3(0.32, 0.2, 0.11), fract(aLow.w * 7.0) * fract(aLow.w * 3.0));

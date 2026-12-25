@@ -443,7 +443,7 @@
 		import { createWalk } from './src/walk.mjs?v=9'
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=1'
 		import { createNav } from './src/nav.mjs?v=1'
-		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=8'
+		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=9'
 		import { tileMesh, adoptTiles, tileInstances, distanceLod } from './src/tiles.mjs?v=8'
 		import { batchTiles, batching } from './src/batch.mjs?v=4'
 		const BATCH = !new URLSearchParams(location.search).has('nobatch') // ?nobatch: one draw per tile, for comparison
@@ -452,16 +452,16 @@
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
 		import { buildTerrainLod } from './src/terrainLod.mjs?v=4'
 		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=24'
-		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=12'
-		import { buildTraffic } from './src/traffic.mjs?v=16'
-		import { buildPedestrians } from './src/pedestrians.mjs?v=21'
+		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=13'
+		import { buildTraffic } from './src/traffic.mjs?v=17'
+		import { buildPedestrians } from './src/pedestrians.mjs?v=22'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
 		import { buildSlip } from './src/slip.mjs?v=3'
 		import { buildCats } from './src/cats.mjs?v=3'
 		import { buildMehelle } from './src/mehelle.mjs?v=4'
 		import { buildTirtir } from './src/tirtir.mjs?v=3'
-		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=4'
+		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=5'
 		import { buildScenes } from './src/streetScenes.mjs?v=4'
 		import { buildGhostTram } from './src/ghostTram.mjs?v=2'
 		import { buildPumpjacks } from './src/pumpjacks.mjs?v=2'
@@ -474,7 +474,8 @@
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
 		import { fitTrees, fitTreesToHouses } from './src/treeFit.mjs?v=6'
-		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=11'
+		import { toonU, grade, paintSky } from './src/toon.mjs?v=1'
+		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=12'
 		import { buildFountains } from './src/fountains.mjs?v=6'
 		import { buildMonuments } from './src/monuments.mjs?v=16'
 		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=13'
@@ -494,7 +495,7 @@
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=2'
 		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=2'
 		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=42'
-		import { createWeather } from './src/weather.mjs?v=3'
+		import { createWeather } from './src/weather.mjs?v=4'
 		import { createNightSky } from './src/nightSky.mjs?v=1'
 		import { uLit, setWindowHour } from './src/windowHours.mjs?v=1'
 		import { createNotes } from './src/notes.mjs?v=1'
@@ -639,6 +640,7 @@
 		// frame, and every other frame the scene would be drawn into the one without the samples
 		const outputPass = new OutputPass()
 		outputPass.needsSwap = false
+		const uGrade = grade(outputPass) // stronger colours, cool shadows, warm lights (toon.mjs)
 		composer.addPass(outputPass)
 		// fewer pixels while frames run long, back up when they don't (adaptiveRes.mjs): at most half the
 		// screen's ratio, never under 0.75
@@ -667,6 +669,7 @@
 		// --- sky + sun/moon from real time ---
 		const sky = new Sky()
 		sky.scale.setScalar(60000)
+		paintSky(sky)
 		scene.add(sky)
 		sky.material.uniforms.turbidity.value = 8
 		sky.material.uniforms.rayleigh.value = 2
@@ -680,7 +683,7 @@
 		// three r180+ filters the sky's environment map with GGX importance sampling, which keeps much more of its light on
 		// rough surfaces than r160's blur did: at full strength it filled the shadows and washed the city out. 0.35
 		// matches the r160 picture (mean pixel difference 4-5 of 255 over street, lane and overview views)
-		scene.environmentIntensity = 0.35
+		scene.environmentIntensity = 0.75 // the painted sky (toon.mjs) is darker than the real one 0.35 was set for
 		function refreshEnv() {
 			if (envRT) envRT.dispose()
 			envRT = null
@@ -723,13 +726,13 @@
 			sun.target.updateMatrixWorld(); sun.updateMatrixWorld()
 			return true
 		}
-		const hemi = new THREE.HemisphereLight(0x9fc2ff, 0x202833, 0.6)
+		const hemi = new THREE.HemisphereLight(0xd2dcff, 0x6e5d4c, 0.6)
 		scene.add(hemi)
 		const ambient = new THREE.AmbientLight(0x4a5a70, 0.4)
 		scene.add(ambient)
 
-		const NIGHT_SKY = new THREE.Color(0x03060b)
-		const GROUND_DAY = new THREE.Color(0x827a69), GROUND_NIGHT = new THREE.Color(0x0a0f15), ROAD_DAY = new THREE.Color(0x26282c), PAVE_DAY = new THREE.Color(0x8f8a80), FOG_DAY = new THREE.Color(0xaebccb), FOG_NIGHT = new THREE.Color(0x0a1018)
+		const NIGHT_SKY = new THREE.Color(0x0a1533)
+		const GROUND_DAY = new THREE.Color(0x978a6e), GROUND_NIGHT = new THREE.Color(0x0a0f15), ROAD_DAY = new THREE.Color(0x46433f), PAVE_DAY = new THREE.Color(0x8f8a80), FOG_DAY = new THREE.Color(0xa3c3e2), FOG_NIGHT = new THREE.Color(0x0c1633)
 		function updateSun(date) {
 			const pos = SunCalc.getPosition(date, LAT0, LON0)
 			const alt = pos.altitude // radians above horizon
@@ -773,7 +776,7 @@
 			// with the sun on the horizon its light only grazes the ground, and the sky does the lighting: more of it then,
 			// as an eye or a camera opens up at that hour (none by 12 degrees up, none once it is dark)
 			const low = (1 - dark) * (1 - ease(deg, 0, 12))
-			hemi.intensity = mix(0.22 + day * 0.12 + 0.45 * low, 0.5)
+			hemi.intensity = mix(1.05 + day * 0.25 + 0.5 * low, 0.9) // shade is a colour here, not a darkness
 			ambient.intensity = mix(0.06, 0.85)
 			// buildings read as lit at night (window glow), subtle by day
 			buildingMat.emissiveIntensity = mix(0.2, 0.5)
@@ -801,6 +804,7 @@
 			if (sky.visible === deep) { sky.visible = !deep; refreshEnv() }
 			scene.background = deep ? NIGHT_SKY : null
 			renderer.toneMappingExposure = mix(0.78, 0.85)
+			uGrade.value = mix(1, 0.35)
 			// water: deep teal at night, brighter by day; reflects the env map either way
 			if (typeof seaMat !== 'undefined') {
 				seaMat.color.setHSL(0.56, 0.6, mix(0.11 + day * 0.05, 0.045))
@@ -2402,6 +2406,7 @@
 			} else marker.visible = false
 			prof.mark('camera')
 			uTime.value = now / 1000
+			toonU.uToon.value = uTime.value; toonU.uSway.value = weather.state.ok ? Math.min(0.25 + weather.state.windSpeed / 9, 1.6) : 0.5
 			// lights follow the virtual clock the buses obey; in time-lapse they run at real speed instead of flickering
 			uSig.value = speed === 1 ? (virtual / 1000) % SIG_CYCLE : (uSig.value + dtSec) % SIG_CYCLE
 			landmarks.update(camera.position)
