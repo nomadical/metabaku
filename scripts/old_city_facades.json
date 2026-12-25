@@ -1,0 +1,984 @@
+{
+ "note": "Houses of the Old City copied from photos (Wikimedia Commons categories by street and number, and artclub.az for Asəf Zeynallı 11; reference only), each placed by its mapped house number, its corner and its neighbours. at: a point in the house. h: height in metres over the lowest ground under it, from its storeys as counted from the street (estimated). faces: at: a point by the wall; part: the share of the wall it covers, left to right, where two houses are mapped as one; rows: storeys from the ground up, bays left to right as seen from the street: . blank, a/r arched/square window, 2 a pair of narrow windows, b/q the same barred, B a wide barred arch, D/d door, S/s shop, F/f a door onto a balcony. hang: [part, storey, from bay, to bay].",
+ "houses": [
+  {
+   "name": "Asəf Zeynallı 7/9",
+   "at": [
+    49.833622,
+    40.36427
+   ],
+   "h": 9.9,
+   "kind": "ashlar",
+   "col": "#a3937a",
+   "frame": "white",
+   "wood": "#3a2c26",
+   "faces": [
+    {
+     "at": [
+      49.833651,
+      40.364244
+     ],
+     "rows": [
+      "BDBD",
+      "F2a2F"
+     ],
+     "hang": [
+      [
+       "canopy",
+       1,
+       0,
+       1
+      ],
+      [
+       "canopy",
+       1,
+       2,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Asəf Zeynallı 8",
+   "at": [
+    49.834049,
+    40.364302
+   ],
+   "h": 9.2,
+   "kind": "plaster",
+   "col": "#d9c8a8",
+   "frame": "dark",
+   "faces": [
+    {
+     "at": [
+      49.834081,
+      40.364325
+     ],
+     "rows": [
+      ".b..b",
+      "DabaB"
+     ]
+    },
+    {
+     "at": [
+      49.833999,
+      40.364361
+     ],
+     "rows": [
+      "b..",
+      "bab"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Asəf Zeynallı 11",
+   "at": [
+    49.833777,
+    40.364321
+   ],
+   "h": 12.1,
+   "kind": "ashlar",
+   "col": "#cdb98f",
+   "frame": "white",
+   "wood": "#b08d5e",
+   "faces": [
+    {
+     "at": [
+      49.833782,
+      40.364322
+     ],
+     "rows": [
+      "SS",
+      "FFF",
+      "f.f"
+     ],
+     "hang": [
+      [
+       "balcony",
+       1,
+       0,
+       3
+      ],
+      [
+       "columns",
+       1,
+       0,
+       3
+      ],
+      [
+       "canopy",
+       2,
+       0,
+       3
+      ]
+     ],
+     "part": [
+      0,
+      0.55
+     ]
+    },
+    {
+     "at": [
+      49.833782,
+      40.364322
+     ],
+     "rows": [
+      "rrd",
+      "rffr",
+      "rffr"
+     ],
+     "hang": [
+      [
+       "balcony",
+       1,
+       1,
+       3
+      ],
+      [
+       "balcony",
+       2,
+       1,
+       3
+      ]
+     ],
+     "part": [
+      0.55,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Asəf Zeynallı 13",
+   "at": [
+    49.833896,
+    40.364488
+   ],
+   "h": 8.2,
+   "kind": "plaster",
+   "col": "#d9c8a8",
+   "frame": "brown",
+   "wood": "#4a3436",
+   "faces": [
+    {
+     "at": [
+      49.833957,
+      40.364412
+     ],
+     "rows": [
+      "bbdbbD",
+      "r...rf"
+     ],
+     "hang": [
+      [
+       "box",
+       1,
+       1,
+       4
+      ],
+      [
+       "balcony",
+       1,
+       5,
+       6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Asəf Zeynallı 41",
+   "at": [
+    49.835122,
+    40.364843
+   ],
+   "h": 14.2,
+   "kind": "ashlar",
+   "col": "#b99c6e",
+   "frame": "brown",
+   "faces": [
+    {
+     "at": [
+      49.83512,
+      40.364823
+     ],
+     "rows": [
+      "sss",
+      "FaF",
+      "2rr"
+     ],
+     "hang": [
+      [
+       "balcony",
+       1,
+       0,
+       1
+      ],
+      [
+       "balcony",
+       1,
+       2,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Asəf Zeynallı 41",
+   "at": [
+    49.83515,
+    40.364997
+   ],
+   "h": 14.6,
+   "kind": "ashlar",
+   "col": "#b99c6e",
+   "frame": "brown",
+   "faces": [
+    {
+     "at": [
+      49.83522,
+      40.364895
+     ],
+     "rows": [
+      "sd",
+      "aF",
+      "r2"
+     ],
+     "hang": [
+      [
+       "balcony",
+       1,
+       1,
+       2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Asəf Zeynallı 65",
+   "at": [
+    49.836288,
+    40.366149
+   ],
+   "h": 9.7,
+   "kind": "ashlar",
+   "col": "#b99c6e",
+   "frame": "brown",
+   "faces": []
+  },
+  {
+   "name": "Asəf Zeynallı 65",
+   "at": [
+    49.836457,
+    40.366072
+   ],
+   "h": 10.9,
+   "kind": "ashlar",
+   "col": "#b99c6e",
+   "frame": "brown",
+   "faces": [
+    {
+     "at": [
+      49.836581,
+      40.366048
+     ],
+     "rows": [
+      "SDSS",
+      "aFaa"
+     ],
+     "hang": [
+      [
+       "balcony",
+       1,
+       1,
+       2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Asəf Zeynallı 65",
+   "at": [
+    49.836533,
+    40.36613
+   ],
+   "h": 10.9,
+   "kind": "ashlar",
+   "col": "#b99c6e",
+   "frame": "brown",
+   "faces": [
+    {
+     "at": [
+      49.836725,
+      40.366116
+     ],
+     "rows": [
+      "SSSS",
+      "aFaa"
+     ],
+     "hang": [
+      [
+       "balcony",
+       1,
+       1,
+       2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Asəf Zeynallı 65",
+   "at": [
+    49.836396,
+    40.366191
+   ],
+   "h": 9.5,
+   "kind": "ashlar",
+   "col": "#b99c6e",
+   "frame": "brown",
+   "faces": []
+  },
+  {
+   "name": "Böyük Qala 17",
+   "at": [
+    49.835311,
+    40.36593
+   ],
+   "h": 10.8,
+   "kind": "ashlar",
+   "col": "#b99c6e",
+   "frame": "brown",
+   "faces": [
+    {
+     "at": [
+      49.835367,
+      40.365845
+     ],
+     "rows": [
+      "qqq",
+      "rfr"
+     ],
+     "hang": [
+      [
+       "balcony",
+       1,
+       1,
+       2
+      ],
+      [
+       "columns",
+       1,
+       0,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Böyük Qala 17",
+   "at": [
+    49.835374,
+    40.365969
+   ],
+   "h": 10.8,
+   "kind": "ashlar",
+   "col": "#b99c6e",
+   "frame": "brown",
+   "faces": [
+    {
+     "at": [
+      49.835437,
+      40.365881
+     ],
+     "rows": [
+      "qq",
+      "rr"
+     ],
+     "hang": [
+      [
+       "columns",
+       1,
+       0,
+       2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Böyük Qala 21",
+   "at": [
+    49.83575,
+    40.366207
+   ],
+   "h": 13,
+   "kind": "ashlar",
+   "col": "#b99c6e",
+   "frame": "dark",
+   "faces": [
+    {
+     "at": [
+      49.835791,
+      40.366162
+     ],
+     "rows": [
+      "ddqqq",
+      "rrfrr",
+      "rrfrr"
+     ],
+     "hang": [
+      [
+       "balcony",
+       1,
+       2,
+       5
+      ],
+      [
+       "balcony",
+       2,
+       2,
+       5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Böyük Qala 22",
+   "at": [
+    49.836199,
+    40.366425
+   ],
+   "h": 12.4,
+   "kind": "ashlar",
+   "col": "#ba9a66",
+   "frame": "white",
+   "faces": [
+    {
+     "at": [
+      49.836121,
+      40.366424
+     ],
+     "rows": [
+      "2Dbbb",
+      "2Faaa"
+     ]
+    },
+    {
+     "at": [
+      49.83621,
+      40.366362
+     ],
+     "rows": [
+      "bbbbb",
+      "aaaaa"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Böyük Qala 23",
+   "at": [
+    49.835959,
+    40.366371
+   ],
+   "h": 7.7,
+   "kind": "plaster",
+   "col": "#ddd6c8",
+   "frame": "dark",
+   "faces": [
+    {
+     "at": [
+      49.836003,
+      40.366315
+     ],
+     "rows": [
+      "dqdq",
+      ".F.F"
+     ],
+     "hang": [
+      [
+       "canopy",
+       1,
+       0.5,
+       2
+      ],
+      [
+       "canopy",
+       1,
+       2.5,
+       4
+      ]
+     ]
+    },
+    {
+     "at": [
+      49.83585,
+      40.366306
+     ],
+     "rows": [
+      "..q",
+      "r.r"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Böyük Qala 24",
+   "at": [
+    49.836196,
+    40.366539
+   ],
+   "h": 14.3,
+   "kind": "ashlar",
+   "col": "#ba9a66",
+   "frame": "white",
+   "faces": [
+    {
+     "at": [
+      49.836086,
+      40.366532
+     ],
+     "rows": [
+      "SSS",
+      "aaFa",
+      "aaFa"
+     ],
+     "hang": [
+      [
+       "balcony",
+       1,
+       2,
+       4
+      ],
+      [
+       "balcony",
+       2,
+       2,
+       4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Böyük Qala 27",
+   "at": [
+    49.835968,
+    40.36646
+   ],
+   "h": 12.4,
+   "kind": "ashlar",
+   "col": "#ba9a66",
+   "frame": "brown",
+   "faces": [
+    {
+     "at": [
+      49.836003,
+      40.366469
+     ],
+     "rows": [
+      "Saa",
+      "aFFa",
+      "aFFa"
+     ],
+     "hang": [
+      [
+       "balcony",
+       1,
+       0.5,
+       3.5
+      ],
+      [
+       "balcony",
+       2,
+       0.5,
+       3.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Böyük Qala 38",
+   "at": [
+    49.836584,
+    40.367237
+   ],
+   "h": 11.7,
+   "kind": "ashlar",
+   "col": "#ba9a66",
+   "frame": "white",
+   "wood": "#6a4632",
+   "faces": [
+    {
+     "at": [
+      49.836501,
+      40.367247
+     ],
+     "rows": [
+      "bbbbbbD",
+      "aaaaaa."
+     ],
+     "hang": [
+      [
+       "box",
+       1,
+       6,
+       7
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Böyük Qala 40",
+   "at": [
+    49.836602,
+    40.367425
+   ],
+   "h": 10.7,
+   "kind": "ashlar",
+   "col": "#a3937a",
+   "frame": "white",
+   "wood": "#cfc8ba",
+   "faces": [
+    {
+     "at": [
+      49.836532,
+      40.367428
+     ],
+     "rows": [
+      "bbaDbbb",
+      "Faaaaa."
+     ],
+     "hang": [
+      [
+       "balcony",
+       1,
+       0,
+       1
+      ],
+      [
+       "box",
+       1,
+       5.6,
+       7
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Kiçik Qala 8",
+   "at": [
+    49.833373,
+    40.364115
+   ],
+   "h": 13.8,
+   "kind": "ashlar",
+   "col": "#b99c6e",
+   "frame": "white",
+   "faces": [
+    {
+     "at": [
+      49.833232,
+      40.36409
+     ],
+     "rows": [
+      "dbbbbb",
+      "baaaaa",
+      "aFFaaa"
+     ],
+     "hang": [
+      [
+       "canopy",
+       2,
+       1,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Kiçik Qala 22",
+   "at": [
+    49.832548,
+    40.364908
+   ],
+   "h": 10.1,
+   "kind": "ashlar",
+   "col": "#ba9a66",
+   "frame": "brown",
+   "wood": "#5e3a28",
+   "faces": [
+    {
+     "at": [
+      49.832436,
+      40.364922
+     ],
+     "rows": [
+      "qqd",
+      "..."
+     ],
+     "hang": [
+      [
+       "box",
+       1,
+       0.2,
+       2.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Kiçik Qala 24",
+   "at": [
+    49.832527,
+    40.365019
+   ],
+   "h": 6.7,
+   "kind": "ashlar",
+   "col": "#ba9a66",
+   "frame": "brown",
+   "faces": [
+    {
+     "at": [
+      49.832433,
+      40.365049
+     ],
+     "rows": [
+      "qqdqq"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Kiçik Qala 26",
+   "at": [
+    49.832442,
+    40.36517
+   ],
+   "h": 12.4,
+   "kind": "plaster",
+   "col": "#ddd6c8",
+   "frame": "dark",
+   "faces": [
+    {
+     "at": [
+      49.832366,
+      40.365139
+     ],
+     "rows": [
+      "...",
+      "qqq",
+      "aaa"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Kiçik Qala 118",
+   "at": [
+    49.8351,
+    40.368373
+   ],
+   "h": 10.7,
+   "kind": "ashlar",
+   "col": "#b99c6e",
+   "frame": "brown",
+   "faces": [
+    {
+     "at": [
+      49.835084,
+      40.368411
+     ],
+     "rows": [
+      "ss",
+      "rfr"
+     ],
+     "hang": [
+      [
+       "balcony",
+       1,
+       0,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Kiçik Qala 124",
+   "at": [
+    49.835276,
+    40.36835
+   ],
+   "h": 12.5,
+   "kind": "ashlar",
+   "col": "#b99c6e",
+   "frame": "brown",
+   "faces": [
+    {
+     "at": [
+      49.835225,
+      40.36845
+     ],
+     "rows": [
+      "SbbbbD",
+      "2aaaaa"
+     ],
+     "hang": [
+      [
+       "balcony",
+       1,
+       0,
+       1
+      ],
+      [
+       "balcony",
+       1,
+       2,
+       4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Qüllə 17",
+   "at": [
+    49.836892,
+    40.367182
+   ],
+   "h": 9.3,
+   "kind": "ashlar",
+   "col": "#a3937a",
+   "frame": "dark",
+   "faces": [
+    {
+     "at": [
+      49.83692,
+      40.367211
+     ],
+     "rows": [
+      "sssssss",
+      "rrrrrrr"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Qüllə 19",
+   "at": [
+    49.836642,
+    40.367569
+   ],
+   "h": 11.2,
+   "kind": "ashlar",
+   "col": "#b99c6e",
+   "frame": "dark",
+   "faces": [
+    {
+     "at": [
+      49.836574,
+      40.367724
+     ],
+     "rows": [
+      "S",
+      "r"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Qüllə 19",
+   "at": [
+    49.836718,
+    40.367607
+   ],
+   "h": 11.6,
+   "kind": "ashlar",
+   "col": "#b99c6e",
+   "frame": "dark",
+   "faces": [
+    {
+     "at": [
+      49.836634,
+      40.367731
+     ],
+     "rows": [
+      "SD",
+      "rf"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Vəli Məmmədov 24",
+   "at": [
+    49.834914,
+    40.364547
+   ],
+   "h": 17.2,
+   "kind": "ashlar",
+   "col": "#b99c6e",
+   "frame": "brown",
+   "faces": [
+    {
+     "at": [
+      49.834871,
+      40.364637
+     ],
+     "rows": [
+      "ssdd",
+      "rffr",
+      "rffr",
+      "rffr"
+     ],
+     "hang": [
+      [
+       "balcony",
+       1,
+       1.1,
+       1.9
+      ],
+      [
+       "balcony",
+       1,
+       2.1,
+       2.9
+      ],
+      [
+       "balcony",
+       2,
+       1.1,
+       1.9
+      ],
+      [
+       "balcony",
+       2,
+       2.1,
+       2.9
+      ],
+      [
+       "canopy",
+       3,
+       1,
+       3
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

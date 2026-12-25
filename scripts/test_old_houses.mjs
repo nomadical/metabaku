@@ -17,6 +17,8 @@ const ground = makeGround({ ...meta, patch }, Float32Array.from(T.data, d => d *
 const KX = Math.cos(40.375 * Math.PI / 180) * 111320, ring = r => r.slice(0, -1).map(([a, b]) => [(a - 49.85) * KX, -(b - 40.375) * 110540])
 const all = read('data/buildings.json').buildings.map((b, id) => ({ id, oc: b.oc, k: b.k, h: b.h, P: ring(b.r), holes: (b.i || []).map(ring) })).filter(b => b.k === 9)
 for (const b of all) { Object.assign(b, standOn(ground, b.P, b.h)); b.top = b.base + b.h; b.r = K.seedOf(b.P) }
+const pt = ([a, b]) => [(a - 49.85) * KX, -(b - 40.375) * 110540], F = read('data/city_detail.json').facades.map(f => ({ ...f, p: pt(f.at), faces: f.faces.map(e => ({ ...e, p: pt(e.at) })) }))
+for (const b of all) if (b.oc) b.front = F.find(f => K.inside(...f.p, b.P))
 const t0 = performance.now(), roofs = K.roofIndex(all), houses = all.filter(b => b.oc).map(b => ({ b, lay: K.layHouse(b, ground, roofs) }))
 console.log(`${houses.length} houses laid out in ${Math.round(performance.now() - t0)} ms`)
 const open = houses.flatMap(({ b, lay }) => lay.walls.flatMap(w => w.openings.map(o => ({ b, w, o, S: lay.style })))), at = (w, u, d) => [w.p[0] + w.t[0] * u + w.n[0] * d, w.p[1] + w.t[1] * u + w.n[1] * d]
@@ -27,9 +29,15 @@ none('no two openings of a wall touch', open.filter(({ w, o }) => w.openings.som
 none('none opens into a neighbour', open.filter(({ b, w, o }) => roofs(...at(w, o.u, 0.4), b.id) > o.y0).map(id))
 none('none is under the ground', open.filter(({ w, o }) => ground(...at(w, o.u, 0.35)) > o.y0).map(id))
 none('every door opens at the ground', open.filter(({ w, o }) => (o.type === K.DOOR || o.type === K.SHOP) && Math.abs(o.y0 - ground(...at(w, o.u, 0.35))) > 0.75).map(id))
+const copied = houses.filter(h => h.b.front)
+check('every house copied from photos is found', copied.length === F.length, `${copied.length} of ${F.length}`)
+const want = f => f.faces.reduce((s, e) => s + e.rows.reduce((t, r) => t + [...r].reduce((n, c) => n + (c === '.' ? 0 : c === '2' ? 2 : 1), 0), 0), 0)
+for (const { b, lay } of copied) { const got = lay.walls.filter(w => w.front).reduce((n, w) => n + w.openings.length, 0), n = want(b.front); if (got !== n) console.log('  short:', b.front.name, b.id, `${got} of ${n} openings`, lay.walls.filter(w => w.front).map(w => w.L.toFixed(1)).join(' + '), 'm') }
+const placed = copied.reduce((n, { lay }) => n + lay.walls.filter(w => w.front).reduce((m, w) => m + w.openings.length, 0), 0), asked = F.reduce((n, f) => n + want(f), 0)
+check('nearly every opening read off the photos is on its wall', placed >= asked * 0.95, `${placed} of ${asked}`)
 const doors = houses.filter(h => h.lay.walls.some(w => w.openings.some(o => o.type === K.DOOR))).length
 check('nearly every house has a door', doors > houses.length * 0.9, `${doors} of ${houses.length}`)
-const hung = houses.flatMap(({ b, lay }) => lay.fits.filter(f => ['balcony', 'canopy', 'box'].includes(f.part)).map(f => ({ house: b.id, ...f, y: +f.y.toFixed(2) })))
+const hung = houses.filter(h => !h.b.front).flatMap(({ b, lay }) => lay.fits.filter(f => ['balcony', 'canopy', 'box'].includes(f.part)).map(f => ({ house: b.id, ...f, y: +f.y.toFixed(2) })))
 const spot = (f, s, d) => [f.x + f.nz * s + f.nx * d, f.z - f.nx * s + f.nz * d]
 none('no balcony or glazed box runs into a house', hung.filter(f => [-f.w / 2, 0, f.w / 2].some(s => roofs(...spot(f, s, 1.2)) > -Infinity)))
 none('each hangs clear of heads', hung.filter(f => [-f.w / 2, 0, f.w / 2].some(s => f.y - 0.5 - ground(...spot(f, s, 0.9)) < 2.4)))

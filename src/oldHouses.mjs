@@ -7,10 +7,10 @@ import earcut from 'https://esm.sh/earcut@2.2.4'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { terrainMode } from './terrain.mjs?v=12'
 import { NOISE } from './surfaceDetail.mjs?v=22'
-import * as K from './oldHousesCore.mjs?v=1'
+import * as K from './oldHousesCore.mjs?v=2'
 
 const TILE = 120, IN = 0.2, OUT = 0.05, BAND = 0.16 // m: panes set back, surrounds stood out, a surround's width
-const NEAR = { step: 420, balcony: 900, canopy: 900, box: 1100, pipe: 380, lamp: 420, ac: 420, pot: 260, tank: 900, dish: 600 }, SHADE = 300
+const NEAR = { step: 420, balcony: 900, canopy: 900, box: 1100, pipe: 380, lamp: 420, ac: 420, column: 700, pot: 260, tank: 900, dish: 600 }, SHADE = 300
 
 // an opening's outline from its bottom left, anticlockwise: [u, y]
 function outline(o, grow = 0) {
@@ -44,11 +44,14 @@ class Shell {
 	}
 }
 const mul = (c, k) => c.map(v => Math.min(1, v * k)), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t)
+const rgb = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b] }
+// a pane's lot, drawn again until its frame has the colour wanted (the shader reads it from there)
+const framed = (v, f) => { const fr = x => x - Math.floor(x), is = v => fr(v * 11) > 0.72 ? 'white' : fr(v * 7) >= 0.5 ? 'dark' : 'brown'; while (f && is(v) !== f) v = fr(v + 0.1373); return v }
 const STONE = [0.5, 0.35, 0.185], CREAMS = [[0.6, 0.48, 0.32], [0.54, 0.39, 0.22], [0.62, 0.53, 0.4], [0.5, 0.35, 0.2]] // sand and honey, as photographed
 
 function shell(m, house, lay) {
 	const { style: S, walls } = lay, r = house.r, base = house.base, own = [house.wall.r, house.wall.g, house.wall.b]
-	const col = S.kind === K.PLASTER ? CREAMS[Math.floor(r * 977) % CREAMS.length] : mix(own, STONE, S.kind === K.ASHLAR ? 0.7 : 0.55)
+	const col = S.col ? rgb(S.col) : S.kind === K.PLASTER ? CREAMS[Math.floor(r * 977) % CREAMS.length] : mix(own, STONE, S.kind === K.ASHLAR ? 0.7 : 0.55)
 	const trim = S.kind === K.PLASTER ? mul(mix(col, STONE, 0.35), 1.02) : mul(col, 1.12)
 	const S2 = [S.fh, house.h]
 	for (const w of walls) {
@@ -69,14 +72,14 @@ function shell(m, house, lay) {
 			if (dressed) side(ring(outline(o, BAND), 0, trim, 23), front, false) // the surround, sloped out to the opening's edge
 			side(front, back, true)
 			const k = 10 + o.type + (o.arch ? 0.5 : 0), s0 = m.pos.length / 3
-			for (const q of R) m.v(at(q[0], q[1], -IN), f, [1, 1, 1], [q[0] - o.u, q[1] - o.y0, k, (r * 91.7 + o.u * 1.37 + o.y0 * 0.73) % 1], [o.w, H])
+			for (const q of R) m.v(at(q[0], q[1], -IN), f, [1, 1, 1], [q[0] - o.u, q[1] - o.y0, k, framed((r * 91.7 + o.u * 1.37 + o.y0 * 0.73) % 1, S.frame)], [o.w, H])
 			for (let i = 1; i < N - 1; i++) m.tri(s0, s0 + i, s0 + i + 1, f)
 		}
 	}
 	// string courses and the cornice, mitred round the corners
 	if (S.kind === K.RUBBLE) return
 	const bands = S.kind === K.ASHLAR ? [[house.h - 0.42, house.h - 0.02, 0.2]] : [[house.h - 0.2, house.h - 0.02, 0.1]]
-	if (S.kind === K.ASHLAR) for (let i = 1; i < S.floors; i++) bands.push([i * S.fh + 0.1, i * S.fh + 0.34, 0.07])
+	if (S.kind === K.ASHLAR) for (let i = 1; i < S.floors; i++) bands.push([S.levels[i] + 0.1, S.levels[i] + 0.34, 0.07])
 	const outer = walls.filter(w => !w.ring), M = outer.length
 	outer.forEach((w, i) => {
 		if (!w.open) return
@@ -182,16 +185,20 @@ function rail(d, h, bars, c) {
 }
 const DARK = [0.075, 0.055, 0.045]
 const PARTS = {
-	balcony: () => [box(-0.5, 0.5, -0.1, 0.02, 0, K.BALCONY, DARK), soffit(K.BALCONY - 0.03, -0.1, 0.38, DARK), ...rail(K.BALCONY, 1, 20, IRON)],
-	canopy: () => { const p = [...PARTS.balcony()], d = K.BALCONY; for (const s of [-1, 1]) { p.push(box(s * 0.48 - 0.012, s * 0.48 + 0.012, 1, 2.6, d - 0.06, d - 0.01, DARK)); for (let i = 0; i < 4; i++) p.push(box(s * (0.46 - i * 0.055) - 0.004, s * (0.46 - i * 0.055) + 0.004, 2.25 + i * 0.08, 2.6, d - 0.045, d - 0.025, DARK)) } p.push(box(-0.5, 0.5, 2.55, 2.62, d - 0.06, d, DARK)); const r = box(-0.53, 0.53, 2.62, 2.68, 0, d + 0.15, DARK), P = r.attributes.position; for (let i = 0; i < P.count; i++) if (P.getZ(i) < 0.1) P.setY(i, P.getY(i) + 0.22); r.computeVertexNormals(); p.push(r); return p },
+	balcony: (n = 20) => [box(-0.5, 0.5, -0.1, 0.02, 0, K.BALCONY, DARK), soffit(K.BALCONY - 0.03, -0.1, 0.38, DARK), ...rail(K.BALCONY, 1, n, IRON)],
+	canopy: (n = 20) => { const p = [...PARTS.balcony(n)], d = K.BALCONY; for (const s of [-1, 1]) { p.push(box(s * 0.48 - 0.012, s * 0.48 + 0.012, 1, 2.6, d - 0.06, d - 0.01, DARK)); for (let i = 0; i < 4; i++) p.push(box(s * (0.46 - i * 0.055) - 0.004, s * (0.46 - i * 0.055) + 0.004, 2.25 + i * 0.08, 2.6, d - 0.045, d - 0.025, DARK)) } p.push(box(-0.5, 0.5, 2.55, 2.62, d - 0.06, d, DARK)); const r = box(-0.53, 0.53, 2.62, 2.68, 0, d + 0.15, DARK), P = r.attributes.position; for (let i = 0; i < P.count; i++) if (P.getZ(i) < 0.1) P.setY(i, P.getY(i) + 0.22); r.computeVertexNormals(); p.push(r); return p },
 	// the şüşəbənd is 1 m high here: a panelled foot, two rows of panes, a cornice
-	box: () => {
+	box: (n = 5) => {
 		const d = K.BOX, p = [box(-0.5, 0.5, 0, 0.3, 0, d, TIMBER), soffit(d - 0.03, 0, 0.16, TIMBER), box(-0.49, 0.49, 0.3, 0.94, 0, d - 0.04, PANE), box(-0.52, 0.52, 0.94, 1, 0, d + 0.08, TIMBER)]
-		for (let i = 0; i <= 5; i++) { const x = -0.488 + 0.976 * i / 5; p.push(box(x - 0.012, x + 0.012, 0.3, 0.94, d - 0.05, d, TIMBER)) }
+		for (let i = 0; i <= n; i++) { const x = -0.488 + 0.976 * i / n, e = 0.06 / n; p.push(box(x - e, x + e, 0.3, 0.94, d - 0.05, d, TIMBER)) }
 		for (const y of [0.3, 0.68, 0.915]) p.push(box(-0.5, 0.5, y, y + 0.022, d - 0.05, d + 0.005, TIMBER))
 		for (const s of [-1, 1]) { const a = Math.min(s * 0.5, s * 0.488), b = Math.max(s * 0.5, s * 0.488); for (const z of [0.02, d * 0.5]) p.push(box(a, b, 0.3, 0.94, z, z + 0.05, TIMBER)); for (const y of [0.3, 0.68, 0.915]) p.push(box(a, b, y, y + 0.022, 0, d - 0.05, TIMBER)) }
 		return p
 	},
+	// a half-column 1 m high here, its base and capital wider
+	column: () => [cyl(0.21, 0.24, 0.86, 0, 0.05, 0.06, [0.5, 0.38, 0.23], 10), box(-0.29, 0.29, 0, 0.05, 0, 0.36, [0.46, 0.35, 0.21]), cyl(0.31, 0.21, 0.07, 0, 0.91, 0.06, [0.52, 0.4, 0.25], 10), box(-0.32, 0.32, 0.975, 1, 0, 0.38, [0.5, 0.38, 0.23])],
+	// wide ones have more bars and panes
+	balconyw: () => PARTS.balcony(46), canopyw: () => PARTS.canopy(46), boxw: () => PARTS.box(11),
 	step: () => [box(-0.5, 0.5, -0.9, -0.01, 0, 0.36, [0.36, 0.28, 0.18]), box(-0.58, 0.58, -1, -0.14, 0, 0.68, [0.32, 0.25, 0.16])],
 	pipe: () => [cyl(0.05, 0.05, 1, 0, 0, 0.08, [0.55, 0.49, 0.38], 7)],
 	lamp: () => [box(-0.015, 0.015, 0.3, 0.33, 0, 0.55, IRON), box(-0.015, 0.015, 0, 0.33, 0, 0.03, IRON), cyl(0.03, 0.13, 0.1, 0, 0.18, 0.5, IRON, 6), cyl(0.12, 0.07, 0.26, 0, -0.08, 0.5, [0.9, 0.86, 0.72], 6), cyl(0.07, 0.03, 0.05, 0, -0.13, 0.5, IRON, 6)],
@@ -224,10 +231,10 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 		if (!tiles.has(key)) tiles.set(key, { o: [(i + 0.5) * TILE, (j + 0.5) * TILE], m: new Shell(), fits: {} })
 		const tl = tiles.get(key)
 		shell(tl.m, house, lay)
-		const wood = TIMBERS[Math.floor(house.r * 331) % TIMBERS.length]
-		for (const f of lay.fits) (tl.fits[f.part] ||= []).push({ ...f, wood })
+		const wood = lay.style.wood ? rgb(lay.style.wood) : TIMBERS[Math.floor(house.r * 331) % TIMBERS.length]
+		for (const f of lay.fits) { const part = f.w > 4.2 && PARTS[f.part + 'w'] ? f.part + 'w' : f.part; (tl.fits[part] ||= []).push({ ...f, wood }) }
 	}
-	const geos = {}, list = [], M = new THREE.Matrix4(), c = new THREE.Color(), count = {}
+	const kin = p => p.replace(/w$/, ''), geos = {}, list = [], M = new THREE.Matrix4(), c = new THREE.Color(), count = {}
 	for (const tl of tiles.values()) {
 		const mesh = new THREE.Mesh(tl.m.geometry(tl.o), mat)
 		mesh.position.set(tl.o[0], 0, tl.o[1]); mesh.castShadow = mesh.receiveShadow = true
@@ -236,13 +243,13 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 		for (const [part, F] of Object.entries(tl.fits)) {
 			if (small && (part === 'pot' || part === 'dish')) continue
 			geos[part] ||= mergeGeometries(PARTS[part]())
-			if (part === 'box' && !geos.box.attributes.aGlass) { const C = geos.box.attributes.color; geos.box.setAttribute('aGlass', new THREE.BufferAttribute(Float32Array.from({ length: C.count }, (_, i) => +(C.getX(i) < 0.5)), 1)) }
-			const im = new THREE.InstancedMesh(geos[part], part === 'lamp' ? lampMat : part === 'box' ? boxMat : fitMat, F.length)
+			if (kin(part) === 'box' && !geos[part].attributes.aGlass) { const C = geos[part].attributes.color; geos[part].setAttribute('aGlass', new THREE.BufferAttribute(Float32Array.from({ length: C.count }, (_, i) => +(C.getX(i) < 0.5)), 1)) }
+			const im = new THREE.InstancedMesh(geos[part], part === 'lamp' ? lampMat : kin(part) === 'box' ? boxMat : fitMat, F.length)
 			F.forEach((f, k) => {
 				const sx = f.w || f.s || 1, sy = f.h || f.s || 1, sz = f.s || 1
 				M.set(f.nz * sx, 0, f.nx * sz, f.x - tl.o[0], 0, sy, 0, f.y, -f.nx * sx, 0, f.nz * sz, f.z - tl.o[1], 0, 0, 0, 1)
 				im.setMatrixAt(k, M)
-				im.setColorAt(k, part === 'box' ? c.setRGB(...f.wood) : c.setScalar(part === 'ac' || part === 'pot' ? 0.8 + 0.3 * ((k * 0.618) % 1) : 1))
+				im.setColorAt(k, kin(part) === 'box' ? c.setRGB(...f.wood) : c.setScalar(part === 'ac' || part === 'pot' ? 0.8 + 0.3 * ((k * 0.618) % 1) : 1))
 			})
 			im.position.set(tl.o[0], 0, tl.o[1]); im.receiveShadow = true; im.name = 'old-houses-' + part
 			im.computeBoundingSphere(); group.add(im); parts.push([part, im])
@@ -262,7 +269,7 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 				for (const [part, im] of tl.parts) {
 					const cast = d < SHADE && part !== 'pipe'
 					if (im.castShadow !== cast) changed = true
-					im.visible = d < NEAR[part] * (small ? 0.5 : 1); im.castShadow = cast
+					im.visible = d < NEAR[kin(part)] * (small ? 0.5 : 1); im.castShadow = cast
 				}
 			}
 			return changed

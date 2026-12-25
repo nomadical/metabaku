@@ -1,6 +1,8 @@
 // The Old City's houses, laid out from a kit of parts read off photos of some of its listed houses (Wikimedia
 // Commons, reference only): where each wall has its windows, doors and balconies. Outlines and heights are the
 // mapped ones; which house has which parts is ours, drawn by lot from each house's own seed, always the same.
+// Houses whose fronts are copied from photos (scripts/old_city_facades.json) take their windows, doors and
+// balconies from there instead, on the walls named; the lot fills in their other walls.
 // What the lot may not do: open a window into a neighbour or under the ground, or hang a balcony over a lane too
 // narrow or too low for it. No three.js here: oldHouses.mjs builds it, scripts/test_old_houses.mjs checks it.
 
@@ -41,11 +43,75 @@ export function houseStyle(h, r) {
 	return { kind, floors, fh, arched, w, wh: Math.min(small ? 1.25 : 1.9, fh - 1.45), bay: w + (small ? 2 : 1.35) + 0.5 * rand(r, 4), share: [0.95, 0.8, 0.5][kind], hang: [0.6, 0.45, 0.2][kind], boxes: rand(r, 5) < 0.45 }
 }
 
+// the look of a house copied from photos
+function photoStyle(F, h, r) {
+	const kind = ['ashlar', 'plaster', 'rubble'].indexOf(F.kind), floors = Math.max(...F.faces.map(f => f.rows.length), 1)
+	const S = houseStyle(h, r), fh = (h - 0.6) / floors, w = 1.05
+	return { ...S, kind, floors, fh, w, arched: F.faces.some(f => /[ab2F]/.test(f.rows.join(''))), wh: Math.min(1.9, fh - 1.45), bay: 3, hang: 0, share: 0.7, frame: F.frame, col: F.col, wood: F.wood }
+}
+
+// one copied front: the wall nearest to its point, with those that carry straight on from it, bays left to right as
+// the street sees them; levels: its storeys' floors (absolute)
+function layFront(face, walls, ground, roofs, id, top, base, S, fits) {
+	const outer = walls.filter(w => !w.ring), M = outer.length, [x, z] = face.p
+	const off = w => { const u = Math.max(0, Math.min(w.L, (x - w.p[0]) * w.t[0] + (z - w.p[1]) * w.t[1])); return Math.hypot(w.p[0] + w.t[0] * u - x, w.p[1] + w.t[1] * u - z) }
+	const at0 = outer.reduce((b, w, i) => off(w) < off(outer[b]) ? i : b, 0), run = [outer[at0]]
+	const straight = (a, b) => a.t[0] * b.t[0] + a.t[1] * b.t[1] > 0.97 && !b.front
+	for (let i = 1; i < M && straight(run[run.length - 1], outer[(at0 + i) % M]); i++) run.push(outer[(at0 + i) % M])
+	for (let i = 1; i < M && !run.includes(outer[(at0 - i + M) % M]) && straight(outer[(at0 - i + M) % M], run[0]); i++) run.unshift(outer[(at0 - i + M) % M])
+	const right = run[0].t[0] * run[0].n[1] - run[0].t[1] * run[0].n[0] > 0 ? 1 : -1 // does u run to the street's right?
+	if (right < 0) run.reverse()
+	const whole = run.reduce((s, w) => s + w.L, 0), pad = 0.35
+	// two houses mapped as one outline share a wall: each face then keeps to its part of it
+	const [from, to] = face.part || [0, 1], left = whole * from, total = whole * (to - from)
+	for (const w of run) { w.front = true; w.open = true; w.bays = [] }
+	// s metres from the left end of the part: its wall and place there, w wide kept off the joint between two walls
+	const spot = (s, w = 0) => {
+		s += left
+		for (const k of run) { if (s <= k.L || k === run[run.length - 1]) { let u = right > 0 ? s : k.L - s; if (k.L > w + 0.6) u = Math.max(w / 2 + 0.3, Math.min(k.L - w / 2 - 0.3, u)); else if (w) return null; return { w: k, u, at: d => [k.p[0] + k.t[0] * u + k.n[0] * d, k.p[1] + k.t[1] * u + k.n[1] * d] } } s -= k.L }
+	}
+	let hi = -Infinity, lo = Infinity
+	for (let k = 0; k <= 8; k++) { const g = ground(...spot(total * k / 8).at(0.35)); hi = Math.max(hi, g); lo = Math.min(lo, g) }
+	const g0 = Math.max(base, (hi + lo) / 2), n = face.rows.length, fh = (top - 0.6 - g0) / n, level = f => g0 + f * fh
+	const put = (part, q, y, more) => { const [px, pz] = q.at(0); fits.push({ part, x: px, y, z: pz, nx: q.w.n[0], nz: q.w.n[1], ...more }) }
+	face.rows.forEach((row, f) => [...row].forEach((c, i) => {
+		if (c === '.') return
+		const W = (total - 2 * pad) / row.length, s = pad + (i + 0.5) * W, arch = /[ab2BDSF]/.test(c), y = level(f)
+		const one = (type, s, w, y0, h) => {
+			w = Math.min(w, W - 0.45); const q = spot(s, w); if (!q) return
+			const g = Math.max(...[-w / 2, 0, w / 2].map(e => ground(q.at(0.35)[0] + q.w.t[0] * e, q.at(0.35)[1] + q.w.t[1] * e))), way = type === DOOR || type === SHOP
+			if (way) { const foot = g + 0.17; h = Math.min(h, y0 + h - foot); y0 = foot } // doors keep to the street, their heads to the storey
+			else if (y0 < g + 0.4) { h -= g + 0.4 - y0; y0 = g + 0.4 }
+			if (h < Math.max(0.6, arch ? w / 2 + 0.1 : 0) || y0 + h > top - 0.45) return
+			if ([0.12, 0.5, 1].some(d => roofs(...q.at(d), id) > y0)) return
+			if (q.w.openings.some(e => Math.abs(e.u - q.u) < (e.w + w) / 2 + 0.2 && e.y0 < y0 + h + 0.2 && y0 < e.y1 + 0.2)) return
+			q.w.openings.push({ type, u: q.u, w, y0, y1: y0 + h, arch })
+			if (way) put('step', q, y0, { w: w + 0.5 })
+		}
+		const wh = Math.min(2.1, fh - 1.35), dh = Math.min(3.1, fh - 0.55), sill = y + 0.95 - Math.max(0, 0.35 - (fh - 3) * 0.3)
+		if (c === '2') for (const e of [-1, 1]) one(f ? WINDOW : BARRED, s + e * Math.min(0.62, W * 0.24), Math.min(0.85, W * 0.36), sill, wh)
+		else if (c === 'a' || c === 'r') one(WINDOW, s, 1.15, sill, wh)
+		else if (c === 'b' || c === 'q') one(BARRED, s, 1.15, sill, wh)
+		else if (c === 'B') one(BARRED, s, 1.8, y + 0.8, Math.min(2.3, fh - 1.2))
+		else if (c === 'D' || c === 'd') one(DOOR, s, 1.45, y, dh)
+		else if (c === 'S' || c === 's') one(SHOP, s, 2, y, dh)
+		else if (c === 'F' || c === 'f') one(FRENCH, s, 1.15, y + 0.06, Math.min(2.6, fh - 0.6))
+	}))
+	for (const [part, f, a, b] of face.hang || []) {
+		const W = (total - 2 * pad) / face.rows[f].length, w = Math.min((b - a) * W - 0.15, 7.5), y = level(f)
+		const q = spot(pad + (a + b) / 2 * W); q.w.hung = true
+		if (part === 'columns') { for (let i = a; i <= b; i++) { const e = spot(Math.max(0.35, Math.min(total - 0.35, pad + i * W)), 0.4); if (e) put('column', e, y, { h: fh - 0.25 }) } } else put(part, q, y, part === 'box' ? { w, h: Math.min(3.1, fh - 0.15) } : { w })
+	}
+	const e = spot(0.22); put('pipe', e, ground(...e.at(0.2)), { h: top - 0.45 - ground(...e.at(0.2)) })
+	return { g0, fh }
+}
+
 // house: { id, P: [[x, z], ...] open ring, holes, h, base, foot, r }, ground(x, z), roofs: from roofIndex
+// front: optional, a house of scripts/old_city_facades.json with its points projected: { h, kind, ..., faces: [{ p, rows, hang }] }
 // returns { style, walls: [{ p, t, n, L, y0, y1, openings, open }], fits }: heights absolute, u along the wall from p;
 // an opening: { type, u, w, y0, y1, arch }; a fitting: { part, x, y, z, nx, nz, ... }
 export function layHouse(house, ground, roofs) {
-	const { id, h, base, foot = 0, r } = house, S = houseStyle(h, r), top = base + h, walls = [], fits = []
+	const { id, h, base, foot = 0, r } = house, S = house.front ? photoStyle(house.front, h, r) : houseStyle(h, r), top = base + h, walls = [], fits = []
 	let lot = 10; const roll = () => rand(r, ++lot)
 	const rings = [house.P, ...(house.holes || [])]
 	rings.forEach((P, ri) => {
@@ -72,11 +138,13 @@ export function layHouse(house, ground, roofs) {
 			}
 		}
 	})
+	S.levels = Array.from({ length: S.floors }, (_, f) => f * S.fh)
+	if (house.front) house.front.faces.forEach((face, i) => { const { g0, fh } = layFront(face, walls, ground, roofs, id, top, base, S, fits); if (!i) { S.fh = fh; S.levels = Array.from({ length: S.floors }, (_, f) => g0 - base + f * fh) } })
 	// the way in: the bay with the most open air before it, of those with room for a door
 	const doorH = Math.min(S.kind === ASHLAR ? 2.9 : 2.3, h - 0.9), room = b => b.street && b.g > base + Math.min(0, foot) - 0.3 && b.g + doorH + 0.5 < top
 	let best = null
 	for (const w of walls) if (!w.ring) for (const b of w.bays) if (room(b)) { const s = b.view + Math.min(w.L, 12) * 0.15 + roll() * 2; if (!best || s > best.s) best = { s, w, b } }
-	if (best) best.b.door = true
+	if (best && !walls.some(w => w.openings.some(o => o.type === DOOR || o.type === SHOP))) best.b.door = true
 	for (const w of walls) {
 		const at = (u, d) => [w.p[0] + w.t[0] * u + w.n[0] * d, w.p[1] + w.t[1] * u + w.n[1] * d]
 		const fit = (part, u, y, d, more) => { const [x, z] = at(u, d); fits.push({ part, x, y, z, nx: w.n[0], nz: w.n[1], ...more }) }
@@ -94,7 +162,7 @@ export function layHouse(house, ground, roofs) {
 			}
 			const column = roll() < S.hang && (bi === 0 || !w.bays[bi - 1].hung)
 			for (let f = 0; f < S.floors; f++) {
-				const y = base + f * S.fh, near = Math.max(b.g, b.c), any = roll(), a2 = roll(), a3 = roll()
+				const y = base + S.levels[f], near = Math.max(b.g, b.c), any = roll(), a2 = roll(), a3 = roll()
 				if (f && column && y > near + 0.4 && y > floor + 0.35 && S.fh > 2.75) {
 					const boxed = S.boxes && S.fh > 2.95, d = boxed ? BOX : BALCONY, bw = Math.min(3.2, b.W + 0.5)
 					if (bw > 1.9 && clear(b.u, bw / 2, d, y - 0.5)) {
@@ -110,7 +178,7 @@ export function layHouse(house, ground, roofs) {
 				if (a2 < 0.16 && y0 > b.g + 2.4 && b.W > S.w + 1.2 && b.u + b.W / 2 < w.L - 0.4 && b.view >= 1.5 && !(w.bays[bi - 1]?.hung || column)) fit('ac', b.u + S.w / 2 + 0.52, y0 + 0.25, 0, { tint: a3 })
 			}
 		})
-		if (!w.open || w.L < 4) continue
+		if (!w.open || w.L < 4 || w.front) continue
 		const end = w.bays[w.bays.length - 1], g0 = ground(...at(0.22, 0.2))
 		if (w.bays[0] && w.bays[0].street && !w.bays[0].hung && roll() < 0.6) fit('pipe', 0.22, g0, 0, { h: top - 0.45 - g0 })
 		if (end && end.street && end.view >= 2.5 && !end.hung && w.L > 6 && roll() < 0.4 && clear(w.L - 0.3, 0.2, 0.7, g0 + 3.2)) fit('lamp', w.L - 0.3, ground(...at(w.L - 0.3, 0.3)) + 3.3, 0, {})
