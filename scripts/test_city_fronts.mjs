@@ -29,7 +29,7 @@ for (const b of marked) {
 	check('  each face has a wall of its own', (n => f.faces.every(e => e.alone) ? n === f.faces.length : n >= f.faces.length)(walls.filter(w => w.front).length), // one mapped in pieces, not `alone`, runs over them all
 		 walls.filter(w => w.front).map(w => w.L.toFixed(0) + ' m').join(', '))
 	check('  every opening read off the photos is on its wall', got >= want * 0.95, `${got} of ${want}`)
-	check('  storeys of a believable height', style.fh > 3.2 && style.fh < 7) // 6.6: the gymnasium, two of its storeys behind one row of giant columns
+	check('  storeys of a believable height', style.fh > 3.2 && style.fh < 6.6) // the arcade's two are the tallest
 	check('  each opening is whole, inside its wall, over the ground and clear of the neighbours', O.every(({ w, o }) => o.u - o.w / 2 > 0.25 && o.u + o.w / 2 < w.L - 0.25 && o.y1 < w.y1 - 0.3 && o.y0 > ground(...at(w, o.u, 0.35)) && roofs(...at(w, o.u, 0.4), b.id) <= o.y0))
 	check('  no two touch', O.every(({ w, o }) => !w.openings.some(e => e !== o && Math.abs(e.u - o.u) < (e.w + o.w) / 2 + 0.15 && e.y0 < o.y1 + 0.2 && o.y0 < e.y1 + 0.2)))
 	check('  it has a door', O.some(({ o }) => o.type === K.DOOR), Object.entries(fits.reduce((c, f) => ({ ...c, [f.part]: (c[f.part] || 0) + 1 }), {})).join(' '))

@@ -17,6 +17,13 @@
 {"name":"Qərb Universiteti, İstiqlaliyyət 27 (1893-1894)","photos":["Beynəlxalq Əlaqələr mərkəzinin və “Vətən” cəmiyyətinin binası 2015.jpg","Building on Istiglaliyyat Street 27.JPG"],"at":[49.830780,40.365120],"kind":"ashlar","col":"#cbb588","frame":"white","even":1,"bay":3.2,"win":[1.1,2.1],"arched":false,"faces":[
 {"at":[49.830846,40.365100],"rows":["qqqqqDqq",".rrrrrrr","qqqqqqqq","rrrrrrrr"]}]},
 {"name":"Boys' gymnasium, 1911-1912 (its east half is not in the photos)","photos":["Kişi gimnaziyasının binası (1).jpg","4 nömrəli xəctəxana.JPG","Building of Hospital designed by Konstantin Borisoglebskiy.jpg"],"at":[49.841000,40.378320],"kind":"ashlar","col":"#cfc0a0","frame":"brown","even":1,"bay":3.5,"win":[1.6,3.2],"arched":false,"faces":[
-{"at":[49.841012,40.378241],"alone":1,"rows":["..rprDDDrprrrrrrrrrrrrr","..rprrrrrprrrrrrrrrrrrr","..r.r.p.r.rrrrrrrrrrrrr","..r.r.p.r.rrrrrrrrrrrrr"],"hang":[["columns",2,2,11],["columns",3,2,11]]}]}
+{"at":[49.841012,40.378241],"alone":1,"rows":["..rprDDDrprrrrrrrrrrrrr","..rprrrrrprrrrrrrrrrrrr","..r.r.p.r.rrrrrrrrrrrrr","..r.r.p.r.rrrrrrrrrrrrr"],"hang":[["columns",2,2,11],["columns",3,2,11]]}]},
+{"name":"Fountains Square, the four storeys by the south-east corner (bays approximate: seen at night)","photos":["Google Maps panorama from the square, October 2016 (looked at, not copied)"],"at":[49.837760,40.370600],"kind":"ashlar","col":"#d2c4a6","frame":"white","even":1,"bay":3.1,"win":[1.3,2.2],"arched":false,"faces":[
+{"at":[49.837756,40.370691],"alone":1,"rows":["sssssssssss","rrrrrrrrrrf","rrrrrrrrrrf","rrrrrrrrrrf"],"hang":[["balcony",1,10,11],["balcony",2,10,11],["balcony",3,10,11]]},
+{"at":[49.837812,40.370400],"alone":1,"rows":["ssssdsssss","rfrrfrrfrr","rfrrfrrfrr","rfrrfrrfrr"],"hang":[["balcony",1,1,2],["balcony",1,4,5],["balcony",1,7,8],["balcony",2,1,2],["balcony",2,4,5],["balcony",2,7,8],["balcony",3,1,2],["balcony",3,4,5],["balcony",3,7,8]]}]},
+{"name":"Zərifə Əliyeva 1 (its garden front is behind trees)","photos":["Google Maps panorama from Zərifə Əliyeva küç., December 2025 (looked at, not copied)"],"at":[49.837815,40.367960],"kind":"ashlar","col":"#d3cbbb","frame":"white","even":1,"bay":3,"win":[1.2,2.1],"arched":false,"faces":[
+{"at":[49.837803,40.367850],"alone":1,"rows":["dssssssssssss","rrffrrffrrffr","rrffrrffrrffr","rrffrrffrrffr"],"hang":[["balcony",1,2,4],["balcony",1,6,8],["balcony",1,10,12],["balcony",2,2,4],["balcony",2,6,8],["balcony",2,10,12],["balcony",3,2,4],["balcony",3,6,8],["balcony",3,10,12]]}]},
+{"name":"Fountains Square, the arcade","photos":["Google Maps panorama from the square, October 2016 (looked at, not copied)"],"at":[49.837400,40.370335],"kind":"ashlar","col":"#d6ceba","frame":"white","even":1,"bay":3.3,"win":[1.4,2.8],"arched":true,"faces":[
+{"at":[49.837258,40.370351],"alone":1,"rows":["SSSSDSSSSSSSSSSS","Faaaaaaaaaaaaaaa"],"hang":[["balcony",1,0,1]]}]}
 ]
 }

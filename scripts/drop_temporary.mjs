@@ -78,11 +78,16 @@ const HEIGHT = [
 	{ name: 'Nargiz Mall', at: [49.837118, 40.371601], n: 5, k: 2 },
 	// The next ones. İstiqlaliyyət 35 (mapped as two, one house under one roof): 14.4 m to the cornice against a passer-by at
 	// the corner, and an attic of 3 m. Qərb Universiteti (no. 27): 14.6 m the same way, the estimate fits. The boys'
-	// gymnasium: from the proportions of its windows and the width of its portico on aerial imagery, to about 3 m
+	// gymnasium: 23 m to the cornice, from the fall of the cornice along the front in a panorama, to about 2 m
 	{ name: 'İstiqlaliyyət 35', at: [49.831222, 40.367315], n: 9, h: 17.5, k: 8, ph: 1, rc: [0.58, 0.05, 0.5] },
 	{ name: 'İstiqlaliyyət 35, west part', at: [49.830812, 40.367405], n: 5, h: 17.5, k: 8, ph: 1, rc: [0.58, 0.05, 0.5] },
 	{ name: 'Qərb Universiteti, İstiqlaliyyət 27', at: [49.83002, 40.365177], n: 20, k: 8, ph: 1, rc: [0.1, 0.06, 0.45] },
-	{ name: "Boys' gymnasium", at: [49.84035, 40.378664], n: 12, h: 27, k: 4, ph: 1, rc: [0.4, 0.05, 0.5] },
+	{ name: "Boys' gymnasium", at: [49.84035, 40.378664], n: 12, h: 23, k: 4, ph: 1, rc: [0.4, 0.05, 0.5] },
+	// seen in panoramas from the street: the estimates of their heights fit
+	{ name: 'Fountains Square, the four storeys by the south-east corner', at: [49.837923, 40.370736], n: 14, k: 8, ph: 1 },
+	{ name: 'Zərifə Əliyeva 1', at: [49.83814, 40.368136], n: 7, k: 8, ph: 1, rc: [0.55, 0.05, 0.6] },
+	{ name: 'Fountains Square, the arcade', at: [49.837561, 40.370425], n: 9, k: 8, ph: 1, rc: [0.1, 0.06, 0.5] },
+	{ name: 'Bank Standard', at: [49.834436, 40.370189], n: 9, k: 2, wc: [0.1, 0.12, 0.62] },
 	// Həsən Seyidzadə street: Shaig Agayev's 3D Warehouse models of these five-storey panel blocks stood here until
 	// they were taken out for the city's own Soviet blocks (same outline, walls and balconies as their neighbours):
 	// each block's height measured on its model (with the roof) instead of the GBA guesses (8-16 m); wc (HSL, working
