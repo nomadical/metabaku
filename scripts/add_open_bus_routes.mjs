@@ -9,18 +9,21 @@
 //   far from halfway);
 // - the stops are the stops of the OSM routes that lie on its kerb (the data has none of its own): a bus is taken
 //   to call at every stop it passes, which an express does not;
-// - from / to are the names of the stops nearest its two ends; carrier, duration and fare are unknown.
+// - from / to are the names of the stops nearest its two ends, or, with no stop there (most end beyond the routes
+//   OSM has), of the OSM settlement or quarter the end lies in (places.geojson); carrier, duration and fare are unknown.
 // Routes OSM has are left as they are. Run again after build_bus_osm.mjs (it writes the file anew):
 //
 //   curl -L -o raw/bus_open.kmz "$(curl -s 'https://admin.opendata.az/api/3/action/package_show?id=avtobuslarin-hereket-trayektoriyasi' | node -pe 'JSON.parse(fs.readFileSync(0)).result.resources[0].url')"
 //   unzip -p raw/bus_open.kmz doc.kml > raw/bus_open.kml
-//   node scripts/add_open_bus_routes.mjs raw/bus_open.kml data/bus_routes_osm.json
+//   osmium tags-filter raw/azerbaijan.osm.pbf n/place=city,town,village,suburb,neighbourhood,quarter,hamlet -o raw/places.osm.pbf --overwrite
+//   osmium export raw/places.osm.pbf -f geojson -o raw/places.geojson --overwrite
+//   node scripts/add_open_bus_routes.mjs raw/bus_open.kml data/bus_routes_osm.json raw/places.geojson
 //   node scripts/mend_bus_routes.mjs data/bus_routes_osm.json data/bus_routes_osm.json opendata.az --snap   (its lines run beside the mapped streets and cut corners)
 //   node scripts/pack_data.mjs
 import fs from 'node:fs'
 
-const [kmlPath, docPath] = process.argv.slice(2)
-if (!kmlPath || !docPath) { console.error('usage: add_open_bus_routes.mjs <doc.kml> <bus_routes_osm.json>'); process.exit(2) }
+const [kmlPath, docPath, placesPath] = process.argv.slice(2)
+if (!kmlPath || !docPath) { console.error('usage: add_open_bus_routes.mjs <doc.kml> <bus_routes_osm.json> [places.geojson]'); process.exit(2) }
 const SOURCE = 'opendata.az'
 const OSM_SOURCE = 'OpenStreetMap contributors, ODbL 1.0 — route=bus relations around Baku'
 // m: a stop this near the path is on it; this far to its left at most. Tried on the 150 routes both sources have,
@@ -106,7 +109,14 @@ function stopsAlong(pts, direction) {
 	}
 	return [...got].sort((a, b) => a[1].at - b[1].at).map(([s]) => ({ name: s.name, lon: s.lon, lat: s.lat, direction }))
 }
-const nameAt = pt => near(xy(pt), 150).filter(s => s.name).sort((a, b) => dist(a.p, xy(pt)) - dist(b.p, xy(pt)))[0]?.name || ''
+// the name of a route's end: a stop's within STOP_AT m; else the settlement's or quarter's it lies in, the nearest
+// within PLACE_AT (not the city's own: every end is in Bakı); else a stop's within STOP_FAR
+const STOP_AT = 300, PLACE_AT = 3000, STOP_FAR = 1000
+const places = placesPath ? JSON.parse(fs.readFileSync(placesPath, 'utf8')).features.filter(f => f.geometry?.type === 'Point' && f.properties.name && f.properties.name !== 'Bakı').map(f => ({ name: f.properties['name:az'] || f.properties.name, p: xy(f.geometry.coordinates) })) : []
+const stopAt = (pt, r) => near(xy(pt), r).filter(s => s.name && !/^\d+$/.test(s.name)) // a stop named by a route's number is no name for an end
+	.sort((a, b) => dist(a.p, xy(pt)) - dist(b.p, xy(pt)))[0]?.name || ''
+const placeAt = pt => { let best = null, bd = PLACE_AT; for (const pl of places) { const d = dist(pl.p, xy(pt)); if (d < bd) { bd = d; best = pl } } return best ? best.name : '' }
+const nameAt = pt => stopAt(pt, STOP_AT) || placeAt(pt) || stopAt(pt, STOP_FAR)
 
 let added = 0, outside = 0, odd = 0
 for (const [number, ls] of lines) {
