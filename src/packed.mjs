@@ -1,8 +1,8 @@
 // Smaller files for the wire (scripts/pack_data.mjs writes them from the data/*.json the scripts keep using):
-// - data/<name>.pack.json: the same document, each list of [lon, lat] points as { $d: [x, y, dx, dy, ...] }
-//   in millionths of a degree (ten-millionths with $q: 7, as OSM's own), which gzips to about 60%;
-// - data/tree_inventory.pack.json: the tree register's table column by column, without the inventory numbers
-//   (data/tree_inventory.ids.json, which the page fetches when a tree's card is first opened);
+// - data/<name>.pack.bin: the same document with its lists of [lon, lat] points taken out and kept as whole
+//   numbers of a byte or two each (unpackBin below), about half of the JSON gzipped; the tree register's table goes
+//   in one column by column, without the inventory numbers (data/tree_inventory.ids.json, which the page fetches
+//   when a tree's card is first opened);
 // - data/buildings_gba.bin: the satellite-traced houses as numbers of a byte or two each;
 // - data/terrain.bin: the ground's heights, each as what it differs by from its neighbours' plane.
 // All decode to exactly the documents they were made from. No three.js: the house worker imports it too.
@@ -38,10 +38,39 @@ function unpackRows(cols) {
 
 // the packed variant of a JSON file if there is one, else the file itself; null if neither loads
 export function fetchJSON(url) {
-	const packed = url.replace(/\.json(\?|$)/, '.pack.json$1')
+	const packed = url.replace(/\.json(\?|$)/, '.pack.bin$1')
 	const plain = () => fetch(url).then(r => (r.ok ? r.json() : null)).catch(() => null)
 	if (packed === url) return plain()
-	return fetch(packed).then(r => (r.ok ? r.json() : null)).catch(() => null).then(d => (d ? unpackJSON(d) : plain()))
+	return fetch(packed).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null).then(b => (b && unpackBin(b)) || plain())
+}
+
+// data/<name>.pack.bin -> the document. Layout (little-endian): 'PKB1', then u32: the bytes of the JSON, the number
+// of point lists, the bytes of their lengths, of their x and of their y; then those five parts. The JSON is the
+// document with '$' where a list of points stood ('$7': in ten-millionths of a degree, as OSM's own, not millionths),
+// in the order the lists come in. The numbers are whole ones as readInts reads them: a list's length; its x, then
+// its y: the first point as the change from the first point of the list before, the others from the point before.
+export function unpackBin(buf) {
+	const v = new DataView(buf), u8 = new Uint8Array(buf)
+	if (buf.byteLength < 24 || v.getUint32(0, true) !== 0x31424b50) return null // 'PKB1'
+	const jsonLen = v.getUint32(4, true), lists = v.getUint32(8, true), lenLen = v.getUint32(12, true), xLen = v.getUint32(16, true)
+	const doc = JSON.parse(new TextDecoder().decode(u8.subarray(24, 24 + jsonLen)))
+	const N = readInts(u8, 24 + jsonLen, lists)
+	let total = 0
+	for (let i = 0; i < lists; i++) total += N[i]
+	const X = readInts(u8, 24 + jsonLen + lenLen, total), Y = readInts(u8, 24 + jsonLen + lenLen + xLen, total)
+	let list = 0, p = 0, fx = 0, fy = 0
+	const fill = t => {
+		if (t === '$' || t === '$7') {
+			const Q = t === '$' ? 1e6 : 1e7, n = N[list++], out = new Array(n)
+			let x = fx, y = fy
+			for (let k = 0; k < n; k++, p++) { x += X[p]; y += Y[p]; if (!k) { fx = x; fy = y } out[k] = [x / Q, y / Q] }
+			return out
+		}
+		if (Array.isArray(t)) { for (let k = 0; k < t.length; k++) if (typeof t[k] !== 'number') t[k] = fill(t[k]); return t }
+		if (t && typeof t === 'object') { for (const k in t) if (typeof t[k] !== 'number') t[k] = fill(t[k]) }
+		return t
+	}
+	return unpackJSON(fill(doc))
 }
 
 // whole numbers, small ones in one byte: each as (v << 1) ^ (v >> 31), seven bits a byte, the low ones first

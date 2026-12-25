@@ -3,7 +3,7 @@
 // Messages in: { fetch: url } (start downloading at once), then { proj, terrain, pitched } (build).
 // Message out: buildGbaTiles' { houses, near, far } with every array transferred, or null if the file failed.
 import { buildGbaTiles } from './gbaCore.mjs?v=5'
-import { fetchGba } from './packed.mjs?v=3'
+import { fetchGba } from './packed.mjs?v=4'
 import { makeGround } from './groundSample.mjs?v=1'
 import { makePalette, Rgb } from './palette.mjs?v=8'
 

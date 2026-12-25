@@ -10,7 +10,7 @@
 // - carpets out on a rack by the Maiden Tower, each woven from a few motifs by its own number.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { terrainMode } from './terrain.mjs?v=9'
+import { terrainMode } from './terrain.mjs?v=10'
 import { beside, LINES } from './mehelle.mjs?v=2'
 
 const BAKU = 4 * 3600e3, UP = 0.3

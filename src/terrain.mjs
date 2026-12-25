@@ -9,7 +9,7 @@
 import * as THREE from 'three'
 import { makeGround } from './groundSample.mjs?v=1'
 import { curvature, tessellateArrays } from './drapeCore.mjs?v=1'
-import { terrainFromBin } from './packed.mjs?v=3'
+import { terrainFromBin } from './packed.mjs?v=4'
 
 const GLSL_COMMON = `
 uniform highp sampler2D uTerrain;

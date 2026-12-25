@@ -24,12 +24,18 @@ osmium extract -b 49.70,40.15,50.30,40.66 raw/azerbaijan.osm.pbf -o raw/baku.osm
 osmium tags-filter raw/baku.osm.pbf r/route=bus,trolleybus,minibus,share_taxi r/route_master=bus -o raw/bus.osm.pbf --overwrite
 osmium cat raw/bus.osm.pbf -f opl -o raw/bus.opl --overwrite
 node scripts/build_bus_osm.mjs raw/bus.opl data/bus_routes_osm.json
+# the routes OSM lacks, from the Land Transport Agency's open data (CC0); see add_open_bus_routes.mjs
+curl -sL --max-time 300 -o raw/bus_open.kmz "$(curl -s 'https://admin.opendata.az/api/3/action/package_show?id=avtobuslarin-hereket-trayektoriyasi' | node -pe 'JSON.parse(fs.readFileSync(0)).result.resources[0].url')"
+unzip -p raw/bus_open.kmz doc.kml > raw/bus_open.kml
+node scripts/add_open_bus_routes.mjs raw/bus_open.kml data/bus_routes_osm.json
 # streets, footpaths, crossings and signals (lanes, one-way; tunnels dropped)
 # (south to 40.29: the strip with Bibiheybat; the buildings' Overpass box above stops at 40.33, see south_strip.mjs)
 osmium extract -b 49.76,40.29,50.02,40.46 raw/baku.osm.pbf -o raw/city.osm.pbf --overwrite -s complete_ways
 osmium tags-filter raw/city.osm.pbf w/highway n/highway=crossing,traffic_signals -o raw/highways.osm.pbf --overwrite
 osmium export raw/highways.osm.pbf -f geojsonseq -a type,id -o raw/highways.geojsonseq --overwrite
 node scripts/build_roads.mjs raw/highways.geojsonseq data/roads.json
+# the open-data bus routes cut corners: lead them along these streets
+node scripts/mend_bus_routes.mjs data/bus_routes_osm.json data/bus_routes_osm.json opendata.az --snap
 # buildings and greenery of the strip south of the Overpass box (40.29-40.33: Bibiheybat), from this extract
 node scripts/south_strip.mjs raw/baku.osm.pbf raw/osm_detail_south.json
 node scripts/build_detail.mjs raw/osm_detail_south.json raw/south_buildings.json raw/south_green.json raw/gba_baku.json raw/south_gba.json
