@@ -88,6 +88,16 @@ const HEIGHT = [
 	{ name: 'Zərifə Əliyeva 1', at: [49.83814, 40.368136], n: 7, k: 8, ph: 1, rc: [0.55, 0.05, 0.6] },
 	{ name: 'Fountains Square, the arcade', at: [49.837561, 40.370425], n: 9, k: 8, ph: 1, rc: [0.1, 0.06, 0.5] },
 	{ name: 'Bank Standard', at: [49.834436, 40.370189], n: 9, k: 2, wc: [0.1, 0.12, 0.62] },
+	// the ten after them, from the same kind of panoramas. Əziz Əliyev 6 against its taller neighbour (20.4 m); the three by the
+	// Philharmonic and the opera from the angles to their cornices, to about 2 m; the others' estimates fit
+	{ name: 'Alimlər evi, the back part', at: [49.833442, 40.361482], n: 13, k: 8, ph: 1, rc: [0.1, 0.06, 0.55] },
+	{ name: 'İstiqlaliyyət 19-23, four storeys', at: [49.830811, 40.364618], n: 13, h: 16.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'Əziz Əliyev 6', at: [49.837545, 40.368445], n: 9, h: 13, k: 8, ph: 1, rc: [0.08, 0.05, 0.4] },
+	{ name: 'Venesiya Plaza', at: [49.830501, 40.36416], n: 10, h: 20.5, k: 8, ph: 1, rc: [0.02, 0.2, 0.6] },
+	{ name: 'the house at the lyceum crossing', at: [49.829877, 40.367409], n: 15, k: 8, ph: 1, rc: [0.4, 0.04, 0.6] },
+	{ name: 'the house with the belvedere, Füzuli küç.', at: [49.841703, 40.379008], n: 9, k: 8, ph: 1, rc: [0.1, 0.06, 0.6] },
+	{ name: 'the school by the opera', at: [49.845776, 40.374816], n: 10, h: 17, k: 8, ph: 1, rc: [0.4, 0.03, 0.75] },
+	{ name: 'glass offices north of the garden', at: [49.842169, 40.378973], n: 21, k: 2, g: 1 },
 	// Həsən Seyidzadə street: Shaig Agayev's 3D Warehouse models of these five-storey panel blocks stood here until
 	// they were taken out for the city's own Soviet blocks (same outline, walls and balconies as their neighbours):
 	// each block's height measured on its model (with the roof) instead of the GBA guesses (8-16 m); wc (HSL, working
