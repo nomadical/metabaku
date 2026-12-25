@@ -62,8 +62,9 @@ export class BuildingWriter {
 	// b: { h, mh, k }; P, holes: projected [x, z] rings (open); roof: { kind: 'flat'|'hip'|'gable', box, rise, colour }
 	// tiers: optional [{ ring, y }] from setbackTiers: each lower tier ends in a terrace at y (behind a
 	// railing-high parapet), and the next, inset tier rises from it; the top tier carries the roof
+	// noWalls: roof and parapet only, the outer walls are drawn elsewhere (the Old City's houses, oldHouses.mjs)
 	// edgeK: optional class per outer wall (by edge index), as sovietType gives (entrance side, blind ends)
-	building(P, holes, h, mh, k, seed, wall, roof, tiers = null, edgeK = null) {
+	building(P, holes, h, mh, k, seed, wall, roof, tiers = null, edgeK = null, noWalls = false) {
 		const ab = [k, h, seed], abIn = [-1, h, seed]
 		let base = mh
 		const from = mh > 0 ? mh : Math.min(0, this.foot) // the first walls' bottom
@@ -83,8 +84,8 @@ export class BuildingWriter {
 		const sa = signedArea(P), outward = sa > 0 ? 1 : -1
 		const parapet = roof.kind === 'flat' && h - base >= 5 ? (h >= 40 ? 1.2 : 0.8) : 0
 		const y0 = tiers && tiers.length ? base : from
-		this.walls(P, outward, y0, h, wall, h, edgeK ? i => [edgeK[i], h, seed] : ab)
-		for (const H of holes) this.walls(H, signedArea(H) > 0 ? -1 : 1, y0, h, wall, h, ab)
+		if (!noWalls) this.walls(P, outward, y0, h, wall, h, edgeK ? i => [edgeK[i], h, seed] : ab)
+		if (!noWalls) for (const H of holes) this.walls(H, signedArea(H) > 0 ? -1 : 1, y0, h, wall, h, ab)
 		if (mh > 0 && !tiers) this.cap(P, holes, mh, BuildingWriter.shade(wall, 0, h), ab, false)
 		if (roof.kind === 'flat') {
 			this.cap(P, holes, h - parapet, roof.colour, ab)

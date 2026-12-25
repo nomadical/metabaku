@@ -1,0 +1,127 @@
+// The Old City's houses, laid out from a kit of parts read off photos of some of its listed houses (Wikimedia
+// Commons, reference only): where each wall has its windows, doors and balconies. Outlines and heights are the
+// mapped ones; which house has which parts is ours, drawn by lot from each house's own seed, always the same.
+// What the lot may not do: open a window into a neighbour or under the ground, or hang a balcony over a lane too
+// narrow or too low for it. No three.js here: oldHouses.mjs builds it, scripts/test_old_houses.mjs checks it.
+
+export const ASHLAR = 0, PLASTER = 1, RUBBLE = 2 // the three kinds of house
+export const WINDOW = 0, BARRED = 1, DOOR = 2, SHOP = 3, FRENCH = 4 // the openings; FRENCH: the door onto a balcony
+export const BALCONY = 0.95, BOX = 1.1 // m a balcony and a glazed box (şüşəbənd) stand out
+const EDGE = 0.55 // m of plain wall at each corner
+const CELL = 24
+
+const rand = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v) }
+export const inside = (x, z, P) => { let s = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j]; if ((b > z) !== (d > z) && x < (c - a) * (z - b) / (d - b) + a) s = !s } return s }
+export const seedOf = P => Math.abs(P[0][0] * 7.13 + P[0][1] * 3.77) % 1 // a house's own number, from where it stands
+const area = P => P.reduce((a, p, i) => { const q = P[(i + 1) % P.length]; return a + p[0] * q[1] - q[0] * p[1] }, 0) / 2
+
+// every building standing near, by place: top(x, z) is the highest roof there (absolute), -Infinity in the open
+export function roofIndex(buildings) {
+	const cells = new Map()
+	for (const b of buildings) {
+		let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity
+		for (const [x, z] of b.P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z) }
+		const e = { ...b, x0, x1, z0, z1 }
+		for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) { const k = i + ',' + j; cells.has(k) ? cells.get(k).push(e) : cells.set(k, [e]) }
+	}
+	return (x, z, but = null) => {
+		let t = -Infinity
+		for (const b of cells.get(Math.floor(x / CELL) + ',' + Math.floor(z / CELL)) || []) if (b.id !== but && b.top > t && x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && inside(x, z, b.P)) t = b.top
+		return t
+	}
+}
+
+// what a house is made of; h: its height, r: its seed
+export function houseStyle(h, r) {
+	const k = rand(r, 1)
+	const kind = h >= 6.5 ? (k < 0.5 ? ASHLAR : k < 0.85 ? PLASTER : RUBBLE) : k < 0.12 ? ASHLAR : k < 0.55 ? PLASTER : RUBBLE
+	const floors = Math.max(1, Math.round((h - 0.6) / (kind === ASHLAR ? 3.7 : 3.3))), fh = (h - 0.6) / floors
+	const small = kind === RUBBLE, arched = rand(r, 2) < [0.75, 0.4, 0.1][kind]
+	const w = small ? 0.75 + 0.2 * rand(r, 3) : 0.95 + 0.25 * rand(r, 3)
+	return { kind, floors, fh, arched, w, wh: Math.min(small ? 1.25 : 1.9, fh - 1.45), bay: w + (small ? 2 : 1.35) + 0.5 * rand(r, 4), share: [0.95, 0.8, 0.5][kind], hang: [0.6, 0.45, 0.2][kind], boxes: rand(r, 5) < 0.45 }
+}
+
+// house: { id, P: [[x, z], ...] open ring, holes, h, base, foot, r }, ground(x, z), roofs: from roofIndex
+// returns { style, walls: [{ p, t, n, L, y0, y1, openings, open }], fits }: heights absolute, u along the wall from p;
+// an opening: { type, u, w, y0, y1, arch }; a fitting: { part, x, y, z, nx, nz, ... }
+export function layHouse(house, ground, roofs) {
+	const { id, h, base, foot = 0, r } = house, S = houseStyle(h, r), top = base + h, walls = [], fits = []
+	let lot = 10; const roll = () => rand(r, ++lot)
+	const rings = [house.P, ...(house.holes || [])]
+	rings.forEach((P, ri) => {
+		const o = (area(P) > 0 ? 1 : -1) * (ri ? -1 : 1)
+		for (let i = 0; i < P.length; i++) {
+			const p = P[i], q = P[(i + 1) % P.length], L = Math.hypot(q[0] - p[0], q[1] - p[1])
+			if (L < 0.02) continue
+			const t = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], n = [t[1] * o, -t[0] * o]
+			const at = (u, d) => [p[0] + t[0] * u + n[0] * d, p[1] + t[1] * u + n[1] * d]
+			// how high the neighbours stand against the wall round u
+			const cover = (u, half) => { let c = -Infinity; for (const s of [-half, 0, half]) for (const d of [0.12, 0.5, 1]) c = Math.max(c, roofs(...at(Math.min(L - 0.05, Math.max(0.05, u + s)), d), id)); return c }
+			const wall = { p, t, n, L, ring: ri, i, y0: base + Math.min(0, foot) - 0.4, y1: top, openings: [], bays: [], open: false }
+			walls.push(wall)
+			const N = L < 2 * EDGE + S.w ? 0 : Math.max(1, Math.floor((L - 2 * EDGE) / S.bay)), W = N && (L - 2 * EDGE) / N
+			const steps = Math.max(1, Math.ceil(L / 2)); let free = 0
+			for (let k = 0; k < steps; k++) if (cover((k + 0.5) * L / steps, 0) < top - 1) free++
+			wall.open = free / steps > 0.4
+			for (let b = 0; b < N; b++) {
+				const u = EDGE + (b + 0.5) * W, c = cover(u, S.w / 2 + 0.25)
+				const g = Math.max(ground(...at(u - 0.6, 0.35)), ground(...at(u, 0.35)), ground(...at(u + 0.6, 0.35)))
+				let view = 0 // m of open air in front
+				for (const d of [1.5, 2.5, 3.5, 5, 7]) { if (roofs(...at(u, d)) > -Infinity) break; view = d }
+				wall.bays.push({ u, W, c, g, view, street: c < g + 0.5 })
+			}
+		}
+	})
+	// the way in: the bay with the most open air before it, of those with room for a door
+	const doorH = Math.min(S.kind === ASHLAR ? 2.9 : 2.3, h - 0.9), room = b => b.street && b.g > base + Math.min(0, foot) - 0.3 && b.g + doorH + 0.5 < top
+	let best = null
+	for (const w of walls) if (!w.ring) for (const b of w.bays) if (room(b)) { const s = b.view + Math.min(w.L, 12) * 0.15 + roll() * 2; if (!best || s > best.s) best = { s, w, b } }
+	if (best) best.b.door = true
+	for (const w of walls) {
+		const at = (u, d) => [w.p[0] + w.t[0] * u + w.n[0] * d, w.p[1] + w.t[1] * u + w.n[1] * d]
+		const fit = (part, u, y, d, more) => { const [x, z] = at(u, d); fits.push({ part, x, y, z, nx: w.n[0], nz: w.n[1], ...more }) }
+		// a box u ± half wide standing out by d from height y: clear of every house, its own too, and of heads below
+		const clear = (u, half, d, y) => half < u && u < w.L - half && [[-half, d + 0.25], [half, d + 0.25], [0, d + 0.25], [-half, d / 2], [half, d / 2], [0, d + 1.4], [-half, d + 1.4], [half, d + 1.4]].every(([s, e]) => roofs(...at(u + s, e)) === -Infinity) && [-half, 0, half].every(s => ground(...at(u + s, d)) < y - 2.7)
+		w.bays.forEach((b, bi) => {
+			let floor = -Infinity // the top of what is below in this bay
+			const add = (type, y0, y1, ww, arch) => { w.openings.push({ type, u: b.u, w: ww, y0, y1, arch }); floor = y1 }
+			const shop = !b.door && S.kind !== RUBBLE && b.view >= 5 && b.W > 2.3 && room(b) && roll() < 0.14
+			if (b.door || shop) {
+				const wide = shop ? Math.min(1.7, b.W - 0.7) : S.kind === ASHLAR ? 1.3 : 1.05, y0 = b.g + 0.17
+				add(shop ? SHOP : DOOR, y0, y0 + doorH, wide, S.arched || shop)
+				fit('step', b.u, y0, 0, { w: wide + 0.5 })
+				if (b.view >= 3.5) for (const s of [-1, 1]) if (roll() < 0.4 && b.u + s * (wide / 2 + 0.5) > 0.3 && b.u + s * (wide / 2 + 0.5) < w.L - 0.3) { const pu = b.u + s * (wide / 2 + 0.5); fit('pot', pu, ground(...at(pu, 0.35)), 0.35, { s: 0.8 + 0.5 * roll() }) }
+			}
+			const column = roll() < S.hang && (bi === 0 || !w.bays[bi - 1].hung)
+			for (let f = 0; f < S.floors; f++) {
+				const y = base + f * S.fh, near = Math.max(b.g, b.c), any = roll(), a2 = roll(), a3 = roll()
+				if (f && column && y > near + 0.4 && y > floor + 0.35 && S.fh > 2.75) {
+					const boxed = S.boxes && S.fh > 2.95, d = boxed ? BOX : BALCONY, bw = Math.min(3.2, b.W + 0.5)
+					if (bw > 1.9 && clear(b.u, bw / 2, d, y - 0.5)) {
+						b.hung = true
+						if (boxed) { fit('box', b.u, y, 0, { w: bw, h: Math.min(2.85, S.fh - 0.1) }); floor = y + S.fh - 0.1 }
+						else { add(FRENCH, y + 0.06, y + Math.min(2.4, S.fh - 0.55), S.w, S.arched); fit(a2 < 0.4 && f === S.floors - 1 && S.fh > 3 ? 'canopy' : 'balcony', b.u, y, 0, { w: bw }) }
+						continue
+					}
+				}
+				const y0 = y + 0.95, y1 = y0 + S.wh
+				if (S.wh < 0.6 || any > S.share * (b.view < 1.5 ? 0.45 : 1) || y0 < b.g + 0.75 || y0 < b.c + 0.3 || y0 < floor + 0.35 || y1 > top - 0.55) continue
+				add(y0 < b.g + 2.6 ? BARRED : WINDOW, y0, y1, S.w, S.arched)
+				if (a2 < 0.16 && y0 > b.g + 2.4 && b.W > S.w + 1.2 && b.u + b.W / 2 < w.L - 0.4 && b.view >= 1.5 && !(w.bays[bi - 1]?.hung || column)) fit('ac', b.u + S.w / 2 + 0.52, y0 + 0.25, 0, { tint: a3 })
+			}
+		})
+		if (!w.open || w.L < 4) continue
+		const end = w.bays[w.bays.length - 1], g0 = ground(...at(0.22, 0.2))
+		if (w.bays[0] && w.bays[0].street && !w.bays[0].hung && roll() < 0.6) fit('pipe', 0.22, g0, 0, { h: top - 0.45 - g0 })
+		if (end && end.street && end.view >= 2.5 && !end.hung && w.L > 6 && roll() < 0.4 && clear(w.L - 0.3, 0.2, 0.7, g0 + 3.2)) fit('lamp', w.L - 0.3, ground(...at(w.L - 0.3, 0.3)) + 3.3, 0, {})
+	}
+	// on the flat roof: a water tank, a dish
+	const roof = top - (h >= 5 ? 0.8 : 0), P = house.P, m = P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0])
+	const on = (x, z) => [[0, 0], [1.1, 0], [-1.1, 0], [0, 1.1], [0, -1.1]].every(([a, b]) => inside(x + a, z + b, P) && !(house.holes || []).some(H => inside(x + a, z + b, H)) && roofs(x + a, z + b, id) < roof)
+	for (const [part, share] of [['tank', 0.3], ['dish', 0.4]]) {
+		if (roll() > share) continue
+		const c = P[Math.floor(roll() * P.length)], f = 0.25 + 0.45 * roll(), x = c[0] + (m[0] - c[0]) * f, z = c[1] + (m[1] - c[1]) * f, a = part === 'dish' ? 0.6 + roll() * 0.5 : roll() * 6.28
+		if (on(x, z)) fits.push({ part, x, y: roof, z, nx: Math.sin(a), nz: Math.cos(a) })
+	}
+	return { style: S, walls, fits }
+}

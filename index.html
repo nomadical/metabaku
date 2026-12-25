@@ -501,9 +501,10 @@
 		import { junctionAsphalt } from './src/gores.mjs?v=4'
 		import { buildElevation } from './src/elevation.mjs?v=18'
 		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=19'
-		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=13'
+		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=14'
 		import { standOn } from './src/stand.mjs?v=1'
 		import { buildBalconies } from './src/balconies.mjs?v=2'
+		import { buildOldHouses } from './src/oldHouses.mjs?v=1'
 		import { oldCitySteps } from './src/oldCitySteps.mjs?v=2'
 		import { loadTerrain, installTerrain, terrainMode, baseOf, FootprintIndex, baseFromFootprints, baseConstant, drapeFine, liftBounds } from './src/terrain.mjs?v=12'
 		import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
@@ -882,7 +883,7 @@
 		// peach, pale blue, mint) or white plaster; old one-storey houses have red or green tin roofs
 		const { wallColour, roofColour, tinColour } = makePalette(THREE.Color)
 		const uNight = { value: 0 }, uTime = { value: 0 }, uWave = { value: 0.5 } // uWave: sea chop, from the real wind
-		const balconyList = [], flameTowers = [], bw = new BuildingWriter(), CENTRE = proj(49.8367, 40.3708) // Fountains Square
+		const oldHouses = [], balconyList = [], flameTowers = [], bw = new BuildingWriter(), CENTRE = proj(49.8367, 40.3708) // Fountains Square
 		let bi = 0
 		const GLASS_K = 6 // facade class for buildings flagged glass in the data (b.g), whatever their height
 		const isLandmark = makeLandmarkFilter(landmarksDoc), isDetail = makeDetailFilter(detailDoc)
@@ -921,7 +922,8 @@
 			const tiers = pitch || sov ? null : setbackTiers(ring, holes, b.h, mh, r3)
 			bw.base = b.base || 0; bw.foot = b.foot || 0
 			const roof = pitch || { kind: 'flat', colour: roofColour(b, r1, r2) }
-			try { bw.building(ring, holes, b.h, mh, b.g ? GLASS_K : sov ? sov.cls : b.k, r1, wall, roof, tiers, sov && sov.edges) } catch (e) { continue }
+			try { bw.building(ring, holes, b.h, mh, b.g ? GLASS_K : sov ? sov.cls : b.k, r1, wall, roof, tiers, sov && sov.edges, !!b.oc) } catch (e) { continue }
+			if (b.oc) oldHouses.push({ id: b, P: ring, holes, h: b.h, base: bw.base, foot: bw.foot, wall })
 			if (sov) {
 				// lift machine rooms on the roof over each stairwell of the taller blocks (the shader's stair bays)
 				if (sov.cls >= 11) sovietMachineRooms(ring, sov, b.h, r1, wall, roof.colour)
@@ -1053,6 +1055,9 @@
 		const balconies = buildBalconies(balconyList, uNight)
 		terrainMode(balconies.group, 'off') // lifted onto their building's base above
 		scene.add(balconies.group)
+		// the Old City's houses: their walls with real windows and doors, balconies, pipes, lamps (oldHouses.mjs)
+		const oldTown = buildOldHouses(oldHouses, buildingsDoc.buildings.filter(b => b.k === 9 && b.base != null).map(b => { const P = b.r.map(([lon, lat]) => proj(lon, lat)); P.pop(); return { id: b, P, top: b.base + b.h } }), ground, { uNight, uLit, small: SMALL })
+		scene.add(oldTown.group)
 
 		// Flame Towers: real footprints lofted to flame tips, LED fire facade at night
 		// they rise from their podium's plaza (src/flamePodium.mjs), their walls running on down its terraces
@@ -2034,7 +2039,7 @@
 			for (const o of [buildingMesh, green.mesh, streets.group, streetSurf.group, streetsFar && streetsFar.group, groundLod && groundLod.group]) if (o) o.traverse(m => { if (m.isMesh && m.userData.tile !== undefined) tiles.push(m) })
 			batchTiles(tiles)
 		}
-		freeze(balconies.group, streetTrees.mesh, parkedCars.mesh, parkTrees.group, inventory && inventory.group, groundLod && groundLod.group, streetSurf.group, streetsFar && streetsFar.group, buildingMesh, green.mesh)
+		freeze(balconies.group, oldTown.group, streetTrees.mesh, parkedCars.mesh, parkTrees.group, inventory && inventory.group, groundLod && groundLod.group, streetSurf.group, streetsFar && streetsFar.group, buildingMesh, green.mesh)
 		singlePass(scene)
 		await warmUp()
 		document.getElementById('loading').remove()
@@ -2335,7 +2340,7 @@
 			prof.mark('landmarks, fountains')
 			if (groundLod) groundLod.update(camera.position)
 			prof.mark('ground lod')
-			const castersChanged = balconies.update(camera.position) | streetTrees.update(camera.position) | parkedCars.update(camera.position) | (parkDetail ? parkDetail.update(camera.position, uNight.value) : false) | parkTrees.update(camera.position) | (inventory ? inventory.update(camera.position) : false) | (gbaLod ? gbaLod.update(camera.position) : false)
+			const castersChanged = balconies.update(camera.position) | oldTown.update(camera.position) | streetTrees.update(camera.position) | parkedCars.update(camera.position) | (parkDetail ? parkDetail.update(camera.position, uNight.value) : false) | parkTrees.update(camera.position) | (inventory ? inventory.update(camera.position) : false) | (gbaLod ? gbaLod.update(camera.position) : false)
 			const shadowMoved = sun.castShadow && followShadow()
 			if (castersChanged || shadowMoved || speed > 1 || now - shadowAt > 250) { renderer.shadowMap.needsUpdate = true; shadowAt = now }
 			prof.mark('near detail lods')
