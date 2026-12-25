@@ -452,7 +452,7 @@
 		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=21'
 		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=9'
 		import { buildTraffic } from './src/traffic.mjs?v=13'
-		import { buildPedestrians } from './src/pedestrians.mjs?v=18'
+		import { buildPedestrians } from './src/pedestrians.mjs?v=19'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
@@ -1571,7 +1571,18 @@
 		}
 		// the way down at every station: underpass stairs under glass canopies, M signs on pavilions (metroEntrances.mjs)
 		fetch('./data/metro_entrances.json?v=2').then(r => r.ok ? r.json() : null).catch(() => null)
-			.then(d => { if (d) scene.add(buildMetroEntrances(d, proj, ground, uNight)) })
+			.then(d => {
+				if (!d) return
+				scene.add(buildMetroEntrances(d, proj, ground, uNight))
+				// more people on the pavements by a busy station's doors: the turnstile counts of this day of the week
+				// in Baku, shared among the station's doors (cityWalkCore.mjs, draw)
+				fetch('./data/metro_ridership.json?v=1').then(r => r.ok ? r.json() : null).catch(() => null).then(m => {
+					if (!m) return
+					const day = (new Date(Date.now() + 4 * 3600e3).getUTCDay() + 6) % 7, doors = {}
+					for (const e of d.entrances) doors[e.st] = (doors[e.st] || 0) + 1
+					pedestrians.addDraws(d.entrances.filter(e => m.stations[e.st]).map(e => { const [x, z] = proj(e.lon, e.lat); return { x, z, v: m.stations[e.st][day] / doors[e.st] } }))
+				})
+			})
 		const metroNet = buildMetro(metroDoc)
 
 		// --- railways: OSM tracks as gravel beds with steel lines; Absheron suburban trains on an assumed timetable ---
@@ -2315,7 +2326,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>

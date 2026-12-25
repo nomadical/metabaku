@@ -20,7 +20,7 @@ import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { lampLit } from './lampLight.mjs?v=1'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { loadGLB, solidify } from './glb.mjs?v=19'
-import { cityPaths, walking } from './cityWalkCore.mjs?v=3'
+import { cityPaths, walking } from './cityWalkCore.mjs?v=4'
 
 const NEAR = 320, CALM = 140 // drawn within NEAR m; walkers only come and go further away than CALM
 const FACE = 110 // his face (the crowd's builds) within this many m, box figures beyond
@@ -379,8 +379,11 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 	let near = [], nearSum = 0, nearAt = null, tick = 0, nCity = 0
 	const work = ms => { // the network, then what the satellite houses close (addHouses)
 		const t = performance.now()
-		while (job && performance.now() - t < ms) { const r = job.next(); if (r.done) { cityNet ??= r.value; near = []; nearAt = null; job = queue.length ? cityNet.closeUnder(queue.shift()) : null } }
+		while (job && performance.now() - t < ms) { const r = job.next(); if (r.done) { cityNet ??= r.value; while (drawTo.length) cityNet.draw(drawTo.shift()); near = []; nearAt = null; job = queue.length ? cityNet.closeUnder(queue.shift()) : null } }
 	}
+	// where people are drawn to (cityWalkCore.mjs, draw): [{ x, z, v }], e.g. the metro's doors; kept until the network is built
+	const drawTo = []
+	const addDraws = points => { if (!city) return; if (cityNet) { cityNet.draw(points); near = []; nearAt = null } else drawTo.push(points) }
 	const queue = []
 	const addHouses = houses => { if (!city) return; queue.push(houses); if (!job) job = cityNet.closeUnder(queue.shift()) }
 	const spot = w => { const E = w.net.edges[w.e], s = w.dir === 0 ? w.s : E.L - w.s, a = w.net.nodes[E.a]; return [a[0] + E.dx * s, a[1] + E.dz * s] }
@@ -489,7 +492,7 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 		return drawn
 	}
 	return {
-		group, update, net, setFaces, addHouses,
+		group, update, net, setFaces, addHouses, addDraws,
 		get city() { return { net: cityNet, people: nCity, strollers } },
 		get faces() { return wantFaces },
 		get count() { return walkers.reduce((a, w) => a + (w.on ? w.n : 0), 0) },
