@@ -1,6 +1,7 @@
 // drop_temporary.mjs — remove buildings that are not really there from data/buildings.json and
 // data/buildings_gba.json: anything whose centroid lies inside one of the CLEAR areas; and correct a few
-// heights that came out wrong, or mark glass buildings (HEIGHT).
+// heights that came out wrong, or mark glass buildings (HEIGHT), or an
+// outline that still takes in a part since mapped as a building of its own (OUTLINE).
 //
 //   node scripts/drop_temporary.mjs data/buildings.json data/buildings_gba.json
 //
@@ -47,6 +48,12 @@ function pointInRing([x, y], ring) {
 	return inside
 }
 const cleared = (c, gba = false) => CLEAR.some(a => (gba || !a.gbaOnly) && pointInRing(c, a.ring))
+
+// outlines OSM did not cut back when a part of the house was drawn again as a building of its own, so that part stood
+// here twice and its walls flickered: matched by their first vertex and number of corners, r: what is left
+const OUTLINE = [
+	{ name: 'Əziz Əliyev küç. 1', at: [49.837256, 40.369014], n: 6, r: [[49.837472, 40.36859], [49.837765, 40.36875], [49.837606, 40.368905], [49.837373, 40.368791]] }, // its north-west part rebuilt since 2024 (way 1335110601)
+]
 
 // heights (h), glass (g), class (k), roof (rc) or wall colour (wc) that come out wrong: OSM buildings without height tags that took a GlobalBuildingAtlas estimate, or untagged ones,
 // matched by the first vertex of their outline
@@ -201,6 +208,7 @@ for (const s of SPLIT) {
 	console.log('split:', s.name, 'into', parts.length)
 }
 let fixed = 0
+for (const b of osm.buildings) for (const f of OUTLINE) if (b.r.length - 1 === f.n && b.r[0][0] === f.at[0] && b.r[0][1] === f.at[1]) { b.r = [...f.r, f.r[0]]; fixed++ }
 for (const b of osm.buildings) for (const f of HEIGHT) {
 	if (b.r.length !== f.n || b.r[0][0] !== f.at[0] || b.r[0][1] !== f.at[1]) continue
 	if (f.h && b.h !== f.h) { b.h = f.h; fixed++ }
