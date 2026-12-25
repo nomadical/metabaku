@@ -89,7 +89,7 @@ export function* cityPaths(doc, proj, { hwOf, skip = () => false, skipPath = p =
 		adj[a].push(e); adj[b].push(e)
 		cellsAlong(ax, az, bx, bz, 0, k => put(cells, k, e))
 	}
-	const old = doc.oldCity?.map(p => proj(...p))
+	const old = doc.oldCity?.map(p => proj(...p)), mostly = p => !!old && p.filter(q => inRing(...proj(...q), old)).length * 2 >= p.length // as streetsCore.oldCityTest
 	// every line of the street plan, its nodes' arms gathered by point: kind 0 street with pavements, 1 street with
 	// none (only its corners count), 2 walked down the middle
 	const lines = [], arms = new Map()
@@ -121,10 +121,10 @@ export function* cityPaths(doc, proj, { hwOf, skip = () => false, skipPath = p =
 	for (const r of doc.roads) {
 		if (++work % 100 === 0) yield
 		if (r.p.length < 2) continue
-		if (r.n || (old && r.p.every(q => inRing(...proj(...q), old)))) line(r.p, 2, 0, ON_LIVING, 0.26)
+		if (r.n || mostly(r.p)) line(r.p, 2, 0, ON_LIVING, 0.26)
 		else if (!r.b) line(r.p, r.m || skip(r) ? 1 : 0, hwOf(r) + SIDEWALK_W[r.k] / 2, ON[r.k], 0.2, r)
 	}
-	for (const m of doc.minor || []) { if (++work % 200 === 0) yield; line(m.p, 2, 0, old && m.p.every(q => inRing(...proj(...q), old)) ? ON_LIVING : ON_LANE, 0.23) }
+	for (const m of doc.minor || []) { if (++work % 200 === 0) yield; line(m.p, 2, 0, mostly(m.p) ? ON_LIVING : ON_LANE, 0.23) }
 	for (const p of doc.paths || []) { if (++work % 200 === 0) yield; if (!skipPath(p)) line(p.p, 2, 0, ON_PATH, 0.18) }
 	// each arm's ends: `plus` the pavement on the side of rising angle, `minus` the other, `mid` a middle line's
 	for (const A of arms.values()) {

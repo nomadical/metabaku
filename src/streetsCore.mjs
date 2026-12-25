@@ -171,8 +171,10 @@ export function medianLimits(roads, proj, { middle = 0 } = {}) {
 // doc.oldCity: optional [lon, lat] ring (inside the Old City's walls): paved all over in limestone setts,
 // and its streets and lanes in the same setts instead of asphalt
 const insideLL = ([x, z], P) => { let s = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) s = !s } return s }
+// a way is the Old City's if most of its points are (those through the gates begin outside)
+export const oldCityTest = old => l => !!old && l.p.length > 1 && l.p.filter(c => insideLL(c, old)).length * 2 >= l.p.length
 export function streetArrays(doc, proj, elev = null, { far = false } = {}) {
-	const old = doc.oldCity, inOld = l => old && l.p.length > 1 && l.p.every(c => insideLL(c, old))
+	const old = doc.oldCity, inOld = oldCityTest(old)
 	const roads = doc.roads.filter(r => r.p.length > 1 && !inOld(r))
 	// junctions: nodes with three or more street arms (an end node is one arm, an inner node two)
 	const arms = new Map(), jhw = new Map()

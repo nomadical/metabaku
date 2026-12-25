@@ -1,7 +1,10 @@
 // The drape's geometry work (terrain.drapeFine) with no three.js, so a worker can split its own geometry.
 // Triangles (and line segments) are split where a straight edge would leave the curved ground by more than
 // tol metres; attributes are interpolated linearly, as the rasteriser would.
+import { inPatch } from './groundSample.mjs?v=2'
+
 // max |second difference| / step^2 around each sample (a bound on the bilinear surface's curvature)
+// (a grid with a finer patch, see groundSample.mjs: the patch's own bounds as K.patch)
 export function curvature({ grid, data }) {
 	const { w, h, step } = grid, H = data, K = new Float32Array(w * h)
 	const c = new Float32Array(w * h)
@@ -14,14 +17,15 @@ export function curvature({ grid, data }) {
 		for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const jj = j + dj, ii = i + di; if (jj >= 0 && ii >= 0 && jj < h && ii < w) m = Math.max(m, c[jj * w + ii]) }
 		K[j * w + i] = m * 1.5
 	}
+	if (grid.patch) K.patch = curvature({ grid: { ...grid.patch, patch: null }, data: grid.patch.data })
 	return K
 }
 // geo: { attributes: { name: { array, itemSize, normalized } }, index: array or null }; mw: a 4x4 world
 // matrix's elements (column-major) or null; ground(x, z) and grid as makeGround's. Returns the split
 // geometry the same way, or null if nothing needed splitting.
 export function tessellateArrays(geo, mw, ground, grid, K, tol, minLen, lines) {
-	const { x0, z0, step, w, h } = grid
-	const kAt = (x, z) => { const i = Math.round((x - x0) / step), j = Math.round((z - z0) / step); return i < 0 || j < 0 || i >= w || j >= h ? 0 : K[j * w + i] }
+	const { x0, z0, step, w, h, patch } = grid
+	const kAt = (x, z) => { if (inPatch(patch, x, z)) return K.patch[Math.round((z - patch.z0) / patch.step) * patch.w + Math.round((x - patch.x0) / patch.step)]; const i = Math.round((x - x0) / step), j = Math.round((z - z0) / step); return i < 0 || j < 0 || i >= w || j >= h ? 0 : K[j * w + i] }
 	const names = Object.keys(geo.attributes)
 	const pos = geo.attributes.position.array, n0 = pos.length / 3
 	const e = mw || [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
@@ -35,7 +39,7 @@ export function tessellateArrays(geo, mw, ground, grid, K, tol, minLen, lines) {
 		const ax = XP(a), az = ZP(a), bx = XP(b), bz = ZP(b), L2 = (bx - ax) ** 2 + (bz - az) ** 2
 		if (L2 < minLen * minLen) return 0
 		const mx = (ax + bx) / 2, mz = (az + bz) / 2
-		if (L2 / 8 * Math.max(kAt(ax, az), kAt(mx, mz), kAt(bx, bz)) <= tol && L2 < 4 * step * step) return 0
+		if (L2 / 8 * Math.max(kAt(ax, az), kAt(mx, mz), kAt(bx, bz)) <= tol && L2 < 4 * (inPatch(patch, ax, az) || inPatch(patch, mx, mz) || inPatch(patch, bx, bz) ? patch.step * patch.step : step * step)) return 0
 		return Math.abs(ground(mx, mz) - (ground(ax, az) + ground(bx, bz)) / 2) > tol ? Math.sqrt(L2) : 0
 	}
 	// quick pass: anything to split at all?

@@ -6,8 +6,8 @@
 // between the towers are traced from the imagery.
 import * as THREE from 'three'
 import earcut from 'https://esm.sh/earcut@2.2.4'
-import { baseOf } from './terrain.mjs?v=10'
-import { Mesher, material } from './stadiumMall.mjs?v=10'
+import { baseOf } from './terrain.mjs?v=11'
+import { Mesher, material } from './stadiumMall.mjs?v=11'
 
 const STEP = 3, CELL = 1.5
 const open = R => (R.length > 1 && R[0][0] === R.at(-1)[0] && R[0][1] === R.at(-1)[1] ? R.slice(0, -1) : R)

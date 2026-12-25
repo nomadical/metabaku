@@ -3,7 +3,7 @@
 // over the rind goes down too (walk.mjs' slip). The spot: OSM's node for the place (n4161318789), moved out of
 // the house into the open before it, clear of the cars parked along the wall.
 import * as THREE from 'three'
-import { terrainMode } from './terrain.mjs?v=10'
+import { terrainMode } from './terrain.mjs?v=11'
 
 export const SLIP_AT = [49.8332364, 40.3640506]
 const REACH = 0.45, REARM = 3 // m: trodden on within REACH; ready again once REARM away
