@@ -4,6 +4,7 @@
 // was pulled in against the other half of a dual carriageway. Fuller in the inner city.
 // Instanced in 500 m tiles: two boxes beyond LOD, hidden beyond FAR, shadows only within SHADOW.
 import * as THREE from 'three'
+import { rim } from './toon.mjs?v=1'
 import { travelHwOf, sideOf, hwOf } from './streets.mjs?v=31'
 import { lodOf, updateLod } from './tiles.mjs?v=8'
 
@@ -31,7 +32,7 @@ class Grid {
 }
 
 // Baku's parked cars: mostly white, silver, grey and black, some dark blue, a few red, beige, green
-const PAINT = [[0xeeeeec, 28], [0xb9bcc0, 18], [0x7b7f85, 12], [0x16181b, 20], [0x1f2d4a, 8], [0x7a1414, 5], [0xb7a88c, 5], [0x2d3b2c, 2], [0x5a5f66, 2]]
+const PAINT = [[0xf6f4ec, 28], [0xb9c4cf, 18], [0x7d8894, 12], [0x20242c, 20], [0x2456ae, 8], [0xd0281e, 5], [0xe3bd72, 5], [0x2f8a55, 2], [0x4f6a8a, 2]]
 const PAINT_SUM = PAINT.reduce((a, p) => a + p[1], 0)
 function paint(r) { for (const [c, w] of PAINT) { if ((r -= w / PAINT_SUM) < 0) return c } return PAINT[0][0] }
 
@@ -113,6 +114,7 @@ export function carGeometry(kind, lod = false) {
 	}
 	const W2 = W / 2, z0 = -L / 2, z1 = L / 2, white = [1, 1, 1], glass = [0.05, 0.06, 0.07]
 	const sill = 0.32, belt = kind === 2 ? 1.02 : 0.86
+	if (!lod) return toyCar(kind, L, W, H, belt, prism, quad, { pos, col, pnt, idx })
 	// lower body: rear panel and front fascia carry tail and head lamps as a darker/brighter tint
 	prism(lod ? 0.12 : sill, belt, z0, z1, W2, z0 + 0.05, z1 - 0.12, W2 - 0.02, white, [0.9, 0.9, 0.88], [0.8, 0.78, 0.78], white, 1)
 	// cabin: glass all round, painted roof
@@ -120,11 +122,9 @@ export function carGeometry(kind, lod = false) {
 	const r0 = c0 + (kind === 1 ? 0.15 : 0.45), r1 = c1 - (kind === 2 ? 0.35 : 0.65)
 	prism(belt, H - 0.06, c0, c1, W2 - 0.04, r0, r1, W2 - 0.16, glass, glass, glass, glass, 0)
 	prism(H - 0.06, H, r0, r1, W2 - 0.16, r0 + 0.04, r1 - 0.04, W2 - 0.2, white, white, white, white, 1)
-	// tyres: dark slabs under the sills at the wheel arches
-	// tyres and the dark underbody between them, as one block per axle seen from the side and ends
-	const tyre = [0.035, 0.035, 0.04]
-	if (!lod) for (const zc of [z0 + 0.8, z1 - 0.85]) prism(0, sill + 0.06, zc - 0.34, zc + 0.34, W2 - 0.01, zc - 0.34, zc + 0.34, W2 - 0.01, tyre, tyre, tyre, tyre, 0)
-	if (!lod) prism(0.12, sill, z0 + 1.14, z1 - 1.19, W2 - 0.1, z0 + 1.14, z1 - 1.19, W2 - 0.1, tyre, tyre, tyre, tyre, 0)
+	return finish({ pos, col, pnt, idx })
+}
+function finish({ pos, col, pnt, idx }) {
 	let g = new THREE.BufferGeometry()
 	g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
 	g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
@@ -135,9 +135,43 @@ export function carGeometry(kind, lod = false) {
 	return g
 }
 
+// A toy of the same car, as long and as wide: rounded shoulders, a bubble of a cabin with painted posts, fat wheels with
+// bright hubs standing out of the sides, round lamps. ~600 vertices; lod's block stands for it from afar
+function toyCar(kind, L, W, H, belt, prism, quad, out) {
+	const W2 = W / 2, z0 = -L / 2, z1 = L / 2, white = [1, 1, 1], glass = [0.1, 0.17, 0.24], shine = [0.2, 0.32, 0.42], dark = [0.035, 0.035, 0.045], trim = [0.16, 0.17, 0.19]
+	const mid = 0.62, top = H + 0.08
+	const body = (y0, y1, a, b, w, ta, tb, tw, c = white, p = 1) => prism(y0, y1, a, b, w, ta, tb, tw, c, c, c, c, p)
+	body(0.2, 0.32, z0 + 0.1, z1 - 0.1, W2 - 0.1, z0 + 0.02, z1 - 0.02, W2 - 0.03, trim, 0) // skirts and bumpers
+	body(0.32, mid, z0 + 0.03, z1 - 0.03, W2 - 0.05, z0, z1, W2)
+	body(mid, belt + 0.02, z0, z1, W2, z0 + 0.16, z1 - 0.3, W2 - 0.13) // the shoulders roll in
+	const c0 = z0 + (kind === 1 ? 0.22 : kind === 2 ? 0.28 : 0.7), c1 = z1 - (kind === 2 ? 1.15 : 1.4), r0 = c0 + (kind === 0 ? 0.42 : 0.18), r1 = c1 - (kind === 2 ? 0.4 : 0.6), g1 = top - 0.2
+	prism(belt, g1, c0, c1, W2 - 0.1, r0, r1, W2 - 0.2, glass, shine, glass, glass, 0)
+	body(g1, top - 0.06, r0 - 0.05, r1 + 0.06, W2 - 0.17, r0 + 0.02, r1 - 0.04, W2 - 0.2) // the roof, a little over the glass
+	body(top - 0.06, top, r0 + 0.02, r1 - 0.04, W2 - 0.2, r0 + 0.16, r1 - 0.2, W2 - 0.34)
+	const at = (y, t, end) => [(W2 - 0.1) + (-0.1) * t, y, end ? c1 + (r1 - c1) * t : c0 + (r0 - c0) * t]
+	for (const s of [-1, 1]) for (const zc of [(r0 + r1) / 2 - 0.05]) { // the post between the doors
+		const a = at(belt, 0), b = at(g1, 1)
+		quad([s * (a[0] + 0.012), belt, zc - 0.05], [s * (a[0] + 0.012), belt, zc + 0.05], [s * (b[0] + 0.012), g1, zc + 0.05], [s * (b[0] + 0.012), g1, zc - 0.05], white, 1)
+	}
+	const disc = (x, y, z, r, axis, c, n = 8) => { for (let i = 0; i < n; i += 2) { const p = j => { const a = j / n * Math.PI * 2, u = Math.cos(a) * r, v = Math.sin(a) * r; return axis ? [x + u, y + v, z] : [x, y + v, z + u] }; quad([x, y, z], p(i), p(i + 1), p(i + 2), c, 0) } }
+	const R = kind === 2 ? 0.4 : 0.36
+	for (const zc of [z0 + 0.8, z1 - 0.85]) for (const s of [-1, 1]) {
+		const xo = s * (W2 + 0.05), xi = s * (W2 - 0.22), n = 10
+		for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = (i + 1) / n * Math.PI * 2, P = (x, t) => [x, R + Math.sin(t) * R, zc + Math.cos(t) * R]; quad(P(xi, a), P(xo, a), P(xo, b), P(xi, b), dark, 0) }
+		disc(xo, R, zc, R, 0, dark, 10); disc(xo + s * 0.012, R, zc, R * 0.55, 0, [0.62, 0.65, 0.7])
+	}
+	for (const s of [-1, 1]) {
+		disc(s * (W2 - 0.3), 0.6, z1 + 0.012, 0.13, 1, [1.5, 1.4, 1.1]); disc(s * (W2 - 0.27), 0.62, z0 - 0.012, 0.11, 1, [0.75, 0.04, 0.03])
+	}
+	quad([-0.26, 0.38, z1 + 0.004], [0.26, 0.38, z1 + 0.004], [0.26, 0.48, z1 + 0.012], [-0.26, 0.48, z1 + 0.012], [0.85, 0.85, 0.82], 0)
+	quad([-0.26, 0.38, z0 - 0.004], [0.26, 0.38, z0 - 0.004], [0.26, 0.48, z0 - 0.012], [-0.26, 0.48, z0 - 0.012], [0.85, 0.85, 0.82], 0)
+	return finish(out)
+}
+
 export function carMaterial() {
 	const mat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.42, metalness: 0.25, envMapIntensity: 0.6 })
 	mat.onBeforeCompile = sh => {
+		rim(sh, 0.12)
 		sh.vertexShader = sh.vertexShader
 			.replace('#include <common>', '#include <common>\nattribute float paint;')
 			// the instance colour paints the body only; glass, tyres and lamps keep their own colour

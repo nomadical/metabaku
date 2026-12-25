@@ -57,7 +57,47 @@ const OUTLINE = [
 
 // heights (h), glass (g), class (k), roof (rc) or wall colour (wc) that come out wrong: OSM buildings without height tags that took a GlobalBuildingAtlas estimate, or untagged ones,
 // matched by the first vertex of their outline
+const SPLIT = [
+	// OSM draws the old houses round a yard west of the Philharmonic as one block of flats, all at one height. The
+	// south-east wing is the tall one (its shadow, GBA and 3D-GloBFP all say about 22 m); the others are low houses,
+	// at 3D-GloBFP's heights for the pieces there (rough)
+	{ name: 'yard west of the Philharmonic (w152317228)', at: [49.828545, 40.364762], n: 15, parts: [
+		{ h: 22.3, r: [[49.828545, 40.364762], [49.828671, 40.364756], [49.828771, 40.365017], [49.828591, 40.365056], [49.828523, 40.364876], [49.828545, 40.364762]] },
+		{ h: 12.7, r: [[49.827678, 40.365669], [49.827327, 40.364774], [49.827489, 40.364773], [49.827633, 40.364772], [49.82765, 40.36489], [49.82752, 40.364888], [49.82754, 40.364945], [49.827619, 40.364948], [49.827824, 40.365471], [49.827881, 40.365622], [49.827678, 40.365669]] },
+		{ h: 9, r: [[49.828912, 40.365383], [49.827881, 40.365622], [49.827824, 40.365471], [49.828677, 40.365286], [49.828591, 40.365056], [49.828771, 40.365017], [49.828912, 40.365383]] },
+	] },
+]
 const HEIGHT = [
+	// The first of the buildings most seen from the streets whose heights were satellite estimates. ph: its fronts are
+	// copied from photos (scripts/city_facades.json). UNEC and the school: storeys and cornice measured on the photos
+	// against people at the foot of the wall (15.7 m to the school's cornice, + parapet), to about 1.5 m; Neftçilər 67:
+	// five storeys, the estimate fits; Nargiz Mall: a shopping centre by its OSM node
+	{ name: 'Economic University (UNEC)', at: [49.833019, 40.367656], n: 35, h: 21, ph: 1, rc: [0.58, 0.08, 0.42] },
+	{ name: 'School 132-134', at: [49.830296, 40.366382], n: 13, h: 17, k: 4, ph: 1, rc: [0.58, 0.1, 0.42] },
+	{ name: 'Neftçilər 67', at: [49.834322, 40.361254], n: 7, k: 8, ph: 1, rc: [0.6, 0.03, 0.6] },
+	{ name: 'Nargiz Mall', at: [49.837118, 40.371601], n: 5, k: 2 },
+	// The next ones. İstiqlaliyyət 35 (mapped as two, one house under one roof): 14.4 m to the cornice against a passer-by at
+	// the corner, and an attic of 3 m. Qərb Universiteti (no. 27): 14.6 m the same way, the estimate fits. The boys'
+	// gymnasium: 23 m to the cornice, from the fall of the cornice along the front in a panorama, to about 2 m
+	{ name: 'İstiqlaliyyət 35', at: [49.831222, 40.367315], n: 9, h: 17.5, k: 8, ph: 1, rc: [0.58, 0.05, 0.5] },
+	{ name: 'İstiqlaliyyət 35, west part', at: [49.830812, 40.367405], n: 5, h: 17.5, k: 8, ph: 1, rc: [0.58, 0.05, 0.5] },
+	{ name: 'Qərb Universiteti, İstiqlaliyyət 27', at: [49.83002, 40.365177], n: 20, k: 8, ph: 1, rc: [0.1, 0.06, 0.45] },
+	{ name: "Boys' gymnasium", at: [49.84035, 40.378664], n: 12, h: 23, k: 4, ph: 1, rc: [0.4, 0.05, 0.5] },
+	// seen in panoramas from the street: the estimates of their heights fit
+	{ name: 'Fountains Square, the four storeys by the south-east corner', at: [49.837923, 40.370736], n: 14, k: 8, ph: 1 },
+	{ name: 'Zərifə Əliyeva 1', at: [49.83814, 40.368136], n: 7, k: 8, ph: 1, rc: [0.55, 0.05, 0.6] },
+	{ name: 'Fountains Square, the arcade', at: [49.837561, 40.370425], n: 9, k: 8, ph: 1, rc: [0.1, 0.06, 0.5] },
+	{ name: 'Bank Standard', at: [49.834436, 40.370189], n: 9, k: 2, wc: [0.1, 0.12, 0.62] },
+	// the ten after them, from the same kind of panoramas. Əziz Əliyev 6 against its taller neighbour (20.4 m); the three by the
+	// Philharmonic and the opera from the angles to their cornices, to about 2 m; the others' estimates fit
+	{ name: 'Alimlər evi, the back part', at: [49.833442, 40.361482], n: 13, k: 8, ph: 1, rc: [0.1, 0.06, 0.55] },
+	{ name: 'İstiqlaliyyət 19-23, four storeys', at: [49.830811, 40.364618], n: 13, h: 16.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'Əziz Əliyev 6', at: [49.837545, 40.368445], n: 9, h: 13, k: 8, ph: 1, rc: [0.08, 0.05, 0.4] },
+	{ name: 'Venesiya Plaza', at: [49.830501, 40.36416], n: 10, h: 20.5, k: 8, ph: 1, rc: [0.02, 0.2, 0.6] },
+	{ name: 'the house at the lyceum crossing', at: [49.829877, 40.367409], n: 15, k: 8, ph: 1, rc: [0.4, 0.04, 0.6] },
+	{ name: 'the house with the belvedere, Füzuli küç.', at: [49.841703, 40.379008], n: 9, k: 8, ph: 1, rc: [0.1, 0.06, 0.6] },
+	{ name: 'the school by the opera', at: [49.845776, 40.374816], n: 10, h: 17, k: 8, ph: 1, rc: [0.4, 0.03, 0.75] },
+	{ name: 'glass offices north of the garden', at: [49.842169, 40.378973], n: 21, k: 2, g: 1 },
 	// Həsən Seyidzadə street: Shaig Agayev's 3D Warehouse models of these five-storey panel blocks stood here until
 	// they were taken out for the city's own Soviet blocks (same outline, walls and balconies as their neighbours):
 	// each block's height measured on its model (with the roof) instead of the GBA guesses (8-16 m); wc (HSL, working
@@ -180,11 +220,21 @@ osm.buildings = osm.buildings.filter(b => {
 	if (cleared(c)) return false
 	return true
 })
+// one outline round several buildings: the first part takes its place in the list, the rest go to its end (a
+// building's colours follow its place)
+for (const s of SPLIT) {
+	const i = osm.buildings.findIndex(b => b.r.length === s.n && b.r[0][0] === s.at[0] && b.r[0][1] === s.at[1])
+	if (i < 0) continue
+	const parts = s.parts.map(p => ({ ...osm.buildings[i], ...p }))
+	osm.buildings[i] = parts[0]; osm.buildings.push(...parts.slice(1))
+	console.log('split:', s.name, 'into', parts.length)
+}
 let fixed = 0
 for (const b of osm.buildings) for (const f of OUTLINE) if (b.r.length - 1 === f.n && b.r[0][0] === f.at[0] && b.r[0][1] === f.at[1]) { b.r = [...f.r, f.r[0]]; fixed++ }
 for (const b of osm.buildings) for (const f of HEIGHT) {
 	if (b.r.length !== f.n || b.r[0][0] !== f.at[0] || b.r[0][1] !== f.at[1]) continue
 	if (f.h && b.h !== f.h) { b.h = f.h; fixed++ }
+	if (f.ph && !b.ph) { b.ph = 1; fixed++ }
 	if (f.g && !b.g) { b.g = 1; fixed++ }
 	if (f.k !== undefined && b.k !== f.k) { b.k = f.k; fixed++ }
 	if (f.rc) { b.rc = f.rc; fixed++ }

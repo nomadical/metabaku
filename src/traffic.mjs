@@ -6,12 +6,12 @@
 // and tail lights at night. Models are the parked cars' (parkedCars.mjs); Baku's taxis are the purple
 // London-style cabs and others, so some cars are purple.
 import * as THREE from 'three'
-import { carGeometry, carMaterial } from './parkedCars.mjs?v=12'
+import { carGeometry, carMaterial } from './parkedCars.mjs?v=13'
 import { lanesOf, travelHwOf, medianLimits } from './streetsCore.mjs?v=6'
 import { CYCLE, GREEN, AMBER } from './signalsCore.mjs?v=6'
 import { createTraffic } from './trafficSim.mjs?v=4'
 
-const PAINT = [[0xeeeeec, 26], [0xb9bcc0, 17], [0x7b7f85, 11], [0x16181b, 20], [0x1f2d4a, 8], [0x7a1414, 5], [0xb7a88c, 4], [0x5b2a86, 9]]
+const PAINT = [[0xf6f4ec, 26], [0xb9c4cf, 17], [0x7d8894, 11], [0x20242c, 20], [0x2456ae, 8], [0xd0281e, 5], [0xe3bd72, 4], [0x7a2fc0, 9]]
 const PAINT_SUM = PAINT.reduce((a, p) => a + p[1], 0)
 
 export function buildTraffic(roadsDoc, proj, { elev = null, signalNodes = null, ground = () => 0, capacity = 1600, radius = 1400 } = {}) {
@@ -23,7 +23,7 @@ export function buildTraffic(roadsDoc, proj, { elev = null, signalNodes = null, 
 		let r = rnd() * PAINT_SUM
 		c.col = PAINT[0][0]
 		for (const [col, wt] of PAINT) { if ((r -= wt) < 0) { c.col = col; break } }
-		c.kind = c.col === 0x5b2a86 ? 1 : rnd() < 0.5 ? 0 : rnd() < 0.55 ? 1 : 2
+		c.kind = c.col === 0x7a2fc0 ? 1 : rnd() < 0.5 ? 0 : rnd() < 0.55 ? 1 : 2
 	}
 
 	// ---- drawing ----

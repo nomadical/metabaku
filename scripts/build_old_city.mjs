@@ -41,6 +41,7 @@ const kept = new Set(keep.map(String))
 	const f = 'data/city_detail.json', doc = read(f), r6 = v => +v.toFixed(6)
 	doc.oldCity = ring
 	doc.facades = read('scripts/old_city_facades.json').houses // copied from photos (src/oldHousesCore.mjs)
+	doc.fronts = read('scripts/city_facades.json').houses.map(({ photos, ...h }) => h) // the same, outside the walls (buildings with ph)
 	doc.venues = read('scripts/old_city_life.json').venues // whose signs and tables stand in the lanes (src/oldLifeCore.mjs)
 	if (fs.existsSync(ways)) {
 		doc.steps = read(ways).features.filter(({ properties: t, geometry: g }) => t.highway === 'steps' && !t.tunnel && !t.covered && g.type === 'LineString' && g.coordinates.every(p => inRing(p, ring)))

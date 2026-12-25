@@ -5,6 +5,7 @@
 // Weather is always "now": time-lapse and scrubbing move the sun, not the weather.
 // ?weather=rain (or storm, wet, snow, clear) shows that weather instead of the real one.
 import * as THREE from 'three'
+import { buildClouds } from './toonClouds.mjs?v=1'
 import { isSnow, rainRate, surfaceFrom } from './surfaceWeatherCore.mjs?v=1'
 import { setSurfaceWeather } from './surfaceWeather.mjs?v=1'
 
@@ -114,6 +115,8 @@ export function createWeather({ scene, camera, uTime, onChange }) {
 	cloud.position.y = 2200
 	cloud.renderOrder = 5
 	group.add(cloud)
+	const puffs = buildClouds() // the broken clouds of a fair sky (toonClouds.mjs); the deck is for a grey one
+	group.add(puffs.mesh)
 
 	const pU = { uTime, uCam: { value: new THREE.Vector3() }, uVel: { value: new THREE.Vector3(0, -9, 0) }, uAmount: { value: 0 }, uTint: { value: new THREE.Color(0.75, 0.8, 0.88) } }
 	const rain = precip(9000, 700, false, pU)
@@ -166,10 +169,12 @@ export function createWeather({ scene, camera, uTime, onChange }) {
 		drift.x -= wx * 4 * dt; drift.y -= wz * 4 * dt
 		cloudU.uDrift.value.copy(drift)
 		cloudU.uCamXZ.value.set(camera.position.x, camera.position.z)
-		cloudU.uCover.value = state.ok ? cc : 0
+		cloudU.uCover.value = !state.ok ? 0 : cc * Math.min(Math.max((cc - 0.7) / 0.22, 0), 1)
 		// cloud colour follows the light: sunlit white by day, a dim city-lit grey at night
 		const day = night ? 0 : Math.min(Math.max(sun.intensity / 4, 0), 1)
 		cloudU.uLight.value.setRGB(0.09, 0.09, 0.11).lerp(cloudDay.setRGB(0.93, 0.94, 0.96).multiplyScalar(1 - 0.35 * cc), day)
+
+		puffs.update(camera.position, state.ok ? cc : 0, drift, day, cloudU.uLight.value)
 
 		// overcast cuts direct sun; fog density from visibility (Koschmieder: 3.9 / range)
 		sun.intensity *= 1 - 0.7 * cc
