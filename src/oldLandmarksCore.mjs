@@ -1,7 +1,7 @@
 // The Old City's other listed monuments: the Khan and Gasim bey caravanserais, the Palace of the Baku Khans, two bath-
-// houses and four of the quarter mosques. Layout, shared by the model (oldLandmarks.mjs) and walk mode (cityDetail.mjs).
+// houses and six of the quarter mosques. Layout, shared by the model (oldLandmarks.mjs) and walk mode (cityDetail.mjs).
 // No three.js here. Scene metres as in oldMonumentsCore.mjs; heights over the ground at each one's `on`.
-// Outlines are OSM's (Ashur mosque, which it lacks, is read off Esri World Imagery), domes are placed from that imagery,
+// Outlines are OSM's (the Ashur, Molla Ahmed and Mirza Ahmed mosques, which it lacks, are read off Esri World Imagery and photos), domes are placed from that imagery,
 // the rest is shaped from Wikimedia Commons photos (reference only). No heights are surveyed.
 // Gasim bey: no photo found, so only its plan, glass roof and domes are real, its walls a guess.
 import { along, grow, prisms } from './oldMonumentsCore.mjs?v=2'
@@ -55,6 +55,11 @@ export const MOSQUES = [
 	{ name: 'chin', on: [-1491.7, 1010.1], h: 4.6, low: 1, rail: 1.2, P: [[-1491.5, 999.6], [-1485.3, 999.8], [-1485.5, 1010.2], [-1491.7, 1010.1]] },
 	{ name: 'ashur', on: [-1168, 1043.4], h: 7, low: 1.5, rough: true, P: [[-1173.3, 1040.6], [-1167.8, 1036.4], [-1164.5, 1040.3], [-1170.6, 1045.4]],
 		windows: [[2, 1.6, 0.5, 0.7, 1.2], [2, 6.3, 0.5, 0.7, 1.2], [2, 4, 4.1, 1.1, 1.5]], rail: 0.9, railSides: [1, 2] },
+	// carved: an inscription, as a window; kerb: a low wall in front of a side [side, metres out, height]
+	{ name: 'molla ahmed', on: [-1203, 823.5], h: 4.6, low: 1.5, P: [[-1202.6, 819.6], [-1203.7, 827.3], [-1209.5, 827.3], [-1208.5, 819.9]],
+		windows: [[0, 2, 0.15, 0.85, 1.4, true, 'grille'], [0, 6.3, 0.15, 0.85, 1.4, true, 'grille']], carved: [[0, 4.5, 3, 2.4, 0.55]], kerb: [0, 1.3, 0.4] },
+	{ name: 'mirza ahmed', on: [-1200.8, 872.6], h: 4.2, low: 1.5, rough: true, P: [[-1202.9, 868.7], [-1198.6, 876.6], [-1194.9, 875.8], [-1195.1, 868.7]],
+		carved: [[1, 2.4, 3, 1.1, 0.6]], annex: { P: [[-1194.9, 875.9], [-1192.4, 875.5], [-1192.4, 874.6], [-1194.9, 874.6]], h: 2.9, door: [0, 1.25, 0, 0.8, 2.05, true] } },
 ]
 export const railLine = M => { const R = grow(M.P, M.rail), S = M.railSides; return S ? [R[S[0]], ...S.map(i => R[(i + 1) % R.length])] : [...R, R[0]] }
 
@@ -70,6 +75,8 @@ export function landmarkSolids() {
 		add(M.on, M.P, -M.low, M.h)
 		if (M.minaret) { const { at: [x, z], base: r, top } = M.minaret; add(M.on, [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]], -M.low, top) }
 		if (M.rail) { const L = railLine(M); L.slice(1).forEach((b, i) => add(M.on, seg(L[i], b, 0.12), -M.low, 1)) }
+		if (M.annex) add(M.on, M.annex.P, -M.low, M.annex.h)
+		if (M.kerb) { const [i, d, h] = M.kerb, e = side(M.P, i); add(M.on, seg(e.q(0, d), e.q(e.l, d), 0.35), -M.low, h) }
 		if (M.steps) for (const s of stairs(M)) add(M.on, s.P, -M.low, s.y)
 	}
 	return out

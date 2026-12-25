@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { buildSightDetail, sightBuildingKeys, sightKey } from './sightDetail.mjs?v=26'
 import { palaceSolids } from './shirvanshahsCore.mjs?v=1'
-import { landmarkSolids } from './oldLandmarksCore.mjs?v=1'
+import { landmarkSolids } from './oldLandmarksCore.mjs?v=2'
 import { monumentSolids, isModelled } from './oldMonumentsCore.mjs?v=2'
 import { orientedBox } from './footprint.mjs?v=1'
 

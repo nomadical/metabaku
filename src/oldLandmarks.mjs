@@ -1,11 +1,11 @@
 // The Old City's other listed monuments, modelled (layout: oldLandmarksCore.mjs): the Khan caravanserai's fronts and tent,
-// Gasim bey's, the Khans' Palace, the Underground and Gasimbey baths, the Beyler, Khidir, Chin and Ashur mosques.
+// Gasim bey's, the Khans' Palace, the Underground and Gasimbey baths, the Beyler, Khidir, Chin, Ashur, Molla Ahmed and Mirza Ahmed mosques.
 // One mesh at absolute heights (its material draws both sides of a face) (terrainMode 'off'), each on the ground at its `on`.
 import { Mesher } from './stadiumMall.mjs?v=12'
 import { terrainMode } from './terrain.mjs?v=12'
 import { grow, along } from './oldMonumentsCore.mjs?v=2'
-import * as L from './oldLandmarksCore.mjs?v=1'
-import { stoneKit, stone, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, RUBBLE, ASHLAR, LATTICE, PLAIN, UNLIT } from './stoneKit.mjs?v=1'
+import * as L from './oldLandmarksCore.mjs?v=2'
+import { stoneKit, stone, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, RUBBLE, ASHLAR, LATTICE, CARVED, PLAIN, UNLIT } from './stoneKit.mjs?v=1'
 
 const CANVAS = 0xeeebe2, GLASS = 0x5f8796, PLASTER = 0xcbc3ae
 
@@ -98,7 +98,10 @@ export function oldLandmarks(proj, ground, uNight) {
 	for (const M of L.MOSQUES) {
 		const y = up(M.on), t = y + M.h
 		mass(M.P, y, M.h, M.low, M.rough ? RUBBLE : STONE)
-		for (const [i, s, y0, w, h, point] of M.windows || []) pane(side(M.P, i), s, w, y + y0, y + y0 + h, PALE, { point, o: LATTICE, frame: 0.22 })
+		for (const [i, s, y0, w, h, point, dark] of M.windows || []) pane(side(M.P, i), s, w, y + y0, y + y0 + h, dark ? DARK : PALE, { point, o: dark ? UNLIT : LATTICE, frame: 0.22 })
+		for (const [i, s, y0, w, h] of M.carved || []) pane(side(M.P, i), s, w, y + y0, y + y0 + h, PALE, { o: CARVED, frame: 0.08 })
+		if (M.kerb) { const [i, d, h] = M.kerb, e = side(M.P, i); beam(e.q(0, d), e.q(e.l, d), 0.35, y - M.low, y + h, TRIM, ASHLAR) }
+		if (M.annex) { const { P, h, door: [i, s, y0, w, k, point] } = M.annex; mass(P, y, h, M.low, RUBBLE); pane(side(P, i), s, w, y + y0, y + y0 + k, WOOD, { point }) }
 		if (M.door) { const [i, s, y0, w, h, point] = M.door; pane(side(M.P, i), s, w, y + y0, y + y0 + h, WOOD, { point, frame: 0.2 }) }
 		if (M.steps) for (const s of L.stairs(M)) block(s.P, y - M.low, y + s.y, STONE, ASHLAR, PAVE)
 		if (M.crest) M.P.forEach((_, i) => { const e = side(M.P, i), n = Math.max(1, Math.round(e.l / 0.75)), w = e.l / n; for (let k = 0; k < n; k++) for (const [f, h] of [[0.86, 0.2], [0.6, 0.36], [0.3, 0.45]]) beam(e.q((k + 0.5 - f / 2) * w, -0.1), e.q((k + 0.5 + f / 2) * w, -0.1), 0.24 - h * 0.05, t + 0.04, t + 0.04 + h, STONE, PLAIN) })
