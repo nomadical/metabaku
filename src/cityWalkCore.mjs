@@ -15,6 +15,11 @@ const ON_ZEBRA = 8 // how much a zebra draws people, against the pavement it lea
 const ROAD_Y = [0.3, 0.28, 0.26, 0.24] // the asphalt's height, as in streetsCore.mjs
 const KERB_R = [12, 12, 9, 6], R_LIVING = 4 // the kerbs' radius at a corner, as in gores.mjs (cornerFillets)
 const FALL = 2600, LEAST = 0.12 // fewer with the distance from the centre (m, e-fold), down to this share
+// A metro door: of those who go in on a day about a tenth do in the busiest hour, as many come out, and each is some
+// two minutes on the pavements within DRAW_R of it: about six people round the door for every thousand a day.
+// So v / DRAW_PER more per 100 m at the door (v: entries a day), none at DRAW_R, on a street of the second rank
+// (DRAW_PER set so that over all the stations it comes to those six); DRAW_MOST at most, however busy the station.
+const DRAW_R = 150, DRAW_PER = 2000, DRAW_MOST = 12
 const keyOf = p => p[0] + ',' + p[1]
 const cellOf = (x, z) => Math.floor(x / CELL) * 100003 + Math.floor(z / CELL)
 
@@ -80,7 +85,7 @@ export function* cityPaths(doc, proj, { hwOf, skip = () => false, skipPath = p =
 		const [ax, az] = nodes[a], [bx, bz] = nodes[b], L = Math.hypot(bx - ax, bz - az), mx = (ax + bx) / 2, mz = (az + bz) / 2
 		if (a === b || L < 0.05 || !keep(mx, mz)) return
 		const e = edges.length
-		edges.push({ a, b, L, dx: (bx - ax) / L, dz: (bz - az) / L, y, on: on * Math.max(LEAST, Math.exp(-Math.hypot(mx - centre[0], mz - centre[1]) / FALL)), ok: 0 })
+		edges.push({ a, b, L, dx: (bx - ax) / L, dz: (bz - az) / L, y, base: on, on: on * Math.max(LEAST, Math.exp(-Math.hypot(mx - centre[0], mz - centre[1]) / FALL)), ok: 0 })
 		adj[a].push(e); adj[b].push(e)
 		cellsAlong(ax, az, bx, bz, 0, k => put(cells, k, e))
 	}
@@ -293,6 +298,27 @@ export function* cityPaths(doc, proj, { hwOf, skip = () => false, skipPath = p =
 	for (const M of [cells, kerbs, houses]) for (const [k, v] of M) { if (++work % 20000 === 0) yield; M.set(k, v.slice()) }
 	return {
 		nodes, adj, edges, inside, onRoad, open,
+		// more people where they are drawn to: points [{ x, z, v }], v the people who go in there on a day (a metro
+		// door). Wherever in the city: the fall with the distance from the centre is not taken off it. A yard lane
+		// gets less of it than an avenue's pavement, as it has fewer people anyway; a zebra is taken as often as before.
+		// Returns the people added, at the busiest hour.
+		draw(points) {
+			const add = new Map()
+			for (const { x, z, v } of points) cellsAlong(x, z, x, z, DRAW_R, k => {
+				for (const e of cells.get(k) || []) {
+					const E = edges[e], a = nodes[E.a], b = nodes[E.b], d = segDist(x, z, a[0], a[1], b[0], b[1])
+					if (d < DRAW_R) { let m = add.get(e); if (!m) add.set(e, m = new Map()); m.set(x + ',' + z, Math.max(m.get(x + ',' + z) || 0, v / DRAW_PER * (1 - d / DRAW_R))) }
+				}
+			})
+			let people = 0
+			for (const [e, m] of add) {
+				const E = edges[e], more = Math.min(DRAW_MOST, [...m.values()].reduce((a, b) => a + b, 0))
+				if (E.zebra) { E.on *= 1 + more / ON[1]; continue }
+				const got = more * E.base / ON[1]
+				E.on += got; people += got * E.L / 100
+			}
+			return people
+		},
 		// the edges with some part within r of (x, z)
 		near(x, z, r) {
 			const out = new Set()

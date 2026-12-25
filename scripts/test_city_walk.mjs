@@ -39,6 +39,24 @@ for (const [name, lon, lat, least] of [['Fountains Square', 49.8367, 40.3708, 80
 	const L = C.near(...proj(lon, lat), 320), open = L.filter(e => C.open(e)), people = open.reduce((a, e) => a + C.edges[e].L * C.edges[e].on / 100, 0), all = L.reduce((a, e) => a + C.edges[e].L, 0), len = open.reduce((a, e) => a + C.edges[e].L, 0)
 	check(`${name}: enough open pavement for a crowd`, people > least, `${(len / 1000).toFixed(1)} of ${(all / 1000).toFixed(1)} km open, ${people.toFixed(0)} people at the busiest`)
 }
+// a metro door draws people to the pavements round it (draw)
+{
+	const long = { roads: [{ k: 3, p: [[-400, 0], [0, 0], [400, 0]] }, { k: 3, p: [[0, -100], [0, 0], [0, 100]] }] }
+	const D = run(cityPaths(long, flat, { hwOf: hw })), was = D.edges.map(E => E.on), [by] = D.near(300, 6, 3), [far] = D.near(-300, 6, 3)
+	const added = D.draw([{ x: 300, z: 6, v: 5000 }])
+	check('a door draws people to the pavement beside it, none to one far off', D.edges[by].on > was[by] + 1 && D.edges[far].on === was[far] && added > 0, `${was[by].toFixed(2)} -> ${D.edges[by].on.toFixed(2)} per 100 m`)
+	const few = run(cityPaths(doc, flat, { hwOf: hw })), many = run(cityPaths(doc, flat, { hwOf: hw }))
+	check('a busier door draws more, the busiest no more than a crowd', few.draw([{ x: 80, z: 6, v: 1000 }]) < many.draw([{ x: 80, z: 6, v: 8000 }]) && run(cityPaths(doc, flat, { hwOf: hw })).draw([{ x: 80, z: 6, v: 1e6 }]) === run(cityPaths(doc, flat, { hwOf: hw })).draw([{ x: 80, z: 6, v: 1e7 }]))
+}
+{
+	const doors = JSON.parse(fs.readFileSync('data/metro_entrances.json', 'utf8')).entrances, M = JSON.parse(fs.readFileSync('data/metro_ridership.json', 'utf8')).stations, n = {}
+	for (const e of doors) n[e.st] = (n[e.st] || 0) + 1
+	check('every station with doors has its turnstile counts', doors.every(e => M[e.st]?.length === 7 && M[e.st].every(v => v > 0)))
+	const round = (lon, lat) => C.near(...proj(lon, lat), 320).filter(e => C.open(e) && !C.edges[e].zebra).reduce((a, e) => a + C.edges[e].L * C.edges[e].on / 100, 0)
+	const places = [['Koroglu', 49.9184, 40.4208], ['28 May', 49.8487, 40.3797], ['Bakmil', 49.8789, 40.4144], ['Fountains Square', 49.8367, 40.3708]], was = places.map(p => round(p[1], p[2]))
+	const added = C.draw(doors.map(e => { const [x, z] = proj(e.lon, e.lat); return { x, z, v: M[e.st][2] / n[e.st] } })), now = places.map(p => round(p[1], p[2]))
+	check('a Wednesday: the busy stations fill up, a quiet one hardly, a square with no door not at all', now[0] > was[0] + 40 && now[1] > was[1] + 40 && now[2] < was[2] + 30 && now[3] === was[3], places.map((p, i) => `${p[0]} ${was[i].toFixed(0)} -> ${now[i].toFixed(0)}`).join(', ') + `; ${added.toFixed(0)} people more in the city`)
+}
 // the kerbs drawn rounded: how much of the pavement people use lies on the asphalt inside the arc
 const cells = new Map(), cell = (x, z) => Math.floor(x / 20) + ',' + Math.floor(z / 20)
 for (const P of cornerFillets(roads.roads.filter(r => !r.b), proj, hwOf)) { const seen = new Set(); for (const [x, z] of P) for (const i of [-9, 9]) for (const j of [-9, 9]) seen.add(cell(x + i, z + j)); for (const k of seen) { if (!cells.has(k)) cells.set(k, []); cells.get(k).push(P) } }
