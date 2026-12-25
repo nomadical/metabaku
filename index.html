@@ -465,6 +465,7 @@
 		import { buildGhostTram } from './src/ghostTram.mjs?v=1'
 		import { buildPumpjacks } from './src/pumpjacks.mjs?v=1'
 		import { buildSeal } from './src/seal.mjs?v=1'
+		import { buildFootball } from './src/football.mjs?v=1'
 		import { at as towerAt, OUT as TOWER_STAIRS, SILL as TOWER_SILL } from './src/maidenCore.mjs?v=1'
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
@@ -491,7 +492,7 @@
 		import { createNotes } from './src/notes.mjs?v=1'
 		import { parseView } from './src/notesCore.mjs?v=1'
 		import { createPicker } from './src/pickPoint.mjs?v=1'
-		import { createSound } from './src/sound.mjs?v=10'
+		import { createSound } from './src/sound.mjs?v=11'
 		import { rainRate } from './src/surfaceWeatherCore.mjs?v=1'
 		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=1'
 		import { installLampLight, lampDimmed, lampFlat, createLampLight } from './src/lampLight.mjs?v=1'
@@ -1729,6 +1730,13 @@
 		let sealMet = false
 		const seal = buildSeal(proj, what => { if (what === 'splash') sound.splash(); else if (!sealMet) { sealMet = true; toast("Xəzər suitisi · the Caspian seal, the sea's only mammal") } })
 		scene.add(seal.group)
+		// məhəllə futbolu (football.mjs): a ball in a yard at Papanin, two schoolbags for a goal
+		let ballMet = false
+		const football = buildFootball(proj, ground, (what, n) => {
+			if (what === 'kick') { sound.kick(); if (!ballMet) { ballMet = true; toast('Məhəllə futbolu · two schoolbags make a goal') } }
+			else toast(what === 'goal' ? `Qol! · ${n}` : 'Saved · the keeper got across')
+		})
+		scene.add(football.group)
 		const elSightSel = document.getElementById('sightSel'), elUnfollow = document.getElementById('unfollow')
 		// ride mode can sit inside the car: its own small scene (metroInterior.mjs)
 		const elInside = document.getElementById('inside')
@@ -2376,6 +2384,7 @@
 			ghostTram.update(camera.position, dtSec, date)
 			pumpjacks.update(camera.position, dtSec)
 			seal.update(camera.position, dtSec)
+			football.update(camera.position, dtSec, cine.mode === 'walk')
 			const hall = landmarks.maiden?.userData.inside?.update(camera.position) ?? null
 			if (hall && !!hall.in !== inHall && (inHall = !!hall.in)) toast(sound.on ? 'Qız Qalası, after hours' : 'Qız Qalası, after hours · M for the music')
 			if (sound.on) sound.update(dtSec, {

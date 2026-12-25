@@ -199,5 +199,7 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 	}
 	// something the size of a seal going into the water, or coming out (seal.mjs)
 	function splash() { if (!on) return; knock(1400, 0.35, 0.45, A.master); knock(420, 0.4, 0.6, A.master, 0.04) }
-	return { update, set, thud, miaow, dice, whistle, horns, bell, splash, toggle() { saved = null; set(!on) }, get on() { return on }, get graph() { return A }, get heard() { return heard.size } }
+	// a foot on a football (football.mjs)
+	function kick() { if (!on) return; knock(190, 0.7, 0.1, A.master); knock(900, 0.2, 0.04, A.master) }
+	return { update, set, thud, miaow, dice, whistle, horns, bell, splash, kick, toggle() { saved = null; set(!on) }, get on() { return on }, get graph() { return A }, get heard() { return heard.size } }
 }
