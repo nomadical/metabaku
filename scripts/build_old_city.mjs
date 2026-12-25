@@ -1,7 +1,7 @@
 // Puts the Old City's houses (scripts/old_city_houses.json: one per roof, checked against aerial imagery) into the
 // city: data/buildings.json loses the outlines inside the walls it had, except the monuments, and gets these;
 // data/buildings_gba.json loses its houses there. data/city_detail.json gets the Old City's whole outline (`oldCity`,
-// where the paving is setts) and its mapped stairs (`steps`).
+// where the paving is setts), its mapped stairs (`steps`) and its shops and cafés (`venues`).
 // Running it again changes nothing. Run after anything that rebuilds those files, then scripts/pack_data.mjs.
 //   node scripts/build_old_city.mjs [raw/oldcity_ways.geojson]
 import fs from 'node:fs'
@@ -41,6 +41,7 @@ const kept = new Set(keep.map(String))
 	const f = 'data/city_detail.json', doc = read(f), r6 = v => +v.toFixed(6)
 	doc.oldCity = ring
 	doc.facades = read('scripts/old_city_facades.json').houses // copied from photos (src/oldHousesCore.mjs)
+	doc.venues = read('scripts/old_city_life.json').venues // whose signs and tables stand in the lanes (src/oldLifeCore.mjs)
 	if (fs.existsSync(ways)) {
 		doc.steps = read(ways).features.filter(({ properties: t, geometry: g }) => t.highway === 'steps' && !t.tunnel && !t.covered && g.type === 'LineString' && g.coordinates.every(p => inRing(p, ring)))
 			.map(w => w.geometry.coordinates.map(p => p.map(r6)))

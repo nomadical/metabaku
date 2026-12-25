@@ -4,7 +4,7 @@
 import { Mesher } from './stadiumMall.mjs?v=12'
 import { terrainMode } from './terrain.mjs?v=12'
 import { grow, along } from './oldMonumentsCore.mjs?v=2'
-import * as L from './oldLandmarksCore.mjs?v=2'
+import * as L from './oldLandmarksCore.mjs?v=3'
 import { stoneKit, stone, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, RUBBLE, ASHLAR, LATTICE, CARVED, PLAIN, UNLIT } from './stoneKit.mjs?v=1'
 
 const CANVAS = 0xeeebe2, GLASS = 0x5f8796, PLASTER = 0xcbc3ae
@@ -59,8 +59,16 @@ export function oldLandmarks(proj, ground, uNight) {
 	{
 		const G = L.GASIM, y = up(G.on), top = y + G.h, C = G.glass, N = 6
 		mass(G.P, y, G.h, 2.5)
-		portal(G.P, G.portal, y, y + G.portal.H, 4, 1.5)
-		G.P.forEach((_, i) => { const e = side(G.P, i); for (let s = 2.6; s < e.l - 1.6; s += 3.3) { if (i === G.portal.side && Math.abs(s - G.portal.at) < 3) continue; pane(e, s, 0.7, y + 4.5, y + 5.7, DARK, { point: true }); pane(e, s, 0.2, y + 2, y + 2.8, DARK, { frame: 0 }) } })
+		{ // the front: the portal's block with a plain pointed door through it, small lattices, the pavement along it
+			const p = G.portal, e = side(G.P, 0), q = e.q, a = q(p.at - p.W / 2, p.out / 2), b = q(p.at + p.W / 2, p.out / 2), [d, h] = G.pave
+			pierced(a, b, p.out, y - 2.5, y + p.H, [[p.W / 2, p.aw, y + h + p.ah, y + h]], STONE)
+			flat([q(p.at - p.W / 2, 0), q(p.at + p.W / 2, 0), q(p.at + p.W / 2, p.out), q(p.at - p.W / 2, p.out)], y + p.H, ROOF, PLAIN); beam(a, b, p.out + 0.14, y + p.H, y + p.H + 0.14, TRIM, PLAIN)
+			pane(e, p.at, p.aw - 0.06, y + h + 0.02, y + h + p.ah - 0.04, DARK, { point: true, frame: 0, out: 0.03 })
+			for (const s of G.lattice) { pane(e, s, 0.62, y + h + 0.75, y + h + 2.05, PALE, { point: true, frame: 0.1, o: LATTICE }) }
+			block([q(0.1, 0.02), q(p.at - p.W / 2 - 0.02, 0.02), q(p.at - p.W / 2 - 0.02, p.out + 0.02), q(p.at + p.W / 2 + 0.02, p.out + 0.02), q(p.at + p.W / 2 + 0.02, 0.02), q(e.l - 0.1, 0.02), q(e.l - 0.1, d), q(0.1, d)], y - 2.5, y + h, PALE, ASHLAR, PAVE)
+			flat([q(p.at - p.aw / 2, 0.02), q(p.at + p.aw / 2, 0.02), q(p.at + p.aw / 2, p.out), q(p.at - p.aw / 2, p.out)], y + h + 0.005, PAVE, PLAIN)
+		}
+		G.P.forEach((_, i) => { if (!i) return; const e = side(G.P, i); for (let s = 3; s < e.l - 1.6; s += 4) pane(e, s, 0.5, y + 1.3, y + 2.4, PALE, { point: true, frame: 0.1, o: LATTICE }) })
 		C.forEach((a, i) => beam(a, C[(i + 1) % 4], 0.3, top - 0.2, top + 0.6, TRIM, PLAIN))
 		for (let k = 0; k < N; k++) { // glazed ridges from side to side
 			const on = (f, g) => { const p = along(C[0], C[3], dist(C[0], C[3]) * f), q = along(C[1], C[2], dist(C[1], C[2]) * f); return g ? q : p }, P = (f, g, h) => { const v = on(f, g); return [v[0], top + h, v[1]] }

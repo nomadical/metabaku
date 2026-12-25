@@ -47,7 +47,7 @@ export function houseStyle(h, r) {
 function photoStyle(F, h, r) {
 	const kind = ['ashlar', 'plaster', 'rubble'].indexOf(F.kind), floors = Math.max(...F.faces.map(f => f.rows.length), 1)
 	const S = houseStyle(h, r), fh = (h - 0.6) / floors, w = 1.05
-	return { ...S, kind, floors, fh, w, arched: F.faces.some(f => /[ab2F]/.test(f.rows.join(''))), wh: Math.min(1.9, fh - 1.45), bay: 3, hang: 0, share: 0.7, frame: F.frame, col: F.col, wood: F.wood }
+	return { ...S, kind, floors, fh, w, arched: F.faces.some(f => /[ab2F]/.test(f.rows.join(''))), wh: Math.min(1.9, fh - 1.45), bay: 3, hang: 0, share: 0.7, frame: F.frame, col: F.col, wood: F.wood, rough: F.base === 'rubble' }
 }
 
 // one copied front: the wall nearest to its point, with those that carry straight on from it, bays left to right as

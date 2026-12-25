@@ -7,7 +7,7 @@ import earcut from 'https://esm.sh/earcut@2.2.4'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { terrainMode } from './terrain.mjs?v=12'
 import { NOISE } from './surfaceDetail.mjs?v=22'
-import * as K from './oldHousesCore.mjs?v=2'
+import * as K from './oldHousesCore.mjs?v=3'
 
 const TILE = 120, IN = 0.2, OUT = 0.05, BAND = 0.16 // m: panes set back, surrounds stood out, a surround's width
 const NEAR = { step: 420, balcony: 900, canopy: 900, box: 1100, pipe: 380, lamp: 420, ac: 420, column: 700, pot: 260, tank: 900, dish: 600 }, SHADE = 300
@@ -56,7 +56,7 @@ function shell(m, house, lay) {
 	const S2 = [S.fh, house.h]
 	for (const w of walls) {
 		const { p, t, n } = w, at = (u, y, d) => [p[0] + t[0] * u + n[0] * d, y, p[1] + t[1] * u + n[1] * d], f = [n[0], 0, n[1]]
-		const A = (u, y, k) => [u + (w.i % 7) * 3.1, y - base, k, r], face = 20 + S.kind
+		const A = (u, y, k) => [u + (w.i % 7) * 3.1, y - base, k, S.rough ? r + 1 : r], face = 20 + S.kind
 		// the wall with its openings left out
 		const flat = [0, w.y0, w.L, w.y0, w.L, w.y1, 0, w.y1], holes = []
 		for (const o of w.openings) { holes.push(flat.length / 2); for (const q of outline(o)) flat.push(q[0], q[1]) }
@@ -114,9 +114,10 @@ function material({ uNight, uLit }) {
 				float ohLit = 0.0; vec3 ohLamp = vec3(0.0);`)
 			.replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
 				if (vA.z > 19.5) { // stone and plaster: u along the wall, y over the floor
-					float kind = floor(vA.z - 19.5), y = vA.y, u = vA.x, r = vA.w, far = smoothstep(50.0, 260.0, length(vViewPosition));
+					float kind = floor(vA.z - 19.5), y = vA.y, u = vA.x, r = fract(vA.w), far = smoothstep(50.0, 260.0, length(vViewPosition));
 					float blotch = sdFbm(vec2(u, y) / 2.8 + r * 71.0), grain = sdNoise(vec2(u, y) * 5.0 + r * 31.0);
 					vec3 c = diffuseColor.rgb;
+					if (vA.w > 0.9999 && kind < 1.5 && y < vS.x) { kind = 2.0; c = vec3(0.34, 0.27, 0.18); } // a plastered house on a rubble ground floor
 					if (kind < 0.5) { // banded ashlar: deep joints on the ground floor
 						float H = 0.42, row = floor(y / H), len = 0.85, ground = 1.0 - step(vS.x, y);
 						float j = ohBar(y / H, mix(0.035, 0.1, ground)), v = ohBar(u / len + 0.5 * mod(row, 2.0), 0.02) * (1.0 - ground);
@@ -166,10 +167,10 @@ function material({ uNight, uLit }) {
 }
 
 // ---- the fittings: x along the wall, y up, z out of it ----
-const paint = (g, c) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(c, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g }
-const box = (x0, x1, y0, y1, z0, z1, c) => paint(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), c)
-const cyl = (r0, r1, h, x, y, z, c, seg = 8) => paint(new THREE.CylinderGeometry(r0, r1, h, seg).translate(x, y + h / 2, z), c)
-const IRON = [0.035, 0.032, 0.03], TIMBER = [1, 1, 1], PANE = [0.05, 0.065, 0.08]
+export const paint = (g, c) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(c, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g }
+export const box = (x0, x1, y0, y1, z0, z1, c) => paint(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), c)
+export const cyl = (r0, r1, h, x, y, z, c, seg = 8) => paint(new THREE.CylinderGeometry(r0, r1, h, seg).translate(x, y + h / 2, z), c)
+export const IRON = [0.035, 0.032, 0.03], TIMBER = [1, 1, 1], PANE = [0.05, 0.065, 0.08]
 // a panelled underside sloping back to the wall, 1 m wide
 function soffit(d, y, drop, c) {
 	const g = box(-0.5, 0.5, y - drop, y, 0, d, c), P = g.attributes.position
@@ -201,16 +202,26 @@ const PARTS = {
 	balconyw: () => PARTS.balcony(46), canopyw: () => PARTS.canopy(46), boxw: () => PARTS.box(11),
 	step: () => [box(-0.5, 0.5, -0.9, -0.01, 0, 0.36, [0.36, 0.28, 0.18]), box(-0.58, 0.58, -1, -0.14, 0, 0.68, [0.32, 0.25, 0.16])],
 	pipe: () => [cyl(0.05, 0.05, 1, 0, 0, 0.08, [0.55, 0.49, 0.38], 7)],
-	lamp: () => [box(-0.015, 0.015, 0.3, 0.33, 0, 0.55, IRON), box(-0.015, 0.015, 0, 0.33, 0, 0.03, IRON), cyl(0.03, 0.13, 0.1, 0, 0.18, 0.5, IRON, 6), cyl(0.12, 0.07, 0.26, 0, -0.08, 0.5, [0.9, 0.86, 0.72], 6), cyl(0.07, 0.03, 0.05, 0, -0.13, 0.5, IRON, 6)],
+	// a scrolled bracket, the lantern standing on its end
+	lamp: () => [box(-0.02, 0.02, -0.28, 0.12, 0, 0.03, IRON), box(-0.014, 0.014, -0.05, -0.02, 0, 0.62, IRON), ...hoop(0.13, 0, -0.18, 0.17), ...hoop(0.07, 0, -0.11, 0.38), ...lantern(0, -0.02, 0.56)],
 	ac: () => [box(-0.4, 0.4, 0, 0.56, 0.06, 0.36, [0.74, 0.74, 0.71]), paint(new THREE.CircleGeometry(0.21, 12).translate(-0.1, 0.28, 0.366), [0.12, 0.12, 0.12])],
 	pot: () => [cyl(0.2, 0.14, 0.34, 0, -0.04, 0, [0.42, 0.2, 0.11], 8), paint(new THREE.IcosahedronGeometry(0.34, 1).scale(1, 1.25, 1).translate(0, 0.66, 0), [0.1, 0.19, 0.06])],
 	tank: () => [box(-0.55, 0.55, 0, 0.35, -0.35, 0.35, [0.2, 0.17, 0.15]), paint(new THREE.CylinderGeometry(0.45, 0.45, 1.3, 12).rotateZ(Math.PI / 2).translate(0, 0.8, 0), [0.45, 0.47, 0.48])],
 	dish: () => [cyl(0.03, 0.03, 0.9, 0, 0, 0, [0.35, 0.35, 0.35], 5), paint(new THREE.CylinderGeometry(0.45, 0.12, 0.14, 14).rotateX(Math.PI / 2.8).translate(0, 1.05, 0.12), [0.62, 0.62, 0.6])],
 }
+// a ring of iron standing out from the wall
+function hoop(r, x, y, z) { return [paint(new THREE.TorusGeometry(r, 0.012, 4, 14).rotateY(Math.PI / 2).translate(x, y, z), IRON)] }
+// a four-sided lantern widening upwards, its lid and spike; its foot at y
+export function lantern(x, y, z, s = 1) {
+	const four = (r0, r1, h, at, c) => paint(new THREE.CylinderGeometry(r0 * s, r1 * s, h * s, 4).rotateY(Math.PI / 4).translate(x, y + (at + h / 2) * s, z), c), o = [four(0.05, 0.03, 0.06, 0, IRON), four(0.165, 0.09, 0.3, 0.06, [0.9, 0.86, 0.72]), four(0.05, 0.21, 0.13, 0.36, IRON), four(0.004, 0.02, 0.1, 0.49, IRON)]
+	for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const e = 0.0085 * s, p = new THREE.CylinderGeometry(e, e, 0.31 * s, 4); p.translate(0, 0.155 * s, 0); const P = p.attributes.position; for (let i = 0; i < P.count; i++) { const k = (0.07 + 0.06 * P.getY(i) / (0.31 * s)) * s; P.setXYZ(i, P.getX(i) + a * k, P.getY(i), P.getZ(i) + b * k) } o.push(paint(p.translate(x, y + 0.06 * s, z), IRON)) }
+	return o
+}
 const TIMBERS = [[0.13, 0.095, 0.075], [0.26, 0.12, 0.06], [0.075, 0.07, 0.066], [0.2, 0.13, 0.08], [0.16, 0.22, 0.21]]
 
 // houses: [{ id, P, holes, h, base, foot, wall }]; roofs: every building there, [{ id, P, top }]
-export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = false }) {
+// more({ houses, roofs }): what else stands in the lanes, asked once the houses are laid out; its `lamps` hang on the houses too
+export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = false, more = null }) {
 	const group = new THREE.Group(), index = K.roofIndex(roofs), tiles = new Map(), mat = material({ uNight, uLit })
 	const fitMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05, flatShading: true, envMapIntensity: 0.35, side: THREE.DoubleSide })
 	const lampMat = fitMat.clone(); lampMat.emissive = new THREE.Color(0xffb866)
@@ -225,6 +236,7 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 	}
 	boxMat.customProgramCacheKey = () => 'oldhouses-box'
 	group.name = 'old-houses'
+	const laid = []
 	for (const house of houses) {
 		house.r = K.seedOf(house.P)
 		const lay = K.layHouse(house, ground, index), i = Math.floor(house.P[0][0] / TILE), j = Math.floor(house.P[0][1] / TILE), key = i + ',' + j
@@ -232,8 +244,11 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 		const tl = tiles.get(key)
 		shell(tl.m, house, lay)
 		const wood = lay.style.wood ? rgb(lay.style.wood) : TIMBERS[Math.floor(house.r * 331) % TIMBERS.length]
+		laid.push({ P: house.P, r: house.r, lay, tl })
 		for (const f of lay.fits) { const part = f.w > 4.2 && PARTS[f.part + 'w'] ? f.part + 'w' : f.part; (tl.fits[part] ||= []).push({ ...f, wood }) }
 	}
+	const life = more && more({ houses: laid, roofs: index })
+	for (const l of life?.lamps || []) (l.house.tl.fits.lamp ||= []).push(l)
 	const kin = p => p.replace(/w$/, ''), geos = {}, list = [], M = new THREE.Matrix4(), c = new THREE.Color(), count = {}
 	for (const tl of tiles.values()) {
 		const mesh = new THREE.Mesh(tl.m.geometry(tl.o), mat)
@@ -260,7 +275,9 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 	group.traverse(m => { m.userData.noLift = true })
 	terrainMode(group, 'off')
 	return {
-		group, count, houses: houses.length,
+		group, count, houses: houses.length, life,
+		// where the lanterns' light is: [x, y, z, height over the ground]
+		lamps: laid.flatMap(h => h.lay.fits.filter(f => f.part === 'lamp')).concat(life?.lamps || []).map(f => { const x = f.x + f.nx * 0.56, z = f.z + f.nz * 0.56, y = f.y + 0.2; return [x, y, z, y - ground(x, z)] }),
 		update(cam) {
 			lampMat.emissiveIntensity = uNight.value * 1.4
 			let changed = false

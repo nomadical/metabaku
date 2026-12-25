@@ -37,7 +37,7 @@ const mesh = (parts, name) => { const m = new THREE.Mesh(mergeGeometries(parts),
 const rnd = seed => () => { seed = (seed * 16807 + 1) % 2147483647; return seed / 2147483647 }
 
 // a carpet's face, drawn from its number: borders, a field, a row of medallions with stepped edges, small stars
-function carpetTexture(seed) {
+export function carpetCanvas(seed) {
 	const r = rnd(seed * 7919 + 13), c = document.createElement('canvas'), W = c.width = 128, H = c.height = 192, g = c.getContext('2d')
 	const pal = [['#7a1f22', '#1f2a4a', '#e6d3a3', '#c9892e'], ['#1f2f52', '#8a2a23', '#ead9b0', '#3f6b4f'], ['#6b2233', '#d9c08a', '#22304a', '#b5532d']][seed % 3]
 	g.fillStyle = pal[0]; g.fillRect(0, 0, W, H)
@@ -49,7 +49,10 @@ function carpetTexture(seed) {
 		for (let j = 0; j < 3; j++) { const s = s0 * (1 - j * 0.3); g.fillStyle = pal[(j + 1 + k) % 3 + 1]; for (let q = -4; q <= 4; q++) { const w = s * (1 - Math.abs(q) / 5); g.fillRect(cx - w, cy + q * s / 5 - s / 10, 2 * w, s / 5 + 0.5) } }
 	}
 	for (let i = 0; i < 26; i++) { const x = 30 + r() * (W - 60), y = 30 + r() * (H - 60); g.fillStyle = pal[1 + Math.floor(r() * 3)]; g.fillRect(x - 2, y - 0.7, 4, 1.4); g.fillRect(x - 0.7, y - 2, 1.4, 4) }
-	const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter
+	return c
+}
+function carpetTexture(seed) {
+	const t = new THREE.CanvasTexture(carpetCanvas(seed)); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter
 	return t
 }
 

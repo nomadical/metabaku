@@ -1,5 +1,5 @@
 {
- "note": "Houses of the Old City copied from photos (Wikimedia Commons categories by street and number, and artclub.az for Asəf Zeynallı 11; reference only), each placed by its mapped house number, its corner and its neighbours. at: a point in the house. h: height in metres over the lowest ground under it, from its storeys as counted from the street (estimated). faces: at: a point by the wall; part: the share of the wall it covers, left to right, where two houses are mapped as one; rows: storeys from the ground up, bays left to right as seen from the street: . blank, a/r arched/square window, 2 a pair of narrow windows, b/q the same barred, B a wide barred arch, D/d door, S/s shop, F/f a door onto a balcony. hang: [part, storey, from bay, to bay].",
+ "note": "Houses of the Old City copied from photos (Wikimedia Commons categories by street and number, and artclub.az for Asəf Zeynallı 11; reference only), each placed by its mapped house number, its corner and its neighbours. at: a point in the house. h: height in metres over the lowest ground under it, from its storeys as counted from the street (estimated). faces: at: a point by the wall; part: the share of the wall it covers, left to right, where two houses are mapped as one; rows: storeys from the ground up, bays left to right as seen from the street: . blank, a/r arched/square window, 2 a pair of narrow windows, b/q the same barred, B a wide barred arch, D/d door, S/s shop, F/f a door onto a balcony. hang: [part, storey, from bay, to bay]. base: \"rubble\": a ground floor of rough stone under the plaster.",
  "houses": [
   {
    "name": "Asəf Zeynallı 7/9",
@@ -47,6 +47,7 @@
    ],
    "h": 9.2,
    "kind": "plaster",
+   "base": "rubble",
    "col": "#d9c8a8",
    "frame": "dark",
    "faces": [
@@ -979,6 +980,8 @@
      ]
     }
    ]
-  }
- ]
+  },
+{"name": "The house beside Gasim bey's (café lean-to)", "at": [49.836428, 40.365537], "h": 6.6, "kind": "rubble", "frame": "dark", "faces": [{"at": [49.836384, 40.365565], "rows": ["d.d..d", "q..q.."]}]},
+{"name": "The shop across from it", "at": [49.836345, 40.3657], "h": 6, "kind": "plaster", "col": "#d9cdb0", "frame": "white", "faces": [{"at": [49.836385, 40.365711], "rows": ["s.sd", "..rf"], "hang": [["canopy", 1, 2, 4]]}]}
+]
 }

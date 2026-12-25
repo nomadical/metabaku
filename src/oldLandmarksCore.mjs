@@ -3,7 +3,7 @@
 // No three.js here. Scene metres as in oldMonumentsCore.mjs; heights over the ground at each one's `on`.
 // Outlines are OSM's (the Ashur, Molla Ahmed and Mirza Ahmed mosques, which it lacks, are read off Esri World Imagery and photos), domes are placed from that imagery,
 // the rest is shaped from Wikimedia Commons photos (reference only). No heights are surveyed.
-// Gasim bey: no photo found, so only its plan, glass roof and domes are real, its walls a guess.
+// Gasim bey: its front is from one photo (geotagged before it, 2014); its other sides are a guess.
 import { along, grow, prisms } from './oldMonumentsCore.mjs?v=2'
 
 const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1])
@@ -21,9 +21,10 @@ export const KHAN = { on: [-1211.8, 1088.4], h: 4.2, P: [[-1199.4, 1079.2], [-12
 	front: [[-9.6, 2.5, 2.3], [-5.6, 2.8, 2.5], [5, 3.4, 2.9], [10, 4, 3.3]],
 	back: { side: 2, at: 17.5, W: 4.4, out: 0.7, sill: -0.9, slits: true }, tent: [-1202, 1098, 6.2] }
 
-// ---------- Gasim bey: two storeys round a glazed court, a dome at three corners ----------
-export const GASIM = { on: [-1133.5, 1024.5], h: 7.2, P: [[-1143.3, 1031.8], [-1123.8, 1017.3], [-1107.1, 1039.6], [-1126.6, 1054.1]],
-	glass: [[-1133, 1031.5], [-1122.6, 1023.8], [-1113.2, 1036.4], [-1123.4, 1043.6]], portal: { side: 0, at: 15, W: 4.4, out: 0.6, H: 5.6 },
+// ---------- Gasim bey: a low hall round a glazed court, a dome at three corners; one portal, a raised pavement before it ----------
+// lattice: metres along the front of its small windows; pave: [metres deep, height]
+export const GASIM = { on: [-1133.5, 1024.5], h: 4.3, P: [[-1143.3, 1031.8], [-1123.8, 1017.3], [-1107.1, 1039.6], [-1126.6, 1054.1]],
+	glass: [[-1133, 1031.5], [-1122.6, 1023.8], [-1113.2, 1036.4], [-1123.4, 1043.6]], portal: { side: 0, at: 12.2, W: 5.4, out: 1.7, H: 4.9, aw: 1.9, ah: 3.1 }, lattice: [3.4, 6.6, 17.8, 21.6], pave: [3.6, 0.32],
 	domes: [[-1137.3, 1031.2, 1.7, 1.1], [-1121.8, 1020.6, 1.7, 1.1], [-1124.2, 1048.6, 1.7, 1.1]] }
 
 // ---------- the Khans' Palace: two wings on the lane, a gate tower at the south end of the first ----------
@@ -67,6 +68,7 @@ export function landmarkSolids() {
 	const { out, seg, add, wall } = prisms()
 	{ const e = side(KHAN.P, KHAN.back.side), b = KHAN.back; add(KHAN.on, seg(e.q(b.at - b.W / 2, b.out / 2), e.q(b.at + b.W / 2, b.out / 2), b.out), -4.5, KHAN.h) }
 	add(GASIM.on, GASIM.P, -2.5, GASIM.h)
+	{ const e = side(GASIM.P, 0), p = GASIM.portal, [d, h] = GASIM.pave; add(GASIM.on, seg(e.q(p.at - p.W / 2, p.out / 2), e.q(p.at + p.W / 2, p.out / 2), p.out), -2.5, p.H); add(GASIM.on, seg(e.q(0.1, d / 2), e.q(e.l - 0.1, d / 2), d), -2.5, h) }
 	for (const w of KHANS.wings) add(w.on, w.P, -2.5, KHANS.h)
 	for (const w of towerWalls()) wall(KHANS.on, w)
 	for (const b of BATHS) add(b.on, b.P, -b.low, b.h)

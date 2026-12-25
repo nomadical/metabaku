@@ -42,11 +42,12 @@ function lampHeadMaterial(uNight) {
 
 // lamp heads for lamps placed elsewhere (parks, the seaside promenade): spots [x, y, z] in scene metres,
 // y at the lantern; warm white LED, a little brighter on the promenade (`bright` per spot)
-export function buildLampHeads(spots, uNight) {
+// warm: 0..1 from the white LED towards a lantern's yellow
+export function buildLampHeads(spots, uNight, warm = 0) {
 	const pp = [], pc = [], ps = []
 	for (const [x, y, z, bright = 0] of spots) {
 		const j = 0.8 + 0.4 * bright
-		pp.push(x, y, z); pc.push(LED.r * j, LED.g * j, LED.b * j); ps.push(5 + 6 * bright)
+		pp.push(x, y, z); pc.push(LED.r * j, LED.g * j * (1 - 0.18 * warm), LED.b * j * (1 - 0.6 * warm)); ps.push(5 + 6 * bright)
 	}
 	const g = new THREE.BufferGeometry()
 	g.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3))
@@ -61,7 +62,8 @@ export function buildLampHeads(spots, uNight) {
 	}
 }
 
-export function buildStreetLights(doc, proj, uNight, elev = null) {
+// skip(x, z): no lamps there, the place has its own (the Old City)
+export function buildStreetLights(doc, proj, uNight, elev = null, skip = null) {
 	const group = new THREE.Group()
 	const lp = [], lc = [], pp = [], pc = [], ps = []
 	let seed = 1
@@ -82,11 +84,12 @@ export function buildStreetLights(doc, proj, uNight, elev = null) {
 			let d = carry
 			while (d < L) {
 				const t = d / L
-				pp.push(x1 + (x2 - x1) * t, 7 + (E ? E.h(u0 + d) : 0), z1 + (z2 - z1) * t)
-				const j = 0.85 + rnd() * 0.3
+				const x = x1 + (x2 - x1) * t, z = z1 + (z2 - z1) * t, j = 0.85 + rnd() * 0.3
+				d += spacing
+				if (skip?.(x, z)) continue
+				pp.push(x, 7 + (E ? E.h(u0 + d - spacing) : 0), z)
 				pc.push(base.r * j, base.g * j, base.b * j)
 				ps.push(r.k <= 1 ? 14 : r.k === 2 ? 11 : 8)
-				d += spacing
 			}
 			carry = d - L
 			u0 += L
