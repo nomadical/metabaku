@@ -466,6 +466,7 @@
 		import { buildPumpjacks } from './src/pumpjacks.mjs?v=1'
 		import { buildSeal } from './src/seal.mjs?v=1'
 		import { buildFootball } from './src/football.mjs?v=1'
+		import { buildFishers } from './src/fishers.mjs?v=1'
 		import { at as towerAt, OUT as TOWER_STAIRS, SILL as TOWER_SILL } from './src/maidenCore.mjs?v=1'
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
@@ -1737,6 +1738,9 @@
 			else toast(what === 'goal' ? `Qol! · ${n}` : 'Saved · the keeper got across')
 		})
 		scene.add(football.group)
+		// fishermen on the boulevard pier (fishers.mjs): come up to one and he lands something
+		const fishers = buildFishers(proj, what => { if (what === 'bite') return; sound.splash(); toast(what === 'fish' ? "Kütüm! · the Caspian's prize catch" : 'A boot · the Caspian gives what it gives') })
+		scene.add(fishers.group)
 		const elSightSel = document.getElementById('sightSel'), elUnfollow = document.getElementById('unfollow')
 		// ride mode can sit inside the car: its own small scene (metroInterior.mjs)
 		const elInside = document.getElementById('inside')
@@ -2385,6 +2389,7 @@
 			pumpjacks.update(camera.position, dtSec)
 			seal.update(camera.position, dtSec)
 			football.update(camera.position, dtSec, cine.mode === 'walk')
+			fishers.update(camera.position, dtSec)
 			const hall = landmarks.maiden?.userData.inside?.update(camera.position) ?? null
 			if (hall && !!hall.in !== inHall && (inHall = !!hall.in)) toast(sound.on ? 'Qız Qalası, after hours' : 'Qız Qalası, after hours · M for the music')
 			if (sound.on) sound.update(dtSec, {
