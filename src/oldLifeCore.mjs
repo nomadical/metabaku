@@ -5,7 +5,7 @@
 // about every 12 m where a lane runs by, on a post where no wall is near.
 // Nothing here may stand in a doorway, in a house, on a lane's middle, where the strollers walk (cityWalkCore.mjs), or
 // in another thing. No three.js: oldLife.mjs draws it, scripts/test_old_life.mjs checks it.
-import { DOOR, SHOP, inside } from './oldHousesCore.mjs?v=3'
+import { DOOR, SHOP, inside } from './oldHousesCore.mjs?v=4'
 import { GASIM, side } from './oldLandmarksCore.mjs?v=3'
 
 const LANE = 1.8 // m kept free each side of a footpath's middle

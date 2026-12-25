@@ -1,0 +1,13 @@
+{
+"note": "Buildings outside the Old City copied from photos (Wikimedia Commons, reference only), in the format of old_city_facades.json, and drawn the same way (src/oldHousesCore.mjs). More here: A a tall round-headed hall window, p a pair of narrow square-headed windows. alone: this wall only, not those that carry on nearly straight from it. even: the walls no photo shows get windows in regular bays, bay m apart, with nothing hung on them. win: width and most height of a window, m. arched: whether those of the unseen walls are. Heights and flags: scripts/drop_temporary.mjs. Run scripts/build_old_city.mjs after a change.",
+"houses": [
+{"name":"Economic University (UNEC), İstiqlaliyyət 22","photos":["Azərbaycan Dövlət İqtisad Universitetinin əsas binası.jpg","Azerbaijan State Economic University.jpg","Azərbaycan Dövlət İqtisad Universitetinin binası.jpg"],"at":[49.832333,40.367950],"kind":"ashlar","col":"#cfc4ae","frame":"white","even":1,"bay":3.5,"win":[1.3,2.5],"arched":false,"faces":[
+{"at":[49.831967,40.367876],"alone":1,"rows":["rrDrr","ppppp","AAAAA"],"hang":[["balcony",1,2,3]]},
+{"at":[49.831741,40.367575],"alone":1,"rows":["rrrrrrrrrrrrrrr","rrrrrrrrrrrrrrr","rrrrrrrrrrrrrrr"]},
+{"at":[49.832330,40.368069],"alone":1,"rows":["rrrrrrrrrrrrrr","rrrrrrrrrrrrrr","rrrrrrrrrrrrrr"]}]},
+{"name":"School 132-134, İstiqlaliyyət 33a","photos":["Building of 132-134 Education complex.jpg","Building of the School 134 (facade).jpg"],"at":[49.830900,40.366850],"kind":"ashlar","col":"#cbb99b","frame":"brown","even":1,"bay":3.4,"win":[1.25,2.4],"arched":false,"faces":[
+{"at":[49.830987,40.366691],"alone":1,"rows":["rrrrrrrrrrrrrDDDrrrrrrrrrrrrr","aaaaaaaaaaaaaaaaaaaaaaaaaaaaa","rrrrrrrrrrrrrrrrrrrrrrrrrrrrr"],"hang":[["columns",1,13,16],["columns",2,13,16]]}]},
+{"name":"Neftçilər 67 (the ground floor is behind trees in the photo)","photos":["View of Baku 01.jpg"],"at":[49.833900,40.360950],"kind":"ashlar","col":"#d8bd8c","frame":"brown","even":1,"bay":3.6,"win":[1.15,2.1],"arched":true,"faces":[
+{"at":[49.833758,40.360776],"alone":1,"rows":["rrrrrrrrr","rprprrrpr","rprprrrpr","a2a2aaa2a","a2a2aaa2a"],"hang":[["balcony",2,4,7]]}]}
+]
+}

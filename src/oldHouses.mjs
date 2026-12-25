@@ -7,7 +7,7 @@ import earcut from 'https://esm.sh/earcut@2.2.4'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { terrainMode } from './terrain.mjs?v=12'
 import { NOISE } from './surfaceDetail.mjs?v=22'
-import * as K from './oldHousesCore.mjs?v=3'
+import * as K from './oldHousesCore.mjs?v=4'
 
 const TILE = 120, IN = 0.2, OUT = 0.05, BAND = 0.16 // m: panes set back, surrounds stood out, a surround's width
 const NEAR = { step: 420, balcony: 900, canopy: 900, box: 1100, pipe: 380, lamp: 420, ac: 420, column: 700, pot: 260, tank: 900, dish: 600 }, SHADE = 300
