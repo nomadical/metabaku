@@ -34,6 +34,36 @@ export function roofIndex(buildings) {
 	}
 }
 
+// How far outside its wall line each house's parapet has its inner face (buildingGeo.mjs, parapet). Party walls are
+// mapped anything from 0 to 15 cm apart, and at a neighbour's very wall the two faces flicker: of a few centimetres,
+// each house takes the ones that keep clear of its neighbours' walls. rings: the houses' open rings
+export const STEPS = [0.02, 0.01, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08], CLEAR = 0.008 // m
+// the gaps to the walls facing a house's own across a party wall, every half metre: [m, ...] a house
+export function partyGaps(rings) {
+	const cells = new Map(), key = (x, z) => Math.floor(x / CELL) + ',' + Math.floor(z / CELL)
+	const edges = rings.map((P, id) => { const o = area(P) > 0 ? 1 : -1; return P.map((p, i) => { const q = P[(i + 1) % P.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1e-9, t = [(q[0] - p[0]) / L, (q[1] - p[1]) / L]; return { id, p, L, t, n: [t[1] * o, -t[0] * o] } }).filter(e => e.L > 0.1) })
+	for (const e of edges.flat()) { const seen = new Set(); for (let u = 0; ; u = Math.min(u + 2, e.L)) { for (const a of [-1, 1]) for (const b of [-1, 1]) seen.add(key(e.p[0] + e.t[0] * u + a, e.p[1] + e.t[1] * u + b)); if (u >= e.L) break } for (const k of seen) cells.has(k) ? cells.get(k).push(e) : cells.set(k, [e]) }
+	return edges.map((E, id) => {
+		const gaps = []
+		for (const e of E) for (let u = Math.min(0.25, e.L / 2); u < e.L; u += 0.5) {
+			const x = e.p[0] + e.t[0] * u, z = e.p[1] + e.t[1] * u
+			for (const f of cells.get(key(x, z)) || []) {
+				if (f.id === id || e.n[0] * f.n[0] + e.n[1] * f.n[1] > -0.999) continue
+				const a = (x - f.p[0]) * f.t[0] + (z - f.p[1]) * f.t[1], d = ((f.p[0] - x) * f.n[0] + (f.p[1] - z) * f.n[1]) / (e.n[0] * f.n[0] + e.n[1] * f.n[1]) // to its line from here, the two not quite parallel
+				if (a > -0.1 && a < f.L + 0.1 && d > -0.05 && d < 0.15) gaps.push(d)
+			}
+		}
+		return gaps
+	})
+}
+export const inTheWay = (gaps, d) => gaps.filter(g => Math.abs(g - d) < CLEAR).length
+export function parapetSteps(rings) {
+	return partyGaps(rings).map(gaps => {
+		const score = d => [inTheWay(gaps, d), -Math.min(0.02, ...gaps.map(g => Math.abs(g - d)))]
+		return STEPS.map(d => [d, score(d)]).reduce((a, b) => b[1][0] < a[1][0] || (b[1][0] === a[1][0] && b[1][1] < a[1][1] - 1e-6) ? b : a)[0]
+	})
+}
+
 // what a house is made of; h: its height, r: its seed
 export function houseStyle(h, r) {
 	const k = rand(r, 1)
