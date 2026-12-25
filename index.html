@@ -463,6 +463,7 @@
 		import { buildScenes } from './src/streetScenes.mjs?v=1'
 		import { buildGhostTram } from './src/ghostTram.mjs?v=1'
 		import { buildPumpjacks } from './src/pumpjacks.mjs?v=1'
+		import { buildSeal } from './src/seal.mjs?v=1'
 		import { at as towerAt, OUT as TOWER_STAIRS, SILL as TOWER_SILL } from './src/maidenCore.mjs?v=1'
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
@@ -489,7 +490,7 @@
 		import { createNotes } from './src/notes.mjs?v=1'
 		import { parseView } from './src/notesCore.mjs?v=1'
 		import { createPicker } from './src/pickPoint.mjs?v=1'
-		import { createSound } from './src/sound.mjs?v=9'
+		import { createSound } from './src/sound.mjs?v=10'
 		import { rainRate } from './src/surfaceWeatherCore.mjs?v=1'
 		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=1'
 		import { installLampLight, lampDimmed, lampFlat, createLampLight } from './src/lampLight.mjs?v=1'
@@ -1716,6 +1717,10 @@
 		const ghostTram = buildGhostTram(proj, ground, () => { sound.bell(); if (!tramMet) { tramMet = true; toast('The last tram left Baku in 2004 · this one still runs after midnight') } })
 		const pumpjacks = buildPumpjacks(proj, ground, () => { if (!pumpsMet) { pumpsMet = true; toast('Bibiheybət · oil drilled here since 1846, and the donkeys still nod') } })
 		scene.add(ghostTram.group, pumpjacks.group)
+		// a Caspian seal on a rock off the boulevard (seal.mjs): it takes to the water when someone comes near
+		let sealMet = false
+		const seal = buildSeal(proj, what => { if (what === 'splash') sound.splash(); else if (!sealMet) { sealMet = true; toast("Xəzər suitisi · the Caspian seal, the sea's only mammal") } })
+		scene.add(seal.group)
 		const elSightSel = document.getElementById('sightSel'), elUnfollow = document.getElementById('unfollow')
 		// ride mode can sit inside the car: its own small scene (metroInterior.mjs)
 		const elInside = document.getElementById('inside')
@@ -2362,6 +2367,7 @@
 			trioHeard = scenes.update(camera.position, dtSec, date, weather.state, cine.mode === 'walk').trio
 			ghostTram.update(camera.position, dtSec, date)
 			pumpjacks.update(camera.position, dtSec)
+			seal.update(camera.position, dtSec)
 			const hall = landmarks.maiden?.userData.inside?.update(camera.position) ?? null
 			if (hall && !!hall.in !== inHall && (inHall = !!hall.in)) toast(sound.on ? 'Qız Qalası, after hours' : 'Qız Qalası, after hours · M for the music')
 			if (sound.on) sound.update(dtSec, {

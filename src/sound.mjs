@@ -197,5 +197,7 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 			o.connect(v); v.connect(A.master); o.start(t); o.stop(t + 1.15)
 		}
 	}
-	return { update, set, thud, miaow, dice, whistle, horns, bell, toggle() { saved = null; set(!on) }, get on() { return on }, get graph() { return A }, get heard() { return heard.size } }
+	// something the size of a seal going into the water, or coming out (seal.mjs)
+	function splash() { if (!on) return; knock(1400, 0.35, 0.45, A.master); knock(420, 0.4, 0.6, A.master, 0.04) }
+	return { update, set, thud, miaow, dice, whistle, horns, bell, splash, toggle() { saved = null; set(!on) }, get on() { return on }, get graph() { return A }, get heard() { return heard.size } }
 }
