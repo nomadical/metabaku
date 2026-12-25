@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { Mesher } from './stadiumMall.mjs?v=12'
 import { terrainMode } from './terrain.mjs?v=12'
-import * as K from './oldMonumentsCore.mjs?v=1'
+import * as K from './oldMonumentsCore.mjs?v=2'
 import { stoneKit, stone, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, WATER, RUBBLE, ASHLAR, LATTICE, SLABS, CARVED, PLAIN, UNLIT } from './stoneKit.mjs?v=1'
 
 const GRAVEL = 0xb4ad9d, GREY = 0x9a9488, TILE = 0xa8a291, LEAF = 0x6f8f4a, BARK = 0x6b5a45
@@ -43,7 +43,7 @@ export function oldMonuments(proj, ground, uNight) {
 		for (const d of M.doors) panelBoth(d.a, d.b, d.s, d.w, y + d.y0, y + d.y1, d.in)
 		// slits either side of the gate
 		const s = I.gate.side, a = I.P[s], b = I.P[(s + 1) % 4], at = dist(a, M.foot)
-		for (const k of [-5.2, 5.2, 9]) if (at + k > 1 && at + k < dist(a, b) - 1) for (const e of [-1, 1]) panel(a, b, at + k, 0.18, y + 2.1, y + 3.1, e * 0.05, DARK, UNLIT)
+		for (const k of [-5.2, 5.2, 9]) if (!I.plain && at + k > 1 && at + k < dist(a, b) - 1) for (const e of [-1, 1]) panel(a, b, at + k, 0.18, y + 2.1, y + 3.1, e * 0.05, DARK, UNLIT)
 	}
 	// a plank door with a pointed head, on both faces of a line
 	function panelBoth(a, b, s, w, y0, y1, d) {

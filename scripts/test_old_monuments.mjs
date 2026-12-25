@@ -3,17 +3,19 @@
 //   node scripts/test_old_monuments.mjs
 import fs from 'node:fs'
 import { INNS, inn, SQUARE, BATH, RUINS, arcade, bathPortal, monumentSolids, isModelled, inside, along } from '../src/oldMonumentsCore.mjs'
+import { landmarkSolids, KHANS, MOSQUES, BATHS, GASIM, side } from '../src/oldLandmarksCore.mjs'
+import { MODELLED } from '../src/oldMonumentsCore.mjs'
 import { ground, stand, walker } from './lib/walker.mjs'
 
 let bad = 0
 const check = (what, ok, show = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', what, show) }
-const solids = stand(monumentSolids()), walk = walker(solids)
+const solids = stand([...monumentSolids(), ...landmarkSolids()]), walk = walker(solids)
 check('every solid is whole', solids.every(c => c.top > c.bottom && c.P.flat().every(Number.isFinite)), solids.length + ' solids')
 const goes = (what, P, y, by = 0.35) => { const r = walk(P); check(what, !r.stop && Math.abs(r.y - y) < by, r.stop ? 'stopped at ' + r.stop : r.y.toFixed(2)) }
 
 const KX = Math.cos(40.375 * Math.PI / 180) * 111320, buildings = JSON.parse(fs.readFileSync('data/buildings.json')).buildings
 const gone = buildings.filter(b => isModelled(b.r))
-check('each stands in for its own outline', gone.length === 3, gone.length)
+check('each stands in for its own outline', gone.length === MODELLED.length && MODELLED.every(([x, z]) => gone.some(b => inside(x, z, b.r.map(([a, c]) => [(a - 49.85) * KX, -(c - 40.375) * 110540])))), gone.length)
 const others = buildings.filter(b => b.oc && !isModelled(b.r)).map(b => b.r.map(([a, c]) => [(a - 49.85) * KX, -(c - 40.375) * 110540]))
 const clear = (what, P) => { let hit = 0; P.forEach((a, i) => { const b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 0; s < l; s += 0.5) { const p = along(a, b, s); if (others.some(q => inside(...p, q) && q.some((c, j) => j && Math.abs((c[0] - q[j - 1][0]) * (p[1] - c[1]) - (c[1] - q[j - 1][1]) * (p[0] - c[0])) / (Math.hypot(c[0] - q[j - 1][0], c[1] - q[j - 1][1]) || 1) > 0.6) && depth(p, q) > 0.6)) hit++ } }); check(what + ' keeps out of the houses', !hit, hit || '') }
 const depth = ([x, z], Q) => Math.min(...Q.slice(1).map((b, i) => { const a = Q[i], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) }))
@@ -37,6 +39,15 @@ for (const I of INNS) {
 	goes('into the bath-house portal', [near, inn], ground(...near), 0.5)
 	check('its door is shut', !!walk([near, p.q(0, 4)]).stop)
 }
+{
+	const T = KHANS.tower.P, [W, E] = [side(T, 0), side(T, 2)], a = W.q(W.l / 2, 2.5), b = E.q(E.l / 2, 2.5)
+	goes("through the Khans' Palace gate to the garden", [a, b], ground(...b)); goes('and back', [b, a], ground(...a))
+	const c = side(KHANS.wings[0].P, 0); check('its wings are solid', !!walk([c.q(8, 2), c.q(8, -3)]).stop)
+	const k = MOSQUES.find(m => m.name === 'khidir'), e = side(k.P, k.steps.side)
+	goes('up the steps to the Khidir mosque', [e.q(k.steps.to + 1.2, 0.65), e.q(1.6, 0.65)], ground(...k.on) + k.steps.up, 0.4)
+	for (const M of [...MOSQUES, GASIM, ...BATHS]) { const g = M.P.map(p => ground(...p)), y = ground(...M.on); check(`${M.name || 'gasim'}: the ground stays under its roof and over its foot`, y + M.h > Math.max(...g) && y - (M.low || 2.5) < Math.min(...g), `roof ${(y + M.h).toFixed(1)}, ground ${Math.min(...g).toFixed(1)}..${Math.max(...g).toFixed(1)}`) }
+	for (const M of MOSQUES) clear(M.name, M.P)
+}
 check('the ruins are low', RUINS.walls.every(w => w[2] <= 1.3))
 { // the footpaths people stroll on: none through a wall
 	const hits = []
@@ -44,7 +55,7 @@ check('the ruins are low', RUINS.walls.every(w => w[2] <= 1.3))
 		const P = w.p.map(([a, c]) => [(a - 49.85) * KX, -(c - 40.375) * 110540])
 		for (let j = 1; j < P.length; j++) for (let s = 0, l = Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]); s < l; s += 0.4) {
 			const p = along(P[j - 1], P[j], s)
-			if (p[0] < -1160 || p[0] > -1040 || p[1] < 870 || p[1] > 985) continue
+			if (p[0] < -1500 || p[0] > -1040 || p[1] < 680 || p[1] > 1270) continue
 			const g = ground(...p)
 			if (solids.some(c => c.top > g + 0.35 && c.bottom < g + 1.7 && inside(...p, c.P))) hits.push(p.map(v => v.toFixed(1)).join())
 		}

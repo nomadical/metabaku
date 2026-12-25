@@ -26,6 +26,11 @@ export const INNS = [
 	{ name: 'multani', on: [-1084.4, 902.8], floor: 0.3, h: 4.3, cut: 2, arches: 3,
 		P: [[-1081.9, 915], [-1081.4, 889.2], [-1050.2, 889.6], [-1049.9, 915.2]], court: [[-1073, 910.4], [-1072.8, 895.6], [-1063.4, 895.8], [-1063.6, 910.6]],
 		gate: { side: 0, out: 1.6, W: 5.6, H: 5.1 }, tree: [-1067.2, 904.6, 5.4] },
+	// the Khan caravanserai (the small one): its lane front is a wall of arches with the door in the middle, the slope falls
+	// away behind it (oldLandmarksCore.mjs has its other front and the tent over the court)
+	{ name: 'khan', on: [-1211.8, 1088.4], floor: 0.2, h: 4.2, cut: 2.4, arches: 5, low: 4.5, plain: true,
+		P: [[-1199.4, 1079.2], [-1223.5, 1098.8], [-1207.2, 1114.7], [-1183.4, 1098.5]], court: grow([[-1199.4, 1079.2], [-1223.5, 1098.8], [-1207.2, 1114.7], [-1183.4, 1098.5]], -4.6),
+		gate: { side: 0, out: 0.3, W: 4.9, H: 4.6, w: 2.6, ah: 3.3 }, tree: [-1207.8, 1100.2, 4.2] },
 ]
 const DEEP = 1.9, T = 0.5, OUT = 0.6 // niche depth, court wall, outer wall
 export function inn(I) {
@@ -49,9 +54,9 @@ export function inn(I) {
 	}
 	// outer walls, the gate block standing out from its side with a deep arch and a lower one behind it
 	const R = grow(I.P, -OUT / 2)
-	R.forEach((a, i) => { const b = R[(i + 1) % 4]; walls.push({ a, b, t: OUT, y0: -1.6, y1: top, outer: true, holes: i === g.side ? [[(foot[0] - a[0]) * u[0] + (foot[1] - a[1]) * u[1], 2.5, F + 2.9, F - 0.3]] : [] }) })
+	R.forEach((a, i) => { const b = R[(i + 1) % 4]; walls.push({ a, b, t: OUT, y0: -(I.low || 1.6), y1: top, outer: true, holes: i === g.side ? [[(foot[0] - a[0]) * u[0] + (foot[1] - a[1]) * u[1], 2.5, F + 2.9, F - 0.3]] : [] }) })
 	const half = g.W / 2
-	walls.push({ a: q(-half, g.out - 0.4), b: q(half, g.out - 0.4), t: 0.8, y0: -1.6, y1: g.H, gate: true, holes: [[half, 3.3, F + 4, F - 0.3]] })
+	walls.push({ a: q(-half, g.out - 0.4), b: q(half, g.out - 0.4), t: 0.8, y0: -1.6, y1: g.H, gate: true, holes: [[half, g.w || 3.3, F + (g.ah || 4), F - 0.3]] })
 	for (const k of [-1, 1]) walls.push({ a: q(k * (half - 0.55), g.out - 0.8), b: q(k * (half - 0.55), -0.1), t: 1.1, y0: -1.6, y1: g.H, holes: [] })
 	// the passage's sides, from the outer wall to the back of the niches
 	const reach = -(way(face)) - DEEP
@@ -90,15 +95,17 @@ export const RUINS = { on: [-1112, 969], rail: [[-1119.4, 973.5], [-1112.5, 963.
 
 // Buildings the model stands in place of: a point (scene metres) in each outline, and whether the plain building was
 // drawn before the model came: its place in the draws of colour (index.html) is kept, so no other building changes its own
-export const MODELLED = [[-1104, 925, false], [-1078, 890, true], [-1132, 958, true]]
+export const MODELLED = [[-1104, 925, false], [-1078, 890, true], [-1132, 958, true],
+	// oldLandmarksCore.mjs: Khan, Gasim bey, the Khans' Palace, the two baths, Beyler mosque and its minaret, Khidir, Chin
+	[-1203, 1097, true], [-1125, 1035, true], [-1127, 765, true], [-1135, 722, true], [-1135, 698, true], [-1337, 1246, true], [-1316, 973, true], [-1314.7, 986, true], [-1338, 1115.5, true], [-1488, 1005, true]]
 const KX = Math.cos(40.375 * Math.PI / 180) * 111320, KY = 110540
 export const inside = (x, z, P) => { let s = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j]; if ((b > z) !== (d > z) && x < (c - a) * (z - b) / (d - b) + a) s = !s } return s }
 const modelled = ring => MODELLED.find(([x, z]) => inside(49.85 + x / KX, 40.375 - z / KY, ring))
 export const isModelled = ring => !!modelled(ring)
 export const keepsNumber = ring => !!modelled(ring)?.[2]
 
-// what a walker bumps into or steps on: prisms with heights over the ground at `on`
-export function monumentSolids() {
+// collects prisms with heights over the ground at their `on`
+export function prisms() {
 	const out = []
 	const seg = (a, b, t) => { const l = dist(a, b) || 1, nx = -(b[1] - a[1]) / l * t / 2, nz = (b[0] - a[0]) / l * t / 2; return [[a[0] + nx, a[1] + nz], [b[0] + nx, b[1] + nz], [b[0] - nx, b[1] - nz], [a[0] - nx, a[1] - nz]] }
 	const add = (on, P, bottom, top) => top > bottom && out.push({ P, holes: [], bottom, top, on })
@@ -107,6 +114,11 @@ export function monumentSolids() {
 		for (const [m, w, h, sill = y0] of holes) { if (m - w / 2 > s + 0.01) add(on, seg(along(a, b, s), along(a, b, m - w / 2), t), y0, y1); add(on, seg(along(a, b, m - w / 2), along(a, b, m + w / 2), t), h - w * 0.2, y1); add(on, seg(along(a, b, m - w / 2), along(a, b, m + w / 2), t), y0, sill); s = m + w / 2 }
 		add(on, seg(along(a, b, s), b, t), y0, y1)
 	}
+	return { out, seg, add, wall }
+}
+// what a walker bumps into or steps on
+export function monumentSolids() {
+	const { out, seg, add, wall } = prisms()
 	for (const I of INNS) { const M = inn(I); for (const w of M.walls) wall(I.on, w); for (const P of M.floors) add(I.on, P, -1, M.F)
 		for (const [p, r, h] of [[I.pool, I.pool?.[2], 0.5], [I.tree, 0.2, 2.5]]) if (p) add(I.on, [[p[0] - r, p[1] - r], [p[0] + r, p[1] - r], [p[0] + r, p[1] + r], [p[0] - r, p[1] + r]], M.F - 0.1, M.F + h) }
 	const S = SQUARE, { front, back } = arcade()

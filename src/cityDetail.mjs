@@ -5,7 +5,8 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { buildSightDetail, sightBuildingKeys, sightKey } from './sightDetail.mjs?v=26'
 import { palaceSolids } from './shirvanshahsCore.mjs?v=1'
-import { monumentSolids, isModelled } from './oldMonumentsCore.mjs?v=1'
+import { landmarkSolids } from './oldLandmarksCore.mjs?v=1'
+import { monumentSolids, isModelled } from './oldMonumentsCore.mjs?v=2'
 import { orientedBox } from './footprint.mjs?v=1'
 
 function pointInRing([x, y], ring) {
@@ -271,7 +272,6 @@ function rebaseWalls(m, ground) {
 // (OSM ways, matched by the mosque point: Khidir w1325630834, 1301, its minaret beside the hall; Seyid
 // Murtuza w299418023)
 const OLD_CITY_MOSQUES = [
-	{ at: [49.834222, 40.364904], minaret: 12 }, // Khidir
 	{ at: [49.835331, 40.364722], minaret: 0 },  // Seyid Murtuza
 ]
 const OLD_STONE = 0xc9b48c, OLD_DOME = 0xb9a682
@@ -295,7 +295,7 @@ function oldCityMosque(parts, P, C, rIn, h, minaretH) {
 // bathhouses: OSM's Underground Bathhouse (w1377852174, by the Maiden Tower, Haji Gayib's) and the
 // amenity=public_bath point (n4440388484); their halls under a cluster of low domes, each with a small
 // glazed oculus at the top to light the steam rooms
-const OLD_CITY_HAMMAMS = [[49.832441, 40.365918], [49.8324021, 40.3651643]]
+const OLD_CITY_HAMMAMS = [[49.8324021, 40.3651643]]
 function hammamDomes(parts, P, h) {
 	const box = orientedBox(P)
 	if (!box) return
@@ -333,7 +333,7 @@ function buildMosques(points, buildings, proj, uNight) {
 	const under = (lon, lat) => (grid.get(Math.floor(lon / cell) + ',' + Math.floor(lat / cell)) || []).find(c => pointInRing([lon, lat], c.r))
 	points.forEach(([lon, lat], idx) => {
 		const b = under(lon, lat)
-		if (!b || used.has(b) || b.h > 40) return
+		if (!b || used.has(b) || b.h > 40 || isModelled(b.r)) return
 		used.add(b)
 		const P = openRing(b.r).map(([x, y]) => proj(x, y))
 		const C = centroid(P)
@@ -650,7 +650,7 @@ export function walkColliders(doc, buildings, proj) {
 	const out = []
 	const pr = ([lon, lat]) => proj(lon, lat)
 	const plazas = (doc.pyramids || []).map(p => p.r), palace = new Set(palaceBuildings(doc).map(sightKey))
-	{ const [ox, oz] = proj(49.85, 40.375), move = ([x, z]) => [x + ox, z + oz]; for (const c of [...(palace.size ? palaceSolids() : []), ...monumentSolids()]) out.push({ ...c, P: c.P.map(move), on: move(c.on) }) }
+	{ const [ox, oz] = proj(49.85, 40.375), move = ([x, z]) => [x + ox, z + oz]; for (const c of [...(palace.size ? palaceSolids() : []), ...monumentSolids(), ...landmarkSolids()]) out.push({ ...c, P: c.P.map(move), on: move(c.on) }) }
 	for (const b of buildings) {
 		if (palace.has(sightKey(b)) || isModelled(b.r)) continue
 		const r = openRing(b.r)
