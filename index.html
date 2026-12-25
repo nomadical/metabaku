@@ -440,7 +440,7 @@
 		import { createMetroInterior } from './src/metroInterior.mjs?v=21'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=9'
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=1'
-		import { createWalk } from './src/walk.mjs?v=8'
+		import { createWalk } from './src/walk.mjs?v=9'
 		import { createNav } from './src/nav.mjs?v=1'
 		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=8'
 		import { tileMesh, adoptTiles, tileInstances, distanceLod } from './src/tiles.mjs?v=8'
@@ -455,6 +455,21 @@
 		import { buildTraffic } from './src/traffic.mjs?v=13'
 		import { buildPedestrians } from './src/pedestrians.mjs?v=20'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
+		import { withTower } from './src/maidenCore.mjs?v=1'
+		import { buildSlip } from './src/slip.mjs?v=1'
+		import { buildCats } from './src/cats.mjs?v=1'
+		import { buildMehelle } from './src/mehelle.mjs?v=2'
+		import { buildTirtir } from './src/tirtir.mjs?v=1'
+		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=1'
+		import { buildScenes } from './src/streetScenes.mjs?v=1'
+		import { buildGhostTram } from './src/ghostTram.mjs?v=1'
+		import { buildPumpjacks } from './src/pumpjacks.mjs?v=1'
+		import { buildSeal } from './src/seal.mjs?v=1'
+		import { buildFootball } from './src/football.mjs?v=1'
+		import { buildFishers } from './src/fishers.mjs?v=1'
+		import { buildKite } from './src/kite.mjs?v=1'
+		import { buildGlasses } from './src/glasses.mjs?v=1'
+		import { at as towerAt, OUT as TOWER_STAIRS, SILL as TOWER_SILL } from './src/maidenCore.mjs?v=1'
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
 		import { fitTrees, fitTreesToHouses } from './src/treeFit.mjs?v=6'
@@ -468,7 +483,7 @@
 		import { podiumTop } from './src/flamePodium.mjs?v=5'
 		import { buildFunicular } from './src/funicular.mjs?v=6'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=4'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=101'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=103'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=6'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=4'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=19'
@@ -480,7 +495,7 @@
 		import { createNotes } from './src/notes.mjs?v=1'
 		import { parseView } from './src/notesCore.mjs?v=1'
 		import { createPicker } from './src/pickPoint.mjs?v=1'
-		import { createSound } from './src/sound.mjs?v=1'
+		import { createSound } from './src/sound.mjs?v=12'
 		import { rainRate } from './src/surfaceWeatherCore.mjs?v=1'
 		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=1'
 		import { installLampLight, lampDimmed, lampFlat, createLampLight } from './src/lampLight.mjs?v=1'
@@ -820,7 +835,7 @@
 			fetch('./data/metro.json').then(r => r.json()),
 			must(ROADS_URL),
 			must('./data/green.json?v=5'),
-			fetch('./data/landmarks.json?v=26').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=24').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
+			fetch('./data/landmarks.json?v=26').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=25').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
 			must('./data/rail.json?v=2'),
 			fetch('./data/piers.json?v=2').then(r => r.ok ? r.json() : { areas: [], lines: [] }).catch(() => ({ areas: [], lines: [] })),
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),
@@ -1660,7 +1675,12 @@
 		const elCross = document.getElementById('cross'), elWalkHelp = document.getElementById('walkHelp')
 		const walk = createWalk({
 			camera, canvas: renderer.domElement, ground,
-			colliders: () => [...walkColliders(detailDoc, buildingsDoc.buildings, proj).map(c => { const b = c.base ?? baseOf(ground, c.P); return { ...c, bottom: c.bottom + b, top: c.top + b } }), ...(gbaHouses ? gbaColliders(gbaHouses) : [])],
+			colliders: () => {
+				const all = [...walkColliders(detailDoc, buildingsDoc.buildings, proj).map(c => { const b = c.base ?? baseOf(ground, c.P); return { ...c, bottom: c.bottom + b, top: c.top + b } }), ...(gbaHouses ? gbaColliders(gbaHouses) : [])]
+				// the Maiden Tower can be gone into: its stairs, door and hall in place of its outline (maidenCore.mjs)
+				const m = landmarks.maiden
+				return m?.userData.inside ? withTower(all, m.position.x, m.position.z, m.position.y) : all
+			},
 			onHelp: show => {
 				elWalkHelp.innerHTML = walk.flying
 					? '<b>click to fly</b><br>mouse steer · WASD move · Space/E up · Ctrl/Q down<br>Shift boost · wheel cruise speed · F land<br>Esc releases the mouse · 1 back to the map'
@@ -1669,6 +1689,69 @@
 			},
 			onMode: m => cine.setMode(m)
 		})
+		if (landmarks.maiden) landmarks.maiden.userData.onReady = () => walk.resetColliders()
+		let inHall = false // in the Maiden Tower's hall (maidenInside.mjs)
+		// a rind on the pavement where «Бриллиантовая рука» was shot (slip.mjs)
+		const rindSlip = buildSlip(proj, ground, () => { sound.thud(); toast('Чёрт побери! · «Бриллиантовая рука», 1968, was shot here') })
+		scene.add(rindSlip.rind)
+		// the Old City's cats (cats.mjs): on the parapet by the Maiden Tower's door, at the foot of its stairs, by the rind
+		let catsMet = false
+		const cats = buildCats([
+			...(landmarks.maiden ? [[towerAt(8.95, -TOWER_STAIRS.landing - 0.013), TOWER_SILL + TOWER_STAIRS.railH], [towerAt(11.2, 0.45), null]].map(([[x, z], y]) => {
+				const p = landmarks.maiden.position
+				return { x: p.x + x, y: y === null ? ground(p.x + x, p.z + z) + 0.2 : p.y + y, z: p.z + z }
+			}) : []),
+			{ x: rindSlip.at[0] - 0.9, y: ground(rindSlip.at[0] - 0.9, rindSlip.at[1] + 0.5) + 0.33, z: rindSlip.at[1] + 0.5 },
+		], () => { sound.miaow(); if (!catsMet) { catsMet = true; toast("Miyo! · İçərişəhər's cats") } })
+		scene.add(cats.group)
+		// the məhəllə (mehelle.mjs): a nard table at Papanin, a tea table behind Təzəpir
+		const mehelle = buildMehelle(proj, ground, s => { if (s.kind === 'nard') sound.dice(); toast(s.say) })
+		scene.add(mehelle.group)
+		// the məhəllə's tır-tır (tirtir.mjs): an old moped up and down the street at Papanin
+		let tirtirMet = false, tirtirHeard = 0
+		const tirtir = buildTirtir(proj, ground, () => { if (!tirtirMet) { tirtirMet = true; toast('Tır-tır · every məhəllə has one') } })
+		scene.add(tirtir.mesh)
+		// by the calendar and the clock (streetLife.mjs): Novruz bonfires, the pigeon keeper's flock, a wedding convoy
+		const bonfires = buildBonfires(proj, ground, () => toast('Ağırlığım-uğurluğum odda yansın! · Novruz'))
+		const pigeons = buildPigeons(proj, ground, () => { sound.whistle(); toast("The quşbaz whistles · his pigeons come home") })
+		const wedding = buildWedding(proj, ground, () => { sound.horns(); toast('Toy karvanı · a wedding at the Palace of Happiness') })
+		scene.add(bonfires.group, pigeons.group, wedding.group)
+		// more of the street (streetScenes.mjs): a trio, chess, Molla Nəsrəddin, the wind, kvas, pomegranates, carpets
+		const SCENE_SAYS = {
+			trio: 'Muğam üçlüyü · tar, kamança, qaval', chess: 'Şahmat · the position has moved on since you last looked', molla: 'Molla Nəsrəddin · facing where he has been',
+			kvas: 'Kvas from the barrel · summer on Fountains Square', nar: 'Nar · pomegranate season', carpets: 'Xalça · no two alike',
+		}
+		let trioHeard = 0
+		const scenes = buildScenes(proj, ground, (what, detail) => toast(what === 'hat' ? `Caught it · ${detail} is blowing` : SCENE_SAYS[what]))
+		scene.add(scenes.group)
+		// after midnight a tram that stopped running in 2004 (ghostTram.mjs); nodding donkeys at Bibiheybət (pumpjacks.mjs)
+		let tramMet = false, pumpsMet = false
+		const ghostTram = buildGhostTram(proj, ground, () => { sound.bell(); if (!tramMet) { tramMet = true; toast('The last tram left Baku in 2004 · this one still runs after midnight') } })
+		const pumpjacks = buildPumpjacks(proj, ground, () => { if (!pumpsMet) { pumpsMet = true; toast('Bibiheybət · oil drilled here since 1846, and the donkeys still nod') } })
+		scene.add(ghostTram.group, pumpjacks.group)
+		// a Caspian seal on a rock off the boulevard (seal.mjs): it takes to the water when someone comes near
+		let sealMet = false
+		const seal = buildSeal(proj, what => { if (what === 'splash') sound.splash(); else if (!sealMet) { sealMet = true; toast("Xəzər suitisi · the Caspian seal, the sea's only mammal") } })
+		scene.add(seal.group)
+		// məhəllə futbolu (football.mjs): a ball in a yard at Papanin, two schoolbags for a goal
+		let ballMet = false
+		const football = buildFootball(proj, ground, (what, n) => {
+			if (what === 'kick') { sound.kick(); if (!ballMet) { ballMet = true; toast('Məhəllə futbolu · two schoolbags make a goal') } }
+			else toast(what === 'goal' ? `Qol! · ${n}` : 'Saved · the keeper got across')
+		})
+		scene.add(football.group)
+		// fishermen on the boulevard pier (fishers.mjs): come up to one and he lands something
+		const fishers = buildFishers(proj, what => { if (what === 'bite') return; sound.splash(); toast(what === 'fish' ? "Kütüm! · the Caspian's prize catch" : 'A boot · the Caspian gives what it gives') })
+		scene.add(fishers.group)
+		// çərpələng (kite.mjs): a kite on the promenade, flown by the live wind
+		const kite = buildKite(proj, ground, (speed, from) => {
+			const c = Math.cos(from * Math.PI / 180), wind = c > 0.6 ? 'Xəzri' : c < -0.6 ? 'Gilavar' : 'the wind'
+			toast(speed < 2 ? 'Çərpələng · no wind, in the city of winds' : `Çərpələng · up on ${wind}, ${Math.round(speed)} m/s`)
+		})
+		scene.add(kite.group)
+		// the tea hunt (glasses.mjs): seven armudu glasses about the city, kept between visits
+		const glasses = buildGlasses(proj, ground, (n, of, where) => { sound.clink(); toast(n === of ? `Armudu stəkan · all ${of} · çay süfrəsi is laid, nuş olsun` : `Armudu stəkan · ${n} of ${of} · ${where}`) })
+		scene.add(glasses.group)
 		const elSightSel = document.getElementById('sightSel'), elUnfollow = document.getElementById('unfollow')
 		// ride mode can sit inside the car: its own small scene (metroInterior.mjs)
 		const elInside = document.getElementById('inside')
@@ -2305,7 +2388,25 @@
 			prof.mark('traffic')
 			pedestrians.update(dtSec, { cam: camera.position, hour: virtual / 3600000 + 4 })
 			prof.mark('pedestrians')
+			if (cine.mode === 'walk') rindSlip.update(camera.position, walk)
+			cats.update(camera.position, dtSec, cine.mode === 'walk')
+			mehelle.update(camera.position, cine.mode === 'walk')
+			tirtirHeard = tirtir.update(camera.position, dtSec, cine.mode === 'walk')
+			bonfires.update(camera.position, dtSec, date, uNight.value, cine.mode === 'walk' ? walk : null)
+			pigeons.update(camera.position, dtSec, uNight.value, cine.mode === 'walk')
+			wedding.update(camera.position, date)
+			trioHeard = scenes.update(camera.position, dtSec, date, weather.state, cine.mode === 'walk').trio
+			ghostTram.update(camera.position, dtSec, date)
+			pumpjacks.update(camera.position, dtSec)
+			seal.update(camera.position, dtSec)
+			football.update(camera.position, dtSec, cine.mode === 'walk')
+			fishers.update(camera.position, dtSec)
+			kite.update(camera.position, dtSec, weather.state)
+			glasses.update(camera.position, dtSec)
+			const hall = landmarks.maiden?.userData.inside?.update(camera.position) ?? null
+			if (hall && !!hall.in !== inHall && (inHall = !!hall.in)) toast(sound.on ? 'Qız Qalası, after hours' : 'Qız Qalası, after hours · M for the music')
 			if (sound.on) sound.update(dtSec, {
+				rave: hall, tirtir: tirtirHeard, trio: trioHeard,
 				cam: camera.position, fwd: camera.getWorldDirection(soundFwd), cars: traffic.sim.cars, buses: traffic.sim.buses, weather: weather.state, rain: rainRate(weather.state.code), night: uNight.value,
 				inside: interior.active, trainSpeed: interior.speed, walkSpeed: cine.mode === 'walk' && walk.grounded ? walk.speed : 0, airSpeed: cine.mode === 'fly' ? walk.speed : 0,
 			})

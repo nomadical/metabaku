@@ -1,14 +1,20 @@
 // The city's sound, made in the browser from noise and oscillators: no recordings. The traffic's hum and the nearest
 // cars and buses one by one (left or right of the view, their pitch bending as they pass), rain, wind, waves on the
 // shore, gulls by day, fountains, footsteps, and the metro car from inside. What is how loud: soundCore.mjs.
+// And the music from the Maiden Tower's hall, near it and in it (raveSound.mjs).
 // Off until asked for; browsers allow sound only after a click or a key anyway. The choice is remembered.
 import { levels, trafficEnergy, fountainLevel, loudest, shoreDistance } from './soundCore.mjs?v=1'
+import { createRaveSound } from './raveSound.mjs?v=1'
+import { createTrioSound } from './trioSound.mjs?v=1'
 
 const VOICES = 8, KEY = 'metabaku.sound', RAIL = 12.5 // m between rail joints
 
 // shores: rings of [x, z]; jets: [{ x, z }]; button: its switch on the page; onChange(on)
 export function createSound({ shores, jets, ground, button, onChange }) {
 	let A = null // the audio graph, built the first time it is switched on
+	let rave = null // the hall's music, built the first time it is in earshot
+	let trio = null // the çayxana trio (trioSound.mjs), built the first time it is in earshot
+	let putt = null // the tır-tır's engine (tirtir.mjs), built the first time it is in earshot
 	let on = false, since = 0, shoreAge = 1, shore = Infinity, railRun = 0, stepRun = 0, sleep = 0
 	const heard = new Map() // vehicle -> voice
 
@@ -91,7 +97,7 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 	}
 
 	// every frame; s: cam (position), fwd (view direction), cars, buses, weather (weather.mjs' state), rain 0..1, night 0..1, hour,
-	// inside, trainSpeed, walkSpeed (0 off the ground), airSpeed
+	// tirtir, trio (0–1, how near the moped and the musicians are); inside, trainSpeed, walkSpeed (0 off the ground), airSpeed, rave ({ level, open } from maidenCore.mjs' heard, or null)
 	function update(dt, s) {
 		if (!on || (since += dt) < 1 / 15) return
 		const step = Math.min(since, 0.5), { x, y, z } = s.cam, h = Math.max(0, y - ground(x, z)), sf = s.weather.surface
@@ -102,7 +108,21 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 			traffic: s.inside ? 0 : trafficEnergy(s.cars, x, z, h), fountain: s.inside ? 0 : fountainLevel(jets, x, z, h),
 		})
 		const t = A.ctx.currentTime
-		to(A.outside.gain, L.outside, 0.2)
+		const hall = s.inside ? null : s.rave
+		const band = s.inside ? 0 : s.trio || 0
+		if (trio || band > 0.002) (trio ||= createTrioSound(A.ctx, A.outside)).update(band)
+		// the tır-tır: a small two-stroke, a dry rattle chopped some twenty times a second
+		const moped = s.inside ? 0 : s.tirtir || 0
+		if (!putt && moped > 0.002) {
+			const g = A.ctx.createGain(), chop = A.ctx.createGain(), lfo = A.ctx.createOscillator(), depth = A.ctx.createGain(), f = A.filter('bandpass', 420, 1.4), src = A.ctx.createBufferSource()
+			g.gain.value = 0; chop.gain.value = 0.5; depth.gain.value = 0.5; lfo.type = 'square'; lfo.frequency.value = 21
+			src.buffer = A.white; src.loop = true; src.connect(f); f.connect(chop); chop.connect(g); g.connect(A.outside)
+			lfo.connect(depth); depth.connect(chop.gain); src.start(); lfo.start()
+			putt = { gain: g.gain, rate: lfo.frequency }
+		}
+		if (putt) { to(putt.gain, moped * 0.5, 0.15); to(putt.rate, 19 + moped * 5, 0.3) }
+		if (rave || hall?.level > 0.002) (rave ||= createRaveSound(A.ctx, A.master)).update(hall || { level: 0, open: 0 })
+		to(A.outside.gain, L.outside * (1 - 0.85 * (hall?.open ?? 0)), 0.2) // the city stays outside the wall
 		to(A.hum.gain, L.hum, 0.4)
 		to(A.rain.gain, L.rain, 0.5)
 		const gust = 1 + 0.35 * Math.sin(t * 0.5) * Math.sin(t * 0.23 + 1)
@@ -142,5 +162,46 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 			to(v.engine, n.level * (n.bus ? 0.8 : 0.45), 0.12); to(v.pitch, (n.bus ? 38 + 3.4 * n.v : 55 + 4.5 * n.v) * bend, 0.12)
 		}
 	}
-	return { update, set, toggle() { saved = null; set(!on) }, get on() { return on }, get graph() { return A }, get heard() { return heard.size } }
+	// someone landed on the pavement (walk.mjs' slip): the slide, then the thud
+	function thud() { if (!on) return; knock(2400, 0.12, 0.22, A.master); knock(110, 0.9, 0.2, A.master, 0.26); knock(320, 0.35, 0.08, A.master, 0.27) }
+	// dice thrown on a wooden board (mehelle.mjs): a few dry clicks, running down
+	function dice() { if (!on) return; [0, 0.07, 0.12, 0.2, 0.25, 0.36].forEach((t, i) => knock(2600 + Math.random() * 1400, 0.5 - i * 0.06, 0.035, A.master, t)) }
+	// one note from an oscillator (the whistle, the horns)
+	function note(type, f0, f1, t0, secs, gain) {
+		const t = A.ctx.currentTime + t0, o = A.ctx.createOscillator(), g = A.ctx.createGain()
+		o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f1, t + secs)
+		g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.02); g.gain.setValueAtTime(gain, t + secs - 0.03); g.gain.linearRampToValueAtTime(0, t + secs)
+		o.connect(g); g.connect(A.master); o.start(t); o.stop(t + secs + 0.02)
+	}
+	// the pigeon keeper calls his flock home (streetLife.mjs): two rising whistles
+	function whistle() { if (!on) return; note('sine', 1700, 2700, 0, 0.28, 0.16); note('sine', 1900, 3000, 0.36, 0.4, 0.16) }
+	// a wedding convoy's horns (streetLife.mjs): two cars, short short long, twice
+	function horns() { if (!on) return; [0, 0.22, 0.44, 1.3, 1.52, 1.74].forEach((t, i) => { const long = i % 3 === 2 ? 0.5 : 0.14; for (const f of i < 3 ? [392, 494] : [440, 554]) note('square', f, f, t, long, 0.07) }) }
+	// a cat (cats.mjs): a rising, falling cry with a waver in it
+	function miaow() {
+		if (!on) return
+		const t = A.ctx.currentTime, o = A.ctx.createOscillator(), g = A.ctx.createGain(), f = A.filter('bandpass', 1500, 2.5), f0 = 560 + Math.random() * 120
+		o.type = 'sawtooth'
+		o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f0 * 1.45, t + 0.16); o.frequency.linearRampToValueAtTime(f0 * 0.9, t + 0.5)
+		f.frequency.setValueAtTime(1100, t); f.frequency.linearRampToValueAtTime(2300, t + 0.18); f.frequency.linearRampToValueAtTime(900, t + 0.5)
+		g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.07); g.gain.setValueAtTime(0.5, t + 0.25); g.gain.linearRampToValueAtTime(0, t + 0.52)
+		o.connect(f); f.connect(g); g.connect(A.master); o.start(t); o.stop(t + 0.55)
+	}
+	// the ghost tram's bell (ghostTram.mjs): two strikes, each ringing off
+	function bell() {
+		if (!on) return
+		for (const t0 of [0, 0.42]) for (const [f, g] of [[1760, 0.12], [2637, 0.05], [3520, 0.03]]) {
+			const t = A.ctx.currentTime + t0, o = A.ctx.createOscillator(), v = A.ctx.createGain()
+			o.type = 'sine'; o.frequency.value = f
+			v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + 0.005); v.gain.exponentialRampToValueAtTime(0.0001, t + 1.1)
+			o.connect(v); v.connect(A.master); o.start(t); o.stop(t + 1.15)
+		}
+	}
+	// something the size of a seal going into the water, or coming out (seal.mjs)
+	function splash() { if (!on) return; knock(1400, 0.35, 0.45, A.master); knock(420, 0.4, 0.6, A.master, 0.04) }
+	// a foot on a football (football.mjs)
+	function kick() { if (!on) return; knock(190, 0.7, 0.1, A.master); knock(900, 0.2, 0.04, A.master) }
+	// a tea glass set down on its saucer (glasses.mjs)
+	function clink() { if (!on) return; note('sine', 2350, 2350, 0, 0.16, 0.1); note('sine', 3520, 3520, 0.01, 0.12, 0.05) }
+	return { update, set, thud, miaow, dice, whistle, horns, bell, splash, kick, clink, toggle() { saved = null; set(!on) }, get on() { return on }, get graph() { return A }, get heard() { return heard.size } }
 }

@@ -95,6 +95,9 @@ export function createWalk({ camera, canvas, colliders: getColliders, onHelp, on
 	const keys = new Set()
 	// flight: cruise speed (m/s at low altitude), smoothed turn rate for banking
 	let flying = false, flySpeed = 25, turnRate = 0, lastYaw = 0
+	// a fall (slip): seconds since the feet went, 0 when up; FALL: down by, on the back till, up again by
+	let fallT = 0
+	const FALL = [0.3, 1.5, 2.3], smooth = (a, b, t) => { const k = Math.max(0, Math.min(1, (t - a) / (b - a))); return k * k * (3 - 2 * k) }
 
 	function enter(from, lookTo, fly = false) {
 		ensureGrid()
@@ -135,7 +138,7 @@ export function createWalk({ camera, canvas, colliders: getColliders, onHelp, on
 			yaw = best
 		}
 		pitch = 0
-		ducked = false; eye = HL.eye; noclip = false
+		ducked = false; eye = HL.eye; noclip = false; fallT = 0
 		camera.fov = 74; camera.near = 0.05; camera.updateProjectionMatrix() // HL's 90° at 4:3
 		onHelp?.(!engaged())
 	}
@@ -143,6 +146,7 @@ export function createWalk({ camera, canvas, colliders: getColliders, onHelp, on
 	function setFlying(f) {
 		flying = f
 		if (!f) { onGround = false; vel.set(0, Math.min(vel.y, 0), 0); noclip = false }
+		fallT = 0
 		lastYaw = yaw
 		onHelp?.(!engaged())
 	}
@@ -197,8 +201,10 @@ export function createWalk({ camera, canvas, colliders: getColliders, onHelp, on
 	function update(dt) {
 		if (!active) return
 		dt = Math.min(dt, 0.05)
-		const fwd = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0)
-		const side = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0)
+		if (fallT && (fallT += dt) > FALL[2]) fallT = 0
+		const down = fallT > 0 // on the way down or on the back: the legs don't answer
+		const fwd = down ? 0 : (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0)
+		const side = down ? 0 : (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0)
 		const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw)
 
 		if (flying) {
@@ -262,7 +268,7 @@ export function createWalk({ camera, canvas, colliders: getColliders, onHelp, on
 			const wish = { x: wx, z: wz }
 
 			// jump needs a fresh press, as in HL
-			const jump = keys.has('Space')
+			const jump = keys.has('Space') && !down
 			if (onGround && jump && !jumpHeld) { vel.y = HL.jump; onGround = false }
 			jumpHeld = jump
 
@@ -309,9 +315,17 @@ export function createWalk({ camera, canvas, colliders: getColliders, onHelp, on
 		const sideSpeed = vel.x * rx + vel.z * rz
 		const want = noclip ? 0 : Math.sign(sideSpeed) * (Math.abs(sideSpeed) < HL.rollspeed ? Math.abs(sideSpeed) * HL.rollangle / HL.rollspeed : HL.rollangle)
 		roll += (want - roll) * Math.min(1, dt * 12)
-		camera.position.set(pos.x, pos.y + eye + bob, pos.z)
+		// fallen: the eyes go down to the pavement and up to the sky, the head to one side; then up again
+		const flat = fallT ? smooth(0, FALL[0], fallT) * (1 - smooth(FALL[1], FALL[2], fallT)) : 0
+		camera.position.set(pos.x, pos.y + eye + bob - (eye - 0.28) * flat, pos.z)
 		camera.rotation.order = 'YXZ'
-		camera.rotation.set(pitch, yaw, -roll)
+		camera.rotation.set(pitch + (1.2 - pitch) * flat, yaw, -roll + 0.4 * flat)
+	}
+	// the feet go from under the walker (a rind on the pavement, slip.mjs): false if not on foot on the ground
+	function slip() {
+		if (!active || flying || noclip || !onGround || fallT) return false
+		fallT = 1e-3
+		return true
 	}
 
 	// a point ahead of the walker, to hand the view to the orbit camera
@@ -322,5 +336,5 @@ export function createWalk({ camera, canvas, colliders: getColliders, onHelp, on
 
 	// colliders changed (houses that load late): rebuild the grid now if walking, else on the next enter
 	function resetColliders() { grid = null; if (active) ensureGrid() }
-	return { enter, exit, update, ahead, resetColliders, setFlying, get flying() { return flying }, get altitude() { return pos.y - ground(pos.x, pos.z) }, get flySpeed() { return flySpeed }, get active() { return active }, get locked() { return engaged() }, get noclip() { return noclip }, get grounded() { return onGround && !flying && !noclip }, get speed() { return flying ? vel.length() : Math.hypot(vel.x, vel.z) } }
+	return { enter, exit, update, ahead, resetColliders, setFlying, slip, get fallen() { return fallT > 0 }, get flying() { return flying }, get altitude() { return pos.y - ground(pos.x, pos.z) }, get flySpeed() { return flySpeed }, get active() { return active }, get locked() { return engaged() }, get noclip() { return noclip }, get grounded() { return onGround && !flying && !noclip }, get speed() { return flying ? vel.length() : Math.hypot(vel.x, vel.z) } }
 }
