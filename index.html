@@ -467,6 +467,7 @@
 		import { buildSeal } from './src/seal.mjs?v=1'
 		import { buildFootball } from './src/football.mjs?v=1'
 		import { buildFishers } from './src/fishers.mjs?v=1'
+		import { buildKite } from './src/kite.mjs?v=1'
 		import { at as towerAt, OUT as TOWER_STAIRS, SILL as TOWER_SILL } from './src/maidenCore.mjs?v=1'
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
@@ -1741,6 +1742,12 @@
 		// fishermen on the boulevard pier (fishers.mjs): come up to one and he lands something
 		const fishers = buildFishers(proj, what => { if (what === 'bite') return; sound.splash(); toast(what === 'fish' ? "Kütüm! · the Caspian's prize catch" : 'A boot · the Caspian gives what it gives') })
 		scene.add(fishers.group)
+		// çərpələng (kite.mjs): a kite on the promenade, flown by the live wind
+		const kite = buildKite(proj, ground, (speed, from) => {
+			const c = Math.cos(from * Math.PI / 180), wind = c > 0.6 ? 'Xəzri' : c < -0.6 ? 'Gilavar' : 'the wind'
+			toast(speed < 2 ? 'Çərpələng · no wind, in the city of winds' : `Çərpələng · up on ${wind}, ${Math.round(speed)} m/s`)
+		})
+		scene.add(kite.group)
 		const elSightSel = document.getElementById('sightSel'), elUnfollow = document.getElementById('unfollow')
 		// ride mode can sit inside the car: its own small scene (metroInterior.mjs)
 		const elInside = document.getElementById('inside')
@@ -2390,6 +2397,7 @@
 			seal.update(camera.position, dtSec)
 			football.update(camera.position, dtSec, cine.mode === 'walk')
 			fishers.update(camera.position, dtSec)
+			kite.update(camera.position, dtSec, weather.state)
 			const hall = landmarks.maiden?.userData.inside?.update(camera.position) ?? null
 			if (hall && !!hall.in !== inHall && (inHall = !!hall.in)) toast(sound.on ? 'Qız Qalası, after hours' : 'Qız Qalası, after hours · M for the music')
 			if (sound.on) sound.update(dtSec, {
