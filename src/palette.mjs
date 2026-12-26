@@ -22,6 +22,13 @@ function hue2rgb(p, q, t) {
 	return p
 }
 
+// Which buildings are glass towers: those flagged in the data (b.g), tall commercial ones, and anything from 90 m up.
+// Height alone says little: of 24 untyped buildings of 45 m and more seen in street panoramas 20 were housing in stone,
+// render or panels (scripts/style_seen.json). The 90 m line and the commercial ones are a guess: few were seen.
+export const isGlass = b => !!(b.g || (b.h >= 45 && b.k === 2) || (b.h >= 90 && b.k === 0))
+// the clad housing towers of the 2000s on
+export const isTower = b => b.h >= 45 && b.k <= 1 && !isGlass(b)
+
 export function makePalette(Color) {
 	function wallColour(b, r1, r2) {
 		const c = new Color()
@@ -36,7 +43,15 @@ export function makePalette(Color) {
 			if (r2 < 0.9) return c.setHSL(0.6, 0.04, 0.5 + r1 * 0.04)                           // white
 			return r1 < 0.5 ? c.setHSL(0.04, 0.38, 0.44) : c.setHSL(0.56, 0.22, 0.44)           // peach / pale blue
 		}
-		if (b.g || (b.h >= 45 && (b.k === 0 || b.k === 2))) return c.setHSL(0.55 + r1 * 0.06, 0.22 + r2 * 0.14, 0.26 + r1 * 0.08) // glass/steel towers
+		if (isGlass(b)) return c.setHSL(0.55 + r1 * 0.06, 0.22 + r2 * 0.14, 0.26 + r1 * 0.08) // glass/steel towers
+		// in the shares the colours were seen: mostly beige and sand, some pink-beige, grey, cream or white, red-brown
+		if (isTower(b)) {
+			if (r2 < 0.55) return c.setHSL(0.09 + r1 * 0.022, 0.26 + r1 * 0.1, 0.42 + r1 * 0.09)
+			if (r2 < 0.75) return c.setHSL(0.045 + r1 * 0.015, 0.24 + r1 * 0.06, 0.44 + r1 * 0.06)
+			if (r2 < 0.85) return c.setHSL(0.085, 0.09, 0.4 + r1 * 0.06)
+			if (r2 < 0.95) return c.setHSL(0.11, 0.14, 0.52 + r1 * 0.06)
+			return c.setHSL(0.03, 0.34, 0.32 + r1 * 0.04)
+		}
 		switch (b.k) {
 			case 2: return r2 < 0.5 ? c.setHSL(0.09, 0.32, 0.36 + r1 * 0.08) : c.setHSL(0.06 + r1 * 0.5, 0.18, 0.36 + r1 * 0.06) // commercial
 			case 3: return c.setHSL(0.58, 0.06, 0.32 + r1 * 0.08)              // industrial
