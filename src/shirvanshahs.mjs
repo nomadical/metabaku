@@ -5,9 +5,9 @@
 import * as THREE from 'three'
 import { Mesher } from './stadiumMall.mjs?v=14'
 import { terrainMode } from './terrain.mjs?v=14'
-import * as K from './shirvanshahsCore.mjs?v=1'
-import { stoneKit, stone, lerp, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, WATER, RUBBLE, ASHLAR, LATTICE, SLABS, CARVED, STAR, PLAIN, UNLIT } from './stoneKit.mjs?v=1'
-import { carvedPortal } from './carved.mjs?v=1'
+import * as K from './shirvanshahsCore.mjs?v=2'
+import { stoneKit, stone, lerp, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, WATER, RUBBLE, ASHLAR, LATTICE, SLABS, CARVED, STAR, PLAIN, UNLIT } from './stoneKit.mjs?v=2'
+import { carvedPortal } from './carved.mjs?v=2'
 
 const CARVED_NEAR = 120, CARVED_LOAD = 350 // m from the camera: the carved portal drawn, and fetched
 
@@ -59,7 +59,6 @@ export function shirvanshahsPalace(proj, ground, uNight) {
 	{ const [x, z] = K.HOUSE_DOME.at, r = K.HOUSE_DOME.r + 0.06; for (let i = 0; i < 4; i++) { const a = (i + 0.5) * Math.PI / 2 + Math.PI / 4, c = [x + Math.cos(a) * r, z + Math.sin(a) * r], t = [-Math.sin(a) * 0.4, Math.cos(a) * 0.4]; panel([c[0] - t[0], c[1] - t[1]], [c[0] + t[0], c[1] + t[1]], 0.4, 0.7, U + H.h + 0.45, U + H.h + 1.25, 0.03, PALE, LATTICE) } }
 	turn(K.VESTIBULE.at, [[2.3, U + H.h], [2.2, U + H.h + 0.5], [1.5, U + H.h + 1.15], [1, U + H.h + 1.3], [1, U + H.h + 1]], PALE, PLAIN, 16)
 	flat(K.ngon(...K.VESTIBULE.at, 1, 16), U + H.h + 1.05, DARK)
-	portal(K.HOUSE_PORTAL, U)
 	// the Bayil stones: carved blocks from the sunken castle, racked along the south front
 	for (const i of [10, 12, 14, 15]) {
 		let a = H.P[i], b = H.P[i + 1]; if (outward(H.P) < 0) [a, b] = [b, a]
@@ -102,16 +101,13 @@ export function shirvanshahsPalace(proj, ground, uNight) {
 	}
 	dome(R.at, R.r, U + R.hallTop, 0.5, 2.7, ASHLAR, 32)
 	for (let i = 0; i < 4; i++) block(K.rect(...K.ROTUNDA_STEPS, -1413.4 + i * 0.35, 954.6), U, U + R.floor - i * 0.4, TRIM, PLAIN, PAVE)
-	const far = new Mesher() // the hall's portal: plain from afar, carved near by (below)
-	stoneKit(far).portal(K.HALL_PORTAL, U)
 
 	// ---------- the family tomb ----------
 	const T = K.TOMB
 	building(T.P, L, T.h)
 	windows(T.P, 0, L, [[0.5, 4.2, 0.8, 1], [0.15, 2.6, 0.16, 0.7, 1], [0.85, 2.6, 0.16, 0.7, 1]])
-	windows(T.P, 1, L, [[0.3, 4.2, 0.8, 1], [0.7, 4.2, 0.8, 1]]); windows(T.P, 3, L, [[0.25, 4.2, 0.8, 1], [0.8, 4.2, 0.8, 1]])
+	windows(T.P, 1, L, [[0.3, 4.2, 0.8, 1], [0.7, 4.2, 0.8, 1]]); windows(T.P, 7, L, [[0.25, 4.2, 0.8, 1], [0.8, 4.2, 0.8, 1]])
 	dome(T.dome, T.r, L + T.h, 1.1, 3.1, { ...STAR, star: true }, 12)
-	portal(K.TOMB_PORTAL, L)
 
 	// ---------- the mosque ----------
 	const M = K.MOSQUE
@@ -155,7 +151,7 @@ export function shirvanshahsPalace(proj, ground, uNight) {
 	for (const z of [968.2, 971.3]) turn([-1479, z], domeProfile(0.9, B + 2.2, 0.05, 0.6, 5), PALE, PLAIN, 14)
 	flat([[-1488, 966], [-1470.4, 964], [-1465.8, 988.6], [-1477.1, 995], [-1481.6, 988.6]], B + 0.18, RUBBLE, SLABS)
 
-	portal(K.EAST_PORTAL, U); portal(K.LANE_GATE, U, { carved: false })
+	portal(K.LANE_GATE, U, { carved: false })
 
 	const mat = stone(uNight), mesh = m.mesh(mat)
 	mesh.position.set(O[0], 0, O[1])
@@ -163,21 +159,26 @@ export function shirvanshahsPalace(proj, ground, uNight) {
 	mesh.userData.noLift = true
 	terrainMode(mesh, 'off')
 
-	// on trial: that portal cut from one solid (scripts/build_carved_portal.mjs) within CARVED_NEAR of the camera, fetched the
-	// first time it comes within CARVED_LOAD; the plain one until it has loaded and if it doesn't. ?portal=plain keeps the plain one, to compare
-	const lod = new THREE.LOD(), [px, pz] = K.HALL_PORTAL.at, plain = far.mesh(mat)
-	lod.position.set(px, U + 5, pz)
-	const add = (part, d) => { part.position.set(-px, -U - 5, -pz); part.userData.noLift = true; lod.addLevel(part, d, 0.1) }
-	add(plain, 0)
-	mesh.add(lod)
-	const load = () => carvedPortal(new URL('../data/models/hall_portal.bin?v=1', import.meta.url), K.HALL_PORTAL, U).then(g => {
-		const part = new THREE.Mesh(g, mat)
-		part.castShadow = part.receiveShadow = true
-		lod.removeLevel(0); lod.remove(plain)
-		add(part, 0); add(plain, CARVED_NEAR)
-	}).catch(e => console.warn('hall portal stays plain:', e))
-	if (new URLSearchParams(location.search).get('portal') !== 'plain') lod.update = function (camera) { // three.js calls it for every frame drawn
-		if (camera.position.distanceTo(lod.position) < CARVED_LOAD) { delete lod.update; load() }
+	// the other portals, each cut from one solid (scripts/build_carved_portals.mjs) within CARVED_NEAR of the camera, fetched the first
+	// time it comes within CARVED_LOAD; a plain one until it has loaded and if it doesn't. ?portal=plain keeps them plain, to compare
+	const carve = new URLSearchParams(location.search).get('portal') !== 'plain'
+	const files = { hall: '../data/models/portal_hall.bin?v=1', residence: '../data/models/portal_residence.bin?v=1', tomb: '../data/models/portal_tomb.bin?v=1', east: '../data/models/portal_east.bin?v=1' }
+	for (const [name, at, y] of [['hall', K.HALL_PORTAL, U], ['residence', K.HOUSE_PORTAL, U], ['tomb', K.TOMB_PORTAL, L], ['east', K.EAST_PORTAL, U]]) {
+		const far = new Mesher(), lod = new THREE.LOD(), [px, pz] = at.at
+		stoneKit(far).portal(at, y)
+		const plain = far.mesh(mat), add = (part, d) => { part.position.set(-px, -y - 5, -pz); part.userData.noLift = true; lod.addLevel(part, d, 0.1) }
+		lod.name = 'portal-' + name; lod.position.set(px, y + 5, pz)
+		add(plain, 0); mesh.add(lod)
+		const load = () => carvedPortal(new URL(files[name], import.meta.url), at, y).then(g => {
+			const part = new THREE.Mesh(g, mat)
+			part.castShadow = part.receiveShadow = true
+			lod.removeLevel(0); lod.remove(plain)
+			add(part, 0); add(plain, CARVED_NEAR)
+		}).catch(e => console.warn(name + ' portal stays plain:', e))
+		const eye = new THREE.Vector3(), here = new THREE.Vector3()
+		if (carve) lod.update = function (camera) { // three.js calls it for every frame drawn
+			if (eye.setFromMatrixPosition(camera.matrixWorld).distanceTo(here.setFromMatrixPosition(lod.matrixWorld)) < CARVED_LOAD) { delete lod.update; load() }
+		}
 	}
 	return mesh
 }

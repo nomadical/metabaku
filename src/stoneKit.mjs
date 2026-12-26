@@ -1,7 +1,7 @@
 // Parts for the Old City's stone monuments (shirvanshahs.mjs, oldMonuments.mjs): ashlar walls with pointed openings cut
 // through them, screens, domes, columns, portals, and the floodlit stone they are drawn in.
 import * as THREE from 'three'
-import { ngon, rect } from './shirvanshahsCore.mjs?v=1'
+import { ngon, rect } from './shirvanshahsCore.mjs?v=2'
 
 const K = { ngon, rect }
 
