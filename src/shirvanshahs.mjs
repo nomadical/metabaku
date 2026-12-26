@@ -6,8 +6,8 @@ import * as THREE from 'three'
 import { Mesher } from './stadiumMall.mjs?v=14'
 import { terrainMode } from './terrain.mjs?v=14'
 import * as K from './shirvanshahsCore.mjs?v=2'
-import { stoneKit, stone, lerp, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, WATER, RUBBLE, ASHLAR, LATTICE, SLABS, CARVED, STAR, PLAIN, UNLIT } from './stoneKit.mjs?v=2'
-import { carvedPortal } from './carved.mjs?v=2'
+import { stoneKit, stone, lerp, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, WATER, RUBBLE, ASHLAR, LATTICE, SLABS, CARVED, STAR, PLAIN, UNLIT } from './stoneKit.mjs?v=3'
+import { carvedPortal } from './carved.mjs?v=3'
 
 const CARVED_NEAR = 120, CARVED_LOAD = 350 // m from the camera: the carved portal drawn, and fetched
 

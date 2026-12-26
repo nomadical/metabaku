@@ -4,7 +4,7 @@
 // Outlines are OSM's (the Ashur, Molla Ahmed and Mirza Ahmed mosques, which it lacks, are read off Esri World Imagery and photos), domes are placed from that imagery,
 // the rest is shaped from Wikimedia Commons photos (reference only). No heights are surveyed.
 // Gasim bey: its front is from one photo (geotagged before it, 2014); its other sides are a guess.
-import { along, grow, prisms } from './oldMonumentsCore.mjs?v=2'
+import { along, grow, prisms } from './oldMonumentsCore.mjs?v=3'
 
 const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1])
 const area = P => P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1] }, 0)

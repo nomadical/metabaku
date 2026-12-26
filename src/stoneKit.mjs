@@ -8,6 +8,7 @@ const K = { ngon, rect }
 export const STONE = 0xcdb68c, PALE = 0xd6c49d, TRIM = 0xc0a87c, ROOF = 0xb9a985, PAVE = 0xad9f82, WOOD = 0x4a3422, DARK = 0x2a231b, IRON = 0x33302c, WATER = 0x4d6f6a, GREEN = 0x6f7d4a, RUBBLE = 0xb7a27a
 export const EM = [0.2, 0.145, 0.075] // floodlit at night
 export const ASHLAR = { k: 1, em: EM }, LATTICE = { k: 2, em: [0.1, 0.07, 0.03] }, SLABS = { k: 3, em: [0.03, 0.024, 0.015] }, CARVED = { k: 4, em: EM }, STAR = { k: 5, em: EM }, PLAIN = { em: EM }, UNLIT = {}
+export const RUSTIC = { k: 6, em: EM }, MASONRY = { k: 7, em: EM }, SCRIPT = { k: 8, em: EM }
 
 export function stone(uNight) {
 	const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, envMapIntensity: 0.4, side: THREE.DoubleSide })
@@ -45,6 +46,19 @@ export function stone(uNight) {
 						float a = abs(fract(q.x) - 0.5) * 2.0, z = fract(q.y * 3.0), w = abs(z - 0.5) * 2.0;
 						diffuseColor.rgb *= 0.9 + 0.14 * step(a, w);
 						diffuseColor.rgb *= 1.0 - 0.18 * (1.0 - smoothstep(0.03, 0.06, abs(a - w)));
+					} else if (kind == 6.0) { // grooved ashlar: deep level joints every 0.46 m, fine upright ones
+						float v = q.y / 0.46, row = floor(v), f = fract(v), c = q.x / 1.15 + 0.5 * mod(row, 2.0), far = clamp(1.4 - 2.0 * fw.y / 0.46, 0.0, 1.0);
+						diffuseColor.rgb *= mix(1.0, 0.95 + 0.1 * pHash(vec2(row, floor(c))), far);
+						diffuseColor.rgb *= 1.0 - 0.5 * pLine(f, 0.03, fw.y / 0.46) - 0.2 * pLine(fract(c), 0.008, fw.x / 1.15);
+						diffuseColor.rgb *= 1.0 + 0.1 * far * smoothstep(0.1, 0.04, abs(f - 0.09)); // the lit edge over a joint
+					} else if (kind == 7.0) { // weathered dome stones in pale mortar
+						float row = floor(q.y / 0.36), c = q.x / 0.62 + pHash(vec2(row, 5.0)), far = clamp(1.4 - 2.0 * max(fw.x / 0.62, fw.y / 0.36), 0.0, 1.0);
+						diffuseColor.rgb *= mix(1.0, 0.86 + 0.26 * pHash(vec2(row, floor(c))), far);
+						diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.25 + 0.05, 0.7 * max(pLine(fract(q.y / 0.36), 0.035, fw.y / 0.36), pLine(fract(c), 0.02, fw.x / 0.62)));
+					} else if (kind == 8.0) { // a carved line of script: tall strokes over long low curves
+						vec2 g = q * vec2(7.0, 1.0); float i = floor(g.x), up = step(0.35, pHash(vec2(i, 2.0))), f = fract(q.y * 1.6);
+						float stem = up * (1.0 - smoothstep(0.1, 0.2, abs(fract(g.x) - 0.5))), curve = 1.0 - smoothstep(0.05, 0.11, abs(f - 0.4 - 0.22 * sin(q.x * 9.0 + 2.0 * sin(q.x * 3.7))));
+						diffuseColor.rgb *= mix(0.88, 0.74 + 0.3 * max(stem, curve), clamp(1.5 - 9.0 * fw.x, 0.0, 1.0));
 					}
 				}`)
 			.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vEm * diffuseColor.rgb * 1.5 * uNight;')
@@ -80,7 +94,7 @@ export function stoneKit(m) {
 		const thru = (s0, ya, s1, yb) => m.quad(pt(s0, ya, -t / 2), pt(s0, ya, t / 2), pt(s1, yb, t / 2), pt(s1, yb, -t / 2), col, PLAIN)
 		let s = 0
 		for (const [c, w, h, sill = y0] of arches) {
-			const spring = h - w * 0.62, n = 10, at = i => { const k = -Math.cos(i / n * Math.PI); return [c + k * w / 2, spring + w * 0.62 * arch(k)] }
+			const rise = o.round ? 0.5 : 0.62, spring = h - w * rise, n = 10, at = i => { const k = -Math.cos(i / n * Math.PI); return [c + k * w / 2, spring + w * rise * (o.round ? Math.sqrt(Math.max(0, 1 - k * k)) : arch(k))] }
 			face(s, c - w / 2, y0, y1, y0, y1)
 			if (sill > y0) { face(c - w / 2, c + w / 2, y0, sill, y0, sill); thru(c - w / 2, sill, c + w / 2, sill) }
 			thru(c - w / 2, sill, c - w / 2, spring); thru(c + w / 2, sill, c + w / 2, spring)
