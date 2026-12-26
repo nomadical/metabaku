@@ -66,6 +66,12 @@ const SPLIT = [
 		{ h: 12.7, r: [[49.827678, 40.365669], [49.827327, 40.364774], [49.827489, 40.364773], [49.827633, 40.364772], [49.82765, 40.36489], [49.82752, 40.364888], [49.82754, 40.364945], [49.827619, 40.364948], [49.827824, 40.365471], [49.827881, 40.365622], [49.827678, 40.365669]] },
 		{ h: 9, r: [[49.828912, 40.365383], [49.827881, 40.365622], [49.827824, 40.365471], [49.828677, 40.365286], [49.828591, 40.365056], [49.828771, 40.365017], [49.828912, 40.365383]] },
 	] },
+	// the long stone building opposite the Heydar Aliyev Center: its south-eastern half is some 6 m lower (a panorama from
+	// the Center, the roofs on Esri imagery)
+	{ name: 'opposite the Heydar Aliyev Center', at: [49.863939, 40.39255], n: 10, parts: [
+		{ h: 21.7, r: [[49.863939, 40.39255], [49.864077, 40.39245], [49.864393, 40.392219], [49.86457, 40.392361], [49.864117, 40.392692], [49.863939, 40.39255]] },
+		{ h: 16, r: [[49.864393, 40.392219], [49.864319, 40.39216], [49.86468, 40.391896], [49.864744, 40.391948], [49.864892, 40.39184], [49.865079, 40.391989], [49.86457, 40.392361], [49.864393, 40.392219]] },
+	] },
 ]
 const HEIGHT = [
 	// The first of the buildings most seen from the streets whose heights were satellite estimates. ph: its fronts are
@@ -98,6 +104,27 @@ const HEIGHT = [
 	{ name: 'the house with the belvedere, Füzuli küç.', at: [49.841703, 40.379008], n: 9, k: 8, ph: 1, rc: [0.1, 0.06, 0.6] },
 	{ name: 'the school by the opera', at: [49.845776, 40.374816], n: 10, h: 17, k: 8, ph: 1, rc: [0.4, 0.03, 0.75] },
 	{ name: 'glass offices north of the garden', at: [49.842169, 40.378973], n: 21, k: 2, g: 1 },
+	// the next ten, from panoramas again (four of them have no street view yet and stay as they were). The satellite height of the
+	// Nizami küç. block was that of the towers against it; heights here are read against people, buses and neighbours, to about 2 m
+	{ name: 'Neftçilər 89', at: [49.836048, 40.364921], n: 5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'Neftçilər 91, to its balustrade', at: [49.836705, 40.364935], n: 5, h: 14, k: 8, ph: 1, rc: [0.6, 0.03, 0.72] },
+	{ name: 'Əbdülkərim Əlizadə 5', at: [49.838472, 40.369535], n: 10, h: 13, k: 8, ph: 1, rc: [0.1, 0.05, 0.55] },
+	{ name: 'Book House', at: [49.83687, 40.371978], n: 13, h: 11, k: 8, ph: 1, rc: [0.05, 0.35, 0.5] },
+	{ name: 'the two storeys behind the Fountains Square corner house', at: [49.837935, 40.370291], n: 9, h: 11.5, k: 8, ph: 1, rc: [0.09, 0.08, 0.5] },
+	{ name: 'the old block among the towers, Nizami küç.', at: [49.853631, 40.377654], n: 13, h: 15.5, k: 8, ph: 1, rc: [0.6, 0.03, 0.7] },
+	// the next ten; 28 May 6 read against a person at its door, the café by the Maiden Tower lawn has one storey
+	{ name: '28 May 6', at: [49.844429, 40.375296], n: 8, h: 19.5, k: 8, ph: 1, rc: [0.1, 0.03, 0.65] },
+	{ name: 'café by the Maiden Tower lawn', at: [49.837136, 40.365765], n: 5, h: 4.5 },
+	{ name: 'Azerenerji, Əlizadə 10', at: [49.839222, 40.369436], n: 12, k: 8, ph: 1, rc: [0.1, 0.05, 0.5] },
+	{ name: 'İstiqlaliyyət 41 (1912), scaled from its 30 m front', at: [49.832287, 40.368325], n: 7, h: 16, k: 8, ph: 1, rc: [0.1, 0.04, 0.6] },
+	{ name: 'İstiqlaliyyət 39, read against no. 41 beside it', at: [49.831659, 40.368075], n: 8, h: 12, k: 8, ph: 1, rc: [0.1, 0.05, 0.5] },
+	// the next ten; heights kept where nothing better could be read, the ÜNS stage is one tall storey
+	{ name: 'the long stone building opposite the Heydar Aliyev Center, its tall half', at: [49.863939, 40.39255], n: 6, k: 8, ph: 1, rc: [0.58, 0.04, 0.72] },
+	{ name: 'the long stone building opposite the Heydar Aliyev Center, its low half', at: [49.864393, 40.392219], n: 8, k: 8, ph: 1, rc: [0.58, 0.04, 0.72] },
+	{ name: 'the block west of the opera, Nizami küç.', at: [49.844671, 40.374299], n: 14, k: 8, ph: 1, rc: [0.1, 0.03, 0.72] },
+	{ name: 'the four-storey house by 28 May 9', at: [49.845368, 40.375255], n: 7, k: 8, ph: 1, rc: [0.1, 0.04, 0.55] },
+	{ name: 'the old department store (BUM), Rəsulzadə 4', at: [49.837995, 40.368701], n: 6, k: 8, ph: 1, rc: [0.1, 0.05, 0.55] },
+	{ name: 'ÜNS stage, Neftçilər 69', at: [49.834264, 40.36158], n: 5, h: 9.5, k: 8, ph: 1, rc: [0.12, 0.08, 0.78] },
 	// Həsən Seyidzadə street: Shaig Agayev's 3D Warehouse models of these five-storey panel blocks stood here until
 	// they were taken out for the city's own Soviet blocks (same outline, walls and balconies as their neighbours):
 	// each block's height measured on its model (with the roof) instead of the GBA guesses (8-16 m); wc (HSL, working

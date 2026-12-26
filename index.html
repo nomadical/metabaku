@@ -451,9 +451,9 @@
 		import { buildRailPlatforms } from './src/railPlatforms.mjs?v=1'
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
 		import { buildTerrainLod } from './src/terrainLod.mjs?v=5'
-		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=26'
-		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=15'
-		import { buildTraffic } from './src/traffic.mjs?v=19'
+		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=27'
+		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=16'
+		import { buildTraffic } from './src/traffic.mjs?v=20'
 		import { buildPedestrians } from './src/pedestrians.mjs?v=23'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
@@ -461,7 +461,7 @@
 		import { buildCats } from './src/cats.mjs?v=4'
 		import { buildMehelle } from './src/mehelle.mjs?v=5'
 		import { buildTirtir } from './src/tirtir.mjs?v=4'
-		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=7'
+		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=8'
 		import { buildScenes } from './src/streetScenes.mjs?v=5'
 		import { buildGhostTram } from './src/ghostTram.mjs?v=3'
 		import { buildPumpjacks } from './src/pumpjacks.mjs?v=3'
@@ -486,8 +486,8 @@
 		import { buildFunicular } from './src/funicular.mjs?v=9'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=7'
 		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=106'
-		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=6'
-		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=4'
+		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=7'
+		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=5'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=19'
 		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=12'
 		import { oldMonuments } from './src/oldMonuments.mjs?v=3'
@@ -507,19 +507,19 @@
 		import { installLampLight, lampDimmed, lampFlat, createLampLight } from './src/lampLight.mjs?v=1'
 		import { createTrails } from './src/trails.mjs?v=12'
 		import { createTinyCull } from './src/tinyCull.mjs?v=2'
-		import { detailGround, detailGrass, detailSea, FACADE_DAY, NOISE, AA_STEP, antialias } from './src/surfaceDetail.mjs?v=22'
-		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=32'
-		import { buildTunnelPortals } from './src/tunnels.mjs?v=15'
+		import { detailGround, detailGrass, detailSea, FACADE_DAY, NOISE, AA_STEP } from './src/surfaceDetail.mjs?v=23'
+		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=33'
+		import { buildTunnelPortals } from './src/tunnels.mjs?v=16'
 		import { junctionAsphalt } from './src/gores.mjs?v=4'
-		import { buildElevation } from './src/elevation.mjs?v=20'
+		import { buildElevation } from './src/elevation.mjs?v=21'
 		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=21'
 		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=14'
 		import { standOn } from './src/stand.mjs?v=1'
 		import { buildBalconies } from './src/balconies.mjs?v=2'
 		import { inside as insideRing, parapetSteps } from './src/oldHousesCore.mjs?v=4'
-		import { buildOldHouses } from './src/oldHouses.mjs?v=5'
+		import { buildOldHouses } from './src/oldHouses.mjs?v=6'
 		import { layLife, lifeLines, keptOff, SCENES } from './src/oldLifeCore.mjs?v=2'
-		import { buildOldLife } from './src/oldLife.mjs?v=3'
+		import { buildOldLife } from './src/oldLife.mjs?v=4'
 		import { palaceSolids } from './src/shirvanshahsCore.mjs?v=1'
 		import { monumentSolids } from './src/oldMonumentsCore.mjs?v=2'
 		import { landmarkSolids } from './src/oldLandmarksCore.mjs?v=3'
@@ -830,7 +830,7 @@
 		// the bus lane worker (laneWorker.mjs), started now so it has loaded by the time it gets the roads: a
 		// worker's script loads through this thread, which is then busy building the city for seconds
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
-		const ROADS_URL = './data/roads.json?v=15', DETAIL_URL = './data/city_detail.json?v=24'
+		const ROADS_URL = './data/roads.json?v=15', DETAIL_URL = './data/city_detail.json?v=27'
 		let streetWorker = null
 		const streetsReq = new Promise(res => {
 			try {
@@ -844,7 +844,7 @@
 		let laneWorker = null
 		try { laneWorker = new Worker(new URL('./src/laneWorker.mjs?v=8', location.href), { type: 'module' }); laneWorker.onerror = e => { laneWorker.failed = e.message || 'worker error' } } catch (e) { laneWorker = null }
 		const [buildingsDoc, routesDoc, waterDoc, metroDoc, roadsDoc, greenDoc, landmarksDoc, railDoc, piersDoc, detailDoc, treesBuf, inventoryDoc] = await Promise.all([
-			must('./data/buildings.json?v=32'),
+			must('./data/buildings.json?v=35'),
 			// a local data/bus_routes.json (not shipped) wins; otherwise the published OSM routes
 			fetch('./data/bus_routes.json').then(r => r.ok ? r.json() : Promise.reject())
 				.catch(() => fetchJSON('./data/bus_routes_osm.json?v=4').then(d => d || { routes: [] }))
@@ -1017,9 +1017,9 @@
 				.replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNrm;\nvarying vec3 vB;\nuniform float uNight;\nuniform vec2 uLit;\n' + NOISE + AA_STEP)
 				// daytime facades: glass, slabs, shopfronts, curtain walls (after roughness/metalness are known)
 				.replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + FACADE_DAY)
-				.replace('#include <emissivemap_fragment>', antialias('#include <emissivemap_fragment>\n' // the windows' edges anti-aliased, as by day (aaStep, surfaceDetail.mjs)
+				.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' // the windows' edges anti-aliased, as by day (aaStep, surfaceDetail.mjs)
 					// low houses (under 8 m, mostly the GlobalBuildingAtlas ones): own storey height and bays, as in FACADE_DAY
-					+ '{ float house=1.0-step(8.0,vB.y), hist=step(7.5,vB.x)*step(vB.x,8.5);'
+					+ 'if(uNight>0.0){ vec2 dv=vec2(dFdx(vWPos.y),dFdy(vWPos.y)); float pv=pxPer(dv); float house=1.0-step(8.0,vB.y), hist=step(7.5,vB.x)*step(vB.x,8.5);'
 					+ ' float fh=house>0.5?vB.y/max(1.0,floor(vB.y/2.8)):3.6, ww=house>0.5?3.4:4.2;'
 					// the old stone houses (class 8): their taller storeys and narrower bays, as in FACADE_DAY
 					+ ' if(hist>0.5&&house<0.5){ fh=clamp(vB.y/max(1.0,floor(vB.y/4.6+0.5)),3.8,5.4); ww=3.4; }'
@@ -1028,12 +1028,12 @@
 					// Soviet blocks (classes 10-12, surfaceDetail.mjs): storeys h / levels, 3.6 m bays; fraction of the class: + 0.25 entrance side, + 0.5 blind end
 					+ ' float sv=step(9.5,vB.x), svk=vB.x-floor(vB.x+0.01), svB=step(0.4,svk), svE=step(0.15,svk)*(1.0-svB);'
 					+ ' if(sv>0.5){ fh=vB.y/max(1.0,floor(vB.y/3.2+0.5)); ww=3.6; }'
-					+ ' float fy=fract(vWPos.y/fh);'
-					+ ' float row=hist>0.5&&house<0.5?step(0.95/fh,fy)*step(fy,1.0-1.0/fh):step(0.30,fy)*step(fy,0.82)*(1.0-house*step(vB.y-0.05,vWPos.y));'
+					+ ' float fy=fract(vWPos.y/fh), qv=pxPer(dv,fh);' // pixels a metre, as in FACADE_DAY
+					+ ' float row=hist>0.5&&house<0.5?aaStep(0.95/fh,fy, qv * fh)*aaStep(fy,1.0-1.0/fh, qv * fh):aaStep(0.30,fy, qv * fh)*aaStep(fy,0.82, qv * fh)*(1.0-house*aaStep(vB.y-0.05,vWPos.y, pv));'
 					// columns run along each wall: horizontal coordinate = position along the wall's tangent
-					+ ' vec2 tg=normalize(vec2(-vWNrm.z, vWNrm.x)+1e-5); float u=dot(vWPos.xz, tg);'
+					+ ' vec2 tg=normalize(vec2(-vWNrm.z, vWNrm.x)+1e-5); float u=dot(vWPos.xz, tg), qu=pxPer(vec2(dFdx(u),dFdy(u)),ww);'
 					+ ' float cx=fract(u/ww);'
-					+ ' float colm=hist>0.5&&house<0.5?step(abs(cx-0.5)*3.4,0.62):step(0.25,cx)*step(cx,0.80);'
+					+ ' float colm=hist>0.5&&house<0.5?aaStep(abs(cx-0.5)*3.4,0.62, qu):aaStep(0.25,cx, qu * ww)*aaStep(cx,0.80, qu * ww);'
 					+ ' vec2 cell=floor(vec2(u, vWPos.y)/vec2(ww,fh));'
 					+ ' float rr=fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453);'
 					// houses: most are lived in and lit in the evening, but some stand dark (empty, asleep, away)
@@ -1041,29 +1041,30 @@
 					+ ' float rd=fract(sin(dot(cell,vec2(41.3,17.9)))*9731.17);' // the day shader's per-cell value: light only real openings
 					+ ' float lit=house>0.5?step(0.45,rd)*step(0.3,rr)*awake:step(0.5,rr);'
 					// Old City: only its scattered small windows, none on the ground floor
-					+ ' if(old9>0.5){ float yl=fy*fh; row=step(0.95,yl)*step(yl,fh-0.55)*step(fh,vWPos.y); colm=step(abs(cx-0.5)*ww,0.45); lit=step(0.35,rd)*step(0.4,rr)*awake; }'
+					+ ' if(old9>0.5){ float yl=fy*fh; row=aaStep(0.95,yl, qv)*aaStep(yl,fh-0.55, qv)*aaStep(fh,vWPos.y, pv); colm=aaStep(abs(cx-0.5)*ww,0.45, qu); lit=step(0.35,rd)*step(0.4,rr)*awake; }'
 					// by the hour (windowHours.mjs): each window has its own time to go out; glass office fronts keep office hours
 					+ ' lit*=step(fract(rr*57.3),vB.x>5.5&&vB.x<7.5?uLit.y:uLit.x);'
 					// Soviet blocks: one window a bay (none on blind ends); the stairwell every sixth bay of the entrance side,
 					// its landing windows half a storey up, nearly all lit in a cool fluorescent light
 					+ ' float svS=0.0; vec2 svW=vec2(0.0);'
 					+ ' if(sv>0.5){ float xl=(cx-0.5)*ww, yl=fy*fh; svS=svE*(1.0-step(0.1,abs(mod(floor(u/ww),6.0)-2.0)));'
-					+ '  row=step(0.85,yl)*step(yl,fh-0.8)*step(vWPos.y,vB.y-1.1); colm=step(abs(xl),0.75)*(1.0-svB)*(1.0-svS);'
+					+ '  row=aaStep(0.85,yl, qv)*aaStep(yl,fh-0.8, qv)*aaStep(vWPos.y,vB.y-1.1, pv); colm=aaStep(abs(xl),0.75, qu)*(1.0-svB)*(1.0-svS);'
 					+ '  svW=vec2((xl+0.75)/1.5,(yl-0.85)/(fh-1.65));'
 					+ '  float ys=fract((vWPos.y-fh*0.5)/fh)*fh;'
-					+ '  float st=svS*step(abs(xl),0.55)*step(0.9,ys)*step(ys,2.0)*step(fh*1.2,vWPos.y)*step(0.12,fract(floor((vWPos.y-fh*0.5)/fh)*0.37+vB.z));'
+					+ '  float st=svS*aaStep(abs(xl),0.55, qu)*aaStep(0.9,ys, qv)*aaStep(ys,2.0, qv)*aaStep(fh*1.2,vWPos.y, pv)*step(0.12,fract(floor((vWPos.y-fh*0.5)/fh)*0.37+vB.z));'
 					+ '  row=max(row*(1.0-svS),st); colm=max(colm,st); lit=st>0.5?1.0:lit; }'
 					+ ' float wall=(1.0-step(0.6,abs(vWNrm.y)))*step(-0.5,vB.x);'
 					// none on sheds, garages, roofs, kiosks (class 5) or a slope plinth (below the floor), as by day
-					+ ' wall*=(1.0-step(4.5,vB.x)*step(vB.x,5.5))*step(-0.05,vWPos.y);'
+					+ ' wall*=(1.0-step(4.5,vB.x)*step(vB.x,5.5))*aaStep(-0.05,vWPos.y, pv);'
 					+ ' float win=row*colm*lit*wall;'
 					// frames and the mullion stay dark against the light (same opening as the day shader)
 					+ ' vec2 wo=sv>0.5?(svS>0.5?vec2(0.3):svW):vec2((cx-0.25)/0.55,(fy-0.30)/0.52);'
-					+ ' float fr=max(max(step(wo.x,0.05),step(0.95,wo.x)),max(step(wo.y,0.05),step(0.95,wo.y)))+step(abs(wo.x-0.5),0.025);'
-					+ ' win*=1.0-0.85*clamp(fr,0.0,1.0)*(1.0-step(12.0,vB.y)*step(vWPos.y,4.2));'
+					+ ' vec2 wp=sv>0.5?(svS>0.5?vec2(1e6):vec2(qu*1.5,qv*(fh-1.65))):vec2(qu*ww*0.55,qv*fh*0.52);' // pixels to a unit of wo
+					+ ' float fr=max(max(aaStep(wo.x,0.05, wp.x),aaStep(0.95,wo.x, wp.x)),max(aaStep(wo.y,0.05, wp.y),aaStep(0.95,wo.y, wp.y)))+aaStep(abs(wo.x-0.5),0.025, wp.x);'
+					+ ' win*=1.0-0.85*clamp(fr,0.0,1.0)*(1.0-step(12.0,vB.y)*aaStep(vWPos.y,4.2, pv));'
 					// warm lamps, the odd cool LED or TV-blue room
 					+ ' vec3 lampC=fract(rr*13.7)<0.12||svS>0.5?vec3(0.75,0.85,1.0):vec3(1.0,0.74,0.42);'
-					+ ' totalEmissiveRadiance += win*lampC*uNight*(0.7+1.1*rr); }'))
+					+ ' totalEmissiveRadiance += win*lampC*uNight*(0.7+1.1*rr); }')
 		}
 		if (SMALL) buildingMat.defines = { BALC_PAINT: '' }
 		const buildingMesh = new THREE.Mesh(merged, buildingMat)

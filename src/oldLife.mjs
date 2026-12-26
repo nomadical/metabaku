@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { terrainMode } from './terrain.mjs?v=13'
-import { paint, box, cyl, lantern, IRON } from './oldHouses.mjs?v=5'
+import { paint, box, cyl, lantern, IRON } from './oldHouses.mjs?v=6'
 import { carpetCanvas } from './streetScenes.mjs?v=5'
 import { POST_H } from './oldLifeCore.mjs?v=2'
 
