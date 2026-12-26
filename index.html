@@ -527,7 +527,7 @@
 		import { loadTerrain, installTerrain, terrainMode, baseOf, FootprintIndex, baseFromFootprints, baseConstant, drapeFine, liftBounds } from './src/terrain.mjs?v=12'
 		import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 		import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
-		import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+		import { GlowPass, addGlow } from './src/glow.mjs?v=1'
 		import { adaptiveResolution } from './src/adaptiveRes.mjs?v=4'
 		import { fetchJSON, fetchGba } from './src/packed.mjs?v=4'
 		import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
@@ -626,7 +626,7 @@
 		const composer = new EffectComposer(renderer)
 		composer.addPass(new RenderPass(scene, camera))
 		// Anti-aliasing: the scene's own target is multisampled (the canvas can't be: see above). RenderPass draws into
-		// the composer's read buffer, and no pass here swaps the two (bloom adds onto it; OutputPass is told not to,
+		// the composer's read buffer, and no pass here swaps the two (the glow is added by OutputPass, glow.mjs, which is told not to,
 		// below), so only that one needs the samples. 4 on an ordinary screen, where every stair-step shows; 2 where the screen
 		// has two or more pixels a point or is a phone's (4 at 2880 x 1620 would be over 200 MB of video memory).
 		// ?aa=0 (or 2, 4, 8) to compare. The samples are averaged before tone mapping, so the edge of something far
@@ -634,13 +634,14 @@
 		const aaAsked = new URLSearchParams(location.search).get('aa')
 		const AA = Math.min(renderer.capabilities.maxSamples, aaAsked !== null && aaAsked !== '' && Number(aaAsked) >= 0 ? Number(aaAsked) : SMALL || renderer.getPixelRatio() >= 2 ? 2 : 4)
 		composer.readBuffer.samples = AA
-		const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.9, 0.55, 0.8)
+		const bloom = new GlowPass(new THREE.Vector2(innerWidth, innerHeight), 0.9, 0.55, 0.8)
 		composer.addPass(bloom)
 		// the last pass draws to the screen and leaves the two buffers as they are: by default it would swap them every
 		// frame, and every other frame the scene would be drawn into the one without the samples
 		const outputPass = new OutputPass()
 		outputPass.needsSwap = false
 		const uGrade = grade(outputPass) // stronger colours, cool shadows, warm lights (toon.mjs)
+		addGlow(outputPass, bloom)
 		composer.addPass(outputPass)
 		// fewer pixels while frames run long, back up when they don't (adaptiveRes.mjs): at most half the
 		// screen's ratio, never under 0.75
