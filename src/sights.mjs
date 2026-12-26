@@ -1,5 +1,5 @@
 // Sightseeing stops, in tour order (west to east through the centre, then out to the Heydar Aliyev
-// Center and the Olympic Stadium): where to look (lon, lat, focus height in m), how far out to orbit (r)
+// Center, the Olympic Stadium and the fire sights on the peninsula): where to look (lon, lat, focus height in m), how far out to orbit (r)
 // and how high above the focus (up). Positions are OSM; orbits are sized to the buildings there.
 export const SIGHTS = [
 	{ id: 'tv-tower', name: 'TV Tower', note: '310 m, 1996', at: [49.823335, 40.351565], y: 150, r: 460, up: 40 },
@@ -30,4 +30,6 @@ export const SIGHTS = [
 	{ id: 'heydar-aliyev-center', name: 'Heydar Aliyev Center', note: 'Zaha Hadid Architects, 2012', at: [49.867417, 40.395873], y: 25, r: 280, up: 45 },
 	{ id: 'bahramov-stadium', name: 'Tofiq Bahramov Stadium', note: 'opened 1951, rebuilt 2012; Ganjlik Mall beside it', at: [49.85238, 40.39757], y: 15, r: 300, up: 40 },
 	{ id: 'olympic-stadium', name: 'Baku Olympic Stadium', note: 'built for the 2015 European Games', at: [49.91951, 40.43003], y: 20, r: 380, up: 90 },
+	{ id: 'ateshgah', name: 'Ateşgah', note: 'fire temple at Suraxanı, 17th–18th century', at: [50.008564, 40.4155546], y: 3, r: 75, up: 38 },
+	{ id: 'yanar-dag', name: 'Yanar Dağ', note: 'the burning hillside, fed by natural gas', at: [49.89125, 40.50198], y: 2, r: 65, up: 28 },
 ]
