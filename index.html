@@ -287,7 +287,6 @@
 				<li>Lutheran Church of the Saviour: <a href="https://3dwarehouse.sketchup.com/model/55fa18010af0e7092a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Residential block: <a href="https://3dwarehouse.sketchup.com/model/10ed808d6b2ebd962a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Boulevard carousel: <a href="https://3dwarehouse.sketchup.com/model/a24b5f02dfb59d092a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
-				<li>HEYDƏR ƏLİYEV FONDU: <a href="https://3dwarehouse.sketchup.com/model/dde1b72434cc7ed2a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Azerbaijan Carpet Museum: <a href="https://3dwarehouse.sketchup.com/model/efcc0966f8184da2798ee3cdd88f081c" target="_blank" rel="noopener">Tural C.</a> (3D Warehouse)</li>
 				<li>Heydar Aliyev Center: <a href="https://3dwarehouse.sketchup.com/model/09448072-d32f-4e94-8401-20454470de9c" target="_blank" rel="noopener">R&rsquo;chitectural D&rsquo;</a> (3D Warehouse)</li>
 				<li>AFEN Plaza: <a href="https://3dwarehouse.sketchup.com/model/11ef962d202dba0030929c39ef04fbc5" target="_blank" rel="noopener">SH M.</a> (3D Warehouse)</li>
@@ -494,7 +493,7 @@
 		import { oldLandmarks } from './src/oldLandmarks.mjs?v=3'
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=2'
 		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=2'
-		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=42'
+		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=43'
 		import { createWeather } from './src/weather.mjs?v=5'
 		import { createNightSky } from './src/nightSky.mjs?v=1'
 		import { uLit, setWindowHour } from './src/windowHours.mjs?v=1'
@@ -829,7 +828,7 @@
 		// the bus lane worker (laneWorker.mjs), started now so it has loaded by the time it gets the roads: a
 		// worker's script loads through this thread, which is then busy building the city for seconds
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
-		const ROADS_URL = './data/roads.json?v=14', DETAIL_URL = './data/city_detail.json?v=27'
+		const ROADS_URL = './data/roads.json?v=14', DETAIL_URL = './data/city_detail.json?v=28'
 		let streetWorker = null
 		const streetsReq = new Promise(res => {
 			try {
@@ -843,7 +842,7 @@
 		let laneWorker = null
 		try { laneWorker = new Worker(new URL('./src/laneWorker.mjs?v=8', location.href), { type: 'module' }); laneWorker.onerror = e => { laneWorker.failed = e.message || 'worker error' } } catch (e) { laneWorker = null }
 		const [buildingsDoc, routesDoc, waterDoc, metroDoc, roadsDoc, greenDoc, landmarksDoc, railDoc, piersDoc, detailDoc, treesBuf, inventoryDoc] = await Promise.all([
-			must('./data/buildings.json?v=35'),
+			must('./data/buildings.json?v=36'),
 			// a local data/bus_routes.json (not shipped) wins; otherwise the published OSM routes
 			fetch('./data/bus_routes.json').then(r => r.ok ? r.json() : Promise.reject())
 				.catch(() => fetchJSON('./data/bus_routes_osm.json?v=4').then(d => d || { routes: [] }))
@@ -852,7 +851,7 @@
 			fetch('./data/metro.json').then(r => r.json()),
 			must(ROADS_URL),
 			must('./data/green.json?v=5'),
-			fetch('./data/landmarks.json?v=26').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=25').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
+			fetch('./data/landmarks.json?v=26').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=26').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
 			must('./data/rail.json?v=2'),
 			fetch('./data/piers.json?v=2').then(r => r.ok ? r.json() : { areas: [], lines: [] }).catch(() => ({ areas: [], lines: [] })),
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),
