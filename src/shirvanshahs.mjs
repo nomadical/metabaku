@@ -9,7 +9,7 @@ import * as K from './shirvanshahsCore.mjs?v=1'
 import { stoneKit, stone, lerp, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, WATER, RUBBLE, ASHLAR, LATTICE, SLABS, CARVED, STAR, PLAIN, UNLIT } from './stoneKit.mjs?v=1'
 import { carvedPortal } from './carved.mjs?v=1'
 
-const CARVED_NEAR = 120 // m
+const CARVED_NEAR = 120, CARVED_LOAD = 350 // m from the camera: the carved portal drawn, and fetched
 
 export function shirvanshahsPalace(proj, ground, uNight) {
 	const m = new Mesher(), O = proj(49.85, 40.375), Y = K.levels(ground)
@@ -163,18 +163,21 @@ export function shirvanshahsPalace(proj, ground, uNight) {
 	mesh.userData.noLift = true
 	terrainMode(mesh, 'off')
 
-	// on trial: that portal cut from one solid (scripts/build_carved_portal.mjs) within CARVED_NEAR of the camera; the plain one until it
-	// has loaded and if it doesn't. ?portal=plain keeps the plain one, to compare
+	// on trial: that portal cut from one solid (scripts/build_carved_portal.mjs) within CARVED_NEAR of the camera, fetched the
+	// first time it comes within CARVED_LOAD; the plain one until it has loaded and if it doesn't. ?portal=plain keeps the plain one, to compare
 	const lod = new THREE.LOD(), [px, pz] = K.HALL_PORTAL.at, plain = far.mesh(mat)
 	lod.position.set(px, U + 5, pz)
 	const add = (part, d) => { part.position.set(-px, -U - 5, -pz); part.userData.noLift = true; lod.addLevel(part, d, 0.1) }
 	add(plain, 0)
 	mesh.add(lod)
-	if (new URLSearchParams(location.search).get('portal') !== 'plain') carvedPortal(new URL('../data/models/hall_portal.bin?v=1', import.meta.url), K.HALL_PORTAL, U).then(g => {
+	const load = () => carvedPortal(new URL('../data/models/hall_portal.bin?v=1', import.meta.url), K.HALL_PORTAL, U).then(g => {
 		const part = new THREE.Mesh(g, mat)
 		part.castShadow = part.receiveShadow = true
 		lod.removeLevel(0); lod.remove(plain)
 		add(part, 0); add(plain, CARVED_NEAR)
 	}).catch(e => console.warn('hall portal stays plain:', e))
+	if (new URLSearchParams(location.search).get('portal') !== 'plain') lod.update = function (camera) { // three.js calls it for every frame drawn
+		if (camera.position.distanceTo(lod.position) < CARVED_LOAD) { delete lod.update; load() }
+	}
 	return mesh
 }
