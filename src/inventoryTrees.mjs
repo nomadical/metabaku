@@ -6,7 +6,7 @@
 // Any measurement may be null. A missing one is estimated for the drawing only: the info card shows it as unknown.
 import * as THREE from 'three'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
-import { tileInstances } from './tiles.mjs?v=8'
+import { tileInstances } from './tiles.mjs?v=9'
 import { batchTiles } from './batch.mjs?v=4'
 import { lump, tinted, crownLight, swaying } from './toon.mjs?v=2'
 import { spreadTwins } from './treeFit.mjs?v=6'
@@ -115,7 +115,7 @@ const PARTS = {
 	spreading: () => [trunkTo(0.5), ...crown(0.4, 0.96, [0.62, 0.2, 0, 0.66, 0], [0.46, 0.15, 0.52, 0.6, 0.12], [0.46, 0.15, -0.18, 0.58, 0.52], [0.48, 0.16, -0.5, 0.63, -0.16], [0.44, 0.15, 0.16, 0.6, -0.54], [0.4, 0.14, -0.05, 0.83, 0.05])],
 	shrub: () => crown(0, 0.95, [0.62, 0.42, 0, 0.44, 0], [0.46, 0.32, 0.45, 0.32, 0.15], [0.46, 0.34, -0.36, 0.34, 0.32], [0.44, 0.32, -0.1, 0.32, -0.48], [0.4, 0.28, 0.1, 0.7, 0.05]),
 }
-// The same trees for phones, in a sixth of the triangles or fewer: 20-faced lumps and fewer of them, a trunk of four sides
+// The same trees for phones, and for desktops from midDist on, in a sixth of the triangles or fewer: 20-faced lumps and fewer of them, a trunk of four sides
 const trunkLight = (top, r = 0.08) => tinted(new THREE.CylinderGeometry(r * 0.6, r * 1.15, top, 4, 1, true).translate(0, top / 2, 0), (x, y) => BARK.map(v => v * (0.75 + 0.4 * y / top)), 1)
 const crownLite = (y0, y1, ...L) => L.map(l => lump(...l, crownLight(y0, y1), 0.16, 0, 0))
 const tierLight = (r, y0, y1, turn) => tinted(new THREE.ConeGeometry(r, y1 - y0, 7, 1, true).rotateY(turn).translate(0, (y0 + y1) / 2, 0), crownLight(y0 - 0.05, y1 - 0.05))
@@ -150,9 +150,9 @@ const UNIT_FAR = paint(new THREE.OctahedronGeometry(1, 0), LEAF)
 const hash = n => { const v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v) }
 const AILING = /unsatisf/i
 
-// light: the phones' simpler trees
+// light: the simpler trees at every distance (phones); otherwise from midDist m on
 // -> { group, update(camera position), at(camera, rect, x, y): the tree under a screen point, count, trees }
-export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1200, far = 3500, shadowDist = 1500, light = false } = {}) {
+export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1200, far = 3500, shadowDist = 1500, light = false, midDist = 250 } = {}) {
 	const looks = doc.species.map(speciesLook), byForm = {}, trees = []
 	let row = -1
 	for (const [no, lon, lat, sp, height, trunk, age, cond] of doc.trees) {
@@ -203,7 +203,7 @@ export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1
 		})
 		mesh.castShadow = mesh.receiveShadow = true
 		// coarse 1: no far blocks per form; the far meshes of all forms are joined below, blocks included
-		const set = tileInstances(mesh, { size: TILE, lodGeometry, lodDist, far, shadowDist, coarse: 1 })
+		const set = tileInstances(mesh, { size: TILE, midGeometry: light ? null : formGeometry(form, true).near, midDist, ground, lodGeometry, lodDist, far, shadowDist, coarse: 1 })
 		set.farMatrix = farMatrix
 		sets.push(set); group.add(set.group)
 		// each tile's trees, in the order of its instances (tileInstances keeps the mesh's order)
