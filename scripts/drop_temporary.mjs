@@ -106,6 +106,12 @@ const HEIGHT = [
 	{ name: 'Book House', at: [49.83687, 40.371978], n: 13, h: 11, k: 8, ph: 1, rc: [0.05, 0.35, 0.5] },
 	{ name: 'the two storeys behind the Fountains Square corner house', at: [49.837935, 40.370291], n: 9, h: 11.5, k: 8, ph: 1, rc: [0.09, 0.08, 0.5] },
 	{ name: 'the old block among the towers, Nizami küç.', at: [49.853631, 40.377654], n: 13, h: 15.5, k: 8, ph: 1, rc: [0.6, 0.03, 0.7] },
+	// the next ten; 28 May 6 read against a person at its door, the café by the Maiden Tower lawn has one storey
+	{ name: '28 May 6', at: [49.844429, 40.375296], n: 8, h: 19.5, k: 8, ph: 1, rc: [0.1, 0.03, 0.65] },
+	{ name: 'café by the Maiden Tower lawn', at: [49.837136, 40.365765], n: 5, h: 4.5 },
+	{ name: 'Azerenerji, Əlizadə 10', at: [49.839222, 40.369436], n: 12, k: 8, ph: 1, rc: [0.1, 0.05, 0.5] },
+	{ name: 'İstiqlaliyyət 41 (1912), scaled from its 30 m front', at: [49.832287, 40.368325], n: 7, h: 16, k: 8, ph: 1, rc: [0.1, 0.04, 0.6] },
+	{ name: 'İstiqlaliyyət 39, read against no. 41 beside it', at: [49.831659, 40.368075], n: 8, h: 12, k: 8, ph: 1, rc: [0.1, 0.05, 0.5] },
 	// Həsən Seyidzadə street: Shaig Agayev's 3D Warehouse models of these five-storey panel blocks stood here until
 	// they were taken out for the city's own Soviet blocks (same outline, walls and balconies as their neighbours):
 	// each block's height measured on its model (with the roof) instead of the GBA guesses (8-16 m); wc (HSL, working
