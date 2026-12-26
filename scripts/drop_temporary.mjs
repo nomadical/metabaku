@@ -128,6 +128,10 @@ const SPLIT = [
 		{ h: 81, k: 2, g: 1, r: [[49.844592, 40.3852], [49.844582, 40.385224], [49.844555, 40.385239], [49.844523, 40.385239], [49.844496, 40.385224], [49.844486, 40.3852], [49.844496, 40.385176], [49.844523, 40.385161], [49.844555, 40.385161], [49.844582, 40.385176], [49.844592, 40.3852]] },
 		{ h: 76.3, k: 1, wc: [0.09, 0.26, 0.56], rc: [0.6, 0.05, 0.35], r: [[49.843627, 40.385559], [49.844337, 40.38573], [49.844354, 40.385691], [49.844438, 40.385492], [49.844525, 40.385287], [49.844566, 40.38519], [49.843844, 40.385001], [49.843689, 40.385395], [49.843679, 40.38543], [49.843627, 40.385559]] },
 	] },
+	// ten storeys on the corner only (panorama from the park, 2021); the other two wings are lower, their 19 m a guess
+	{ name: 'block by Samad Vurgun park', at: [49.856087, 40.380017], n: 13, parts: [
+		{ h: 19, k: 1, r: [[49.856087, 40.380017], [49.856143, 40.379902], [49.856282, 40.379615], [49.85642, 40.379655], [49.856295, 40.379941], [49.85629, 40.379953], [49.857217, 40.38019], [49.857239, 40.380195], [49.857189, 40.380314], [49.857166, 40.380308], [49.856087, 40.380017]] },
+		{ h: 32, k: 1, wc: [0.58, 0.06, 0.78], r: [[49.857239, 40.380195], [49.857474, 40.379661], [49.857674, 40.379715], [49.857387, 40.380364], [49.857189, 40.380314], [49.857239, 40.380195]] }] },
 ]
 const HEIGHT = [
 	// The first of the buildings most seen from the streets whose heights were satellite estimates. ph: its fronts are
@@ -232,6 +236,17 @@ const HEIGHT = [
 	// the next ten: the corner house on 28 May street by the Nizami cinema, one house over two outlines, and six storeys
 	// of flats by the funicular (panoramas, Commons photos; heights from storeys)
 	{ name: '28 May street, the corner by the Nizami cinema', at: [49.844844, 40.375715], n: 12, h: 16, k: 8, ph: 1, rc: [0.58, 0.08, 0.6] },
+	// the next ten: Nizami street by the Landau house, 28 May 8, Rasul Rza 11 and 13, the department store's corner
+	// (panoramas, Commons photos; heights from storeys)
+	{ name: '28 May 8, five storeys', at: [49.844914, 40.375247], n: 13, h: 20.3, k: 8, ph: 1, rc: [0.58, 0.05, 0.62] },
+	{ name: 'Nizami street, the arcade: its Samad Vurgun side', at: [49.842444, 40.373349], n: 10, h: 21, k: 8, ph: 1, rc: [0.1, 0.03, 0.75] },
+	{ name: 'Nizami street, the arcade', at: [49.842422, 40.373398], n: 9, h: 21.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'Khagani 19', at: [49.842477, 40.372844], n: 10, h: 21.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.55] },
+	{ name: 'Rasul Rza 11, with its three bay windows', at: [49.839947, 40.371105], n: 8, h: 17.5, k: 8, ph: 1, rc: [0.1, 0.02, 0.8] },
+	{ name: 'Rasul Rza 13', at: [49.840247, 40.370782], n: 5, h: 18, k: 8, ph: 1, rc: [0.1, 0.05, 0.55] },
+	{ name: 'Alizade 3', at: [49.837814, 40.368893], n: 10, h: 14, k: 8, ph: 1, rc: [0.58, 0.05, 0.62] },
+	{ name: 'the same block on the square', at: [49.83738, 40.369346], n: 10, h: 14, k: 8, ph: 1, rc: [0.58, 0.05, 0.62] },
+	{ name: 'four storeys opposite Burizza', at: [49.844768, 40.379952], n: 9, h: 17, k: 1 },
 	{ name: 'its northern half', at: [49.844485, 40.375817], n: 9, h: 16, k: 8, ph: 1, rc: [0.58, 0.08, 0.6] },
 	{ name: 'house 22-28, six storeys', at: [49.828268, 40.36164], n: 5, h: 22.5, k: 8, ph: 1, rc: [0.1, 0.03, 0.72] },
 	// Həsən Seyidzadə street: Shaig Agayev's 3D Warehouse models of these five-storey panel blocks stood here until
