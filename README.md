@@ -39,7 +39,7 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
 
 ## Rebuilding the data
 
-`scripts/fetch_osm.sh` downloads the OSM extracts into `raw/` and rebuilds `data/`. Terrain, trees and GBA buildings have their own scripts in `scripts/`; the steps are at the top of each file. Buses use `data/bus_routes.json` if present (not shipped), else `data/bus_routes_osm.json` built from OSM, with the routes OSM lacks added by `scripts/add_open_bus_routes.mjs`. `node scripts/mend_bus_routes.mjs <in.json> <out.json>` leads your own routes along the mapped streets where they cut across pavements and squares.
+`scripts/fetch_osm.sh` downloads the OSM extracts into `raw/` and rebuilds `data/`. Terrain, trees and GBA buildings have their own scripts in `scripts/`; the steps are at the top of each file. `node scripts/list_buildings.mjs` then lists every building with its name, address, height and how it is drawn so far, as CSV in `raw/building_list/`. Buses use `data/bus_routes.json` if present (not shipped), else `data/bus_routes_osm.json` built from OSM, with the routes OSM lacks added by `scripts/add_open_bus_routes.mjs`. `node scripts/mend_bus_routes.mjs <in.json> <out.json>` leads your own routes along the mapped streets where they cut across pavements and squares.
 
 ## Credits
 
