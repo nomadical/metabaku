@@ -5,7 +5,7 @@
 // Weather is always "now": time-lapse and scrubbing move the sun, not the weather.
 // ?weather=rain (or storm, wet, snow, clear) shows that weather instead of the real one.
 import * as THREE from 'three'
-import { buildClouds } from './toonClouds.mjs?v=1'
+import { buildClouds } from './toonClouds.mjs?v=2'
 import { isSnow, rainRate, surfaceFrom } from './surfaceWeatherCore.mjs?v=1'
 import { setSurfaceWeather } from './surfaceWeather.mjs?v=1'
 

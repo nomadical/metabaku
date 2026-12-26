@@ -443,25 +443,25 @@
 		import { createWalk } from './src/walk.mjs?v=9'
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=1'
 		import { createNav } from './src/nav.mjs?v=1'
-		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=9'
-		import { tileMesh, adoptTiles, tileInstances, distanceLod } from './src/tiles.mjs?v=8'
+		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=10'
+		import { tileMesh, adoptTiles, tileInstances, distanceLod } from './src/tiles.mjs?v=9'
 		import { batchTiles, batching } from './src/batch.mjs?v=4'
 		const BATCH = !new URLSearchParams(location.search).has('nobatch') // ?nobatch: one draw per tile, for comparison
 		import { makePalette } from './src/palette.mjs?v=8'
 		import { buildRailPlatforms } from './src/railPlatforms.mjs?v=1'
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
 		import { buildTerrainLod } from './src/terrainLod.mjs?v=4'
-		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=24'
-		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=13'
-		import { buildTraffic } from './src/traffic.mjs?v=17'
-		import { buildPedestrians } from './src/pedestrians.mjs?v=22'
+		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=25'
+		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=14'
+		import { buildTraffic } from './src/traffic.mjs?v=18'
+		import { buildPedestrians } from './src/pedestrians.mjs?v=23'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
 		import { buildSlip } from './src/slip.mjs?v=3'
 		import { buildCats } from './src/cats.mjs?v=3'
 		import { buildMehelle } from './src/mehelle.mjs?v=4'
 		import { buildTirtir } from './src/tirtir.mjs?v=3'
-		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=5'
+		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=6'
 		import { buildScenes } from './src/streetScenes.mjs?v=4'
 		import { buildGhostTram } from './src/ghostTram.mjs?v=2'
 		import { buildPumpjacks } from './src/pumpjacks.mjs?v=2'
@@ -474,8 +474,8 @@
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
 		import { fitTrees, fitTreesToHouses } from './src/treeFit.mjs?v=6'
-		import { toonU, grade, paintSky } from './src/toon.mjs?v=1'
-		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=12'
+		import { toonU, grade, paintSky } from './src/toon.mjs?v=2'
+		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=13'
 		import { buildFountains } from './src/fountains.mjs?v=6'
 		import { buildMonuments } from './src/monuments.mjs?v=16'
 		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=13'
@@ -495,7 +495,7 @@
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=2'
 		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=2'
 		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=42'
-		import { createWeather } from './src/weather.mjs?v=4'
+		import { createWeather } from './src/weather.mjs?v=5'
 		import { createNightSky } from './src/nightSky.mjs?v=1'
 		import { uLit, setWindowHour } from './src/windowHours.mjs?v=1'
 		import { createNotes } from './src/notes.mjs?v=1'
@@ -1253,7 +1253,7 @@
 		})()
 		// real trees: crowns from the Meta / WRI canopy height map and OSM's mapped trees (scripts/build_trees.mjs)
 		// crowns moved off the carriageways and trimmed at the walls and kerbs (src/treeFit.mjs)
-		const inventory = inventoryDoc && buildInventoryTrees(inventoryDoc, proj, ground, { fit: t => fitTrees(t, roadsDoc, walkColliders(detailDoc, buildingsDoc.buildings, proj), proj, hwOf, { slack: 1 }) })
+		const inventory = inventoryDoc && buildInventoryTrees(inventoryDoc, proj, ground, { fit: t => fitTrees(t, roadsDoc, walkColliders(detailDoc, buildingsDoc.buildings, proj), proj, hwOf, { slack: 1 }), light: SMALL })
 		const treeDoc = treesBuf ? decodeTrees(treesBuf) : { n: 0, x: [], z: [], h: [], r: [] }, treeFit = fitTrees(treeDoc, roadsDoc, walkColliders(detailDoc, buildingsDoc.buildings, proj), proj, hwOf), isTree = canopyTest(treeDoc)
 		// tree rows along the avenues (phones: trunk and primary roads only), only where the canopy map
 		// has trees: they stand in for the crowns along the kerb, in a tidy row
@@ -1261,7 +1261,7 @@
 			greenDoc.trees.map(([lon, lat]) => proj(lon, lat)), proj, { centre: CENTRE, minorRows: !SMALL, elev }).filter(([x, z]) => isTree(x, z) && !nearMonument(x, z) && !onPitch(x, z))
 		const rowAt = canopyTest({ n: rowSpots.length, x: rowSpots.map(s => s[0]), z: rowSpots.map(s => s[1]), h: rowSpots.map(() => 0), r: [] }, { near: 4 })
 		// every other crown, but on phones only the larger ones
-		const trees = buildTrees(treeDoc, i => !treeFit.drop[i] && !nearMonument(treeDoc.x[i], treeDoc.z[i]) && !onPitch(treeDoc.x[i], treeDoc.z[i], treeDoc.r[i]) && !rowAt(treeDoc.x[i], treeDoc.z[i]) && (!SMALL || treeDoc.h[i] >= 12 || treeDoc.r[i] >= 5)), treeLod = treeLodGeometry()
+		const trees = buildTrees(treeDoc, i => !treeFit.drop[i] && !nearMonument(treeDoc.x[i], treeDoc.z[i]) && !onPitch(treeDoc.x[i], treeDoc.z[i], treeDoc.r[i]) && !rowAt(treeDoc.x[i], treeDoc.z[i]) && (!SMALL || treeDoc.h[i] >= 12 || treeDoc.r[i] >= 5), SMALL), treeLod = treeLodGeometry()
 		delete treeFit.free; delete treeFit.inWall; delete treeFit.crown // they hold the fit's road and wall grids (tens of MB): only drop is kept
 		// in 500 m tiles: octahedra beyond ~1.2 km, none beyond ~3.5 km (under a pixel; the parks' green stays), shadows within 1.5 km
 		const parkTrees = tileInstances(trees.mesh, { lodGeometry: treeLod, lodDist: 1200, far: 3500, shadowDist: 1500 })
