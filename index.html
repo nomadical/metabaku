@@ -484,7 +484,7 @@
 		import { podiumTop } from './src/flamePodium.mjs?v=8'
 		import { buildFunicular } from './src/funicular.mjs?v=9'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=7'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=106'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=107'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=7'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=5'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=19'
@@ -526,6 +526,7 @@
 		import { loadTerrain, installTerrain, terrainMode, baseOf, FootprintIndex, baseFromFootprints, baseConstant, drapeFine, liftBounds } from './src/terrain.mjs?v=13'
 		import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 		import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+		import { createShaderQueue } from './src/shaderQueue.mjs?v=1'
 		import { GlowPass, addGlow } from './src/glow.mjs?v=1'
 		import { adaptiveResolution } from './src/adaptiveRes.mjs?v=4'
 		import { fetchJSON, fetchGba } from './src/packed.mjs?v=4'
@@ -1126,6 +1127,7 @@
 		}
 		scene.add(landmarks.group)
 		const landmarkTiny = createTinyCull(landmarks.group) // parts a few pixels across are not drawn
+		landmarks.prepare = (...o) => shaderQueue.prepare(...o) // its shaders first, then it shows
 		landmarks.onFlameModel = () => { flames.group.visible = false } // the downloaded towers took over
 		landmarks.onModel = name => { const m = standIns[name]; if (m) { delete standIns[name]; m.removeFromParent(); m.geometry.dispose() } } // its stand-in goes
 		scene.add(landmarks.reuse)
@@ -2206,11 +2208,20 @@
 		// The cycle passes through three lighting states, and each lit material has a shader per state:
 		// night (no sun shadows, no sky reflection), dusk (reflection only) and day (both). In that order,
 		// as at dawn: see warmUp.
-		function inLightStates(fn) {
-			const LIGHT_STATES = [[false, false], [false, true], [true, true]] // [sun shadows, sky reflection]
-			const cast = sun.castShadow, skyOn = sky.visible, env = scene.environment
+		// a reflection of the sky to compile against (which hour's doesn't matter). Drawn once and kept: it takes some 70 ms
+		// (its own shaders too), and a model can arrive at any time
+		let warmRT = null
+		function warmEnv() {
+			if (warmRT) return warmRT
+			const was = sky.visible
 			sky.visible = true
-			const tmp = pmrem.fromScene(sky) // builds the reflection's own shaders too
+			warmRT = pmrem.fromScene(sky)
+			sky.visible = was
+			return warmRT
+		}
+		const LIGHT_STATES = [[false, false], [false, true], [true, true]] // [sun shadows, sky reflection]
+		function inLightStates(fn) {
+			const cast = sun.castShadow, skyOn = sky.visible, env = scene.environment, tmp = warmEnv()
 			for (const [shadows, reflect] of LIGHT_STATES) {
 				sun.castShadow = shadows; sky.visible = reflect; scene.environment = reflect ? tmp.texture : null
 				// against the composer's target, as RenderPass draws: against the screen they'd be other
@@ -2220,7 +2231,6 @@
 				renderer.setRenderTarget(null)
 			}
 			sun.castShadow = cast; sky.visible = skyOn; scene.environment = env
-			tmp.dispose()
 		}
 		// Behind the loading screen, only the lighting state the city opens in: its shaders compiled where
 		// the browser can do it in parallel (KHR_parallel_shader_compile), then a draw with nothing culled,
@@ -2262,6 +2272,22 @@
 			inLightStates(() => jobs.push(renderer.compileAsync(obj, camera, scene)))
 			return Promise.all(jobs)
 		}
+
+		// and for the models that arrive one by one: a few milliseconds a frame (shaderQueue.mjs)
+		const shaderQueue = createShaderQueue({
+			compile(o) {
+				const was = renderer.getRenderTarget()
+				renderer.setRenderTarget(composer.readBuffer) // see inLightStates
+				try { return renderer.compileAsync(o, camera, scene) } finally { renderer.setRenderTarget(was) }
+			},
+			states: LIGHT_STATES.map(([shadows, reflect]) => ({
+				enter() {
+					const cast = sun.castShadow, skyOn = sky.visible, env = scene.environment
+					sun.castShadow = shadows; sky.visible = reflect; scene.environment = reflect ? warmEnv().texture : null
+					return () => { sun.castShadow = cast; sky.visible = skyOn; scene.environment = env }
+				},
+			})),
+		})
 
 		function labelsStale() {
 			const e = camera.matrixWorld.elements, p = camera.projectionMatrix.elements, L = labelView
@@ -2411,6 +2437,7 @@
 			// lights follow the virtual clock the buses obey; in time-lapse they run at real speed instead of flickering
 			uSig.value = speed === 1 ? (virtual / 1000) % SIG_CYCLE : (uSig.value + dtSec) % SIG_CYCLE
 			landmarks.update(camera.position)
+			shaderQueue.update()
 			landmarkTiny.update(camera, renderer.domElement.clientHeight)
 			fountains.update(uNight.value); monuments.update(uNight.value)
 			if (oilTanks) oilTanks.userData.night(uNight.value)

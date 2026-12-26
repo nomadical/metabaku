@@ -1143,14 +1143,22 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 		if (w.drop) { const out = []; m.traverse(o => { if (o.isMesh && w.drop.includes(o.material.name)) out.push(o) }); for (const o of out) { o.removeFromParent(); o.geometry.dispose() } }
 		if (w.dy) m.position.y += w.dy
 	}
-	let whBusy = 0
+	let whBusy = 0, whHidden = 0
+	// a model shows (and its stand-in goes) once its shaders are built (api.prepare, shaderQueue.mjs): drawn before,
+	// it would stop the picture until they are
+	const show = async (name, ...objects) => {
+		const list = objects.flat()
+		for (const o of list) o.visible = false
+		whHidden++
+		try { await api.prepare?.(...list) } finally { whHidden--; for (const o of list) o.visible = true; if (name === 'flame_towers') api.onFlameModel?.(); api.onModel?.(name) }
+	}
 	const NO_ATLAS = /[?&]noatlas\b/.test(location.search) // for comparing: the models merged by material only
 	// once the models within sight are in, their texture arrays are joined (glb.mjs joinAtlases); ?nojoin for comparing
 	let join = /[?&]nojoin\b/.test(location.search) ? 'done' : 'waiting'
 	const joinWhenIn = () => {
 		// those that arrive later, as the view moves, stay as they are: joining them too was tried and left the draw
 		// calls where they were (238 against 247 a frame at Hazi Aslanov, 2,468 against 2,414 from 6 km up)
-		if (join !== 'waiting' || whWanted || whBusy || atlasPending()) return
+		if (join !== 'waiting' || whWanted || whBusy || whHidden || atlasPending()) return
 		join = 'joining'
 		joinAtlases(group, { minPx: 5, others: [reuse] }).catch(e => console.warn('joinAtlases', e)).finally(() => { join = 'done' })
 	}
@@ -1170,7 +1178,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 			const { w, holder } = whQueue.splice(best, 1)[0]
 			whWanted--
 			whBusy++
-			loadGLB(new URL(`../${w.file}?v=6`, import.meta.url)).then(m => { if (m) { unbase(m, w); holder.add(solidify(m)); if (w.style) cityLike(m, w.win ? null : uNight); if (w.name === 'flame_towers') flameModel(m); if (FLOODLIT.has(w.name)) floodlit(m, uNight); if (w.win) litWindows(m, uNight, w.win); if (w.glass) glassy(m, w.glass); mergeByMaterial(m); terrainMode(holder, 'off'); const done = () => { terrainMode(holder, 'off'); copyBlocks(w, m); settle(m); api.onModel?.(w.name) }; if (w.name === 'flame_towers' || NO_ATLAS) done(); else atlasModel(m).then(done, e => { console.warn('atlas', w.name, e); done() }) } }).finally(() => whBusy--)
+			loadGLB(new URL(`../${w.file}?v=6`, import.meta.url)).then(m => { if (m) { unbase(m, w); holder.add(solidify(m)); if (w.style) cityLike(m, w.win ? null : uNight); if (w.name === 'flame_towers') flameModel(m); if (FLOODLIT.has(w.name)) floodlit(m, uNight); if (w.win) litWindows(m, uNight, w.win); if (w.glass) glassy(m, w.glass); mergeByMaterial(m); terrainMode(holder, 'off'); m.visible = false; const done = () => { terrainMode(holder, 'off'); const n = reuse.children.length; copyBlocks(w, m); settle(m); show(w.name, m, reuse.children.slice(n)) }; if (w.name === 'flame_towers' || NO_ATLAS) done(); else atlasModel(m).then(done, e => { console.warn('atlas', w.name, e); done() }) } }).finally(() => whBusy--)
 		}
 	}
 	if (doc.flamePodium && ground) group.add(flamePodium(doc.flamePodium, proj, uNight, ground))
@@ -1202,9 +1210,8 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 		tips.forEach((t, i) => P.setXYZ(flameAt + i, t.x, t.y, t.z))
 		P.needsUpdate = true
 		av.obj.geometry.computeBoundingSphere()
-		api.onFlameModel?.()
 	}
 
-	const api = { group, reuse, maiden, lights: av.obj, setWind: fp.setWind, onFlameModel: null, onModel: null, waiting: () => whQueue.length, busy: () => whWanted + whBusy + atlasPending() + (join === 'done' ? 0 : 1), update(cam) { fp.update(); eye.update(); av.update(uTime.value); if (cam && whQueue.length) whPump(cam); joinWhenIn() } }
+	const api = { group, reuse, maiden, lights: av.obj, setWind: fp.setWind, onFlameModel: null, onModel: null, prepare: null, waiting: () => whQueue.length, busy: () => whWanted + whBusy + whHidden + atlasPending() + (join === 'done' ? 0 : 1), update(cam) { fp.update(); eye.update(); av.update(uTime.value); if (cam && whQueue.length) whPump(cam); joinWhenIn() } }
 	return api
 }
