@@ -23,20 +23,20 @@ export const HOUSE = { h: 9.4, P: [[-1411.8, 955.8], [-1387.9, 956], [-1388, 968
 	[-1411.8, 973.8], [-1409.1, 973.8], [-1409.1, 967.4], [-1411.8, 967.4]] } // the last four: room for the portal
 export const ANNEXE = { h: 5.4, P: [[-1424.3, 977.4], [-1411.9, 977.4], [-1411.9, 985.4], [-1417.4, 990.4], [-1424.4, 985.2]] }
 export const HOUSE_DOME = { at: [-1398.6, 961.6], r: 4.5 }, VESTIBULE = { at: [-1406, 971], r: 1.7 }
-export const HOUSE_PORTAL = { at: [-1412.6, 970.6], n: [-1, 0], W: 6.6, D: 3.6, H: 11.8, aw: 3.7, ah: 9.6, deep: 1.9 } // at: the middle of its face
+export const HOUSE_PORTAL = { at: [-1412.6, 970.6], n: [-1, 0], W: 6.6, D: 3.6, H: 11.8, aw: 3, ah: 9.1, deep: 1.9, steps: { n: 5, rise: 0.34, run: 0.27 } } // at: the middle of its face
 // the Divankhana (w1311487144) in its arcaded court (w1311487151)
 export const HALL = { at: [-1417, 947], out: 6.35, in: 3.75, floor: 1.6, col: 4.55, top: 6.7, hallTop: 7.5, r: 3.2 }
 export const HALL_PORTAL = { at: [-1424, 951.6], n: [-1, 0], W: 4.4, D: 5.3, deep: 1.9, H: 10.2, aw: 2.4, ah: 8, sill: 1.6 }
 export const ARCADE = { out: rect(-1430.9, 933.3, -1405.9, 955.8), x0: -1427.9, x1: -1408.9, z0: 936.4, z1: 955.1, h: 4.4, floor: 0.4 }
 // the family tomb (w299450764)
-export const TOMB = { h: 6.4, P: [[-1463.2, 969.1], [-1461.1, 979.1], [-1447.8, 976.4], [-1449.8, 966.5]], dome: [-1456.2, 972.9], r: 2.9 }
-export const TOMB_PORTAL = { at: [-1447, 971.4], n: [0.98, -0.198], W: 4.6, D: 3, deep: 1.7, H: 8.6, aw: 2.5, ah: 6.6 }
+export const TOMB = { h: 6.4, P: [[-1463.2, 969.1], [-1461.1, 979.1], [-1447.8, 976.4], [-1448.3, 973.91], [-1449.41, 974.13], [-1450.28, 969.82], [-1449.17, 969.6], [-1449.8, 966.5]], dome: [-1456.2, 972.9], r: 2.9 } // the four before the last: room for the portal
+export const TOMB_PORTAL = { at: [-1447, 971.4], n: [0.98, -0.198], W: 4.6, D: 3, deep: 1.7, H: 8.6, aw: 2.3, ah: 6.6, benches: { hw: 0.82, y: 1.1, z: 0.62 } } // benches: either side of the way in, from hw out, y deep, z high
 // the mosque (w299450765): the tall north part, the lower prayer hall, the minaret on the north-east corner
 export const MOSQUE = { P: rect(-1446.3, 980.4, -1435.4, 987.4), h: 9.4, P2: rect(-1446.3, 987.4, -1435.4, 994.1), h2: 6.8, small: [-1441.6, 984, 2.5], big: [-1440.7, 990.6, 3.2], minaret: [-1437.2, 982.2], H: 22, r: 1.55 }
 // Seyid Yahya Bakuvi's tomb (w1311487146) and what is left of the Key Gubad mosque against it (w1311487147)
 export const BAKUVI = { at: [-1396.65, 1008.7], r: 2.45, h: 4.9, top: 8.8 }
 export const KEYGUBAD = [[-1402, 1002.4], [-1391.4, 998], [-1389.2, 1003.3], [-1399.7, 1007.7]]
-export const EAST_PORTAL = { at: [-1368.6, 989.4], n: [1, 0], W: 4.4, D: 2.4, H: 7.6, aw: 2.4, ah: 6, door: true } // 1585
+export const EAST_PORTAL = { at: [-1368.6, 989.4], n: [1, 0], W: 4.4, D: 2.4, H: 7.6, aw: 2.3, ah: 6, door: true } // 1585
 export const LANE_GATE = { at: [-1432.8, 957.9], n: [0, -1], W: 4.2, D: 1.6, H: 5.6, aw: 2.2, ah: 3.8, through: true }
 export const POOLS = [{ at: [-1420, 966], r: 2.3, on: 'upper' }, { at: [-1453.4, 985], r: 2, on: 'lower' }]
 
@@ -87,10 +87,12 @@ export function palaceSolids() {
 		add(on, seg(at(s), b, t), y0, y1)
 	}
 	for (const w of WALLS) w.p.slice(1).forEach((b, i) => wall(w.on, w.p[i], b, thick(w), w.y0, w.y1, i ? [] : w.doors))
-	const portal = (on, { at, n, W, D, H, aw, ah, through, deep = through ? D : D * 0.5 }) => { // its two jambs, the head over the niche, the back
+	const portal = (on, { at, n, W, D, H, aw, ah, through, steps, benches, deep = through ? D : D * 0.5 }) => { // its two jambs, the head over the niche, the back
 		const u = [-n[1], n[0]], q = (a, d) => [at[0] + u[0] * a - n[0] * d, at[1] + u[1] * a - n[1] * d], box = (a0, a1, d0, d1) => [q(a0, d0), q(a1, d0), q(a1, d1), q(a0, d1)]
 		add(on, box(-W / 2, -aw / 2, 0, D), -1, H); add(on, box(aw / 2, W / 2, 0, D), -1, H); add(on, box(-aw / 2, aw / 2, 0, D), ah - 0.4, H)
 		if (!through) add(on, box(-aw / 2, aw / 2, deep, D), -1, H)
+		if (steps) for (let i = 0; i < steps.n; i++) add(on, box(-aw / 2, aw / 2, i * steps.run, deep), -1, (i + 1) * steps.rise)
+		if (benches) for (const s of [-1, 1]) add(on, box(Math.min(s * benches.hw, s * aw / 2), Math.max(s * benches.hw, s * aw / 2), 0, benches.y), -1, benches.z)
 	}
 	add('upper', HOUSE.P, -1, HOUSE.h); add('upper', ANNEXE.P, -1, ANNEXE.h)
 	portal('upper', HOUSE_PORTAL); portal('upper', HALL_PORTAL); portal('upper', EAST_PORTAL); portal('upper', LANE_GATE); portal('lower', TOMB_PORTAL)

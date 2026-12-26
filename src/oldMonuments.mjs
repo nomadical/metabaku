@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { Mesher } from './stadiumMall.mjs?v=14'
 import { terrainMode } from './terrain.mjs?v=14'
 import * as K from './oldMonumentsCore.mjs?v=2'
-import { stoneKit, stone, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, WATER, RUBBLE, ASHLAR, LATTICE, SLABS, CARVED, PLAIN, UNLIT } from './stoneKit.mjs?v=1'
+import { stoneKit, stone, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, WATER, RUBBLE, ASHLAR, LATTICE, SLABS, CARVED, PLAIN, UNLIT } from './stoneKit.mjs?v=2'
 
 const GRAVEL = 0xb4ad9d, GREY = 0x9a9488, TILE = 0xa8a291, LEAF = 0x6f8f4a, BARK = 0x6b5a45
 const DIM = { em: [0.03, 0.024, 0.015] } // no floodlight of its own, a little from the walls round it
