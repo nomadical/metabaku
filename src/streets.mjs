@@ -7,8 +7,8 @@
 import * as THREE from 'three'
 import { NOISE } from './surfaceDetail.mjs?v=23'
 import { surfaceKind } from './surfaceWeather.mjs?v=1'
-import { streetArrays } from './streetsCore.mjs?v=6'
-export { key, lanesOf, travelHwOf, sideOf, hwOf, kerbLaneOf, streetArrays } from './streetsCore.mjs?v=6'
+import { streetArrays } from './streetsCore.mjs?v=7'
+export { key, lanesOf, travelHwOf, sideOf, hwOf, kerbLaneOf, streetArrays } from './streetsCore.mjs?v=7'
 
 const ASPHALT_GLSL = `
 	float u = vRd.x, s = vRd.y, hw = vRd.z, clr = vRd.w;
@@ -89,7 +89,7 @@ const PAVE_GLSL = `
 	// granite kerb along the carriageway edge
 	if (kind < 0.5 && a < 0.3) diffuseColor.rgb = vec3(0.56, 0.55, 0.52) * (0.9 + 0.1 * sdNoise(sdW.xz));
 	// warm sandstone slabs (the Bayil promenade: pinkish beige on the imagery)
-	if (kind > 2.5) diffuseColor.rgb *= vec3(1.75, 1.32, 1.05);
+	if (kind > 2.5) diffuseColor.rgb *= kind > 3.15 ? vec3(1.72, 1.55, 1.24) : vec3(1.75, 1.32, 1.05); // 3.3: Highland Park's, pale cream
 	}
 `
 
