@@ -2,10 +2,14 @@
 // court, the family tomb, the mosque with its minaret, Seyid Yahya Bakuvi's tomb, the ruins of the Key Gubad mosque
 // and the bath-house, the east portal, and the courts and walls between them. Layout: shirvanshahsCore.mjs.
 // One mesh at absolute heights (terrainMode 'off'), each part on its court's level.
+import * as THREE from 'three'
 import { Mesher } from './stadiumMall.mjs?v=13'
 import { terrainMode } from './terrain.mjs?v=13'
 import * as K from './shirvanshahsCore.mjs?v=1'
 import { stoneKit, stone, lerp, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, WATER, RUBBLE, ASHLAR, LATTICE, SLABS, CARVED, STAR, PLAIN, UNLIT } from './stoneKit.mjs?v=1'
+import { carvedPortal } from './carved.mjs?v=1'
+
+const CARVED_NEAR = 120, CARVED_LOAD = 350 // m from the camera: the carved portal drawn, and fetched
 
 export function shirvanshahsPalace(proj, ground, uNight) {
 	const m = new Mesher(), O = proj(49.85, 40.375), Y = K.levels(ground)
@@ -98,7 +102,8 @@ export function shirvanshahsPalace(proj, ground, uNight) {
 	}
 	dome(R.at, R.r, U + R.hallTop, 0.5, 2.7, ASHLAR, 32)
 	for (let i = 0; i < 4; i++) block(K.rect(...K.ROTUNDA_STEPS, -1413.4 + i * 0.35, 954.6), U, U + R.floor - i * 0.4, TRIM, PLAIN, PAVE)
-	portal(K.HALL_PORTAL, U)
+	const far = new Mesher() // the hall's portal: plain from afar, carved near by (below)
+	stoneKit(far).portal(K.HALL_PORTAL, U)
 
 	// ---------- the family tomb ----------
 	const T = K.TOMB
@@ -152,10 +157,27 @@ export function shirvanshahsPalace(proj, ground, uNight) {
 
 	portal(K.EAST_PORTAL, U); portal(K.LANE_GATE, U, { carved: false })
 
-	const mesh = m.mesh(stone(uNight))
+	const mat = stone(uNight), mesh = m.mesh(mat)
 	mesh.position.set(O[0], 0, O[1])
 	mesh.name = 'shirvanshahs-palace'
 	mesh.userData.noLift = true
 	terrainMode(mesh, 'off')
+
+	// on trial: that portal cut from one solid (scripts/build_carved_portal.mjs) within CARVED_NEAR of the camera, fetched the
+	// first time it comes within CARVED_LOAD; the plain one until it has loaded and if it doesn't. ?portal=plain keeps the plain one, to compare
+	const lod = new THREE.LOD(), [px, pz] = K.HALL_PORTAL.at, plain = far.mesh(mat)
+	lod.position.set(px, U + 5, pz)
+	const add = (part, d) => { part.position.set(-px, -U - 5, -pz); part.userData.noLift = true; lod.addLevel(part, d, 0.1) }
+	add(plain, 0)
+	mesh.add(lod)
+	const load = () => carvedPortal(new URL('../data/models/hall_portal.bin?v=1', import.meta.url), K.HALL_PORTAL, U).then(g => {
+		const part = new THREE.Mesh(g, mat)
+		part.castShadow = part.receiveShadow = true
+		lod.removeLevel(0); lod.remove(plain)
+		add(part, 0); add(plain, CARVED_NEAR)
+	}).catch(e => console.warn('hall portal stays plain:', e))
+	if (new URLSearchParams(location.search).get('portal') !== 'plain') lod.update = function (camera) { // three.js calls it for every frame drawn
+		if (camera.position.distanceTo(lod.position) < CARVED_LOAD) { delete lod.update; load() }
+	}
 	return mesh
 }
