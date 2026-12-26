@@ -4,15 +4,14 @@
 import fs from 'node:fs'
 import * as K from '../src/oldHousesCore.mjs'
 import { standOn } from '../src/stand.mjs'
-import { makeGround } from '../src/groundSample.mjs'
+import { makeGround, unpackPatch } from '../src/groundSample.mjs'
 import { terrainFromBin } from '../src/packed.mjs'
 
 let bad = 0
 const check = (what, ok, show = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', what, show) }
-const read = f => JSON.parse(fs.readFileSync(f, 'utf8')), meta = read('data/terrain.json'), bin = fs.readFileSync('data/terrain.bin'), q = read('data/terrain_oldcity.json')
-let v = 0
-const patch = { ...q, data: Float32Array.from(q.d, d => (v += d) * q.unit) }, T = terrainFromBin(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length))
-const ground = makeGround({ ...meta, patch }, Float32Array.from(T.data, d => d * meta.unit))
+const read = f => JSON.parse(fs.readFileSync(f, 'utf8')), meta = read('data/terrain.json'), bin = fs.readFileSync('data/terrain.bin')
+const patches = ['oldcity', 'bluff'].map(n => unpackPatch(read(`data/terrain_${n}.json`))), T = terrainFromBin(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length))
+const ground = makeGround({ ...meta, patches }, Float32Array.from(T.data, d => d * meta.unit))
 const pt = ([a, b]) => [(a - 49.85) * Math.cos(40.375 * Math.PI / 180) * 111320, -(b - 40.375) * 110540], ring = r => r.slice(0, -1).map(pt)
 const F = read('data/city_detail.json').fronts.map(f => ({ ...f, p: pt(f.at), faces: f.faces.map(e => ({ ...e, p: pt(e.at) })) })), src = read('scripts/city_facades.json').houses
 check('data/city_detail.json has the fronts of scripts/city_facades.json', JSON.stringify(read('data/city_detail.json').fronts) === JSON.stringify(src.map(({ photos, ...h }) => h)))

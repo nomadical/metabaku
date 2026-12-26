@@ -1,13 +1,12 @@
 // Walks a line over the city's ground and a set of solids with walk.mjs's own sizes, for the tests of the places a
 // visitor can go into (test_palace.mjs, test_old_monuments.mjs).
 import fs from 'node:fs'
-import { makeGround } from '../../src/groundSample.mjs'
+import { makeGround, unpackPatch } from '../../src/groundSample.mjs'
 import { terrainFromBin } from '../../src/packed.mjs'
 
-const read = f => JSON.parse(fs.readFileSync(f, 'utf8')), meta = read('data/terrain.json'), bin = fs.readFileSync('data/terrain.bin'), q = read('data/terrain_oldcity.json')
-let v = 0
-const patch = { ...q, data: Float32Array.from(q.d, d => (v += d) * q.unit) }, T = terrainFromBin(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length))
-export const ground = makeGround({ ...meta, patch }, Float32Array.from(T.data, d => d * meta.unit))
+const read = f => JSON.parse(fs.readFileSync(f, 'utf8')), meta = read('data/terrain.json'), bin = fs.readFileSync('data/terrain.bin')
+const patches = ['oldcity', 'bluff'].map(n => unpackPatch(read(`data/terrain_${n}.json`))), T = terrainFromBin(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length))
+export const ground = makeGround({ ...meta, patches }, Float32Array.from(T.data, d => d * meta.unit))
 const RADIUS = 0.4064, HULL = 1.83, STEP = 0.457
 // solids with heights over the ground at their `on` -> absolute
 export const stand = list => list.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) }))
