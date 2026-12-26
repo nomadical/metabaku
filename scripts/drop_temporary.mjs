@@ -31,6 +31,10 @@ const CLEAR = [
 	// and Google imagery)
 	{ name: 'lawn by Port Baku', gbaOnly: true, ring: [[49.86488, 40.37674], [49.86544, 40.37674], [49.8653, 40.37745], [49.8648, 40.37738]] },
 	{ name: 'car park by Port Baku', gbaOnly: true, ring: [[49.86412, 40.37686], [49.86470, 40.37686], [49.86456, 40.37733], [49.86410, 40.37728]] },
+	// a school yard on Narimanov avenue (a 14 m house of 1,450 m2 in the satellite footprints) and the lawn of the park by
+	// AF Mall, where the tower's shadow was read as a house (Esri and Google imagery)
+	{ name: 'school yard on Narimanov avenue', gbaOnly: true, ring: [[49.82398, 40.37203], [49.82429, 40.37203], [49.82429, 40.37225], [49.82398, 40.37225]] },
+	{ name: 'park lawn by AF Mall', gbaOnly: true, ring: [[49.84055, 40.37626], [49.84083, 40.37626], [49.84083, 40.3765], [49.84055, 40.3765]] },
 	{ name: 'Jafar Jabbarly monument', gbaOnly: true, ring: [[49.84772, 40.37918], [49.84814, 40.37918], [49.84814, 40.37947], [49.84772, 40.37947]] },
 	{ name: 'House of Government', gbaOnly: true, ring: [[49.851576, 40.373867], [49.853343, 40.374468], [49.853709, 40.373835], [49.851941, 40.373234]] },
 ]
@@ -145,6 +149,10 @@ const SPLIT = [
 		{ h: 24, k: 8, ph: 1, rc: [0.08, 0.08, 0.66], r: [[49.8632, 40.377962], [49.86342, 40.378006], [49.8635, 40.37779], [49.863725, 40.377833], [49.863573, 40.378251], [49.8632, 40.378171], [49.8632, 40.377962]] },
 		{ h: 17, k: 8, ph: 1, rc: [0.08, 0.08, 0.66], r: [[49.863, 40.377923], [49.8632, 40.377962], [49.8632, 40.378171], [49.863, 40.378128], [49.863, 40.377923]] },
 		{ h: 13, k: 8, ph: 1, rc: [0.08, 0.08, 0.66], r: [[49.862747, 40.378074], [49.86281, 40.37797], [49.86294, 40.377911], [49.863, 40.377923], [49.863, 40.378128], [49.862747, 40.378074]] }] },
+	// 28 May 17 and 15 in one outline: three tall storeys, then four (Commons photos and a panorama; where they meet is approximate)
+	{ name: '28 May 17 and 15', at: [49.846237, 40.375969], n: 10, parts: [
+		{ h: 15.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6], r: [[49.846237, 40.375969], [49.846383, 40.376026], [49.846421, 40.375963], [49.8466, 40.376025], [49.846659, 40.375926], [49.846381, 40.375829], [49.846337, 40.375813], [49.846237, 40.375969]] },
+		{ h: 18.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6], r: [[49.8466, 40.376025], [49.846804, 40.376096], [49.846765, 40.376161], [49.846855, 40.376192], [49.846953, 40.376028], [49.846659, 40.375926], [49.8466, 40.376025]] }] },
 ]
 const HEIGHT = [
 	// The first of the buildings most seen from the streets whose heights were satellite estimates. ph: its fronts are
@@ -260,6 +268,13 @@ const HEIGHT = [
 	{ name: 'Yusif Mammadaliyev 18 to 22', at: [49.839682, 40.370465], n: 8, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
 	{ name: 'Bunyad Sardarov 3, the corner', at: [49.829499, 40.367496], n: 9, h: 14, k: 8, ph: 1, rc: [0.08, 0.1, 0.5] },
 	{ name: 'Bunyad Sardarov 3', at: [49.829187, 40.367561], n: 5, h: 14, k: 8, ph: 1, rc: [0.08, 0.1, 0.5] },
+	// the next ten: Tafakkur University, the pink corner on Istiglaliyyat, the crossing of Yusif Mammadaliyev and Alizade
+	// streets (a panorama, Commons photos, Esri imagery; heights from storeys)
+	{ name: 'Tafakkur University, two tall storeys (the tower is the house behind it)', at: [49.852612, 40.389122], n: 7, h: 11, k: 8, ph: 1, rc: [0.1, 0.05, 0.5] },
+	{ name: 'Istiglaliyyat 11', at: [49.829485, 40.362266], n: 9, h: 17, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'Yusif Mammadaliyev 11', at: [49.839741, 40.37019], n: 10, h: 16.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.65] },
+	{ name: 'Yusif Mammadaliyev 14', at: [49.840065, 40.370263], n: 6, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.5] },
+	{ name: 'Yusif Mammadaliyev 16', at: [49.839682, 40.370465], n: 9, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.55] },
 	{ name: 'the old New Europe hotel (Lukoil), seven storeys', at: [49.838833, 40.369714], n: 10, h: 28, k: 8, ph: 1, rc: [0.55, 0.04, 0.6] },
 	{ name: 'Taghiyev 17', at: [49.838889, 40.370129], n: 13, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
 	{ name: 'Taghiyev 11', at: [49.838901, 40.36961], n: 7, h: 14.5, k: 8, ph: 1, rc: [0.0, 0.4, 0.42] },
@@ -487,7 +502,7 @@ if (gbaPath) {
 	})
 	// satellite houses of a wrong height: a flat-roofed low house in the old quarter by Suleyman Rahimov street, read as
 	// 33.5 m (no walls in view on Esri imagery, while its 29 m neighbour shows them; the height a guess at two storeys)
-	const LOW = [{ at: [49.840822, 40.379476], h: 7 }]
+	const LOW = [{ at: [49.840822, 40.379476], h: 7 }, { at: [49.84332, 40.376941], h: 5 }]
 	for (const a of gba.buildings) for (const f of LOW) if (Math.abs(cx + a[1] * q - f.at[0]) < 1e-6 && Math.abs(cy + a[2] * q - f.at[1]) < 1e-6 && a[0] !== f.h * 10) { console.log('GBA height:', a[0] / 10, '->', f.h); a[0] = f.h * 10 }
 	const g1 = gba.buildings.length
 	const vehicle = vehicleTest()
