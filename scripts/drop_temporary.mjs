@@ -133,6 +133,15 @@ const HEIGHT = [
 	{ name: 'Adil İsgəndərov 4', at: [49.833601, 40.361598], n: 5, k: 8, ph: 1, rc: [0.1, 0.04, 0.6] },
 	{ name: 'Nizami 111', at: [49.849219, 40.376398], n: 9, h: 21, k: 8, ph: 1, rc: [0.1, 0.03, 0.75] },
 	{ name: 'the white block by Sahil', at: [49.843467, 40.371953], n: 10, k: 8, ph: 1, rc: [0.4, 0.04, 0.5] },
+	// the next ten. The lawn terrace beside the Heydar Aliyev Center is mapped as a building; no. 15 stands three storeys
+	// over the Moorish house next to it; the wedge between two streets is a glass shop on the north, stone on the south
+	{ name: 'lawn terrace, Heydar Aliyev Center', at: [49.865693, 40.393239], n: 45, h: 1.8, k: 5, rc: [0.27, 0.42, 0.36], wc: [0.1, 0.04, 0.86] },
+	{ name: 'Yusif Məmmədəliyev 15', at: [49.839128, 40.370822], n: 5, h: 28, k: 8, ph: 1, rc: [0.58, 0.2, 0.4] },
+	{ name: 'the Moorish house, Yusif Məmmədəliyev', at: [49.839353, 40.370594], n: 10, k: 8, ph: 1, rc: [0.1, 0.03, 0.55] },
+	{ name: 'Xaqani 18', at: [49.847381, 40.374102], n: 7, k: 8, ph: 1, rc: [0.1, 0.03, 0.62] },
+	{ name: 'corner house across from the Behbudov theatre', at: [49.846684, 40.374963], n: 8, k: 8, ph: 1, rc: [0.1, 0.1, 0.66] },
+	{ name: 'glass shop on Natəvan square', at: [49.837373, 40.368791], n: 5, h: 11, k: 2, g: 1 },
+	{ name: 'stone wedge behind the glass shop', at: [49.837472, 40.36859], n: 5, h: 14, k: 8, ph: 1, rc: [0.08, 0.06, 0.6] },
 	// Həsən Seyidzadə street: Shaig Agayev's 3D Warehouse models of these five-storey panel blocks stood here until
 	// they were taken out for the city's own Soviet blocks (same outline, walls and balconies as their neighbours):
 	// each block's height measured on its model (with the roof) instead of the GBA guesses (8-16 m); wc (HSL, working
