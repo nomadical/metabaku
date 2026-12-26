@@ -21,6 +21,7 @@ for (const b of all) { Object.assign(b, standOn(ground, b.P, b.h)); b.top = b.ba
 const roofs = K.roofIndex(all), marked = all.filter(x => x.b.ph)
 check('every front has its building, every marked building its front', marked.length === F.length && marked.every(b => F.filter(f => K.inside(...f.p, b.P)).length === 1), `${marked.length} of ${F.length}`)
 const count = r => [...r].reduce((n, c) => n + (c === '.' ? 0 : c === '2' || c === 'p' ? 2 : 1), 0)
+const doors = new Set(), through = []
 for (const b of marked) {
 	const f = b.front = F.find(f => K.inside(...f.p, b.P)), { style, walls, fits } = K.layHouse(b, ground, roofs), at = (w, u, d) => [w.p[0] + w.t[0] * u + w.n[0] * d, w.p[1] + w.t[1] * u + w.n[1] * d]
 	const got = walls.filter(w => w.front).reduce((n, w) => n + w.openings.length, 0), want = f.faces.reduce((n, e) => n + e.rows.reduce((s, r) => s + count(r), 0), 0), O = walls.flatMap(w => w.openings.map(o => ({ w, o })))
@@ -31,7 +32,11 @@ for (const b of marked) {
 	check('  storeys of a believable height', style.fh > 3.2 && style.fh < 6.6) // the arcade's two are the tallest
 	check('  each opening is whole, inside its wall, over the ground and clear of the neighbours', O.every(({ w, o }) => o.u - o.w / 2 > 0.25 && o.u + o.w / 2 < w.L - 0.25 && o.y1 < w.y1 - 0.3 && o.y0 > ground(...at(w, o.u, 0.35)) && roofs(...at(w, o.u, 0.4), b.id) <= o.y0))
 	check('  no two touch', O.every(({ w, o }) => !w.openings.some(e => e !== o && Math.abs(e.u - o.u) < (e.w + o.w) / 2 + 0.15 && e.y0 < o.y1 + 0.2 && o.y0 < e.y1 + 0.2)))
-	check('  it has a door', O.some(({ o }) => o.type === K.DOOR), Object.entries(fits.reduce((c, f) => ({ ...c, [f.part]: (c[f.part] || 0) + 1 }), {})).join(' '))
+	const own = O.some(({ o }) => o.type === K.DOOR)
+	if (own) doors.add(f.name)
+	if (f.doorOf) through.push(f) // wholly behind another part of the same building (`doorOf`, that part's name): entered through it
+	else check('  it has a door', own, Object.entries(fits.reduce((c, f) => ({ ...c, [f.part]: (c[f.part] || 0) + 1 }), {})).join(' '))
 }
+for (const f of through) check(`${f.name} is entered through ${f.doorOf}`, doors.has(f.doorOf))
 console.log(bad ? `${bad} failed` : 'all good')
 process.exit(bad ? 1 : 0)
