@@ -4,8 +4,8 @@
 // Message out: buildGbaTiles' { houses, near, far } with every array transferred, or null if the file failed.
 import { buildGbaTiles } from './gbaCore.mjs?v=5'
 import { fetchGba } from './packed.mjs?v=4'
-import { makeGround } from './groundSample.mjs?v=4'
-import { makePalette, Rgb } from './palette.mjs?v=8'
+import { makeGround } from './groundSample.mjs?v=5'
+import { makePalette, Rgb } from './palette.mjs?v=9'
 
 let doc = null
 onmessage = async ({ data: m }) => {
