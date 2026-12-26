@@ -142,6 +142,13 @@ const HEIGHT = [
 	{ name: 'corner house across from the Behbudov theatre', at: [49.846684, 40.374963], n: 8, k: 8, ph: 1, rc: [0.1, 0.1, 0.66] },
 	{ name: 'glass shop on Natəvan square', at: [49.837373, 40.368791], n: 5, h: 11, k: 2, g: 1 },
 	{ name: 'stone wedge behind the glass shop', at: [49.837472, 40.36859], n: 5, h: 14, k: 8, ph: 1, rc: [0.08, 0.06, 0.6] },
+	// the next ten. The court has four storeys (a passer-by at its door gives about 17 m); on Xaqani an old house of two
+	// storeys stands beside a palace of four, twice its height in the photo
+	{ name: '28 May 4', at: [49.844005, 40.375192], n: 9, k: 8, ph: 1, rc: [0.58, 0.05, 0.6] },
+	{ name: 'old corner house, Xaqani', at: [49.847293, 40.374317], n: 7, h: 10.5, k: 8, ph: 1, rc: [0.1, 0.04, 0.72] },
+	{ name: 'Xaqani 33', at: [49.847293, 40.374317], n: 9, h: 20.5, k: 8, ph: 1, rc: [0.08, 0.05, 0.6] },
+	{ name: 'plain block on Nizami street', at: [49.844164, 40.374109], n: 5, k: 8, ph: 1, rc: [0.08, 0.06, 0.6] },
+	{ name: 'Court of Grave Crimes', at: [49.841263, 40.376042], n: 5, h: 17, k: 8, ph: 1, rc: [0.58, 0.03, 0.66] },
 	// Həsən Seyidzadə street: Shaig Agayev's 3D Warehouse models of these five-storey panel blocks stood here until
 	// they were taken out for the city's own Soviet blocks (same outline, walls and balconies as their neighbours):
 	// each block's height measured on its model (with the roof) instead of the GBA guesses (8-16 m); wc (HSL, working
