@@ -20,9 +20,9 @@ export function tinted(g, c, bark = 0) {
 	g.setAttribute('bark', new THREE.BufferAttribute(new Float32Array(p.count).fill(bark), 1))
 	return g
 }
-// a lump: a ball of 80 faces, its corners pushed in and out a little (the same every time for the same place)
-export function lump(r, ry, x, y, z, c, rough = 0.16, bark = 0) {
-	const g = tinted(new THREE.IcosahedronGeometry(1, 1), [1, 1, 1], bark), p = g.attributes.position
+// a lump: a ball of 80 faces (detail 0: of 20, for phones), its corners pushed in and out a little (the same every time for the same place)
+export function lump(r, ry, x, y, z, c, rough = 0.16, bark = 0, detail = 1) {
+	const g = tinted(new THREE.IcosahedronGeometry(1, detail), [1, 1, 1], bark), p = g.attributes.position
 	for (let i = 0; i < p.count; i++) {
 		const k = 1 - rough / 2 + rough * hash3(p.getX(i) + x * 3.1, p.getY(i) + y * 5.3, p.getZ(i) + z * 7.7)
 		p.setXYZ(i, x + p.getX(i) * r * k, y + p.getY(i) * ry * k, z + p.getZ(i) * r * k)

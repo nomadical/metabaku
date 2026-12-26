@@ -8,7 +8,7 @@ import * as THREE from 'three'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 import { tileInstances } from './tiles.mjs?v=8'
 import { batchTiles } from './batch.mjs?v=4'
-import { lump, tinted, crownLight, swaying } from './toon.mjs?v=1'
+import { lump, tinted, crownLight, swaying } from './toon.mjs?v=2'
 import { spreadTwins } from './treeFit.mjs?v=6'
 
 // full: height (m) of a full-grown city tree; r0 + r1 x trunk cm: crown radius (m); hsl: foliage
@@ -115,9 +115,32 @@ const PARTS = {
 	spreading: () => [trunkTo(0.5), ...crown(0.4, 0.96, [0.62, 0.2, 0, 0.66, 0], [0.46, 0.15, 0.52, 0.6, 0.12], [0.46, 0.15, -0.18, 0.58, 0.52], [0.48, 0.16, -0.5, 0.63, -0.16], [0.44, 0.15, 0.16, 0.6, -0.54], [0.4, 0.14, -0.05, 0.83, 0.05])],
 	shrub: () => crown(0, 0.95, [0.62, 0.42, 0, 0.44, 0], [0.46, 0.32, 0.45, 0.32, 0.15], [0.46, 0.34, -0.36, 0.34, 0.32], [0.44, 0.32, -0.1, 0.32, -0.48], [0.4, 0.28, 0.1, 0.7, 0.05]),
 }
+// The same trees for phones, in a sixth of the triangles or fewer: 20-faced lumps and fewer of them, a trunk of four sides
+const trunkLight = (top, r = 0.08) => tinted(new THREE.CylinderGeometry(r * 0.6, r * 1.15, top, 4, 1, true).translate(0, top / 2, 0), (x, y) => BARK.map(v => v * (0.75 + 0.4 * y / top)), 1)
+const crownLite = (y0, y1, ...L) => L.map(l => lump(...l, crownLight(y0, y1), 0.16, 0, 0))
+const tierLight = (r, y0, y1, turn) => tinted(new THREE.ConeGeometry(r, y1 - y0, 7, 1, true).rotateY(turn).translate(0, (y0 + y1) / 2, 0), crownLight(y0 - 0.05, y1 - 0.05))
+const LIGHT = {
+	pine: () => [trunkLight(0.82), ...crownLite(0.4, 0.98, [0.8, 0.14, 0.16, 0.52, 0.08], [0.68, 0.14, -0.3, 0.63, -0.12], [0.6, 0.13, 0.12, 0.76, -0.08], [0.36, 0.11, 0.03, 0.89, 0.02])],
+	cone: () => [trunkLight(0.25), tierLight(0.95, 0.1, 0.52, 0), tierLight(0.74, 0.34, 0.76, 0.26), tierLight(0.48, 0.58, 1, 0.1)],
+	column: () => [trunkLight(0.15, 0.2), tinted(new THREE.LatheGeometry([[0.01, 0.07], [0.8, 0.13], [1, 0.38], [0.6, 0.78], [0.01, 1]].map(p => new THREE.Vector2(...p)), 6), crownLight(0, 0.95))],
+	palm: () => {
+		const pos = []
+		for (let i = 0; i < 9; i++) { // each frond two folded pieces: out, then hanging
+			const a = i / 9 * Math.PI * 2, k = i % 2 ? 0.1 : 0, at = (d, y, w) => [Math.cos(a) * d - Math.sin(a) * w, y - k * d, Math.sin(a) * d + Math.cos(a) * w]
+			const A = at(0, 0.86, 0), B = at(0.5, 0.99, 0), C = at(1, 0.84, 0)
+			for (const s of [1, -1]) { const D = at(0.5, 0.95, 0.17 * s); pos.push(...(s > 0 ? [A, D, B, B, D, C] : [A, B, D, B, C, D])) }
+		}
+		const g = new THREE.BufferGeometry()
+		g.setAttribute('position', new THREE.Float32BufferAttribute(pos.flat(), 3))
+		return [trunkLight(0.87, 0.075), tinted(g, crownLight(0.66, 1))]
+	},
+	broad: () => [trunkLight(0.5), ...crownLite(0.34, 0.98, [0.72, 0.24, 0.3, 0.58, 0.2], [0.66, 0.22, -0.34, 0.57, 0.24], [0.66, 0.22, -0.02, 0.6, -0.4], [0.56, 0.2, 0.04, 0.8, 0.04])],
+	spreading: () => [trunkLight(0.5), ...crownLite(0.4, 0.96, [0.68, 0.2, 0.32, 0.63, 0.2], [0.64, 0.19, -0.36, 0.62, 0.24], [0.64, 0.19, -0.02, 0.63, -0.42], [0.48, 0.16, -0.03, 0.82, 0.04])],
+	shrub: () => crownLite(0, 0.95, [0.7, 0.44, 0.3, 0.38, 0.12], [0.64, 0.42, -0.3, 0.37, 0.24], [0.56, 0.38, -0.04, 0.55, -0.26]),
+}
 const LODS = { pine: [0.95, 0.36, 0.66], cone: [0.85, 0.46, 0.54], column: [0.9, 0.5, 0.5], palm: [0.9, 0.12, 0.88], broad: [1, 0.4, 0.6], spreading: [1, 0.34, 0.64], shrub: [0.95, 0.5, 0.5] }
-function formGeometry(form) {
-	const g = BufferGeometryUtils.mergeGeometries(PARTS[form](), false)
+export function formGeometry(form, light = false) {
+	const g = BufferGeometryUtils.mergeGeometries((light ? LIGHT : PARTS)[form](), false)
 	g.computeVertexNormals()
 	const [r, ry, y] = LODS[form]
 	return { near: g, far: paint(new THREE.OctahedronGeometry(1, 0).scale(r, ry, r).translate(0, y, 0), LEAF), farMatrix: new THREE.Matrix4().makeTranslation(0, y, 0).scale(new THREE.Vector3(r, ry, r)) }
@@ -127,8 +150,9 @@ const UNIT_FAR = paint(new THREE.OctahedronGeometry(1, 0), LEAF)
 const hash = n => { const v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v) }
 const AILING = /unsatisf/i
 
+// light: the phones' simpler trees
 // -> { group, update(camera position), at(camera, rect, x, y): the tree under a screen point, count, trees }
-export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1200, far = 3500, shadowDist = 1500 } = {}) {
+export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1200, far = 3500, shadowDist = 1500, light = false } = {}) {
 	const looks = doc.species.map(speciesLook), byForm = {}, trees = []
 	let row = -1
 	for (const [no, lon, lat, sp, height, trunk, age, cond] of doc.trees) {
@@ -166,7 +190,7 @@ export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1
 	const group = new THREE.Group(), sets = [], tileTrees = [], TILE = 500
 	const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Color(), up = new THREE.Vector3(0, 1, 0)
 	for (const [form, list] of Object.entries(byForm)) {
-		const { near, far: lodGeometry, farMatrix } = formGeometry(form)
+		const { near, far: lodGeometry, farMatrix } = formGeometry(form, light)
 		const mesh = new THREE.InstancedMesh(near, material, list.length)
 		list.forEach((t, i) => {
 			const k = hash(t.x + t.z * 1.7)
