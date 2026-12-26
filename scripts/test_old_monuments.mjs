@@ -4,7 +4,9 @@
 import fs from 'node:fs'
 import { INNS, inn, SQUARE, BATH, RUINS, arcade, bathPortal, monumentSolids, isModelled, inside, along } from '../src/oldMonumentsCore.mjs'
 import { landmarkSolids, KHANS, MOSQUES, BATHS, GASIM, side } from '../src/oldLandmarksCore.mjs'
-import { MODELLED } from '../src/oldMonumentsCore.mjs'
+import { JUMA, FENCE, q as juma } from '../src/jumaMosqueCore.mjs'
+import { HOUSE, HALL } from '../src/teaGardenCore.mjs'
+import { MODELLED, offMonuments } from '../src/oldMonumentsCore.mjs'
 import { ground, stand, walker } from './lib/walker.mjs'
 
 let bad = 0
@@ -33,8 +35,8 @@ for (const I of INNS) {
 	const g = [[-1116, 946], [-1112, 942], [-1112, 950], [-1120, 944], [-1115, 956]].map(p => ground(...p))
 	check('the market square is level', Math.max(...g) - Math.min(...g) < 0.12, g.map(v => v.toFixed(2)).join(' '))
 	clear('the arcade', [...front, ...[...back].reverse()]); clear('the bath-house', BATH.P)
-	goes('into the square from the path by the bath-house', [[-1111, 960], [-1112, 956.5], [-1112.4, 948]], y + SQUARE.floor)
-	check('columns stand between the arches', !!walk([[-1117, 948], [-1119.05, 951.7]]).stop || !!walk([[-1112.4, 948], [-1119.4, 951.2]]).stop)
+	goes('into the square from the path by the bath-house', [[-1111, 960], [-1112, 956.5], [-1112.4, 949.6]], y + SQUARE.floor)
+	check('columns stand between the arches', !!walk([[-1117, 948], [-1119.05, 951.7]]).stop || !!walk([[-1112.4, 949.6], [-1119.4, 951.2]]).stop)
 	const p = bathPortal(), near = p.q(0, -2), inn = p.q(0, p.D - 0.7)
 	goes('into the bath-house portal', [near, inn], ground(...near), 0.5)
 	check('its door is shut', !!walk([near, p.q(0, 4)]).stop)
@@ -47,6 +49,18 @@ for (const I of INNS) {
 	goes('up the steps to the Khidir mosque', [e.q(k.steps.to + 1.2, 0.65), e.q(1.6, 0.65)], ground(...k.on) + k.steps.up, 0.4)
 	for (const M of [...MOSQUES, GASIM, ...BATHS]) { const g = M.P.map(p => ground(...p)), y = ground(...M.on); check(`${M.name || 'gasim'}: the ground stays under its roof and over its foot`, y + M.h > Math.max(...g) && y - (M.low || 2.5) < Math.min(...g), `roof ${(y + M.h).toFixed(1)}, ground ${Math.min(...g).toFixed(1)}..${Math.max(...g).toFixed(1)}`) }
 	for (const M of MOSQUES) clear(M.name, M.P)
+}
+{
+	const y = ground(...JUMA.on) + JUMA.floor, G = JUMA.gate, street = juma(G.a, G.d + 1.8), yard = juma(G.a, 2)
+	goes("up through the Juma Mosque's gate to its door", [street, yard, juma(0, 1.6)], y); goes('and back to the street', [street, yard, juma(0, 1.6), yard, street], ground(...street))
+	check('its door is shut', !!walk([juma(0, 1.6), juma(0, -3)]).stop)
+	check("its court's wall stops you", FENCE.every(L => { const [a, b] = [L[1], L[2]], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], c = juma(0, -8), d = Math.hypot(m[0] - c[0], m[1] - c[1]), o = k => [m[0] + (m[0] - c[0]) / d * k, m[1] + (m[1] - c[1]) / d * k]; return !!walk([o(1.6), o(-1.6)]).stop }))
+	const all = JUMA.hall.concat(...FENCE).map(p => ground(...p)); check('its court lies over the ground', y >= Math.max(...FENCE.flat().map(p => ground(...p))) - 0.12, `${y.toFixed(2)} over ${Math.max(...all).toFixed(2)}`)
+	clear('the Juma Mosque', FENCE[0].slice(0, 4).concat(FENCE[1])); clear('the tea garden by the domes', HALL.P); clear('Çay Bağı 145', HOUSE.P)
+	let lane = 99
+	for (const r of JSON.parse(fs.readFileSync('data/roads.json')).roads) for (let i = 1; i < r.p.length; i++) { const [a, b] = [r.p[i - 1], r.p[i]].map(([lon, lat]) => [(lon - 49.85) * Math.cos(40.375 * Math.PI / 180) * 111320, (40.375 - lat) * 110540]); if (Math.hypot(a[0] - G.a + 1220, a[1] - 1062) > 400) continue; for (let t = 0; t <= 1; t += 0.02) { const x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; for (const F of FENCE) for (let j = 1; j < F.length; j++) { const [c, d] = [F[j - 1], F[j]], u = Math.max(0, Math.min(1, ((x - c[0]) * (d[0] - c[0]) + (z - c[1]) * (d[1] - c[1])) / ((d[0] - c[0]) ** 2 + (d[1] - c[1]) ** 2))); lane = Math.min(lane, Math.hypot(x - c[0] - (d[0] - c[0]) * u, z - c[1] - (d[1] - c[1]) * u)) } } }
+	check("cars pass its wall", lane > 2, lane.toFixed(2)); check('none parks in its court', !offMonuments(-1225.7, 1072, 1.1) && offMonuments(-1231.8, 1076.2, 1.1))
+	const g = HALL.P.map(p => ground(...p)); check('the tea garden stands over the ground', ground(...HALL.on) + HALL.floor > Math.max(...g))
 }
 check('the ruins are low', RUINS.walls.every(w => w[2] <= 1.3))
 { // the footpaths people stroll on: none through a wall
