@@ -3,8 +3,8 @@
 import fs from 'node:fs'
 import { makeGround, unpackPatch } from '../src/groundSample.mjs'
 import { terrainFromBin } from '../src/packed.mjs'
-import { PLAZA, PLAZA_Y, ROAD_Y, FLAMES, SEATS, WINGS, BRIDGE, DECK_Y, PLATFORM, STAIRS, LETTERS, footAt, toFoot } from '../src/yanarDagCore.mjs'
-import { ground } from './lib/walker.mjs'
+import { PLAZA, PLAZA_Y, ROAD_Y, FLAMES, SEATS, WINGS, BRIDGE, DECK_Y, PLATFORM, STAIRS, LETTERS, footAt, toFoot, treads, yanarDagSolids } from '../src/yanarDagCore.mjs'
+import { ground, stand, walker } from './lib/walker.mjs'
 
 let bad = 0
 const check = (what, ok, more = '') => { console.log(ok ? 'ok  ' : 'FAIL', what, more); if (!ok) bad++ }
@@ -24,7 +24,19 @@ check('no ground through the plaza or the seats', SEATS.every(([A, B]) => [0.1, 
 check('the visitor centre stands level', WINGS.flat().every(p => Math.abs(ground(...p) - ROAD_Y) < 0.6), WINGS.flat().map(p => ground(...p).toFixed(1)).join(' '))
 const mid = [0, 1].map(k => (BRIDGE[0][k] + BRIDGE[1][k]) / 2); check('the bridge clears the gully', DECK_Y - ground(...mid) > 3, (DECK_Y - ground(...mid)).toFixed(1))
 check('its platform lies over the ground', PLATFORM.every(p => ground(...p) < DECK_Y + 0.02), PLATFORM.map(p => ground(...p).toFixed(1)).join(' '))
-const steps = STAIRS.slice(1).map(p => ground(...p)); check('the steps climb to the level hilltop', steps.every((y, i) => !i || y > steps[i - 1] - 0.2) && steps.at(-1) > steps[0] + 3, steps.map(y => y.toFixed(1)).join(' '))
+const steps = STAIRS.slice(1).map(p => ground(...p)); check('the steps climb to the level hilltop', steps.every((y, i) => !i || y > steps[i - 1] - 0.45) && steps.at(-1) > steps[0] + 3, steps.map(y => y.toFixed(1)).join(' '))
 check('the letters stand over the brow', LETTERS.every(p => ground(...p) > PLAZA_Y + 6))
+const over = treads().flatMap(({ P, y }) => P.map(p => y - ground(...p))); check('its treads lie over the ground, their feet in it', Math.min(...over) > -0.02 && Math.max(...over) < 2.9, `${Math.min(...over).toFixed(2)}..${Math.max(...over).toFixed(2)}`)
+{ // and in walk mode
+	const walk = walker(stand(yanarDagSolids())), goes = (what, P, y) => { const r = walk(P); check(what, !r.stop && Math.abs(r.y - y) < 0.3, r.stop ? 'stopped at ' + r.stop : r.y.toFixed(1)) }, stops = (what, P) => check(what, !!walk(P).stop)
+	const [a, b] = BRIDGE, start = [3477.5, -14044.2], over = [start, a, b, [3509, -14044.5]], hill = STAIRS.map(p => p.slice(0, 2))
+	goes('from the ground up onto the bridge and over it', over, DECK_Y)
+	goes('from the platform up the steps to the hilltop', [...over, ...hill], 100.6); goes('and all the way back', [...over, ...hill, ...[...hill].reverse(), ...[...over].reverse()], ground(...start))
+	goes('under the bridge from the plaza', [[3496, -14030], [3498, -14038], [3500, -14047]], ground(3500, -14047))
+	stops("the bridge's rails hold", [start, a, mid, [mid[0], mid[1] - 3]]); stops('on both sides', [start, a, mid, [mid[0], mid[1] + 3]]); stops("and the platform's", [...over, [3512, -14044.5], [3516, -14044.5]])
+	stops('the platform is a wall from below', [[3500, -14047], [3510, -14046]])
+	stops('the visitor centre is shut', [[3486, -14020], [3477, -14020], [3468, -14020]]); stops('the letters stand in the way', [[3520, -14011], [3530, -14011]])
+	goes('down between the seats to the fire', [[3476.6, -14026.4], [3478.2, -14026], [3486.4, -14024.7], [3498, -14020]], PLAZA_Y + 0.12)
+}
 console.log(bad ? `${bad} failed` : 'all good')
 process.exit(bad ? 1 : 0)

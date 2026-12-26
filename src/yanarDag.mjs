@@ -5,7 +5,7 @@
 import * as THREE from 'three'
 import { Mesher } from './stadiumMall.mjs?v=15'
 import { stoneKit, stone, dist, lerp, SLABS, UNLIT } from './stoneKit.mjs?v=3'
-import { PLAZA, PLAZA_Y, ROAD_Y, FLAMES, SEATS, WINGS, BRIDGE, DECK_Y, PLATFORM, STAIRS, LETTERS, TERRACE, footAt } from './yanarDagCore.mjs?v=1'
+import { PLAZA, PLAZA_Y, ROAD_Y, FLAMES, SEATS, WINGS, BRIDGE, DECK_Y, PLATFORM, LETTERS, LETTERS_Y, LETTERS_H, TERRACE, RAIL, RAILS, ABUTMENT, LANDING, SEAT_TOP, footAt, treads, rows, walls } from './yanarDagCore.mjs?v=2'
 
 const CONCRETE = 0xb9b3a6, STEP = 0xc7c1b2, RISER = 0x9a9486, WHITE = 0xe6e4dd, GLASS = 0x3f4c52, TIMBER = 0x6a4630, STEEL = 0x55504a
 const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v) }
@@ -93,14 +93,14 @@ export function yanarDag(proj, ground, uNight, anim) {
 	// ---------- the plaza and the seats ----------
 	const fan = (P, y, col, o) => { const c = P.reduce((s, p) => [s[0] + p[0] / P.length, s[1] + p[1] / P.length], [0, 0]); P.forEach((a, i) => { const b = P[(i + 1) % P.length]; m.tri([c[0], y, c[1]], [a[0], y, a[1]], [b[0], y, b[1]], col, { face: 1, ...o, uv: [c, a, b].map(p => [p[0], p[1]]) }) }) }
 	fan(PLAZA, PLAZA_Y + 0.12, CONCRETE, {}); m.wall(PLAZA, PLAZA_Y - 1, PLAZA_Y + 0.12, RISER, {}, true)
-	const N = 8, top = ROAD_Y + 0.1
-	for (const [A, B] of SEATS) for (let i = 0; i < N; i++) { const h0 = PLAZA_Y - 1.2, y = top + (PLAZA_Y + 0.12 - top) * i / N, a = lerp(A[0], B[0], i / N), b = lerp(A[1], B[1], i / N), c = lerp(A[1], B[1], (i + 1) / N), d = lerp(A[0], B[0], (i + 1) / N); block([a, b, c, d], h0, y, RISER, UNLIT, STEP); const e = lerp(d, a, 0.55), f = lerp(c, b, 0.55); m.prism([d, c, f, e], y, y + 0.05, TIMBER) }
+	const top = SEAT_TOP
+	for (const { P: [a, b, c, d], y } of rows()) { block([a, b, c, d], PLAZA_Y - 1.2, y, RISER, UNLIT, STEP); m.prism([d, c, lerp(c, b, 0.55), lerp(d, a, 0.55)], y, y + 0.05, TIMBER) }
 	// low walls close the blocks at their sides, and the walk along their head
 	for (const [A, B] of SEATS) for (const k of [0, 1]) { const a = A[k], b = B[k], n = 5; for (let i = 0; i < n; i++) { const p = lerp(a, b, i / n), q = lerp(a, b, (i + 1) / n), y = top + (PLAZA_Y - top) * i / n; beam(p, q, 0.3, PLAZA_Y - 1.2, y + 0.28, CONCRETE, UNLIT) } }
 
 	// ---------- the visitor centre: three folded white roofs over glass, their high ends by the seats ----------
 	for (const W of WINGS) {
-		const c = W.reduce((s, p) => [s[0] + p[0] / 4, s[1] + p[1] / 4], [0, 0]), In = W.map(p => lerp(p, c, 0.13)), y = ROAD_Y, H = [5.6, 5.6, 3.7, 3.7]
+		const In = walls(W), y = ROAD_Y, H = [5.6, 5.6, 3.7, 3.7]
 		const V = (p, h) => [p[0], y + h, p[1]]
 		W.forEach((_, i) => {
 			const j = (i + 1) % 4, a = In[i], b = In[j], l = dist(a, b), solid = i === 2
@@ -116,14 +116,12 @@ export function yanarDag(proj, ground, uNight, anim) {
 		const [a, b] = BRIDGE, l = dist(a, b), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n = [-t[1], t[0]], off = (p, d) => [p[0] + n[0] * d, p[1] + n[1] * d]
 		const rail = (p, q, y) => { const k = Math.max(2, Math.round(dist(p, q) / 0.3)); for (let i = 0; i <= k; i++) { const c = lerp(p, q, i / k); beam([c[0] - 0.03, c[1]], [c[0] + 0.03, c[1]], 0.06, y, y + 1.05, TIMBER, UNLIT) } beam(p, q, 0.1, y + 1.05, y + 1.13, TIMBER, UNLIT) }
 		beam(a, b, 2, DECK_Y - 0.12, DECK_Y, TIMBER, UNLIT)
-		for (const d of [-0.9, 0.9]) { beam(off(a, d), off(b, d), 0.16, DECK_Y - 0.5, DECK_Y - 0.1, STEEL, UNLIT); rail(off(a, d), off(b, d), DECK_Y) }
+		for (const d of [-RAIL, RAIL]) beam(off(a, d), off(b, d), 0.16, DECK_Y - 0.5, DECK_Y - 0.1, STEEL, UNLIT)
+		for (const [p, q] of RAILS) rail(p, q, DECK_Y)
 		for (const k of [0.3, 0.68]) for (const d of [-0.7, 0.7]) { const p = off(lerp(a, b, k), d); m.strut([p[0], up(...p) - 0.5, p[1]], [p[0], DECK_Y - 0.4, p[1]], 0.13, STEEL) }
-		block([[a[0] - 4, a[1] - 1.6], [a[0] + 0.2, a[1] - 1.2], [a[0] + 0.2, a[1] + 1.4], [a[0] - 4, a[1] + 3]], ROAD_Y - 2, DECK_Y, CONCRETE, UNLIT)
-		block(PLATFORM, 92, DECK_Y + 0.02, CONCRETE, SLABS); PLATFORM.forEach((p, i) => { if (i !== 2 && i !== 3) rail(p, PLATFORM[i + 1], DECK_Y + 0.02) })
-		for (let i = 1; i < STAIRS.length; i++) {
-			const p = STAIRS[i - 1], q = STAIRS[i], k = Math.ceil(dist(p, q) / 0.6)
-			for (let j = 0; j < k; j++) { const c = lerp(p, q, j / k), d = lerp(p, q, (j + 1.04) / k), y = Math.max(up(...c), up(...d)); beam(c, d, 1.9, y - 0.6, y + 0.13, j % 2 ? STEP : CONCRETE, UNLIT) }
-		}
+		block(ABUTMENT, ROAD_Y - 2, DECK_Y, CONCRETE, UNLIT); for (const [P, y] of LANDING) block(P, ROAD_Y - 2, y, RISER, UNLIT, STEP)
+		block(PLATFORM, 91, DECK_Y + 0.02, CONCRETE, SLABS)
+		for (const [j, { P, y }] of treads().entries()) block(P, y - 3, y, j % 2 ? STEP : CONCRETE, UNLIT)
 	}
 	{ // the round place north of the centre
 		const [x, z, r] = TERRACE, P = Array.from({ length: 28 }, (_, i) => [x + Math.cos(i / 14 * Math.PI) * r, z + Math.sin(i / 14 * Math.PI) * r]), y = up(x, z) + 0.15
@@ -133,7 +131,7 @@ export function yanarDag(proj, ground, uNight, anim) {
 	// ---------- #YANARDAG, white letters a man and a half tall ----------
 	{
 		const L = { '#': [[0.25, 0, 0.35, 1], [0.65, 0, 0.75, 1], [0, 0.3, 1, 0.3], [0, 0.7, 1, 0.7]], Y: [[0, 1, 0.5, 0.5], [1, 1, 0.5, 0.5], [0.5, 0.5, 0.5, 0]], A: [[0, 0, 0.5, 1], [1, 0, 0.5, 1], [0.2, 0.33, 0.8, 0.33]], N: [[0, 0, 0, 1], [0, 1, 1, 0], [1, 0, 1, 1]], R: [[0, 0, 0, 1], [0, 1, 0.8, 1], [0.8, 1, 1, 0.75], [1, 0.75, 0.8, 0.5], [0.8, 0.5, 0, 0.5], [0.5, 0.5, 1, 0]], D: [[0, 0, 0, 1], [0, 1, 0.6, 1], [0.6, 1, 1, 0.65], [1, 0.65, 1, 0.35], [1, 0.35, 0.6, 0], [0.6, 0, 0, 0]], G: [[1, 0.85, 0.75, 1], [0.75, 1, 0.25, 1], [0.25, 1, 0, 0.75], [0, 0.75, 0, 0.25], [0, 0.25, 0.25, 0], [0.25, 0, 1, 0], [1, 0, 1, 0.45], [1, 0.45, 0.6, 0.45]] }
-		const [a, b] = LETTERS, text = '#YANARDAG', w = dist(a, b) / text.length, tall = 2.3, th = 0.17, y = Math.max(...[0, 0.5, 1].map(k => up(...lerp(a, b, k)))) + 0.25
+		const [a, b] = LETTERS, text = '#YANARDAG', w = dist(a, b) / text.length, tall = LETTERS_H, th = 0.17, y = LETTERS_Y
 		const E = { em: [0.5, 0.48, 0.42] }, P = (u, v, d) => { const p = lerp(a, b, u / dist(a, b)); return [p[0] + d, y + v, p[1]] }
 		beam(a, b, 0.7, y - 1.4, y, CONCRETE, UNLIT)
 		;[...text].forEach((ch, i) => {
