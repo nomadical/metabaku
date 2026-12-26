@@ -4,10 +4,10 @@
 import * as THREE from 'three'
 import { Mesher } from './stadiumMall.mjs?v=14'
 import { terrainMode } from './terrain.mjs?v=14'
-import * as K from './oldMonumentsCore.mjs?v=2'
-import { stoneKit, stone, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, WATER, RUBBLE, ASHLAR, LATTICE, SLABS, CARVED, PLAIN, UNLIT } from './stoneKit.mjs?v=2'
+import * as K from './oldMonumentsCore.mjs?v=3'
+import { stoneKit, stone, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, WATER, RUBBLE, ASHLAR, LATTICE, SLABS, CARVED, MASONRY, PLAIN, UNLIT } from './stoneKit.mjs?v=3'
 
-const GRAVEL = 0xb4ad9d, GREY = 0x9a9488, TILE = 0xa8a291, LEAF = 0x6f8f4a, BARK = 0x6b5a45
+const GRAVEL = 0xb4ad9d, GREY = 0x9a9488, TILE = 0xa8a291, LEAF = 0x6f8f4a, BARK = 0x6b5a45, WEATHERED = 0xa3967d, SLATE = 0x8f887b
 const DIM = { em: [0.03, 0.024, 0.015] } // no floodlight of its own, a little from the walls round it
 
 export function oldMonuments(proj, ground, uNight) {
@@ -32,7 +32,7 @@ export function oldMonuments(proj, ground, uNight) {
 		for (const w of M.walls) wall(y, w)
 		for (const P of M.floors) flat(P, y + M.F, PAVE, SLABS)
 		// the roof's deck, a parapet over it on both sides; the gate block's own
-		deck(K.grow(I.P, -0.3), M.O, top - 0.35, ROOF, PLAIN)
+		deck(K.grow(I.P, -0.3), M.O, top - 0.35, ROOF, { ...SLABS, em: [0.1, 0.075, 0.04] })
 		M.O.forEach((a, i) => beam(a, M.O[(i + 1) % 8], 0.6, top - 0.35, top, TRIM, PLAIN))
 		I.P.forEach((a, i) => beam(a, I.P[(i + 1) % 4], 0.2, top - 0.16, top + 0.04, TRIM, PLAIN))
 		flat(M.gateRoof, y + M.gateH - 0.02, ROOF, PLAIN)
@@ -60,13 +60,29 @@ export function oldMonuments(proj, ground, uNight) {
 		flat([...front, S.wall[1]], y + S.floor, GRAVEL, DIM)
 		// paved walks across the gravel
 		for (const [a, b, w] of [[[-1111.8, 958], [-1121.6, 942.2], 1.1], [[-1113, 937.4], [-1111.6, 950.6], 1.1]]) beam(a, b, w, y + 0.1, y + S.floor + 0.03, PAVE, SLABS)
-		{ const [x, z] = S.stones.at(-1); flat(Array.from({ length: 20 }, (_, i) => [x + Math.cos(i * Math.PI / 10) * 1.9, z + Math.sin(i * Math.PI / 10) * 1.9]), y + S.floor + 0.05, PAVE, SLABS) } // a paved round under the big stone
+		// two rounds: a disc of stone in a ring of slabs laid like rays
+		for (const { at: [x, z], r, R } of S.rounds) {
+			const n = 26, p = (a, k) => [x + Math.cos(a) * k, z + Math.sin(a) * k], f = y + S.floor
+			turn([x, z], [[r, f - 0.1], [r, f + 0.12], [r - 0.06, f + 0.14], [0.01, f + 0.14]], GREY, DIM, 32)
+			for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI, b = a + 2 * Math.PI / n * 0.9; m.prism([p(a, r + 0.06), p(b, r + 0.06), p(b, R), p(a, R)], f - 0.05, f + 0.04, i % 3 ? 0x8f8674 : 0x9d9482, DIM) }
+		}
+		// two rams and a horse of stone: a barrel on four short legs, neck and head, horns curled at the rams' ears
+		for (const [i, [x, z, a, k]] of S.beasts.entries()) {
+			const c = Math.cos(a), t = Math.sin(a), f = y + S.floor + 0.14, V = (u, h, v) => [x + (c * u - t * v) * k, f + h * k, z + (t * u + c * v) * k], col = [0x8f8274, 0x867a6c, 0x74716a][i % 3]
+			for (const u of [-0.32, 0.3]) for (const v of [-0.12, 0.12]) m.strut(V(u, 0, v), V(u, 0.36, v), 0.075 * k, col, DIM)
+			m.strut(V(-0.46, 0.48, 0), V(0.42, 0.5, 0), 0.2 * k, col, DIM); for (const [u, h] of [[-0.46, 0.48], [0.42, 0.5]]) { const [px, py, pz] = V(u, h, 0); turn([px, pz], [[0.02, py - 0.2 * k], [0.15 * k, py - 0.12 * k], [0.2 * k, py], [0.15 * k, py + 0.13 * k], [0.02, py + 0.2 * k]], col, DIM, 8) }
+			m.strut(V(0.4, 0.55, 0), V(0.62, 0.84, 0), 0.12 * k, col, DIM); m.strut(V(0.56, 0.86, 0), V(0.86, 0.72, 0), 0.09 * k, col, DIM)
+			if (i < 2) for (const v of [-0.13, 0.13]) for (let j = 0; j < 7; j++) { const g = q => V(0.56 + Math.cos(q) * 0.12, 0.82 + Math.sin(q) * 0.12, v); m.strut(g(j * 0.75), g((j + 1) * 0.75), 0.04 * k, 0x7a6352, DIM) }
+		}
 		front.slice(1).forEach((b, i) => {
 			const a = front[i], l = dist(a, b), n = S.arches[i], w = l / n, P = [a, b, back[i + 1], back[i]]
 			block(P, y - 1, y + S.sill, STONE, ASHLAR, PAVE)
 			flat(P, y + S.h - 0.4, STONE, PLAIN); flat(P, y + S.h, ROOF, PLAIN)
 			pierced(back[i], back[i + 1], 0.5, y - 1, y + S.h, [], RUBBLE)
 			pierced(a, b, 0.36, y + spring, y + S.h, Array.from({ length: n }, (_, k) => [(k + 0.5) * w, w - 0.34, y + S.h - 0.55]))
+			// carved slabs set in the rubble of the back wall, a small label on the sill before each
+			const [ba, bb] = [back[i], back[i + 1]], bl = dist(ba, bb), flip = Math.sign((bb[1] - ba[1]) * ((a[0] + b[0]) / 2 - ba[0]) - (bb[0] - ba[0]) * ((a[1] + b[1]) / 2 - ba[1]))
+			for (let k = 0; k < n; k++) if ((k * 3 + i) % 5 < 3) { const c = (k + 0.5) * bl / n, pw = 0.5 + (k * 7 % 5) * 0.09, ph = 0.42 + (k * 5 % 4) * 0.14; for (const [d, g, col, o] of [[0.27, 0.07, 0x857c6b, DIM], [0.29, 0, 0xa79d88, { ...CARVED, ...DIM }]]) panel(ba, bb, c, pw + g * 2, y + S.sill + 0.85 - g, y + S.sill + 0.85 + ph + g, flip * d, col, o); const [lx, lz] = along(a, b, (k + 0.5) * w); m.prism([[lx - 0.12, lz - 0.09], [lx + 0.12, lz - 0.09], [lx + 0.12, lz + 0.09], [lx - 0.12, lz + 0.09]], y + S.sill, y + S.sill + 0.06, DARK) }
 			for (let k = i ? 1 : 0; k <= n; k++) column(...along(a, b, w * k), y + S.sill, y + spring, 0.14)
 			beam(a, b, 0.56, y + S.h, y + S.h + 0.2, TRIM, PLAIN); beam(back[i], back[i + 1], 0.6, y + S.h, y + S.h + 0.2, TRIM, PLAIN)
 		})
@@ -85,7 +101,7 @@ export function oldMonuments(proj, ground, uNight) {
 	// ---------- the bath-house ----------
 	{
 		const B = K.BATH, y = up(B.on), P = B.P, p = K.bathPortal(), t = y + B.h
-		block(P, y - 1.5, t - 0.2, STONE, ASHLAR, TILE); P.forEach((a, i) => beam(a, P[(i + 1) % P.length], 0.44, t - 0.2, t + 0.05, TRIM, PLAIN))
+		block(P, y - 1.5, t - 0.2, STONE, ASHLAR, TILE); flat(P, t - 0.19, SLATE, { ...SLABS, em: [0.09, 0.07, 0.04] }); P.forEach((a, i) => beam(a, P[(i + 1) % P.length], 0.44, t - 0.2, t + 0.05, TRIM, PLAIN))
 		// its portal: a round-shouldered arch over a small plank door, plainer than the palace's
 		pierced(p.q(-p.W / 2, p.D / 2), p.q(p.W / 2, p.D / 2), p.D, y - 1.5, y + p.H - 0.2, [[p.W / 2, p.aw, y + p.ah, y - 0.1]])
 		block([p.q(-p.W / 2, p.D), p.q(p.W / 2, p.D), p.q(p.W / 2, p.D + 0.6), p.q(-p.W / 2, p.D + 0.6)], t - 0.3, y + p.H - 0.2, STONE, ASHLAR)
@@ -96,11 +112,27 @@ export function oldMonuments(proj, ground, uNight) {
 		const E = K.grow(P, -0.35)
 		railing([along(E[0], E[1], 5.8), E[1], E[2]], t)
 		for (const [x, z, r, h] of B.domes) {
-			turn([x, z], domeProfile(r, t - 0.2, 0.25, h, 8), PALE, ASHLAR, r > 2 ? 32 : 18)
-			// the little lantern that lets light in and steam out
-			const k = Math.max(0.16, r * 0.16), s = t + h
-			turn([x, z], [[k * 1.35, s - 0.12], [k * 1.25, s + k * 0.8], [k * 0.75, s + k * 1.7], [0.01, s + k * 2.1]], TRIM, PLAIN, 10)
-			for (let i = 0; i < 5; i++) { const a = i / 5 * 2 * Math.PI, c = [x + Math.cos(a) * k * 1.34, z + Math.sin(a) * k * 1.34], q = [-Math.sin(a) * k * 0.3, Math.cos(a) * k * 0.3]; m.quad([c[0] - q[0], s + k * 0.1, c[1] - q[1]], [c[0] + q[0], s + k * 0.1, c[1] + q[1]], [c[0] + q[0], s + k * 0.7, c[1] + q[1]], [c[0] - q[0], s + k * 0.7, c[1] - q[1]], DARK) }
+			turn([x, z], domeProfile(r, t - 0.2, 0.25, h, 10), WEATHERED, MASONRY, r > 2 ? 36 : 20)
+			lantern([x, z], t + h - 0.1, Math.max(0.2, Math.min(0.55, r * 0.21)))
+		}
+		for (const [x, z] of B.lanterns) { turn([x, z], [[0.55, t - 0.2], [0.55, t + 0.08], [0.01, t + 0.08]], WEATHERED, PLAIN, 16); lantern([x, z], t + 0.06, 0.4) }
+		// the lantern that lets light in and steam out: eight ribs, two rows of round panes
+		function lantern([x, z], s, k) {
+			turn([x, z], [[k, s], [k * 1.02, s + k * 0.6], [k * 0.82, s + k * 1.15], [k * 0.4, s + k * 1.55], [0.01, s + k * 1.7]], 0xa79c86, PLAIN, 16)
+			for (let i = 0; i < 8; i++) {
+				const a = i / 8 * 2 * Math.PI, P = (a, r, v) => [x + Math.cos(a) * r, v, z + Math.sin(a) * r]
+				for (const [r0, h0, r1, h1] of [[1.04, 0, 1.06, 0.6], [1.06, 0.6, 0.86, 1.17], [0.86, 1.17, 0.42, 1.58]]) m.strut(P(a, k * r0, s + k * h0), P(a, k * r1, s + k * h1), k * 0.05, 0x8d8370, PLAIN)
+				const c = a + Math.PI / 8; for (const [r, h, w] of [[1.03, 0.42, 0.2], [0.93, 0.95, 0.14]]) { const o = P(c, k * r, s + k * h), tx = [-Math.sin(c), Math.cos(c)], R = j => [o[0] + tx[0] * Math.cos(j * Math.PI / 3) * k * w, o[1] + Math.sin(j * Math.PI / 3) * k * w, o[2] + tx[1] * Math.cos(j * Math.PI / 3) * k * w]; for (let j = 0; j < 6; j++) m.tri(o, R(j), R(j + 1), 0x41505a, { em: [0.8, 0.55, 0.25] }) }
+			}
+		}
+		// the little square window in the great dome's side, towards the square
+		{ const [x, z, r] = B.domes[0], a = 0.5, n = [Math.cos(a), Math.sin(a)], u = [-n[1], n[0]], c = [x + n[0] * r * 0.8, z + n[1] * r * 0.8]; block([[-0.4, 0], [0.4, 0], [0.4, 0.75], [-0.4, 0.75]].map(([i, j]) => [c[0] + u[0] * i + n[0] * (j - 0.35), c[1] + u[1] * i + n[1] * (j - 0.35)]), t + 0.9, t + 1.75, WEATHERED, PLAIN); const f = 0.41, q = (i, h) => [c[0] + u[0] * i + n[0] * f, t + h, c[1] + u[1] * i + n[1] * f]; m.quad(q(-0.28, 1.02), q(0.28, 1.02), q(0.28, 1.62), q(-0.28, 1.62), 0x41505a, { em: [0.5, 0.35, 0.15] }) }
+		// stone posts and a chain before the front
+		{ const [a, b] = B.posts, l = dist(a, b), n = 7; for (let i = 0; i <= n; i++) { const p = along(a, b, l * i / n), g = up(p); turn(p, [[0.13, g - 0.2], [0.13, g + 0.5], [0.17, g + 0.55], [0.15, g + 0.68], [0.01, g + 0.75]], PALE, DIM, 8); if (i < n) { const r = along(a, b, l * (i + 1) / n), gr = up(r), S = k => [p[0] + (r[0] - p[0]) * k, g + (gr - g) * k + 0.52 - Math.sin(k * Math.PI) * 0.2, p[1] + (r[1] - p[1]) * k]; for (let j = 0; j < 4; j++) m.strut(S(j / 4), S((j + 1) / 4), 0.02, IRON) } } }
+		// the vine over the wall between the bath and the arcade
+		for (let i = 0; i < 60; i++) {
+			const h = j => { const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return v - Math.floor(v) }, a = along(P[1], P[2], 3 + h(1) * (dist(P[1], P[2]) - 3.4)), far = h(2) * 1.5, c = [a[0] + 0.86 * (0.95 - far), a[1] - 0.5 * (0.95 - far)], r = 0.28 + 0.5 * h(3) * h(3), f = t - 0.35 - 0.5 * Math.max(0, 0.5 - far) + 0.25 * h(4)
+			turn(c, [[r * 0.6, f - r * 0.9], [r * 1.1, f - r * 0.2], [r * 0.9, f + r * 0.45], [0.02, f + r * 0.8]], [0x4f6b31, 0x5e7a37, 0x6f8b41, 0x868f48][i % 4], UNLIT, 6, i)
 		}
 	}
 

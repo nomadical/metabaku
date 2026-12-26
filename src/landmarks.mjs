@@ -10,7 +10,7 @@ import { flamePodium, podiumTop } from './flamePodium.mjs?v=9'
 import { denizMall } from './denizMall.mjs?v=10'
 import { conventionCenter } from './conventionCenter.mjs?v=11'
 import { heydarMosque } from './heydarMosque.mjs?v=10'
-import { tazaPir, jumaMosque, bibiHeybat } from './mosques.mjs?v=9'
+import { tazaPir, bibiHeybat } from './mosques.mjs?v=10'
 import { gymnasticsArena } from './arenas.mjs?v=9'
 import { loadGLB, solidify, cityLike, placeModel, mergeByMaterial, atlasModel, atlasPending, joinAtlases, singlePass } from './glb.mjs?v=19'
 import { flagSquare, FLAG_BASE } from './flagSquare.mjs?v=12'
@@ -1060,7 +1060,6 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	if (doc.hilton) group.add(hilton(doc.hilton, proj, uNight))
 	if (doc.parkBulvar) group.add(parkBulvar(doc.parkBulvar, proj, uNight))
 	if (doc.tazaPir) group.add(tazaPir(doc.tazaPir, proj, uNight))
-	if (doc.jumaMosque) group.add(jumaMosque(doc.jumaMosque, proj, uNight))
 	if (doc.bibiHeybat) group.add(bibiHeybat(doc.bibiHeybat, proj, uNight))
 	if (doc.gymnasticsArena) group.add(gymnasticsArena(doc.gymnasticsArena, proj, uNight))
 	if (doc.oldStation) {

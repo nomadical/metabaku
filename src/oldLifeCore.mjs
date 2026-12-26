@@ -6,7 +6,7 @@
 // Nothing here may stand in a doorway, in a house, on a lane's middle, where the strollers walk (cityWalkCore.mjs), or
 // in another thing. No three.js: oldLife.mjs draws it, scripts/test_old_life.mjs checks it.
 import { DOOR, SHOP, inside } from './oldHousesCore.mjs?v=4'
-import { GASIM, side } from './oldLandmarksCore.mjs?v=3'
+import { GASIM, side } from './oldLandmarksCore.mjs?v=4'
 
 const LANE = 1.8 // m kept free each side of a footpath's middle
 const WORD = { food: 'Restoran', cafe: 'Çay evi', hotel: 'Hotel', carpets: 'Xalça · Suvenir', market: 'Market', bakery: 'Çörək', wine: 'Şərab evi', office: 'Turizm', museum: 'Muzey' }

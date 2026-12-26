@@ -1,7 +1,7 @@
 // A portal carved as one solid offline (scripts/build_carved_portals.mjs), put where its plain version stands and drawn
 // in the palace's stone (stoneKit.mjs): the walls in ashlar, what is carved plain, darker the deeper it lies.
 import * as THREE from 'three'
-import { ASHLAR, PLAIN, UNLIT, STONE, PALE, DARK } from './stoneKit.mjs?v=2'
+import { ASHLAR, PLAIN, UNLIT, STONE, PALE, DARK } from './stoneKit.mjs?v=3'
 
 const C = c => { const k = new THREE.Color(c); return [k.r, k.g, k.b] }
 // what a triangle is made of, by its number in the file: colour, the kit's kind, how much light reaches it

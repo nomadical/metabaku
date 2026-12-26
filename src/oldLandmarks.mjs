@@ -3,9 +3,9 @@
 // One mesh at absolute heights (its material draws both sides of a face) (terrainMode 'off'), each on the ground at its `on`.
 import { Mesher } from './stadiumMall.mjs?v=14'
 import { terrainMode } from './terrain.mjs?v=14'
-import { grow, along } from './oldMonumentsCore.mjs?v=2'
-import * as L from './oldLandmarksCore.mjs?v=3'
-import { stoneKit, stone, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, RUBBLE, ASHLAR, LATTICE, CARVED, PLAIN, UNLIT } from './stoneKit.mjs?v=2'
+import { grow, along } from './oldMonumentsCore.mjs?v=3'
+import * as L from './oldLandmarksCore.mjs?v=4'
+import { stoneKit, stone, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, RUBBLE, ASHLAR, LATTICE, CARVED, PLAIN, UNLIT } from './stoneKit.mjs?v=3'
 
 const CANVAS = 0xeeebe2, GLASS = 0x5f8796, PLASTER = 0xcbc3ae
 
