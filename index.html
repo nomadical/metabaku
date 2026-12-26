@@ -824,13 +824,13 @@
 		const monumentsReq = fetch('./data/monuments.json?v=7').then(r => r.ok ? r.json() : {}).catch(() => ({}))
 		const terrainReq = loadTerrain(new URLSearchParams(location.search).has('flat') ? null : './data/terrain') // ?flat: the old flat city, for comparison
 		// the GBA houses: downloaded, parsed and built into tiles by a worker (gbaWorker.mjs), started now
-		const GBA_URL = new URL('./data/buildings_gba.json?v=18', location.href).href
+		const GBA_URL = new URL('./data/buildings_gba.json?v=19', location.href).href
 		let gbaWorker = null
 		try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=17', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
 		// the bus lane worker (laneWorker.mjs), started now so it has loaded by the time it gets the roads: a
 		// worker's script loads through this thread, which is then busy building the city for seconds
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
-		const ROADS_URL = './data/roads.json?v=15', DETAIL_URL = './data/city_detail.json?v=32'
+		const ROADS_URL = './data/roads.json?v=15', DETAIL_URL = './data/city_detail.json?v=33'
 		let streetWorker = null
 		const streetsReq = new Promise(res => {
 			try {
@@ -844,7 +844,7 @@
 		let laneWorker = null
 		try { laneWorker = new Worker(new URL('./src/laneWorker.mjs?v=8', location.href), { type: 'module' }); laneWorker.onerror = e => { laneWorker.failed = e.message || 'worker error' } } catch (e) { laneWorker = null }
 		const [buildingsDoc, routesDoc, waterDoc, metroDoc, roadsDoc, greenDoc, landmarksDoc, railDoc, piersDoc, detailDoc, treesBuf, inventoryDoc] = await Promise.all([
-			must('./data/buildings.json?v=40'),
+			must('./data/buildings.json?v=41'),
 			// a local data/bus_routes.json (not shipped) wins; otherwise the published OSM routes
 			fetch('./data/bus_routes.json').then(r => r.ok ? r.json() : Promise.reject())
 				.catch(() => fetchJSON('./data/bus_routes_osm.json?v=4').then(d => d || { routes: [] }))

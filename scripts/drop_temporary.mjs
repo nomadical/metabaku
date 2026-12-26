@@ -25,6 +25,8 @@ const CLEAR = [
 	// flower beds read as a house); GBA only
 	// Botanical Garden: a bare earth plot crossed by paths, not a building (Esri imagery)
 	{ name: 'Botanical Garden plot', ring: [[49.81595, 40.35650], [49.81633, 40.35650], [49.81633, 40.35690], [49.81595, 40.35690]] },
+	// the car park of Pishavari park: the satellite footprints carry a 23 m block there (Esri and Google imagery)
+	{ name: 'Pishavari park car park', gbaOnly: true, ring: [[49.8444, 40.3946], [49.8448, 40.3941], [49.8455, 40.3944], [49.8452, 40.3952], [49.8444, 40.3951]] },
 	{ name: 'Jafar Jabbarly monument', gbaOnly: true, ring: [[49.84772, 40.37918], [49.84814, 40.37918], [49.84814, 40.37947], [49.84772, 40.37947]] },
 	{ name: 'House of Government', gbaOnly: true, ring: [[49.851576, 40.373867], [49.853343, 40.374468], [49.853709, 40.373835], [49.851941, 40.373234]] },
 ]
@@ -101,6 +103,14 @@ const SPLIT = [
 	{ name: 'Winter Park hotel and the low houses', at: [49.837097, 40.375618], n: 5, parts: [
 		{ h: 8, k: 8, r: [[49.836914, 40.375587], [49.836989, 40.375375], [49.836808, 40.375336], [49.836731, 40.375556], [49.836914, 40.375587]] },
 		{ h: 56, k: 1, wc: [0.1, 0.2, 0.82], r: [[49.837097, 40.375618], [49.83717, 40.375415], [49.836989, 40.375375], [49.836914, 40.375587], [49.837097, 40.375618]] },
+	] },
+	// the InterContinental: two wings of eight storeys on the street, a lower middle set back between them, and a
+	// one-storey entrance in front of it (Esri imagery, the hotel's photo; heights from storeys)
+	{ name: 'InterContinental', at: [49.845086, 40.371551], n: 8, parts: [
+		{ h: 33, k: 8, ph: 1, rc: [0.49, 0.32, 0.55], r: [[49.845086, 40.371551], [49.845253, 40.37126], [49.845466, 40.371338], [49.845369, 40.371493], [49.845288, 40.371624], [49.845086, 40.371551]] },
+		{ h: 33, k: 8, ph: 1, rc: [0.49, 0.32, 0.55], r: [[49.845448, 40.371681], [49.845529, 40.371552], [49.845625, 40.371397], [49.845839, 40.371475], [49.845672, 40.371736], [49.845508, 40.371678], [49.845495, 40.371699], [49.845448, 40.371681]] },
+		{ h: 29.5, k: 8, ph: 1, rc: [0.1, 0.04, 0.6], r: [[49.845288, 40.371624], [49.845369, 40.371493], [49.845529, 40.371552], [49.845448, 40.371681], [49.845288, 40.371624]] },
+		{ h: 4.4, k: 8, ph: 1, rc: [0.1, 0.05, 0.6], r: [[49.845369, 40.371493], [49.845466, 40.371338], [49.845625, 40.371397], [49.845529, 40.371552], [49.845369, 40.371493]] },
 	] },
 ]
 const HEIGHT = [
@@ -191,6 +201,8 @@ const HEIGHT = [
 	{ name: 'art nouveau corner house', at: [49.840412, 40.368989], n: 10, h: 20, k: 8, ph: 1, rc: [0.1, 0.03, 0.66] },
 	{ name: 'its side towards the sea', at: [49.840503, 40.368899], n: 5, h: 20, k: 8, ph: 1, rc: [0.1, 0.03, 0.66] },
 	{ name: 'Winter Park hotel, the glass half', at: [49.837428, 40.375886], n: 7, h: 56, k: 2, g: 1 },
+	// the long housing block on Pushkin street by the bank: six storeys, not ten (panorama)
+	{ name: 'Pushkin street, the long block', at: [49.852861, 40.377709], n: 7, h: 22.5, k: 8, ph: 1, rc: [0.1, 0.03, 0.74] },
 	// Həsən Seyidzadə street: Shaig Agayev's 3D Warehouse models of these five-storey panel blocks stood here until
 	// they were taken out for the city's own Soviet blocks (same outline, walls and balconies as their neighbours):
 	// each block's height measured on its model (with the roof) instead of the GBA guesses (8-16 m); wc (HSL, working
@@ -317,7 +329,7 @@ osm.buildings = osm.buildings.filter(b => {
 // building's colours follow its place)
 for (const s of SPLIT) {
 	const i = osm.buildings.findIndex(b => b.r.length === s.n && b.r[0][0] === s.at[0] && b.r[0][1] === s.at[1])
-	if (i < 0) continue
+	if (i < 0 || s.parts.some(p => JSON.stringify(p.r) === JSON.stringify(osm.buildings[i].r))) continue // the second: a part, so split by an earlier run
 	const parts = s.parts.map(p => ({ ...osm.buildings[i], ...p }))
 	osm.buildings[i] = parts[0]; osm.buildings.push(...parts.slice(1))
 	console.log('split:', s.name, 'into', parts.length)
