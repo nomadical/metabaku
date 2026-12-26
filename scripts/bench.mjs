@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d }
-const url = arg('url', 'http://localhost:8765/index.html') + '?bench'
+const page = arg('url', 'http://localhost:8765/index.html'), url = page + (page.includes('?') ? '&' : '?') + 'bench'
 const compare = arg('compare', null)
 const headed = process.argv.includes('--headed'), phone = process.argv.includes('--phone') // --phone: a phone's screen and touch, so the page's phone settings; the counts are a phone's, the times this machine's
 const chrome = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'

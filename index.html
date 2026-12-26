@@ -419,7 +419,10 @@
 	<script type="importmap">
 	{ "imports": {
 		"three": "https://unpkg.com/three@0.187.0/build/three.module.js",
-		"three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/"
+		"three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/",
+		"three/examples/jsm/": "https://unpkg.com/three@0.187.0/examples/jsm/",
+		"n8ao": "https://unpkg.com/n8ao@2.1.2/dist/N8AO.js",
+		"postprocessing": "./src/noPostprocessing.mjs?v=1"
 	} }
 	</script>
 
@@ -642,6 +645,15 @@
 		outputPass.needsSwap = false
 		const uGrade = grade(outputPass) // stronger colours, cool shadows, warm lights (toon.mjs)
 		addGlow(outputPass, bloom)
+		// a trial: ambient occlusion (?ao=1, or ?ao=view for the shade alone), not on phones; loaded only when asked for
+		const aoAsked = new URLSearchParams(location.search).get('ao')
+		let ao = null
+		if (aoAsked && aoAsked !== '0' && !SMALL) {
+			const { AoPass, addAo } = await import('./src/ao.mjs?v=1')
+			ao = new AoPass(scene, camera, composer.readBuffer)
+			composer.insertPass(ao, 1) // right after the scene
+			addAo(outputPass, ao, { view: aoAsked === 'view' })
+		}
 		composer.addPass(outputPass)
 		// fewer pixels while frames run long, back up when they don't (adaptiveRes.mjs): at most half the
 		// screen's ratio, never under 0.75
@@ -2459,6 +2471,7 @@
 			prof.mark('sound')
 			if (interior.active) { interior.update(dtSec, cine.riding, proj); interior.render(renderer) }
 			else {
+				ao?.update(camera.position.y - ground(camera.position.x, camera.position.z), uNight.value)
 				prof.renderBegin(); composer.render(); prof.renderEnd(); dpr.end()
 				// station labels are fixed: lay them out again only when the view changed
 				if (labelsStale()) labelRenderer.render(scene, labelCamera())
@@ -2481,7 +2494,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { pedestrians, standIns, lampLight, AA, ao, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>
