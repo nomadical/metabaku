@@ -27,6 +27,10 @@ const CLEAR = [
 	{ name: 'Botanical Garden plot', ring: [[49.81595, 40.35650], [49.81633, 40.35650], [49.81633, 40.35690], [49.81595, 40.35690]] },
 	// the car park of Pishavari park: the satellite footprints carry a 23 m block there (Esri and Google imagery)
 	{ name: 'Pishavari park car park', gbaOnly: true, ring: [[49.8444, 40.3946], [49.8448, 40.3941], [49.8455, 40.3944], [49.8452, 40.3952], [49.8444, 40.3951]] },
+	// a lawn and a car park by the Port Baku towers: the satellite footprints carry five houses of 7 to 41 m there (Esri
+	// and Google imagery)
+	{ name: 'lawn by Port Baku', gbaOnly: true, ring: [[49.86488, 40.37674], [49.86544, 40.37674], [49.8653, 40.37745], [49.8648, 40.37738]] },
+	{ name: 'car park by Port Baku', gbaOnly: true, ring: [[49.86412, 40.37686], [49.86470, 40.37686], [49.86456, 40.37733], [49.86410, 40.37728]] },
 	{ name: 'Jafar Jabbarly monument', gbaOnly: true, ring: [[49.84772, 40.37918], [49.84814, 40.37918], [49.84814, 40.37947], [49.84772, 40.37947]] },
 	{ name: 'House of Government', gbaOnly: true, ring: [[49.851576, 40.373867], [49.853343, 40.374468], [49.853709, 40.373835], [49.851941, 40.373234]] },
 ]
@@ -225,6 +229,11 @@ const HEIGHT = [
 	{ name: 'Azadlıq avenue house, the corner', at: [49.845175, 40.377729], n: 9, h: 22.5, k: 8, ph: 1, rc: [0.6, 0.03, 0.72] },
 	{ name: 'Azadlıq avenue house, the avenue', at: [49.84533, 40.377329], n: 6, h: 22.5, k: 8, ph: 1, rc: [0.6, 0.03, 0.72] },
 	{ name: 'Azadlıq avenue house, the east wing', at: [49.845708, 40.377809], n: 5, h: 22.5 },
+	// the next ten: the corner house on 28 May street by the Nizami cinema, one house over two outlines, and six storeys
+	// of flats by the funicular (panoramas, Commons photos; heights from storeys)
+	{ name: '28 May street, the corner by the Nizami cinema', at: [49.844844, 40.375715], n: 12, h: 16, k: 8, ph: 1, rc: [0.58, 0.08, 0.6] },
+	{ name: 'its northern half', at: [49.844485, 40.375817], n: 9, h: 16, k: 8, ph: 1, rc: [0.58, 0.08, 0.6] },
+	{ name: 'house 22-28, six storeys', at: [49.828268, 40.36164], n: 5, h: 22.5, k: 8, ph: 1, rc: [0.1, 0.03, 0.72] },
 	// Həsən Seyidzadə street: Shaig Agayev's 3D Warehouse models of these five-storey panel blocks stood here until
 	// they were taken out for the city's own Soviet blocks (same outline, walls and balconies as their neighbours):
 	// each block's height measured on its model (with the roof) instead of the GBA guesses (8-16 m); wc (HSL, working
@@ -429,6 +438,10 @@ if (gbaPath) {
 		for (let i = 1; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; sx += x; sy += y; n++ }
 		return !cleared([cx + sx / n * q, cy + sy / n * q], true)
 	})
+	// satellite houses of a wrong height: a flat-roofed low house in the old quarter by Suleyman Rahimov street, read as
+	// 33.5 m (no walls in view on Esri imagery, while its 29 m neighbour shows them; the height a guess at two storeys)
+	const LOW = [{ at: [49.840822, 40.379476], h: 7 }]
+	for (const a of gba.buildings) for (const f of LOW) if (Math.abs(cx + a[1] * q - f.at[0]) < 1e-6 && Math.abs(cy + a[2] * q - f.at[1]) < 1e-6 && a[0] !== f.h * 10) { console.log('GBA height:', a[0] / 10, '->', f.h); a[0] = f.h * 10 }
 	const g1 = gba.buildings.length
 	const vehicle = vehicleTest()
 	gba.buildings = gba.buildings.filter(a => {
