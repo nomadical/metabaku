@@ -121,9 +121,8 @@ add('four-seasons', 'classic', inside(outline(feat('way', 152190583))), {
 	domes: [{ at: [49.83458, 40.363252], r: 6, out: 235 }, { at: [49.835005, 40.363102], r: 6, out: 145 }, { at: [49.835316, 40.363602], r: 6, out: 80 }],
 	domeCol: 0x4f9484,
 })
-// Heydar Aliyev Foundation: its walls are the city's (scripts/city_facades.json), here only the round tower on its
-// eastern corner, under a pale metal dome (a visitor's photo)
-S.push({ id: 'heydar-aliyev-foundation', style: 'domes', b: [], h: 28, fh: 4.4, col: 0xd3bd8d, domes: [{ at: [49.834025, 40.362535], r: 4.4, out: 95 }], domeCol: 0xa9adb0 })
+// Heydar Aliyev Foundation: its own model (src/heydarFoundation.mjs), from photos
+add('heydar-aliyev-foundation', 'foundation', under([49.833823, 40.362591]), { h: 28.2, exact: true })
 // National Drama Theatre (1960): a stone box fronted by a colonnade of tall square piers (Commons)
 add('drama-theatre', 'fins', inside(outline(feat('way', 174900796))), { col: 0xe3d8bf, h: 22 })
 // Old City monuments in Absheron limestone

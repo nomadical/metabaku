@@ -127,7 +127,7 @@ const HEIGHT = [
 	{ name: 'ÜNS stage, Neftçilər 69', at: [49.834264, 40.36158], n: 5, h: 9.5, k: 8, ph: 1, rc: [0.12, 0.08, 0.78] },
 	// the next ten, and the Heydar Aliyev Foundation (its six storeys against the cars at its foot, to about 3 m). The hall on
 	// the avenue is one tall storey; Nizami 111 has five storeys, level with the old mill across the street
-	{ name: 'Heydar Aliyev Foundation', at: [49.834058, 40.362548], n: 8, h: 28, k: 8, ph: 1, rc: [0.6, 0.03, 0.62] },
+	{ name: 'Heydar Aliyev Foundation', at: [49.834058, 40.362548], n: 8, h: 28.2 },
 	{ name: 'Ramazanov house and its neighbour, Neftçilər 5', at: [49.835016, 40.364198], n: 13, k: 8, ph: 1, rc: [0.1, 0.03, 0.7] },
 	{ name: 'the low stone hall between Nizami and Xaqani', at: [49.853377, 40.376816], n: 13, h: 7.4, k: 8, ph: 1, rc: [0.08, 0.12, 0.5] },
 	{ name: 'Adil İsgəndərov 4', at: [49.833601, 40.361598], n: 5, k: 8, ph: 1, rc: [0.1, 0.04, 0.6] },
