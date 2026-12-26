@@ -10,7 +10,7 @@ import { terrainFromBin } from '../src/packed.mjs'
 let bad = 0
 const check = (what, ok, show = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', what, show) }
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8')), meta = read('data/terrain.json'), bin = fs.readFileSync('data/terrain.bin')
-const patches = ['oldcity', 'bluff'].map(n => unpackPatch(read(`data/terrain_${n}.json`))), T = terrainFromBin(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length))
+const patches = ['oldcity', 'bluff', 'yanardag'].map(n => unpackPatch(read(`data/terrain_${n}.json`))), T = terrainFromBin(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length))
 const ground = makeGround({ ...meta, patches }, Float32Array.from(T.data, d => d * meta.unit))
 const pt = ([a, b]) => [(a - 49.85) * Math.cos(40.375 * Math.PI / 180) * 111320, -(b - 40.375) * 110540], ring = r => r.slice(0, -1).map(pt)
 const F = read('data/city_detail.json').fronts.map(f => ({ ...f, p: pt(f.at), faces: f.faces.map(e => ({ ...e, p: pt(e.at) })) })), src = read('scripts/city_facades.json').houses

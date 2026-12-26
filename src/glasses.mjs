@@ -4,7 +4,7 @@
 // ?glasses=reset in the address puts them all back.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { terrainMode } from './terrain.mjs?v=14'
+import { terrainMode } from './terrain.mjs?v=15'
 
 // [lon, lat, metres above the ground, where] - each beside something else worth finding, on ground known to be open
 const SPOTS = [
