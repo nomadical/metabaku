@@ -1,10 +1,23 @@
 {
-"note": "What street panoramas (Google Maps, looked at 2026-12-26, not copied) show of the buildings in style_sample.json, by their number n. Only those clearly seen; the rest had no imagery or a view of something else. style: glass | tower (housing in stone, render or panels). col: the wall's colour by eye.",
+"note": "What street panoramas (Google Maps, looked at 2026-12-26, not copied) show of the buildings in style_sample.json, by their number n. All 200 were looked up; only those clearly seen are here. The rest had no imagery, an indoor view, a view of something else, or were still being built (100, 121, 178). style: glass | tower (housing from about 35 m, in stone, render or panels) | soviet-high (about nine storeys) | soviet-low (four or five storeys) | soviet-office | stalin (stone, Stalin era) | old-stone (before 1920 or so) | new-stone (new, clad in stone, often historicist) | civic-new | low (shops, garages). The era is judged by eye. col: the wall's colour by eye.",
 "seen": {
 "2": ["tower", "beige"], "4": ["tower", "beige"], "6": ["tower", "pink-beige", "blue glass strips"], "10": ["tower", "beige", "seen at night"],
 "11": ["glass", "blue"], "12": ["tower", "cream", "red round balconies"], "13": ["tower", "white", "blue glass strips"], "20": ["tower", "sand"],
-"25": ["tower", "beige"], "30": ["tower", "pink-beige"], "31": ["tower", "grey-brown"], "35": ["tower", "beige"], "37": ["tower", "pink"],
-"39": ["glass", "blue"], "40": ["glass", "blue"], "45": ["tower", "beige"], "46": ["tower", "red-brown"], "48": ["tower", "sand"],
-"50": ["tower", "grey-beige"], "54": ["glass", "blue"], "55": ["tower", "sand"], "58": ["tower", "beige"], "59": ["tower", "pink-beige"], "60": ["tower", "beige"]
+"25": ["tower", "beige"], "30": ["tower", "pink-beige"], "31": ["tower", "grey-brown"], "35": ["tower", "beige"],
+"37": ["tower", "pink"], "39": ["glass", "blue"], "40": ["glass", "blue"], "45": ["tower", "beige"],
+"46": ["tower", "red-brown"], "48": ["tower", "sand"], "50": ["tower", "grey-beige"], "54": ["glass", "blue"],
+"55": ["tower", "sand"], "58": ["tower", "beige"], "59": ["tower", "pink-beige"], "60": ["tower", "beige"],
+"61": ["soviet-low", "tan"], "62": ["soviet-high", "white-grey", "concrete ribs"], "63": ["civic-new", "pink-beige", "low, clad"], "67": ["soviet-low", "grey-beige", "balconies"],
+"70": ["soviet-low", "tan"], "73": ["new-stone", "sand"], "78": ["low", "grey", "shop clad in sheet, grey and red"], "84": ["new-stone", "sand"],
+"85": ["soviet-high", "grey", "panels"], "87": ["new-stone", "sand"], "89": ["low", "grey-beige", "stone shops"], "90": ["soviet-office", "white-grey", "concrete grille"],
+"93": ["soviet-high", "pink-beige", "panels"], "94": ["stalin", "sand"], "101": ["tower", "red-brown", "clad, balconies"], "107": ["soviet-low", "tan"],
+"110": ["soviet-high", "sand", "stone-clad"], "111": ["old-stone", "sand", "partly hidden"], "112": ["tower", "white"], "113": ["soviet-low", "pink-beige"],
+"115": ["soviet-low", "pink-beige", "balconies"], "119": ["new-stone", "sand"], "124": ["soviet-low", "pink-beige"], "125": ["tower", "beige"],
+"126": ["tower", "ochre", "blue glass strip"], "127": ["soviet-high", "cream", "renovated, cream and ochre, red roof"], "135": ["tower", "red-brown", "clad, red-brown and white"], "138": ["new-stone", "sand", "behind a wall, moderately sure"],
+"141": ["soviet-high", "grey-beige", "panels, dark glazing"], "142": ["tower", "cream", "red balconies"], "148": ["old-stone", "brown-grey", "wooden balcony"], "149": ["old-stone", "cream", "rendered"],
+"150": ["tower", "pink-brown", "balconies"], "151": ["old-stone", "brown-grey", "single storey, carved"], "158": ["low", "sand", "garages and shops, rendered"], "168": ["old-stone", "beige", "plain, rendered, three storeys, shops below"],
+"170": ["old-stone", "sand", "ornate, four storeys, blurred view"], "171": ["old-stone", "tan", "balconies"], "173": ["civic-new", "white", "a modern office, though the map data makes it oil-boom stone"], "176": ["stalin", "grey-beige", "though the map data makes it oil-boom stone"],
+"177": ["new-stone", "sand", "arcade under a tower, moderately sure"], "180": ["stalin", "grey-beige", "though the map data makes it oil-boom stone"], "183": ["civic-new", "white-grey", "clad, with a glass middle"], "184": ["stalin", "sand", "the street has the same on both sides, moderately sure"],
+"186": ["new-stone", "white-grey", "columns, green roof"], "191": ["stalin", "sand", "civic"], "194": ["soviet-low", "pink-beige", "civic, five storeys"]
 }
 }
