@@ -4,7 +4,7 @@
 // result to bench/<date>-<commit>.json and prints a summary: frame times, draw calls and triangles (main view and
 // shadow pass), and the systems that draw most.
 //
-//   node scripts/bench.mjs [--url http://localhost:8765/index.html] [--compare bench/<earlier>.json] [--headed]
+//   node scripts/bench.mjs [--url http://localhost:8765/index.html] [--compare bench/<earlier>.json] [--headed] [--phone]
 //
 // Needs the site served (any static server) and Chrome; no packages: Chrome is driven over its DevTools protocol
 // with Node's own fetch and WebSocket. CHROME=<path> picks another browser binary. Counts (draws, triangles)
@@ -20,7 +20,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d }
 const url = arg('url', 'http://localhost:8765/index.html') + '?bench'
 const compare = arg('compare', null)
-const headed = process.argv.includes('--headed')
+const headed = process.argv.includes('--headed'), phone = process.argv.includes('--phone') // --phone: a phone's screen and touch, so the page's phone settings; the counts are a phone's, the times this machine's
 const chrome = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const port = 9300 + Math.floor(Math.random() * 600)
 
@@ -30,6 +30,7 @@ const proc = spawn(chrome, [
 	...(headed ? [] : ['--headless=new']),
 	`--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
 	'--window-size=1440,810', '--force-device-scale-factor=2',
+	'--screen-info={2880x1800 devicePixelRatio=2}', // headless Chrome's own screen is 400 x 300 points at this scale: the page took it for a phone
 	'--ignore-gpu-blocklist', '--enable-gpu', '--enable-precise-memory-info',
 	'--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
 	'--no-first-run', '--no-default-browser-check', 'about:blank',
@@ -45,7 +46,7 @@ process.on('SIGINT', () => done(130))
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 async function cdpTarget() {
 	for (let i = 0; i < 50; i++) {
-		try { return await (await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(url)}`, { method: 'PUT' })).json() } catch { await sleep(200) }
+		try { return await (await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(phone ? 'about:blank' : url)}`, { method: 'PUT' })).json() } catch { await sleep(200) }
 	}
 	throw new Error('Chrome did not open its DevTools port; set CHROME=<path to a Chrome binary>')
 }
@@ -68,6 +69,11 @@ const evaluate = async expr => (await send('Runtime.evaluate', { expression: exp
 
 await send('Runtime.enable')
 await send('Page.bringToFront')
+if (phone) {
+	await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 3, mobile: true, screenWidth: 390, screenHeight: 844 })
+	await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
+	await send('Page.navigate', { url })
+}
 console.log(`bench: ${url}`)
 const t0 = Date.now()
 let res = null
@@ -88,10 +94,13 @@ result.liveHeapMB = await evaluate('performance.memory ? Math.round(performance.
 const sh = c => { try { return execSync(c, { cwd: root }).toString().trim() } catch { return '' } }
 result.commit = sh('git rev-parse --short HEAD')
 result.dirty = sh('git status --porcelain --untracked-files=no') !== ''
+result.phone = phone
+result.small = await evaluate(`matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600`) // the page's own test for its phone settings (SMALL)
+if (result.small !== phone) console.log(`\nwarning: asked for a ${phone ? 'phone' : 'desktop'}, but the page took this for a ${result.small ? 'phone' : 'desktop'}`)
 result.date = new Date().toISOString()
 result.loadAvg = [+loadBefore.toFixed(2), +loadavg()[0].toFixed(2)] // 1-minute load average before and after
 mkdirSync(join(root, 'bench'), { recursive: true })
-const file = join('bench', `${result.date.slice(0, 10)}-${result.commit}${result.dirty ? '-dirty' : ''}.json`)
+const file = join('bench', `${result.date.slice(0, 10)}-${result.commit}${result.dirty ? '-dirty' : ''}${phone ? '-phone' : ''}.json`)
 writeFileSync(join(root, file), JSON.stringify(result, null, 1))
 
 // summary

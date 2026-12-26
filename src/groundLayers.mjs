@@ -1,6 +1,6 @@
 // Ground detail from OSM: asphalt road surfaces, parks/green areas, and instanced trees.
 import * as THREE from 'three'
-import { crownLight } from './toon.mjs?v=1'
+import { crownLight } from './toon.mjs?v=2'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 import earcut from 'https://esm.sh/earcut@2.2.4'
 
@@ -102,17 +102,17 @@ export function canopyTest(t, { slack = 1.5, near = 3 } = {}) {
 }
 
 // real trees, one instance each: crown width from the canopy the tree covers, height from the canopy
-// height map; `keep(i)` filters (phones, trees a street-row tree already stands for)
-export function buildTrees(t, keep = () => true) {
+// height map; `keep(i)` filters (phones, trees a street-row tree already stands for); light: a crown of 20 faces, not 80 (phones)
+export function buildTrees(t, keep = () => true, light = false) {
 	let seed = 7
 	const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
 	const pts = []
 	for (let i = 0; i < t.n; i++) if (keep(i)) pts.push(i)
 	const count = pts.length
-	const canopy = new THREE.IcosahedronGeometry(1, 1), cp = canopy.attributes.position
+	const canopy = new THREE.IcosahedronGeometry(1, light ? 0 : 1), cp = canopy.attributes.position
 	for (let i = 0; i < cp.count; i++) { const v = Math.sin(cp.getX(i) * 127.1 + cp.getY(i) * 311.7 + cp.getZ(i) * 74.7) * 43758.5453, k = 0.86 + 0.22 * (v - Math.floor(v)); cp.setXYZ(i, cp.getX(i) * k, cp.getY(i) * k, cp.getZ(i) * k) }
 	canopy.scale(3.2, 3.8, 3.2); canopy.translate(0, 6, 0)
-	const trunk = new THREE.CylinderGeometry(0.25, 0.35, 3, 5)
+	const trunk = new THREE.CylinderGeometry(0.25, 0.35, 3, light ? 4 : 5, 1, light)
 	trunk.translate(0, 1.5, 0)
 	// trunk vertices darker via a colour attribute so one material serves both
 	const tint = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c[0]; a[i * 3 + 1] = c[1]; a[i * 3 + 2] = c[2] } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g }

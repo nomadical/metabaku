@@ -83,7 +83,9 @@ export function distanceLod(near, far, { size, origin = [0, 0], dist }) {
 // geometry, tiles beyond `lodDist` (+ half the camera height) draw `lodGeometry`, beyond `far` nothing.
 // Tiles within `shadowDist` cast shadows. update(cameraPosition) returns true when the set of
 // shadow casters changed (a cached shadow map is then stale).
-export function tileInstances(mesh, { size = 500, lodGeometry, lodDist = 1200, far = Infinity, shadowDist = Infinity, coarse = 4 } = {}) {
+// midGeometry: a lighter version of the near geometry, for near tiles whose nearest point is over `midDist` from the
+// camera (its height counted from the tile's ground: `ground`(x, z)), shadows included
+export function tileInstances(mesh, { size = 500, midGeometry = null, midDist = 250, ground = () => 0, lodGeometry, lodDist = 1200, far = Infinity, shadowDist = Infinity, coarse = 4 } = {}) {
 	const group = new THREE.Group(), buckets = new Map(), m = new THREE.Matrix4()
 	for (let i = 0; i < mesh.count; i++) {
 		mesh.getMatrixAt(i, m)
@@ -129,9 +131,14 @@ export function tileInstances(mesh, { size = 500, lodGeometry, lodDist = 1200, f
 			b.lod = lod
 		}
 	}
-	let useBlocks = true
+	let useBlocks = true, useMid = true
 	function update(cam) {
-		const changed = updateLod(list, cam, lodDist, far, shadowDist)
+		let changed = updateLod(list, cam, lodDist, far, shadowDist)
+		if (midGeometry) for (const t of list) {
+			if (!t.near.visible) continue
+			const g = useMid && tileDistance(t, size, cam, t.y ??= ground(t.x, t.z)) > midDist ? midGeometry : mesh.geometry
+			if (t.near.geometry !== g) { t.near.geometry = g; changed ||= t.near.castShadow } // the same instances: only the shape changes
+		}
 		for (const b of blocks.values()) {
 			if (!b.lod) continue
 			const all = useBlocks && b.tiles.every(t => t.lod.visible)
@@ -149,8 +156,8 @@ export function tileInstances(mesh, { size = 500, lodGeometry, lodDist = 1200, f
 			b.lod.instanceMatrix.needsUpdate = true
 		}
 	}
-	// blocks(false): tests, each tile its own far mesh as before
-	return { group, update, refresh, tiles: list, blocks: v => { useBlocks = v } }
+	// blocks(false): tests, each tile its own far mesh as before; mid(false): the full near geometry at any distance
+	return { group, update, refresh, tiles: list, blocks: v => { useBlocks = v }, mid: v => { useMid = v } }
 }
 
 // a far version of an instanced tile: same instances (shared GPU buffers), cheaper geometry, no shadows
@@ -162,6 +169,11 @@ export function lodOf(near, lodGeometry) {
 	lod.receiveShadow = near.receiveShadow
 	lod.visible = false
 	return lod
+}
+
+// from the camera to the nearest point of a tile lying at height y
+export function tileDistance(t, size, cam, y = 0) {
+	return Math.hypot(Math.max(Math.abs(t.x - cam.x) - size / 2, 0), cam.y - y, Math.max(Math.abs(t.z - cam.z) - size / 2, 0))
 }
 
 export function updateLod(list, cam, lodDist, far, shadowDist) {
