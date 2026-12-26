@@ -72,6 +72,13 @@ const SPLIT = [
 		{ h: 21.7, r: [[49.863939, 40.39255], [49.864077, 40.39245], [49.864393, 40.392219], [49.86457, 40.392361], [49.864117, 40.392692], [49.863939, 40.39255]] },
 		{ h: 16, r: [[49.864393, 40.392219], [49.864319, 40.39216], [49.86468, 40.391896], [49.864744, 40.391948], [49.864892, 40.39184], [49.865079, 40.391989], [49.86457, 40.392361], [49.864393, 40.392219]] },
 	] },
+	// Bulbul avenue 27, once the financial market authority: three storeys on the avenue, a lower wing behind, a columned
+	// porch (panoramas and a visitor's photo; heights from the people at the door)
+	{ name: 'Bulbul avenue 27', at: [49.843387, 40.374055], n: 13, parts: [
+		{ h: 14, k: 8, ph: 1, rc: [0.0, 0.45, 0.5], r: [[49.843437, 40.373946], [49.843236, 40.373893], [49.843089, 40.374213], [49.84329, 40.374267], [49.843437, 40.373946]] },
+		{ h: 10, k: 8, ph: 1, rc: [0.0, 0.45, 0.5], r: [[49.843236, 40.373893], [49.842862, 40.373794], [49.842715, 40.374114], [49.843089, 40.374213], [49.843236, 40.373893]] },
+		{ h: 6.6, k: 8, ph: 1, rc: [0.1, 0.03, 0.5], r: [[49.84333, 40.37418], [49.84338, 40.374193], [49.843437, 40.374068], [49.843387, 40.374055], [49.84333, 40.37418]] },
+	] },
 ]
 const HEIGHT = [
 	// The first of the buildings most seen from the streets whose heights were satellite estimates. ph: its fronts are
@@ -149,6 +156,11 @@ const HEIGHT = [
 	{ name: 'Xaqani 33', at: [49.847293, 40.374317], n: 9, h: 20.5, k: 8, ph: 1, rc: [0.08, 0.05, 0.6] },
 	{ name: 'plain block on Nizami street', at: [49.844164, 40.374109], n: 5, k: 8, ph: 1, rc: [0.08, 0.06, 0.6] },
 	{ name: 'Court of Grave Crimes', at: [49.841263, 40.376042], n: 5, h: 17, k: 8, ph: 1, rc: [0.58, 0.03, 0.66] },
+	// the next ten, and the French embassy with the house across the street: a shop storey and three more on Bulbul avenue,
+	// three storeys each on Rasul Rza street (storeys counted on photos, some 4 to 5 m each)
+	{ name: 'Bulbul avenue 29', at: [49.842525, 40.374356], n: 14, h: 18, k: 8, ph: 1, rc: [0.1, 0.03, 0.74] },
+	{ name: 'French embassy', at: [49.840566, 40.370371], n: 11, h: 15.5, k: 8, ph: 1, rc: [0.58, 0.03, 0.6] },
+	{ name: 'across from the French embassy', at: [49.840765, 40.370406], n: 8, h: 15.5, k: 8, ph: 1, rc: [0.1, 0.03, 0.62] },
 	// Həsən Seyidzadə street: Shaig Agayev's 3D Warehouse models of these five-storey panel blocks stood here until
 	// they were taken out for the city's own Soviet blocks (same outline, walls and balconies as their neighbours):
 	// each block's height measured on its model (with the roof) instead of the GBA guesses (8-16 m); wc (HSL, working
