@@ -1,14 +1,14 @@
 // Trees for the woods the city's tree register skips: the canopy map's crowns (data/trees.bin) inside
 // forest-like green areas only, drawn together with data/tree_inventory.json; everywhere else only registered
 // trees stand. Forest-like: OSM landuse=forest from 1 ha, or a park from 2 ha whose crowns cover 40% of it.
-// Left out: areas the register has surveyed (at least a quarter as many registered trees as crowns), and
-// crowns over a registered tree.
+// Where the register has surveyed an area (at least a quarter as many registered trees as crowns), only its gaps are
+// filled: crowns with no registered tree within GAP m. Crowns over a registered tree, or on a plaza, are left out.
 //   node scripts/build_forest_trees.mjs   (after build_trees.mjs and build_tree_inventory.mjs)
 // Output: data/forest_trees.bin, in the format of data/trees.bin.
 import fs from 'fs'
 const LON0 = 49.85, LAT0 = 40.375, KX = 111320 * Math.cos(LAT0 * Math.PI / 180), KY = 110540 // as index.html's proj
 const proj = ([lon, lat]) => [(lon - LON0) * KX, -(lat - LAT0) * KY]
-const FOREST_HA = 1, PARK_HA = 2, PARK_COVER = 0.4, SURVEYED = 0.25
+const FOREST_HA = 1, PARK_HA = 2, PARK_COVER = 0.4, SURVEYED = 0.25, GAP = 10
 
 const buf = fs.readFileSync('data/trees.bin'), n = buf.readUInt32LE(4), x0 = buf.readFloatLE(8), z0 = buf.readFloatLE(12)
 const crowns = Array.from({ length: n }, (_, i) => ({ i, x: x0 + buf.readUInt16LE(16 + i * 4) / 2, z: z0 + buf.readUInt16LE(18 + i * 4) / 2, r: buf[16 + n * 5 + i] / 10 }))
@@ -19,6 +19,7 @@ const gridOf = list => { const g = new Map(); for (const t of list) { const k = 
 function* within(g, ax, az, bx, bz) { for (let i = cell(ax); i <= cell(bx); i++) for (let j = cell(az); j <= cell(bz); j++) yield* g.get(i + ',' + j) || [] }
 const inside = (x, z, P) => { let s = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) if ((P[a][1] > z) !== (P[b][1] > z) && x < (P[b][0] - P[a][0]) * (z - P[a][1]) / (P[b][1] - P[a][1]) + P[a][0]) s = !s; return s }
 const gc = gridOf(crowns), gr = gridOf(registered), keep = new Set()
+const plazas = JSON.parse(fs.readFileSync('data/roads.json')).plazas.map(a => { const P = a.r.map(proj), X = P.map(p => p[0]), Z = P.map(p => p[1]); return { P, box: [Math.min(...X), Math.min(...Z), Math.max(...X), Math.max(...Z)] } })
 let areas = 0
 for (const { k, r } of JSON.parse(fs.readFileSync('data/green.json')).parks) {
 	if (k !== 0 && k !== 1) continue
@@ -27,10 +28,12 @@ for (const { k, r } of JSON.parse(fs.readFileSync('data/green.json')).parks) {
 	if (area < (k === 1 ? FOREST_HA : PARK_HA) * 1e4) continue
 	const inArea = g => [...within(g, ...box)].filter(t => inside(t.x, t.z, P)), mine = inArea(gc)
 	if (k === 0 && mine.reduce((s, t) => s + Math.PI * t.r ** 2, 0) < PARK_COVER * area) continue
-	if (!mine.length || inArea(gr).length >= SURVEYED * mine.length) continue
+	if (!mine.length) continue
+	const surveyed = inArea(gr).length >= SURVEYED * mine.length
 	areas++
 	for (const t of mine) {
-		const R = t.r + 1
+		const R = surveyed ? Math.max(GAP, t.r + 1) : t.r + 1
+		if (plazas.some(p => t.x > p.box[0] && t.x < p.box[2] && t.z > p.box[1] && t.z < p.box[3] && inside(t.x, t.z, p.P))) continue
 		if (![...within(gr, t.x - R, t.z - R, t.x + R, t.z + R)].some(o => Math.hypot(o.x - t.x, o.z - t.z) < R)) keep.add(t.i)
 	}
 }
