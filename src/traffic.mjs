@@ -6,9 +6,9 @@
 // and tail lights at night. Models are the parked cars' (parkedCars.mjs); Baku's taxis are the purple
 // London-style cabs and others, so some cars are purple.
 import * as THREE from 'three'
-import { carGeometry, carMaterial } from './parkedCars.mjs?v=15'
-import { lanesOf, travelHwOf, medianLimits } from './streetsCore.mjs?v=6'
-import { CYCLE, GREEN, AMBER } from './signalsCore.mjs?v=6'
+import { carGeometry, carMaterial } from './parkedCars.mjs?v=16'
+import { lanesOf, travelHwOf, medianLimits } from './streetsCore.mjs?v=7'
+import { CYCLE, GREEN, AMBER } from './signalsCore.mjs?v=7'
 import { createTraffic } from './trafficSim.mjs?v=4'
 
 const PAINT = [[0xf6f4ec, 26], [0xb9c4cf, 17], [0x7d8894, 11], [0x20242c, 20], [0x2456ae, 8], [0xd0281e, 5], [0xe3bd72, 4], [0x7a2fc0, 9]]

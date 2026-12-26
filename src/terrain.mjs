@@ -5,10 +5,10 @@
 //  - instanced meshes: the whole instance by the ground under its origin (trees, lamps, buses stay upright)
 //  - TERRAIN_BASE: by a per-vertex attribute aTBase (buildings stand level on the lowest point of their footprint)
 //  - TERRAIN_OFF: not at all (the sea, objects placed on the CPU with ground() already added)
-// ground(x, z) on the CPU is the same bilinear lookup as the shader's, for cameras, labels and picking.
+// ground(x, z) on the CPU is the same lookup as the shader's, for cameras, labels and picking.
 import * as THREE from 'three'
-import { makeGround } from './groundSample.mjs?v=3'
-import { curvature, tessellateArrays } from './drapeCore.mjs?v=3'
+import { makeGround } from './groundSample.mjs?v=4'
+import { curvature, tessellateArrays } from './drapeCore.mjs?v=4'
 import { terrainFromBin } from './packed.mjs?v=4'
 
 const GLSL_COMMON = `
@@ -16,13 +16,13 @@ uniform highp sampler2D uTerrain;
 uniform vec4 uTerrainGrid; // x0, z0, 1 / step, on
 uniform highp sampler2D uTerrainFine; // the Old City's finer piece (grid.patch)
 uniform vec4 uTerrainFineGrid;
-float terrainFineH(vec2 f, ivec2 sz) {
+// a grid's height at f (in cells), on the ground mesh's own two triangles, as groundSample.mjs does
+float terrainTri(highp sampler2D t, vec2 f, ivec2 sz) {
 	ivec2 i = min(ivec2(floor(f)), sz - 2);
 	vec2 a = f - vec2(i);
-	// on the ground mesh's own two triangles, as groundSample.mjs does
-	float h10 = texelFetch(uTerrainFine, i + ivec2(1, 0), 0).r, h01 = texelFetch(uTerrainFine, i + ivec2(0, 1), 0).r;
-	if (a.x + a.y <= 1.0) { float h00 = texelFetch(uTerrainFine, i, 0).r; return h00 + a.x * (h10 - h00) + a.y * (h01 - h00); }
-	float h11 = texelFetch(uTerrainFine, i + ivec2(1, 1), 0).r;
+	float h10 = texelFetch(t, i + ivec2(1, 0), 0).r, h01 = texelFetch(t, i + ivec2(0, 1), 0).r;
+	if (a.x + a.y <= 1.0) { float h00 = texelFetch(t, i, 0).r; return h00 + a.x * (h10 - h00) + a.y * (h01 - h00); }
+	float h11 = texelFetch(t, i + ivec2(1, 1), 0).r;
 	return h11 + (1.0 - a.x) * (h01 - h11) + (1.0 - a.y) * (h10 - h11);
 }
 float terrainH(vec2 p) {
@@ -30,16 +30,12 @@ float terrainH(vec2 p) {
 	if (uTerrainFineGrid.w > 0.5) {
 		ivec2 fs = textureSize(uTerrainFine, 0);
 		vec2 g = (p - uTerrainFineGrid.xy) * uTerrainFineGrid.z;
-		if (g.x >= 0.0 && g.y >= 0.0 && g.x <= float(fs.x - 1) && g.y <= float(fs.y - 1)) return terrainFineH(g, fs);
+		if (g.x >= 0.0 && g.y >= 0.0 && g.x <= float(fs.x - 1) && g.y <= float(fs.y - 1)) return terrainTri(uTerrainFine, g, fs);
 	}
 	ivec2 sz = textureSize(uTerrain, 0);
 	vec2 f = (p - uTerrainGrid.xy) * uTerrainGrid.z;
 	if (f.x < 0.0 || f.y < 0.0 || f.x > float(sz.x - 1) || f.y > float(sz.y - 1)) return 0.0;
-	ivec2 i = min(ivec2(floor(f)), sz - 2);
-	vec2 a = f - vec2(i);
-	float h00 = texelFetch(uTerrain, i, 0).r, h10 = texelFetch(uTerrain, i + ivec2(1, 0), 0).r;
-	float h01 = texelFetch(uTerrain, i + ivec2(0, 1), 0).r, h11 = texelFetch(uTerrain, i + ivec2(1, 1), 0).r;
-	return mix(mix(h00, h10, a.x), mix(h01, h11, a.x), a.y);
+	return terrainTri(uTerrain, f, sz);
 }
 vec3 terrainN(vec2 p) {
 	float e = 12.0;
@@ -96,10 +92,10 @@ export async function loadTerrain(url = './data/terrain') {
 		meta = await fetch(url + '.json').then(r => r.json())
 		H = new Float32Array(meta.w * meta.h)
 		// the heights packed for the wire (packed.mjs; a third of the picture's size), else the picture itself
-		const bin = await fetch(url + '.bin?v=1').then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null), t = bin && terrainFromBin(bin)
+		const bin = await fetch(url + '.bin?v=2').then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null), t = bin && terrainFromBin(bin)
 		if (t && t.w === meta.w && t.h === meta.h) for (let k = 0; k < H.length; k++) H[k] = t.data[k] * meta.unit
 		else {
-			const blob = await fetch(url + '.png?v=2').then(r => r.blob())
+			const blob = await fetch(url + '.png?v=3').then(r => r.blob())
 			const bmp = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
 			const cv = new OffscreenCanvas(bmp.width, bmp.height), cx = cv.getContext('2d', { willReadFrequently: true })
 			cx.drawImage(bmp, 0, 0)
@@ -116,7 +112,7 @@ export async function loadTerrain(url = './data/terrain') {
 	// the Old City's finer piece (scripts/build_old_city_terrain.mjs); without it the 30 m ground runs on there
 	let patch = null
 	if (on) try {
-		const d = await fetch(url + '_oldcity.json?v=1').then(r => (r.ok ? r.json() : null))
+		const d = await fetch(url + '_oldcity.json?v=2').then(r => (r.ok ? r.json() : null))
 		if (d) { const data = new Float32Array(d.w * d.h); let v = 0; d.d.forEach((q, i) => { v += q; data[i] = v * d.unit }); patch = { x0: d.x0, z0: d.z0, step: d.step, w: d.w, h: d.h, data } }
 	} catch (e) { console.warn('terrain: no Old City piece', e) }
 	const fineTex = new THREE.DataTexture(patch ? patch.data : new Float32Array(4), patch ? patch.w : 2, patch ? patch.h : 2, THREE.RedFormat, THREE.FloatType)
