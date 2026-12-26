@@ -98,6 +98,14 @@ const HEIGHT = [
 	{ name: 'the house with the belvedere, Füzuli küç.', at: [49.841703, 40.379008], n: 9, k: 8, ph: 1, rc: [0.1, 0.06, 0.6] },
 	{ name: 'the school by the opera', at: [49.845776, 40.374816], n: 10, h: 17, k: 8, ph: 1, rc: [0.4, 0.03, 0.75] },
 	{ name: 'glass offices north of the garden', at: [49.842169, 40.378973], n: 21, k: 2, g: 1 },
+	// the next ten, from panoramas again (four of them have no street view yet and stay as they were). The satellite height of the
+	// Nizami küç. block was that of the towers against it; heights here are read against people, buses and neighbours, to about 2 m
+	{ name: 'Neftçilər 89', at: [49.836048, 40.364921], n: 5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'Neftçilər 91, to its balustrade', at: [49.836705, 40.364935], n: 5, h: 14, k: 8, ph: 1, rc: [0.6, 0.03, 0.72] },
+	{ name: 'Əbdülkərim Əlizadə 5', at: [49.838472, 40.369535], n: 10, h: 13, k: 8, ph: 1, rc: [0.1, 0.05, 0.55] },
+	{ name: 'Book House', at: [49.83687, 40.371978], n: 13, h: 11, k: 8, ph: 1, rc: [0.05, 0.35, 0.5] },
+	{ name: 'the two storeys behind the Fountains Square corner house', at: [49.837935, 40.370291], n: 9, h: 11.5, k: 8, ph: 1, rc: [0.09, 0.08, 0.5] },
+	{ name: 'the old block among the towers, Nizami küç.', at: [49.853631, 40.377654], n: 13, h: 15.5, k: 8, ph: 1, rc: [0.6, 0.03, 0.7] },
 	// Həsən Seyidzadə street: Shaig Agayev's 3D Warehouse models of these five-storey panel blocks stood here until
 	// they were taken out for the city's own Soviet blocks (same outline, walls and balconies as their neighbours):
 	// each block's height measured on its model (with the roof) instead of the GBA guesses (8-16 m); wc (HSL, working
