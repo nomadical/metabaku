@@ -132,6 +132,19 @@ const SPLIT = [
 	{ name: 'block by Samad Vurgun park', at: [49.856087, 40.380017], n: 13, parts: [
 		{ h: 19, k: 1, r: [[49.856087, 40.380017], [49.856143, 40.379902], [49.856282, 40.379615], [49.85642, 40.379655], [49.856295, 40.379941], [49.85629, 40.379953], [49.857217, 40.38019], [49.857239, 40.380195], [49.857189, 40.380314], [49.857166, 40.380308], [49.856087, 40.380017]] },
 		{ h: 32, k: 1, wc: [0.58, 0.06, 0.78], r: [[49.857239, 40.380195], [49.857474, 40.379661], [49.857674, 40.379715], [49.857387, 40.380364], [49.857189, 40.380314], [49.857239, 40.380195]] }] },
+	// the State Bank workers' house: five storeys on the corner, three along both streets (Commons photos)
+	{ name: 'the State Bank house', at: [49.82921, 40.367819], n: 8, parts: [
+		{ h: 20, k: 8, ph: 1, rc: [0.1, 0.05, 0.6], r: [[49.829542, 40.367842], [49.829595, 40.367712], [49.829461, 40.367671], [49.829408, 40.367801], [49.829542, 40.367842]] },
+		{ h: 12.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6], r: [[49.82921, 40.367819], [49.829387, 40.367779], [49.829275, 40.368075], [49.829447, 40.368076], [49.829542, 40.367842], [49.829408, 40.367801], [49.829461, 40.367671], [49.829215, 40.367722], [49.82921, 40.367819]] }] },
+	// the Univerium student house: a low northern wing, nine storeys on the eastern one (a panorama and a visitor's photo)
+	{ name: 'Univerium', at: [49.844984, 40.390762], n: 7, parts: [
+		{ h: 18, k: 8, ph: 1, rc: [0.55, 0.02, 0.6], r: [[49.844984, 40.390762], [49.845598, 40.390899], [49.845617, 40.390712], [49.84505, 40.3906], [49.844984, 40.390762]] },
+		{ h: 31, k: 8, ph: 1, rc: [0.55, 0.02, 0.6], r: [[49.845598, 40.390899], [49.845814, 40.390947], [49.846037, 40.39033], [49.845809, 40.390268], [49.845617, 40.390712], [49.845598, 40.390899]] }] },
+	// Port Baku Walk: six storeys, stepping down to the west (a visitor's photo; where the steps are is a guess)
+	{ name: 'Port Baku Walk', at: [49.862747, 40.378074], n: 8, parts: [
+		{ h: 24, k: 8, ph: 1, rc: [0.08, 0.08, 0.66], r: [[49.8632, 40.377962], [49.86342, 40.378006], [49.8635, 40.37779], [49.863725, 40.377833], [49.863573, 40.378251], [49.8632, 40.378171], [49.8632, 40.377962]] },
+		{ h: 17, k: 8, ph: 1, rc: [0.08, 0.08, 0.66], r: [[49.863, 40.377923], [49.8632, 40.377962], [49.8632, 40.378171], [49.863, 40.378128], [49.863, 40.377923]] },
+		{ h: 13, k: 8, ph: 1, rc: [0.08, 0.08, 0.66], r: [[49.862747, 40.378074], [49.86281, 40.37797], [49.86294, 40.377911], [49.863, 40.377923], [49.863, 40.378128], [49.862747, 40.378074]] }] },
 ]
 const HEIGHT = [
 	// The first of the buildings most seen from the streets whose heights were satellite estimates. ph: its fronts are
@@ -242,6 +255,11 @@ const HEIGHT = [
 	// the next ten: Yusif Mammadaliyev 9 and, round the old New Europe hotel, Taghiyev street (Commons photos, panoramas;
 	// heights from storeys)
 	{ name: 'Yusif Mammadaliyev, the white house beside the Moorish one', at: [49.839539, 40.370415], n: 10, h: 14.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	// the next ten: Yusif Mammadaliyev 18 to 24 and the corner of Bunyad Sardarov street (Commons photos; heights from storeys)
+	{ name: 'Yusif Mammadaliyev 24, four storeys', at: [49.839521, 40.370632], n: 7, h: 17.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.55] },
+	{ name: 'Yusif Mammadaliyev 18 to 22', at: [49.839682, 40.370465], n: 8, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'Bunyad Sardarov 3, the corner', at: [49.829499, 40.367496], n: 9, h: 14, k: 8, ph: 1, rc: [0.08, 0.1, 0.5] },
+	{ name: 'Bunyad Sardarov 3', at: [49.829187, 40.367561], n: 5, h: 14, k: 8, ph: 1, rc: [0.08, 0.1, 0.5] },
 	{ name: 'the old New Europe hotel (Lukoil), seven storeys', at: [49.838833, 40.369714], n: 10, h: 28, k: 8, ph: 1, rc: [0.55, 0.04, 0.6] },
 	{ name: 'Taghiyev 17', at: [49.838889, 40.370129], n: 13, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
 	{ name: 'Taghiyev 11', at: [49.838901, 40.36961], n: 7, h: 14.5, k: 8, ph: 1, rc: [0.0, 0.4, 0.42] },
