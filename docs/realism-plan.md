@@ -56,7 +56,7 @@ Limit: a likeness of a face is not promised from photos alone.
 
 71,102 registered trees of 181 species are drawn in seven shapes made of faceted lumps. Position, species and mostly height are real already (62,634 heights), so only the look has to change.
 
-1. About ten species models. By genus the largest are pine with Eldar pine (17,100), cypress (15,100), plane (4,600), olive (4,500), ailanthus (2,300), mulberry (2,000).
+1. About ten species models. By genus the largest are pine with Eldar pine (17,100), cypress (16,500), olive (4,700), plane (4,600), ailanthus (2,300), mulberry (2,000).
 2. Made offline with [EZ-Tree](https://github.com/dgreenheck/ez-tree) (MIT; branches, leaf cards, several levels of detail), tuned to photos of Baku's trees, baked to files. Nothing new to run on the page.
 3. Leaf-card trees near by, a simpler level to about 250 m, today's lumps in matching colours beyond.
 4. Trial first: Eldar pine and plane on one stretch of the boulevard, with `?trees=plain` to compare.
