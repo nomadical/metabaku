@@ -3,8 +3,8 @@
 // and the bath-house, the east portal, and the courts and walls between them. Layout: shirvanshahsCore.mjs.
 // One mesh at absolute heights (terrainMode 'off'), each part on its court's level.
 import * as THREE from 'three'
-import { Mesher } from './stadiumMall.mjs?v=13'
-import { terrainMode } from './terrain.mjs?v=13'
+import { Mesher } from './stadiumMall.mjs?v=14'
+import { terrainMode } from './terrain.mjs?v=14'
 import * as K from './shirvanshahsCore.mjs?v=1'
 import { stoneKit, stone, lerp, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, WATER, RUBBLE, ASHLAR, LATTICE, SLABS, CARVED, STAR, PLAIN, UNLIT } from './stoneKit.mjs?v=1'
 import { carvedPortal } from './carved.mjs?v=1'

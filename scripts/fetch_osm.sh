@@ -93,3 +93,4 @@ node scripts/build_sight_detail.mjs raw/sights.geojson data/buildings.json data/
 # the Old City's houses, outline and stairs (after everything that rebuilds buildings.json), and its finer ground
 node scripts/build_old_city.mjs raw/oldcity_ways.geojson
 node scripts/build_old_city_terrain.mjs
+node scripts/build_bluff_terrain.mjs

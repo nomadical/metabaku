@@ -9,8 +9,8 @@
 import { fetchJSON } from './packed.mjs?v=4'
 import { streetArrays } from './streetsCore.mjs?v=7'
 import { elevationProfiles } from './elevationCore.mjs?v=7'
-import { makeGround } from './groundSample.mjs?v=4'
-import { curvature, tessellateArrays } from './drapeCore.mjs?v=4'
+import { makeGround } from './groundSample.mjs?v=5'
+import { curvature, tessellateArrays } from './drapeCore.mjs?v=5'
 
 const buffers = a => [a.pos.buffer, a.idx.buffer, ...Object.values(a.attrs).map(([x]) => x.buffer)]
 let gotTerrain

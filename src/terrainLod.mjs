@@ -7,14 +7,14 @@
 // of different levels meet without cracks.
 // attach(key, near, far): meshes (street tiles) swapped with the tile: `far` where the tile is coarse.
 import * as THREE from 'three'
-import { makeGround } from './groundSample.mjs?v=4'
+import { makeGround } from './groundSample.mjs?v=5'
 
 const TAU = 0.0008, NEAR_MIN = 1100, MARGIN = 0.3
 
 export function buildTerrainLod(terrain, material, { base = 1, cells = 64, levels = 4 } = {}) {
-	const { x0, z0, step, w, h, patch } = terrain.grid
-	// the finer piece in the grid's own cells: its tile's nearest version is drawn at the piece's step there
-	const fine = patch && { i0: (patch.x0 - x0) / step, i1: (patch.x0 - x0 + (patch.w - 1) * patch.step) / step, j0: (patch.z0 - z0) / step, j1: (patch.z0 - z0 + (patch.h - 1) * patch.step) / step, n: Math.round(step / patch.step), at: makeGround({ ...patch, patch: null }, patch.data) }
+	const { x0, z0, step, w, h, patches } = terrain.grid
+	// the finer pieces in the grid's own cells: their tiles' nearest versions are drawn at a piece's step there
+	const fine = (patches || []).map(patch => ({ i0: (patch.x0 - x0) / step, i1: (patch.x0 - x0 + (patch.w - 1) * patch.step) / step, j0: (patch.z0 - z0) / step, j1: (patch.z0 - z0 + (patch.h - 1) * patch.step) / step, n: Math.round(step / patch.step), at: makeGround({ ...patch, patches: null }, patch.data) }))
 	const H = terrain.uniforms.uTerrain.value.image.data
 	const at = (i, j) => H[j * w + i]
 	const group = new THREE.Group(), tiles = new Map()
@@ -72,7 +72,7 @@ export function buildTerrainLod(terrain, material, { base = 1, cells = 64, level
 // err: bound on the distance between the coarse and the fine surface anywhere (what a viewer could notice):
 // the largest lowering plus the most a fine sample rises above its coarse triangle (a cut-off ridge)
 function tileGeometry(at, i0, i1, j0, j1, k, margin, x0, z0, step, fine) {
-	const inFine = (a, b, c, d) => fine && a < fine.i1 && b > fine.i0 && c < fine.j1 && d > fine.j0
+	const inFine = (a, b, c, d) => fine.find(f => a < f.i1 && b > f.i0 && c < f.j1 && d > f.j0)
 	const xs = [], zs = []
 	for (let i = i0; i < i1; i += k) xs.push(i); xs.push(i1)
 	for (let j = j0; j < j1; j += k) zs.push(j); zs.push(j1)
@@ -88,8 +88,8 @@ function tileGeometry(at, i0, i1, j0, j1, k, margin, x0, z0, step, fine) {
 			if (u + v <= 1) { const p = A + u * (D - A) + v * (B - A); d1 = Math.max(d1, p - f); under = Math.max(under, f - p) }
 			if (u + v >= 1) { const p = C + (1 - u) * (B - C) + (1 - v) * (D - C); d2 = Math.max(d2, p - f); under = Math.max(under, f - p) }
 		}
-		if (inFine(ia, ib, ja, jb)) for (let j = Math.max(ja, fine.j0) * fine.n; j <= Math.min(jb, fine.j1) * fine.n; j++) for (let i = Math.max(ia, fine.i0) * fine.n; i <= Math.min(ib, fine.i1) * fine.n; i++) {
-			const u = (i / fine.n - ia) / (ib - ia), v = (j / fine.n - ja) / (jb - ja), f = fine.at(x0 + i / fine.n * step, z0 + j / fine.n * step)
+		for (const p of fine) for (let j = Math.max(ja, p.j0) * p.n; j <= Math.min(jb, p.j1) * p.n; j++) for (let i = Math.max(ia, p.i0) * p.n; i <= Math.min(ib, p.i1) * p.n; i++) {
+			const u = (i / p.n - ia) / (ib - ia), v = (j / p.n - ja) / (jb - ja), f = p.at(x0 + i / p.n * step, z0 + j / p.n * step)
 			if (u + v <= 1) { const p = A + u * (D - A) + v * (B - A); d1 = Math.max(d1, p - f); under = Math.max(under, f - p) }
 			if (u + v >= 1) { const p = C + (1 - u) * (B - C) + (1 - v) * (D - C); d2 = Math.max(d2, p - f); under = Math.max(under, f - p) }
 		}
@@ -114,9 +114,10 @@ function tileGeometry(at, i0, i1, j0, j1, k, margin, x0, z0, step, fine) {
 	ring.forEach(([a, b], r) => { const q = b * nx + a; pos.set([pos[q * 3], -0.5 - skirt, pos[q * 3 + 2]], (nx * nz + r) * 3) })
 	for (let q = 0; q < nv; q++) nor[q * 3 + 1] = 1 // up: the shader gives draped ground the terrain's normal
 	const idx = []
-	const extra = [] // the finer piece's cells, each cut into n x n
+	const extra = [] // the finer pieces' cells, each cut into n x n
 	for (let b = 0; b < nz - 1; b++) for (let a = 0; a < nx - 1; a++) {
-		if (!margin && inFine(xs[a], xs[a + 1], zs[b], zs[b + 1])) { extra.push([xs[a], xs[a + 1], zs[b], zs[b + 1]]); continue }
+		const p0 = !margin && inFine(xs[a], xs[a + 1], zs[b], zs[b + 1])
+		if (p0) { extra.push([xs[a], xs[a + 1], zs[b], zs[b + 1], p0.n]); continue }
 		const p = b * nx + a, pb = p + nx, pd = p + 1, pc = pb + 1
 		idx.push(p, pb, pd, pb, pc, pd)
 	}
@@ -131,9 +132,9 @@ function tileGeometry(at, i0, i1, j0, j1, k, margin, x0, z0, step, fine) {
 		const cy = (pos[c] - pos[a]) * (pos[b + 2] - pos[a + 2]) - (pos[b] - pos[a]) * (pos[c + 2] - pos[a + 2])
 		if (cy < 0) { const tmp = idx[t + 1]; idx[t + 1] = idx[t + 2]; idx[t + 2] = tmp }
 	}
-	const more = [], ids = new Map(), node = (i, j) => { const q = i + ',' + j; if (!ids.has(q)) { ids.set(q, nv + more.length / 3); more.push(x0 + i / fine.n * step, -0.5, z0 + j / fine.n * step) } return ids.get(q) }
-	for (const [ia, ib, ja, jb] of extra) for (let j = ja * fine.n; j < jb * fine.n; j++) for (let i = ia * fine.n; i < ib * fine.n; i++) {
-		const p = node(i, j), pb = node(i, j + 1), pd = node(i + 1, j), pc = node(i + 1, j + 1)
+	const more = [], ids = new Map(), node = (i, j, n) => { const q = i / n + ',' + j / n; if (!ids.has(q)) { ids.set(q, nv + more.length / 3); more.push(x0 + i / n * step, -0.5, z0 + j / n * step) } return ids.get(q) }
+	for (const [ia, ib, ja, jb, n] of extra) for (let j = ja * n; j < jb * n; j++) for (let i = ia * n; i < ib * n; i++) {
+		const p = node(i, j, n), pb = node(i, j + 1, n), pd = node(i + 1, j, n), pc = node(i + 1, j + 1, n)
 		idx.push(p, pb, pd, pb, pc, pd)
 	}
 	const P = new Float32Array(pos.length + more.length), N = new Float32Array(P.length)
