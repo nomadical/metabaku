@@ -112,6 +112,18 @@ const SPLIT = [
 		{ h: 29.5, k: 8, ph: 1, rc: [0.1, 0.04, 0.6], r: [[49.845288, 40.371624], [49.845369, 40.371493], [49.845529, 40.371552], [49.845448, 40.371681], [49.845288, 40.371624]] },
 		{ h: 4.4, k: 8, ph: 1, rc: [0.1, 0.05, 0.6], r: [[49.845369, 40.371493], [49.845466, 40.371338], [49.845625, 40.371397], [49.845529, 40.371552], [49.845369, 40.371493]] },
 	] },
+	// Khagani 47, Musa Naghiyev's house: four storeys with a taller corner (its dome is not modelled); it passed for a
+	// glass building of 39 m
+	{ name: 'Khagani 47', at: [49.851308, 40.375958], n: 7, parts: [
+		{ h: 17.5, k: 8, g: undefined, ph: 1, rc: [0.5, 0.08, 0.5], r: [[49.851308, 40.375958], [49.851462, 40.375705], [49.851396, 40.375685], [49.851426, 40.375636], [49.851039, 40.375517], [49.85096, 40.375666], [49.851236, 40.375751], [49.851152, 40.375909], [49.851308, 40.375958]] },
+		{ h: 20.5, k: 8, g: undefined, ph: 1, rc: [0.5, 0.1, 0.42], r: [[49.851492, 40.375656], [49.851426, 40.375636], [49.851396, 40.375685], [49.851462, 40.375705], [49.851492, 40.375656]] },
+	] },
+	// Azadlıq Palace: a stone tower with two round glass corners on the avenue (Esri imagery, the developer's picture)
+	{ name: 'Azadlıq Palace', at: [49.843627, 40.385559], n: 10, parts: [
+		{ h: 81, k: 2, g: 1, r: [[49.844376, 40.38571], [49.844366, 40.385734], [49.844339, 40.385749], [49.844307, 40.385749], [49.84428, 40.385734], [49.84427, 40.38571], [49.84428, 40.385686], [49.844307, 40.385671], [49.844339, 40.385671], [49.844366, 40.385686], [49.844376, 40.38571]] },
+		{ h: 81, k: 2, g: 1, r: [[49.844592, 40.3852], [49.844582, 40.385224], [49.844555, 40.385239], [49.844523, 40.385239], [49.844496, 40.385224], [49.844486, 40.3852], [49.844496, 40.385176], [49.844523, 40.385161], [49.844555, 40.385161], [49.844582, 40.385176], [49.844592, 40.3852]] },
+		{ h: 76.3, k: 1, wc: [0.09, 0.26, 0.56], rc: [0.6, 0.05, 0.35], r: [[49.843627, 40.385559], [49.844337, 40.38573], [49.844354, 40.385691], [49.844438, 40.385492], [49.844525, 40.385287], [49.844566, 40.38519], [49.843844, 40.385001], [49.843689, 40.385395], [49.843679, 40.38543], [49.843627, 40.385559]] },
+	] },
 ]
 const HEIGHT = [
 	// The first of the buildings most seen from the streets whose heights were satellite estimates. ph: its fronts are
@@ -203,6 +215,16 @@ const HEIGHT = [
 	{ name: 'Winter Park hotel, the glass half', at: [49.837428, 40.375886], n: 7, h: 56, k: 2, g: 1 },
 	// the long housing block on Pushkin street by the bank: six storeys, not ten (panorama)
 	{ name: 'Pushkin street, the long block', at: [49.852861, 40.377709], n: 7, h: 22.5, k: 8, ph: 1, rc: [0.1, 0.03, 0.74] },
+	// the next ten: houses of three, four, five and six storeys that passed for taller ones (panoramas, Commons photos,
+	// Esri imagery; heights from storeys). The three wings of the Azadlıq avenue house have one roof line
+	{ name: 'Nizami street and Bulbul avenue, the corner', at: [49.844164, 40.374109], n: 11, h: 15, k: 8, ph: 1, rc: [0.1, 0.05, 0.55] },
+	{ name: 'Elitar gymnasium', at: [49.856255, 40.376709], n: 21, h: 18.5, k: 8, ph: 1, rc: [0.1, 0.03, 0.72] },
+	{ name: 'five storeys and a mansard opposite it', at: [49.856617, 40.375875], n: 7, h: 20.5, k: 8, ph: 1, rc: [0.58, 0.1, 0.5] },
+	{ name: '28 May 7', at: [49.845197, 40.376009], n: 5, h: 16, k: 8, ph: 1, rc: [0.58, 0.08, 0.6] },
+	{ name: '28 May 5', at: [49.845053, 40.376195], n: 11, h: 16, k: 8, ph: 1, rc: [0.58, 0.08, 0.6] },
+	{ name: 'Azadlıq avenue house, the corner', at: [49.845175, 40.377729], n: 9, h: 22.5, k: 8, ph: 1, rc: [0.6, 0.03, 0.72] },
+	{ name: 'Azadlıq avenue house, the avenue', at: [49.84533, 40.377329], n: 6, h: 22.5, k: 8, ph: 1, rc: [0.6, 0.03, 0.72] },
+	{ name: 'Azadlıq avenue house, the east wing', at: [49.845708, 40.377809], n: 5, h: 22.5 },
 	// Həsən Seyidzadə street: Shaig Agayev's 3D Warehouse models of these five-storey panel blocks stood here until
 	// they were taken out for the city's own Soviet blocks (same outline, walls and balconies as their neighbours):
 	// each block's height measured on its model (with the roof) instead of the GBA guesses (8-16 m); wc (HSL, working
@@ -329,7 +351,7 @@ osm.buildings = osm.buildings.filter(b => {
 // building's colours follow its place)
 for (const s of SPLIT) {
 	const i = osm.buildings.findIndex(b => b.r.length === s.n && b.r[0][0] === s.at[0] && b.r[0][1] === s.at[1])
-	if (i < 0 || s.parts.some(p => JSON.stringify(p.r) === JSON.stringify(osm.buildings[i].r))) continue // the second: a part, so split by an earlier run
+	if (i < 0 || s.parts.every(p => osm.buildings.some(b => JSON.stringify(b.r) === JSON.stringify(p.r)))) continue // the second: split by an earlier run
 	const parts = s.parts.map(p => ({ ...osm.buildings[i], ...p }))
 	osm.buildings[i] = parts[0]; osm.buildings.push(...parts.slice(1))
 	console.log('split:', s.name, 'into', parts.length)
