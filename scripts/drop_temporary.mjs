@@ -196,8 +196,12 @@ const HEIGHT = [
 	{ name: 'Landmark I (w200195781)', at: [49.849935, 40.375776], n: 5, g: 1 },
 	{ name: 'Landmark tower east', at: [49.851308, 40.375958], n: 7, g: 1 },
 	// SOCAR Tower annex (w357399623): the 6-storey podium at the tower's foot is a glass building; g marks it
-	// for the curtain-wall facade (otherwise only towers of 45 m and more get one)
+	// for the curtain-wall facade (isGlass in src/palette.mjs)
 	{ name: 'SOCAR Tower annex', at: [49.883219, 40.4057], n: 24, g: 1 },
+	// glass towers seen in street panoramas (scripts/style_seen.json); untyped towers under 90 m are drawn as housing otherwise
+	{ name: 'glass tower on Heydər Əliyev pr. (w669648025)', at: [49.903525, 40.414388], n: 5, g: 1 },
+	{ name: 'glass tower by the Ana Harayı memorial (w389885586)', at: [49.873564, 40.38263], n: 5, g: 1 },
+	{ name: 'blue glass offices west of Port Baku (w152193798)', at: [49.858304, 40.375745], n: 5, g: 1 },
 ]
 
 // local metres (x east, z south)

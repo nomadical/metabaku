@@ -13,6 +13,7 @@
 //   plain             outline and height, generic facade
 //   not among them    on the map, but not in data/buildings.json: part of a hand-made model, or left out on purpose
 import fs from 'node:fs'
+import { isGlass, isTower } from '../src/palette.mjs'
 import { terrainFromBin } from '../src/packed.mjs'
 import { SIGHTS } from '../src/sights.mjs'
 import { visibility } from './lib/visibility.mjs'
@@ -55,7 +56,7 @@ const B = here('data/buildings.json').buildings, of = new Map(B.map(b => [b, osm
 const left = [...byId.values()].filter(o => !taken.has(o.id)).map(o => ({ o, c: mid(o.r), a: area(o.r) })).sort((a, b) => a.a - b.a)
 for (const b of B) if (!of.get(b)) { const c = mid(b.r); of.set(b, left.find(l => metres(l.c, c) < 200 && (inside(c, l.o.r) || inside(l.c, b.r)))?.o) }
 // which of the generic looks it has now (palette.mjs, surfaceDetail.mjs)
-const style = b => b.oc ? '' : b.wc ? 'colour by hand' : b.g ? 'glass' : b.h >= 45 && (b.k === 0 || b.k === 2) ? 'glass (by height alone)' : b.k === 8 ? 'oil-boom stone' : ['mixed', 'housing', 'commercial', 'industrial', 'civic', 'shed'][b.k] || ''
+const style = b => b.oc ? '' : b.wc ? 'colour by hand' : b.g ? 'glass' : isGlass(b) ? 'glass (by height alone)' : isTower(b) ? 'housing tower' : b.k === 8 ? 'oil-boom stone' : ['mixed', 'housing', 'commercial', 'industrial', 'civic', 'shed'][b.k] || ''
 for (const b of B) {
 	const o = of.get(b), c = mid(b.r), hit = L => L.find(([, r]) => inside(c, r))
 	if (o) seen.add(o.id)

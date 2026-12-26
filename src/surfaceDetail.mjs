@@ -133,9 +133,8 @@ export const FACADE_DAY = `
 		float cx = fract(u / ww);
 		float colm = aaStep(0.25, cx, qu * ww) * aaStep(cx, 0.80, qu * ww);
 		float frame = colm * (1.0 - aaStep(0.3, cx, qu * ww) * aaStep(cx, 0.75, qu * ww) * aaStep(0.35, fy, qv * fh) * aaStep(fy, 0.77, qv * fh)); // lighter frame ring
-		// same rule as the wall colours: tall residential-untyped (k 0) or commercial (k 2) = glass tower
-		// class 6: flagged glass in the data, whatever the height
-		float tower = max(step(45.0, bh) * max(1.0 - step(0.5, k), 1.0 - step(0.5, abs(k - 2.0))), step(5.5, k) * step(k, 6.5));
+		// class 6: glass towers, chosen by isGlass (palette.mjs)
+		float tower = step(5.5, k) * step(k, 6.5);
 		vec3 glass = vec3(0.10, 0.13, 0.17);
 		// slab edge every floor, a touch lighter than the wall
 		float slab = aaStep(0.93, fy, qv * fh) * wallF * (1.0 - tower) * (1.0 - blank) * (1.0 - step(7.5, k)); // the stone houses (8, 9) have their own
@@ -404,7 +403,7 @@ export const FACADE_DAY = `
 			metalnessFactor = mix(metalnessFactor, 0.3, win * (1.0 - frame));
 			#ifdef BALC_PAINT
 			// balconies on mid-rise housing: a slab and railing under the window in some columns
-			float balc = step(0.55, rc) * step(10.0, bh) * step(bh, 50.0) * step(k, 1.5) * aaStep(fh, vWPos.y, pv) * (1.0 - house);
+			float balc = step(0.55, rc) * step(10.0, bh) * step(bh, 90.0) * step(k, 1.5) * aaStep(fh, vWPos.y, pv) * (1.0 - house);
 			float bx = aaStep(0.12, cx, qu * ww) * aaStep(cx, 0.93, qu * ww);
 			float rail = bx * aaStep(0.02, fy, qv * fh) * aaStep(fy, 0.3, qv * fh) * wallF * balc;
 			float bars = aaStep(0.6, fract(u / 0.14), pu * 0.14);

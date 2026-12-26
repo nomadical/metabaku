@@ -1,0 +1,10 @@
+{
+"note": "What street panoramas (Google Maps, looked at 2026-12-26, not copied) show of the buildings in style_sample.json, by their number n. Only those clearly seen; the rest had no imagery or a view of something else. style: glass | tower (housing in stone, render or panels). col: the wall's colour by eye.",
+"seen": {
+"2": ["tower", "beige"], "4": ["tower", "beige"], "6": ["tower", "pink-beige", "blue glass strips"], "10": ["tower", "beige", "seen at night"],
+"11": ["glass", "blue"], "12": ["tower", "cream", "red round balconies"], "13": ["tower", "white", "blue glass strips"], "20": ["tower", "sand"],
+"25": ["tower", "beige"], "30": ["tower", "pink-beige"], "31": ["tower", "grey-brown"], "35": ["tower", "beige"], "37": ["tower", "pink"],
+"39": ["glass", "blue"], "40": ["glass", "blue"], "45": ["tower", "beige"], "46": ["tower", "red-brown"], "48": ["tower", "sand"],
+"50": ["tower", "grey-beige"], "54": ["glass", "blue"], "55": ["tower", "sand"], "58": ["tower", "beige"], "59": ["tower", "pink-beige"], "60": ["tower", "beige"]
+}
+}
