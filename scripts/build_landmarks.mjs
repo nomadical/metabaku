@@ -143,7 +143,7 @@ const out = {
 	})(),
 	// Martyrs' Lane: the main walkway (axis traced from Esri imagery, ends at the Eternal Flame), lined by
 	// the graves
-	martyrsLane: { walk: [[49.827468, 40.357942], [49.829475, 40.356143]], width: 15 },
+	martyrsLane: { walk: [[49.827468, 40.357942], [49.829475, 40.356143]], width: 7 },
 	// National Flag Square: OSM's outline of the raised platform (w152301644) is its outer terrace. Traced from
 	// Esri aerial imagery (reference only), heights from the shadows (the pole's gives a 31 deg sun): terrace
 	// ~4.5 m, upper plaza ~10 m (over the flag museum), its corners traced; the pole's octagonal base ~48 m across;
