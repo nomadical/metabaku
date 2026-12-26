@@ -5,6 +5,7 @@
 // scripts/build_sight_detail.mjs); the forms are hand-modelled from photos and approximate.
 import * as THREE from 'three'
 import { surfaceKind } from './surfaceWeather.mjs?v=1'
+import { heydarFoundation } from './heydarFoundation.mjs?v=1'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const STYLE = { classic: 1, gothic: 2, arcade: 3, stalinist: 4, modern: 5, fins: 6, stone: 7, stadium: 8, pavilion: 7, venetian: 2, academy: 4, ogive: 9, constructivist: 10 }
@@ -138,6 +139,19 @@ function facadeMaterial(uNight, uTime) {
 							sWin = win * (1.0 - pane * 0.85);
 							base = mix(base, vec3(0.62, 0.36, 0.20), win * pane * 0.9); // the frames, painted rust
 							sLit = stair > 0.5 ? 0.9 : step(0.4, fHash(vec2(floor(u / 2.6), floor(y / fh))));
+						} else if (st > 10.5 && st < 11.5) { // banded limestone courses (Heydar Aliyev Foundation)
+							float c = y / 0.52, seen = clamp(1.3 - fwidth(c) * 2.2, 0.0, 1.0);
+							base *= 1.0 - 0.3 * seen * (1.0 - smoothstep(0.05, 0.16, abs(fract(c) - 0.5))) - 0.05 * (1.0 - seen);
+						} else if (st > 11.5 && st < 12.5) { // carved lattice of eight-pointed stars: vS.y its middle along the wall, vS.z the cell
+							vec2 p = vec2((u - vS.y) / fh, y / fh), f = abs(fract(p) - 0.5);
+							float star = min(max(f.x, f.y), (f.x + f.y) * 0.7071), w = 0.035, aa = fwidth(p.y) + 0.012;
+							float strap = 1.0 - smoothstep(w, w + aa, min(abs(star - 0.33), abs(star - 0.17)));
+							strap = max(strap, step(0.33, star) * (1.0 - smoothstep(w, w + aa, min(abs(f.x - f.y), 0.5 - max(f.x, f.y)))));
+							strap = mix(strap, 0.45, clamp(fwidth(p.y) * 5.0 - 0.6, 0.0, 1.0));
+							base *= mix(0.3, 1.0, strap);
+						} else if (st > 12.5 && st < 13.5) { // plain stone
+						} else if (st > 13.5) { // a window's glass; vS.y: chance of a light behind it
+							sWin = 1.0; sLit = step(0.5, vS.y);
 						} else { // stadium: diamond membrane panels
 							vec2 d = vec2(u / 4.0 + y / 4.0, u / 4.0 - y / 4.0);
 							float seam = 1.0 - smoothstep(0.0, 0.06, min(min(fract(d.x), 1.0 - fract(d.x)), min(fract(d.y), 1.0 - fract(d.y))));
@@ -184,7 +198,7 @@ function extrude(ring, holes, h, mh, proj, col, st, fh, out) {
 }
 
 // ---------- parts ----------
-const DOME_GREY = 0x8d9aa0, GILT = 0xc9a04e, SLATE = 0x4d5560, WHITE = 0xf0ede4
+const DOME_GREY = 0x8d9aa0, GILT = 0xc9a04e, SLATE = 0x4d5560, WHITE = 0xf0ede4, GLASS = 0x3a4757
 function tower(parts, x, z, y0, w, h, col, cap, capCol) {
 	parts.push(paint(place(new THREE.BoxGeometry(w, h, w), x, y0 + h / 2, z), col))
 	parts.push(paint(place(new THREE.BoxGeometry(w + 0.8, 0.7, w + 0.8), x, y0 + h, z), col)) // cornice
@@ -198,25 +212,58 @@ function tower(parts, x, z, y0, w, h, col, cap, capCol) {
 	}
 }
 
+// a mansard along the walls of one wing: slopes from its outline (metres) up to the same outline drawn in, a flat top,
+// and dormers in the stone's colour on every slope longer than a room
+function mansard(P, H, col, stone, parts, MH = 5, IN = 2.6) { // no `stone`: no dormers
+	const n = P.length
+	let area = 0; P.forEach((p, i) => { const q = P[(i + 1) % n]; area += p[0] * q[1] - q[0] * p[1] })
+	const k = area > 0 ? 1 : -1 // inward side of each wall
+	const E = P.map((p, i) => { const q = P[(i + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]), t = [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; return { p, q, l, t, n: [-t[1] * k, t[0] * k] } })
+	const I = P.map((p, i) => { // inner corner: both neighbouring walls moved in
+		const a = E[(i + n - 1) % n].n, b = E[i].n, m = 1 + a[0] * b[0] + a[1] * b[1]
+		return [p[0] + (a[0] + b[0]) / m * IN, p[1] + (a[1] + b[1]) / m * IN]
+	})
+	const pos = [], tri = (a, b, c) => { // wound to face up
+		const up = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2])
+		pos.push(...a, ...(up >= 0 ? b : c), ...(up >= 0 ? c : b))
+	}
+	E.forEach((e, i) => {
+		const j = (i + 1) % n, a = [e.p[0], H, e.p[1]], b = [e.q[0], H, e.q[1]], c = [I[j][0], H + MH, I[j][1]], d = [I[i][0], H + MH, I[i][1]]
+		tri(a, b, c); tri(a, c, d)
+		const m = stone ? Math.floor((e.l - 8) / 5.5) : 0
+		for (let w = 0; w < m; w++) {
+			const o = e.l / 2 + (w - (m - 1) / 2) * 5.5, x = e.p[0] + e.t[0] * o + e.n[0] * 1.3, z = e.p[1] + e.t[1] * o + e.n[1] * 1.3, ry = -Math.atan2(e.t[1], e.t[0])
+			parts.push(paint(place(new THREE.BoxGeometry(1.9, 2.5, 1.9), x, H + 1.5, z, ry), stone))
+			parts.push(paint(place(new THREE.BoxGeometry(1.1, 1.6, 2), x - e.n[0] * 0.05, H + 1.5, z - e.n[1] * 0.05, ry), GLASS))
+		}
+	})
+	for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(I.map(p => new THREE.Vector2(p[0], p[1])), [])) tri(...[a, b, c].map(i => [I[i][0], H + MH, I[i][1]]))
+	const g = new THREE.BufferGeometry()
+	g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals()
+	parts.push(paint(g, col))
+}
+
+// a round corner tower from the ground to over the roof: windows on its street side (`out`, compass bearing), a dome,
+// a lantern and a needle
+function domedCorner(s, d, proj, parts) {
+	const [x, z] = proj(d.at[0], d.at[1]), r = d.r, H = s.h, top = H + 3.2, fh = s.fh
+	const stone = new THREE.Color(s.col).multiplyScalar(0.8).getHex() // parts take full sun: darker than the facade colour
+	parts.push(paint(place(new THREE.CylinderGeometry(r, r, top, 24), x, top / 2, z), stone))
+	for (const [y, e] of [[H, 0.7], [top, 0.45], [fh * 2, 0.4]]) parts.push(paint(place(new THREE.CylinderGeometry(r + e, r + e, 0.6, 24), x, y, z), stone))
+	for (let q = 0; (q + 1) * fh <= H + 0.1; q++) for (const a of [-48, 0, 48]) {
+		const b = (d.out + a) * Math.PI / 180
+		parts.push(paint(place(new THREE.BoxGeometry(1.4, fh * 0.55, 0.3), x + Math.sin(b) * r, q * fh + fh * 0.5, z - Math.cos(b) * r, Math.PI - b), GLASS))
+	}
+	const dome = new THREE.SphereGeometry(r * 0.94, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2)
+	parts.push(paint(place(dome, x, top + 0.3, z), s.domeCol))
+	const y = top + r * 0.9
+	parts.push(paint(place(new THREE.CylinderGeometry(r * 0.2, r * 0.22, r * 0.5, 10), x, y + r * 0.25, z), stone))
+	parts.push(paint(place(new THREE.SphereGeometry(r * 0.25, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), x, y + r * 0.5, z), s.domeCol))
+	parts.push(paint(place(new THREE.ConeGeometry(0.12, r * 0.8, 6), x, y + r * 1.1, z), 0x5a5f62))
+}
+
 function classicParts(s, P, H, parts) {
 	const f = frame(P)
-	// a verdigris mansard over the top storey, with a domed pavilion on each corner (Four Seasons)
-	if (s.mansard) {
-		const MH = 5.5, IN = 3, roof = 0x46685f
-		const g = new THREE.BufferGeometry(), pos = []
-		const c = [[1, 1], [-1, 1], [-1, -1], [1, -1]]
-		for (let i = 0; i < 4; i++) {
-			const [a1, b1] = c[i], [a2, b2] = c[(i + 1) % 4]
-			const o1 = at(f, f.L * a1, f.W * b1), o2 = at(f, f.L * a2, f.W * b2)
-			const i1 = at(f, (f.L - IN) * a1, (f.W - IN) * b1), i2 = at(f, (f.L - IN) * a2, (f.W - IN) * b2)
-			pos.push(o1[0], H, o1[1], o2[0], H, o2[1], i2[0], H + MH, i2[1], o1[0], H, o1[1], i2[0], H + MH, i2[1], i1[0], H + MH, i1[1])
-		}
-		const t = c.map(([a, b]) => at(f, (f.L - IN) * a, (f.W - IN) * b))
-		pos.push(t[0][0], H + MH, t[0][1], t[1][0], H + MH, t[1][1], t[2][0], H + MH, t[2][1], t[0][0], H + MH, t[0][1], t[2][0], H + MH, t[2][1], t[3][0], H + MH, t[3][1])
-		g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals()
-		parts.push(paint(g, roof))
-		for (const [a, b] of c) { const [x, z] = at(f, (f.L - 4) * a, (f.W - 4) * b); tower(parts, x, z, H, 7, MH + 1, roof, 'dome', roof) }
-	}
 	if (s.cupolas) for (const l of [-0.55, 0.55]) { const [x, z] = at(f, f.L * l, 0); tower(parts, x, z, H, Math.min(6, f.W * 0.6), 2.5, s.col, 'dome', DOME_GREY) }
 	if (s.towers) {
 		const tw = s.towerW ?? 6.5, th = s.towerH ?? 9, fr = front(f, s.front ?? 180)
@@ -674,11 +721,14 @@ export function buildSightDetail(doc, proj, uNight, stoneMat) {
 		if (s.style === 'fountains') { jets.push(...fountains(s, proj, parts)); continue }
 		if (s.id === 'shirvanshahs-palace') continue // its own model (shirvanshahs.mjs)
 		if (s.style === 'gate-towers') continue // the Double Gates are drawn with the Old City wall (cityDetail.mjs)
+		for (const d of s.domes || []) domedCorner(s, d, proj, parts)
+		for (const r of s.roofs || []) mansard(r.map(([lon, lat]) => proj(lon, lat)), s.h, s.domeCol, new THREE.Color(s.col).multiplyScalar(0.8).getHex(), parts)
 		for (const b of s.b) {
 			const P = openRing(b.r).map(([lon, lat]) => proj(lon, lat))
 			if (s.style === 'pavilion') { flames.push(pavilion(P, parts)); continue }
+			if (s.style === 'foundation') { heydarFoundation(P, facades, parts, (ring, y, col, rise, inset) => mansard(ring, y, col, null, parts, rise, inset)); continue }
 			if (s.style === 'ogive') { ogive(s, P, b.h, st, facades, parts); continue }
-			extrude(b.r, b.i, b.h, b.mh, proj, s.col ?? 0xc0a27a, st, s.fh || 4, facades)
+			extrude(b.r, b.i, b.h, b.mh, proj, s.col ?? 0xc0a27a, s.arcade ? STYLE.arcade : st, s.fh || 4, facades)
 			if (s.style === 'classic') classicParts(s, P, b.h, parts)
 			if (s.style === 'gothic') (s.id === 'palace-of-happiness' ? mukhtarovParts : gothicParts)(s, P, b.h, parts)
 			if (s.style === 'stalinist') stalinistParts(s, P, b.h, parts)

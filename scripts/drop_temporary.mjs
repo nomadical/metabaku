@@ -125,6 +125,14 @@ const HEIGHT = [
 	{ name: 'the four-storey house by 28 May 9', at: [49.845368, 40.375255], n: 7, k: 8, ph: 1, rc: [0.1, 0.04, 0.55] },
 	{ name: 'the old department store (BUM), Rəsulzadə 4', at: [49.837995, 40.368701], n: 6, k: 8, ph: 1, rc: [0.1, 0.05, 0.55] },
 	{ name: 'ÜNS stage, Neftçilər 69', at: [49.834264, 40.36158], n: 5, h: 9.5, k: 8, ph: 1, rc: [0.12, 0.08, 0.78] },
+	// the next ten, and the Heydar Aliyev Foundation (its six storeys against the cars at its foot, to about 3 m). The hall on
+	// the avenue is one tall storey; Nizami 111 has five storeys, level with the old mill across the street
+	{ name: 'Heydar Aliyev Foundation', at: [49.834058, 40.362548], n: 8, h: 28.2 },
+	{ name: 'Ramazanov house and its neighbour, Neftçilər 5', at: [49.835016, 40.364198], n: 13, k: 8, ph: 1, rc: [0.1, 0.03, 0.7] },
+	{ name: 'the low stone hall between Nizami and Xaqani', at: [49.853377, 40.376816], n: 13, h: 7.4, k: 8, ph: 1, rc: [0.08, 0.12, 0.5] },
+	{ name: 'Adil İsgəndərov 4', at: [49.833601, 40.361598], n: 5, k: 8, ph: 1, rc: [0.1, 0.04, 0.6] },
+	{ name: 'Nizami 111', at: [49.849219, 40.376398], n: 9, h: 21, k: 8, ph: 1, rc: [0.1, 0.03, 0.75] },
+	{ name: 'the white block by Sahil', at: [49.843467, 40.371953], n: 10, k: 8, ph: 1, rc: [0.4, 0.04, 0.5] },
 	// Həsən Seyidzadə street: Shaig Agayev's 3D Warehouse models of these five-storey panel blocks stood here until
 	// they were taken out for the city's own Soviet blocks (same outline, walls and balconies as their neighbours):
 	// each block's height measured on its model (with the roof) instead of the GBA guesses (8-16 m); wc (HSL, working
