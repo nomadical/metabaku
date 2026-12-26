@@ -526,7 +526,7 @@
 		import { loadTerrain, installTerrain, terrainMode, baseOf, FootprintIndex, baseFromFootprints, baseConstant, drapeFine, liftBounds } from './src/terrain.mjs?v=13'
 		import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 		import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
-		import { createShaderQueue } from './src/shaderQueue.mjs?v=1'
+		import { createShaderQueue } from './src/shaderQueue.mjs?v=2'
 		import { GlowPass, addGlow } from './src/glow.mjs?v=1'
 		import { adaptiveResolution } from './src/adaptiveRes.mjs?v=4'
 		import { fetchJSON, fetchGba } from './src/packed.mjs?v=4'
@@ -2280,6 +2280,17 @@
 				renderer.setRenderTarget(composer.readBuffer) // see inLightStates
 				try { return renderer.compileAsync(o, camera, scene) } finally { renderer.setRenderTarget(was) }
 			},
+			// where shaders are not built in the background, asking would wait for each: left to its first use there
+			programs: () => renderer.extensions.has('KHR_parallel_shader_compile') ? renderer.info.programs : [],
+			caughtUp: () => new Promise(resolve => setTimeout(() => { // once this frame is handed over
+				const gl = renderer.getContext(), fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t0 = performance.now()
+				gl.flush()
+				const poll = () => {
+					if (fence && gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - t0 < 500) return setTimeout(poll, 1)
+					gl.deleteSync(fence); resolve()
+				}
+				poll()
+			}, 0)),
 			states: LIGHT_STATES.map(([shadows, reflect]) => ({
 				enter() {
 					const cast = sun.castShadow, skyOn = sky.visible, env = scene.environment
