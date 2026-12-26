@@ -108,8 +108,21 @@ add('ismailiyya', 'venetian', inside(outline(feat('way', 153876715))), { col: 0x
 }
 // Puppet Theatre, Museum Center and the Mugham Center: 3D Warehouse models (data/warehouse.json)
 // Museum Centre (1980s, the former Lenin Museum): slim white piers in front of dark glass
-// Four Seasons (2012): Beaux-Arts sandstone, a verdigris mansard with domed corner pavilions (Commons photos)
-add('four-seasons', 'classic', inside(outline(feat('way', 152190583))), { col: 0xd9c49b, fh: 4, h: 30, mansard: true })
+// Four Seasons (2012; ReardonSmith): Beaux-Arts sandstone over a tall arcade, nine storeys, a verdigris mansard with dormers
+// along each wing (`roofs`: the wings' outlines, square-cornered) and three round corner towers under domes with
+// lanterns: both ends of the avenue front and the corner on the Philharmonic garden (Commons photos)
+add('four-seasons', 'classic', inside(outline(feat('way', 152190583))), {
+	col: 0xd9c49b, fh: 4.25, h: 34, exact: true, arcade: true,
+	roofs: [
+		[[49.834542, 40.363237], [49.835047, 40.363056], [49.835372, 40.363614], [49.834881, 40.36379]],
+		[[49.834881, 40.36379], [49.835402, 40.363668], [49.835504, 40.363833], [49.83502, 40.364008]],
+		[[49.834662, 40.36343], [49.834365, 40.363554], [49.834438, 40.363675], [49.834706, 40.363897], [49.834911, 40.363833]],
+	],
+	domes: [{ at: [49.83458, 40.363252], r: 6, out: 235 }, { at: [49.835005, 40.363102], r: 6, out: 145 }, { at: [49.835316, 40.363602], r: 6, out: 80 }],
+	domeCol: 0x4f9484,
+})
+// Heydar Aliyev Foundation: its own model (src/heydarFoundation.mjs), from photos
+add('heydar-aliyev-foundation', 'foundation', under([49.833823, 40.362591]), { h: 28.2, exact: true })
 // National Drama Theatre (1960): a stone box fronted by a colonnade of tall square piers (Commons)
 add('drama-theatre', 'fins', inside(outline(feat('way', 174900796))), { col: 0xe3d8bf, h: 22 })
 // Old City monuments in Absheron limestone
