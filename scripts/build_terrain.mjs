@@ -94,16 +94,19 @@ function blur(a, sigma) {
 	for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { let v = 0; for (let d = -r; d <= r; d++) v += k[d + r] * tmp[Math.min(H - 1, Math.max(0, j + d)) * W + i]; out[j * W + i] = v }
 	return out
 }
+const opened = g
 g = blur(g, 2) // ~60 m
 
 // --- level pads: a stadium's pitch is flat whatever the hill around it does. Cells inside the ring take
 // the ring's mean height, cells within PAD m of it blend back to the surrounding ground.
 // Tofiq Bahramov Stadium: the stands' front (data/landmarks.json, from OSM). National Flag Square: the
 // platform is a model (src/flagSquare.mjs), but SRTM caught its bulk as a hill: its outline is levelled
-// to the ground around it instead (around: the mean of the blend zone outside the ring)
+// to the ground around it instead (around: the mean of the blend zone outside the ring). The overlook terraces of
+// Highland Park stand on the plateau's lip, which the blur rounds off: they take the height from before it (crisp)
 {
-	const lm = JSON.parse(fs.readFileSync('data/landmarks.json', 'utf8')), PAD = 60
-	for (const { ring, around } of [{ ring: lm.bahramovStadium?.inner }, { ring: lm.flagSquare?.ring, around: true }].filter(p => p.ring)) {
+	const lm = JSON.parse(fs.readFileSync('data/landmarks.json', 'utf8'))
+	const terraces = JSON.parse(fs.readFileSync('scripts/highland_park.json', 'utf8')).level.map(ring => ({ ring, crisp: true, PAD: 45 }))
+	for (const { ring, around, crisp, PAD = 60 } of [{ ring: lm.bahramovStadium?.inner }, { ring: lm.flagSquare?.ring, around: true }, ...terraces].filter(p => p.ring)) {
 		const P = ring.map(([lon, lat]) => [(lon - LON0) * KX, -(lat - LAT0) * KY])
 		const inRing = (x, z) => { let s = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) { const [xa, za] = P[a], [xb, zb] = P[b]; if ((za > z) !== (zb > z) && x < (xb - xa) * (z - za) / (zb - za) + xa) s = !s } return s }
 		const edge = (x, z) => { let d = Infinity; for (let a = 0; a < P.length; a++) { const p = P[a], q = P[(a + 1) % P.length], dx = q[0] - p[0], dz = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(x - p[0] - dx * t, z - p[1] - dz * t)) } return d }
@@ -112,7 +115,7 @@ g = blur(g, 2) // ~60 m
 		for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
 			const x = x0 + i * STEP, z = z0 + j * STEP, inside = inRing(x, z), d = inside ? 0 : edge(x, z)
 			if (d > PAD) continue
-			cells.push([j * W + i, d]); if (around ? !inside && d > PAD / 2 : inside) { sum += g[j * W + i]; n++ }
+			cells.push([j * W + i, d]); if (around ? !inside && d > PAD / 2 : inside) { sum += (crisp ? opened : g)[j * W + i]; n++ }
 		}
 		const level = n ? sum / n : g[cells[0][0]]
 		for (const [k, d] of cells) { const t = d / PAD, w = 1 - t * t * (3 - 2 * t); g[k] = g[k] * (1 - w) + level * w }
@@ -121,25 +124,32 @@ g = blur(g, 2) // ~60 m
 }
 
 // --- down to 0 at the water and the grid's edge: height capped by distance (chamfer transform)
-const dist = new Float32Array(W * H).fill(1e9)
-for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (water[j * W + i] || i === 0 || j === 0 || i === W - 1 || j === H - 1) dist[j * W + i] = 0
-const D1 = STEP, D2 = STEP * Math.SQRT2
-for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-	let d = dist[j * W + i]
-	if (i) d = Math.min(d, dist[j * W + i - 1] + D1)
-	if (j) d = Math.min(d, dist[(j - 1) * W + i] + D1, i ? dist[(j - 1) * W + i - 1] + D2 : 1e9, i < W - 1 ? dist[(j - 1) * W + i + 1] + D2 : 1e9)
-	dist[j * W + i] = d
+const distTo = seed => {
+	const dist = new Float32Array(W * H).fill(1e9)
+	for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (seed(i, j)) dist[j * W + i] = 0
+	const D1 = STEP, D2 = STEP * Math.SQRT2
+	for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+		let d = dist[j * W + i]
+		if (i) d = Math.min(d, dist[j * W + i - 1] + D1)
+		if (j) d = Math.min(d, dist[(j - 1) * W + i] + D1, i ? dist[(j - 1) * W + i - 1] + D2 : 1e9, i < W - 1 ? dist[(j - 1) * W + i + 1] + D2 : 1e9)
+		dist[j * W + i] = d
+	}
+	for (let j = H - 1; j >= 0; j--) for (let i = W - 1; i >= 0; i--) {
+		let d = dist[j * W + i]
+		if (i < W - 1) d = Math.min(d, dist[j * W + i + 1] + D1)
+		if (j < H - 1) d = Math.min(d, dist[(j + 1) * W + i] + D1, i < W - 1 ? dist[(j + 1) * W + i + 1] + D2 : 1e9, i ? dist[(j + 1) * W + i - 1] + D2 : 1e9)
+		dist[j * W + i] = d
+	}
+	return dist
 }
-for (let j = H - 1; j >= 0; j--) for (let i = W - 1; i >= 0; i--) {
-	let d = dist[j * W + i]
-	if (i < W - 1) d = Math.min(d, dist[j * W + i + 1] + D1)
-	if (j < H - 1) d = Math.min(d, dist[(j + 1) * W + i] + D1, i < W - 1 ? dist[(j + 1) * W + i + 1] + D2 : 1e9, i ? dist[(j + 1) * W + i - 1] + D2 : 1e9)
-	dist[j * W + i] = d
-}
+const shore = distTo((i, j) => water[j * W + i]), rim = distTo((i, j) => i === 0 || j === 0 || i === W - 1 || j === H - 1)
+// within 100 m of water at most 8 m up; past that the cap climbs out of the way of the real slopes (the bluff under
+// Martyrs' Lane rises 100 m between 300 and 600 m from the bay). The grid's edge is far outside the city: a long ramp.
+const cap = k => Math.min(shore[k] < 100 ? shore[k] * 0.08 : 8 + (shore[k] - 100) * 0.6, rim[k] * 0.08)
 let max = 0
 const rgb = Buffer.alloc(W * H * 3)
 for (let k = 0; k < W * H; k++) {
-	const h = Math.max(0, Math.min(g[k], dist[k] * 0.08)) // within 100 m of water at most 8 m up
+	const h = Math.max(0, Math.min(g[k], cap(k)))
 	const dm = Math.round(h * 100); max = Math.max(max, h)
 	rgb[k * 3] = dm >> 8; rgb[k * 3 + 1] = dm & 255
 }

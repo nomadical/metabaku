@@ -48,7 +48,7 @@ export function buildRoadSurfaces(doc, proj) {
 
 const GREEN = [new THREE.Color().setHSL(0.25, 0.48, 0.14), new THREE.Color().setHSL(0.29, 0.5, 0.10), new THREE.Color().setHSL(0.2, 0.25, 0.16)]
 
-// parks as flat green polygons
+// parks as flat green polygons; woods a little lower, where one runs in under a park's lawn
 export function buildGreen(doc, proj) {
 	const geos = []
 	for (const p of doc.parks) {
@@ -59,7 +59,7 @@ export function buildGreen(doc, proj) {
 		if (!tris.length) continue
 		const pos = new Float32Array(P.length * 3), nor = new Float32Array(P.length * 3), col = new Float32Array(P.length * 3)
 		const c = GREEN[p.k] || GREEN[0]
-		P.forEach(([x, z], i) => { pos[i * 3] = x; pos[i * 3 + 2] = z; nor[i * 3 + 1] = 1; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b })
+		P.forEach(([x, z], i) => { pos[i * 3] = x; pos[i * 3 + 1] = p.k === 1 ? -0.02 : 0; pos[i * 3 + 2] = z; nor[i * 3 + 1] = 1; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b })
 		const g = new THREE.BufferGeometry()
 		g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
 		g.setAttribute('normal', new THREE.BufferAttribute(nor, 3))
