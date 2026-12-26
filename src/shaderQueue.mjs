@@ -4,8 +4,8 @@
 // (KHR_parallel_shader_compile): first those for the light there is now, then, when nothing else waits, those for the rest
 // of the day (states).
 //   compile(mesh): renderer.compileAsync against the scene, in the light as it is
-//   states: [{ enter() -> leave }], the lighting states to prepare for later; done(): they are through
-export function createShaderQueue({ compile, states, done = () => {}, budget = 4, now = () => performance.now() }) {
+//   states: [{ enter() -> leave }], the lighting states to prepare for later
+export function createShaderQueue({ compile, states, budget = 4, now = () => performance.now() }) {
 	const first = [], later = [] // [mesh, its object's entry] | [mesh, state]
 	const meshes = o => { const out = []; o.traverse(m => { if (m.material && (m.isMesh || m.isPoints || m.isLine || m.isSprite)) out.push(m) }); return out }
 	let open = 0
@@ -37,7 +37,6 @@ export function createShaderQueue({ compile, states, done = () => {}, budget = 4
 				try { while (later.length && later[0][1] === state && now() - t0 < budget) { const [m] = later.shift(); if (attached(m)) compile(m) } } // gone meanwhile (joinAtlases): not needed
 				catch (err) { console.warn('shaderQueue', err) } finally { leave() }
 			}
-			if (!later.length) done()
 		},
 	}
 }

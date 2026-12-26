@@ -2208,11 +2208,20 @@
 		// The cycle passes through three lighting states, and each lit material has a shader per state:
 		// night (no sun shadows, no sky reflection), dusk (reflection only) and day (both). In that order,
 		// as at dawn: see warmUp.
+		// a reflection of the sky to compile against (which hour's doesn't matter). Drawn once and kept: it takes some 70 ms
+		// (its own shaders too), and a model can arrive at any time
+		let warmRT = null
+		function warmEnv() {
+			if (warmRT) return warmRT
+			const was = sky.visible
+			sky.visible = true
+			warmRT = pmrem.fromScene(sky)
+			sky.visible = was
+			return warmRT
+		}
 		const LIGHT_STATES = [[false, false], [false, true], [true, true]] // [sun shadows, sky reflection]
 		function inLightStates(fn) {
-			const cast = sun.castShadow, skyOn = sky.visible, env = scene.environment
-			sky.visible = true
-			const tmp = pmrem.fromScene(sky) // builds the reflection's own shaders too
+			const cast = sun.castShadow, skyOn = sky.visible, env = scene.environment, tmp = warmEnv()
 			for (const [shadows, reflect] of LIGHT_STATES) {
 				sun.castShadow = shadows; sky.visible = reflect; scene.environment = reflect ? tmp.texture : null
 				// against the composer's target, as RenderPass draws: against the screen they'd be other
@@ -2222,7 +2231,6 @@
 				renderer.setRenderTarget(null)
 			}
 			sun.castShadow = cast; sky.visible = skyOn; scene.environment = env
-			tmp.dispose()
 		}
 		// Behind the loading screen, only the lighting state the city opens in: its shaders compiled where
 		// the browser can do it in parallel (KHR_parallel_shader_compile), then a draw with nothing culled,
@@ -2266,7 +2274,6 @@
 		}
 
 		// and for the models that arrive one by one: a few milliseconds a frame (shaderQueue.mjs)
-		let queueEnv = null // the sky's reflection for the states that have one, kept until the queue is through
 		const shaderQueue = createShaderQueue({
 			compile(o) {
 				const was = renderer.getRenderTarget()
@@ -2276,12 +2283,10 @@
 			states: LIGHT_STATES.map(([shadows, reflect]) => ({
 				enter() {
 					const cast = sun.castShadow, skyOn = sky.visible, env = scene.environment
-					if (reflect && !queueEnv) { sky.visible = true; queueEnv = pmrem.fromScene(sky) }
-					sun.castShadow = shadows; sky.visible = reflect; scene.environment = reflect ? queueEnv.texture : null
+					sun.castShadow = shadows; sky.visible = reflect; scene.environment = reflect ? warmEnv().texture : null
 					return () => { sun.castShadow = cast; sky.visible = skyOn; scene.environment = env }
 				},
 			})),
-			done() { queueEnv?.dispose(); queueEnv = null },
 		})
 
 		function labelsStale() {

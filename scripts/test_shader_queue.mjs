@@ -8,8 +8,7 @@ let clock = 0, light = 'now'
 const scene = { isScene: true }, log = [], ready = []
 const model = (n, parent = scene) => { const ms = Array.from({ length: n }, (_, i) => ({ isMesh: true, material: {}, id: i, parent })); return { ms, traverse(f) { f({}); ms.forEach(f) } } }
 const states = ['dusk', 'day'].map(s => ({ enter() { const was = light; light = s; return () => { light = was } } }))
-let ended = 0
-const q = createShaderQueue({ compile: m => { log.push([m, light]); clock += 3; return new Promise(r => ready.push(r)) }, states, done: () => ended++, budget: 4, now: () => clock })
+const q = createShaderQueue({ compile: m => { log.push([m, light]); clock += 3; return new Promise(r => ready.push(r)) }, states, budget: 4, now: () => clock })
 const settle = () => new Promise(r => setTimeout(r, 0))
 
 const a = model(5); let shown = false
@@ -23,7 +22,6 @@ assert.ok(log.every(([, l]) => l === 'now'))
 a.ms[4].parent = null // replaced meanwhile
 for (let i = 0; i < 20 && q.later; i++) { q.update(); assert.equal(light, 'now', 'the light is put back') }
 assert.deepEqual(log.slice(5).map(([m, l]) => l + m.id), ['dusk0', 'dusk1', 'dusk2', 'dusk3', 'day0', 'day1', 'day2', 'day3'])
-assert.equal(ended, 1)
 
 let empty = false; q.prepare(model(0)).then(() => { empty = true }); await settle(); assert.equal(empty, true); assert.equal(q.waiting, 0)
 // a shader that fails doesn't keep the object hidden
