@@ -79,6 +79,29 @@ const SPLIT = [
 		{ h: 10, k: 8, ph: 1, rc: [0.0, 0.45, 0.5], r: [[49.843236, 40.373893], [49.842862, 40.373794], [49.842715, 40.374114], [49.843089, 40.374213], [49.843236, 40.373893]] },
 		{ h: 6.6, k: 8, ph: 1, rc: [0.1, 0.03, 0.5], r: [[49.84333, 40.37418], [49.84338, 40.374193], [49.843437, 40.374068], [49.843387, 40.374055], [49.84333, 40.37418]] },
 	] },
+	// the St Petersburg (Northern) bank: two high storeys with a taller corner
+	{ name: 'St Petersburg bank', at: [49.840003, 40.369116], n: 8, parts: [
+		{ h: 13.5, k: 8, ph: 1, rc: [0.1, 0.02, 0.76], r: [[49.840003, 40.369116], [49.840026, 40.369129], [49.840106, 40.369051], [49.84005, 40.369017], [49.840094, 40.368974], [49.839897, 40.368857], [49.839747, 40.369003], [49.839816, 40.369044], [49.839841, 40.369019], [49.840003, 40.369116]] },
+	] },
+	// the art nouveau house stands here twice in OSM, the second time at 9.6 m, so its walls flickered: that second outline
+	// becomes the bank's corner (dropping it would shift every later building's colour)
+	{ name: 'St Petersburg bank, the corner', at: [49.840412, 40.368989], n: 8, parts: [
+		{ h: 18, k: 8, ph: 1, rc: [0.1, 0.05, 0.6], r: [[49.84015, 40.369008], [49.840094, 40.368974], [49.84005, 40.369017], [49.840106, 40.369051], [49.84015, 40.369008]] },
+	] },
+	// the Skobelev brothers' mill (Landmark): a tall gabled block on the street corner, a lower wing going east and one
+	// going north; the northern wing passed for a glass building
+	{ name: 'Skobelev mill', at: [49.8501, 40.375429], n: 5, parts: [
+		{ h: 30, k: 8, ph: 1, rc: [0.1, 0.05, 0.6], r: [[49.8501, 40.375429], [49.850252, 40.375476], [49.850342, 40.375304], [49.85019, 40.375257], [49.8501, 40.375429]] },
+		{ h: 22, k: 8, ph: 1, rc: [0.43, 0.25, 0.45], r: [[49.850252, 40.375476], [49.850793, 40.375641], [49.850883, 40.375469], [49.850342, 40.375304], [49.850252, 40.375476]] },
+	] },
+	{ name: 'Skobelev mill, north wing', at: [49.849935, 40.375776], n: 5, parts: [
+		{ h: 22, k: 8, g: undefined, ph: 1, rc: [0.43, 0.25, 0.45], r: [[49.849935, 40.375776], [49.850107, 40.375448], [49.850329, 40.375516], [49.850156, 40.375844], [49.849935, 40.375776]] },
+	] },
+	// one outline over half the Winter Park hotel and the low houses and mosque west of it (Esri imagery, a photo)
+	{ name: 'Winter Park hotel and the low houses', at: [49.837097, 40.375618], n: 5, parts: [
+		{ h: 8, k: 8, r: [[49.836914, 40.375587], [49.836989, 40.375375], [49.836808, 40.375336], [49.836731, 40.375556], [49.836914, 40.375587]] },
+		{ h: 56, k: 1, wc: [0.1, 0.2, 0.82], r: [[49.837097, 40.375618], [49.83717, 40.375415], [49.836989, 40.375375], [49.836914, 40.375587], [49.837097, 40.375618]] },
+	] },
 ]
 const HEIGHT = [
 	// The first of the buildings most seen from the streets whose heights were satellite estimates. ph: its fronts are
@@ -161,6 +184,13 @@ const HEIGHT = [
 	{ name: 'Bulbul avenue 29', at: [49.842525, 40.374356], n: 14, h: 18, k: 8, ph: 1, rc: [0.1, 0.03, 0.74] },
 	{ name: 'French embassy', at: [49.840566, 40.370371], n: 11, h: 15.5, k: 8, ph: 1, rc: [0.58, 0.03, 0.6] },
 	{ name: 'across from the French embassy', at: [49.840765, 40.370406], n: 8, h: 15.5, k: 8, ph: 1, rc: [0.1, 0.03, 0.62] },
+	// the next ten, and the other corners of the crossing by the St Petersburg bank: the musical theatre, Taghiyev's palace
+	// (two high storeys) and an art nouveau house of four, all stone (panoramas; heights from storeys)
+	{ name: 'Musical Theatre', at: [49.839838, 40.368339], n: 8, h: 17, k: 8, ph: 1, rc: [0.1, 0.04, 0.6] },
+	{ name: "Taghiyev's palace", at: [49.839696, 40.369585], n: 11, h: 13, k: 8, ph: 1, rc: [0.1, 0.03, 0.74] },
+	{ name: 'art nouveau corner house', at: [49.840412, 40.368989], n: 10, h: 20, k: 8, ph: 1, rc: [0.1, 0.03, 0.66] },
+	{ name: 'its side towards the sea', at: [49.840503, 40.368899], n: 5, h: 20, k: 8, ph: 1, rc: [0.1, 0.03, 0.66] },
+	{ name: 'Winter Park hotel, the glass half', at: [49.837428, 40.375886], n: 7, h: 56, k: 2, g: 1 },
 	// Həsən Seyidzadə street: Shaig Agayev's 3D Warehouse models of these five-storey panel blocks stood here until
 	// they were taken out for the city's own Soviet blocks (same outline, walls and balconies as their neighbours):
 	// each block's height measured on its model (with the roof) instead of the GBA guesses (8-16 m); wc (HSL, working
