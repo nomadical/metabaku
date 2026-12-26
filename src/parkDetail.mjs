@@ -8,7 +8,7 @@ import * as THREE from 'three'
 import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import earcut from 'https://esm.sh/earcut@2.2.4'
-import { terrainMode } from './terrain.mjs?v=12'
+import { terrainMode } from './terrain.mjs?v=13'
 
 const TILE = 500, CELL = 20
 const LAMP_GAP = 26, BENCH_GAP = 13, PATH_HW = 1.2
@@ -372,17 +372,16 @@ export function buildParkDetail(doc, { paths, roads, proj, hwOf, ground, green =
 	for (const p of doc.playPts) { const [x, z] = P2(p); if (!avoid(x, z)) place(playset(rnd0(Math.floor(Math.abs(x * 7 + z * 13)) + 1)), x, z, hash(x, z) * 6.28) }
 	for (const r of doc.gyms) { const R = r.slice(0, -1).map(P2); if (R.length < 3) continue; flatPoly(R, 0.12, 0x6b6f73); const { c } = obb(R); place(gymset(), c[0], c[1], 0) }
 	for (const p of doc.gymPts) { const [x, z] = P2(p); place(gymset(), x, z, hash(x, z) * 6.28) }
-	// hedges: clipped box hedges, 0.9 m
-	const hedgeCol = 0x2f5a2a
-	for (const h of doc.hedges) {
-		const Q = h.map(P2)
+	// hedges (clipped, 0.9 m), and parapets and low walls of pale stone: in short lengths, each on its own ground
+	const along = (Q, step, parts) => {
 		for (let i = 1; i < Q.length; i++) {
-			const a = Q[i - 1], b = Q[i], L = Math.hypot(b[0] - a[0], b[1] - a[1])
+			const a = Q[i - 1], b = Q[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / step), Math.ceil(Math.abs(ground(...a) - ground(...b)) / 0.25))
 			if (L < 0.2) continue
-			const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2
-			place([[box(0.7, 0.9, L + 0.3), hedgeCol]], mx, mz, Math.atan2(b[0] - a[0], b[1] - a[1]))
+			for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; place(parts(L / n), a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, Math.atan2(b[0] - a[0], b[1] - a[1])) }
 		}
 	}
+	for (const h of doc.hedges) along(h.map(P2), 8, l => [[box(0.7, 0.9, l + 0.3), 0x2f5a2a]])
+	for (const { p, h, w } of doc.walls || []) along(p.map(P2), 3, l => [[box(w, h + 0.6, l + 0.1, 0, -0.6, 0), 0xcdbf9f], [box(w + 0.16, 0.12, l + 0.1, 0, h, 0), 0xe0d5ba]])
 	// ponds: still water, level at the lowest ground on the shore (the banks rise round it)
 	const pondGeo = []
 	for (const r of doc.ponds || []) {

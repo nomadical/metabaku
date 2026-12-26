@@ -276,7 +276,7 @@ export function streetArrays(doc, proj, elev = null, { far = false } = {}) {
 	for (const pl of doc.plazas || []) {
 		const P = pl.r.slice(0, -1).map(([lon, lat]) => proj(lon, lat))
 		if (P.length < 3 || (pl.y == null && inOld({ p: pl.r.slice(0, -1) }))) continue // a square in the Old City: its setts are down already
-		pave.poly(P, (pl.i || []).map(h => h.slice(0, -1).map(([lon, lat]) => proj(lon, lat))), pl.y ?? PLAZA_Y, () => ({ aPv: [0, 1, pl.c ? 3 : 2] })) // y: parks paved under their lawns
+		pave.poly(P, (pl.i || []).map(h => h.slice(0, -1).map(([lon, lat]) => proj(lon, lat))), pl.y ?? PLAZA_Y, () => ({ aPv: [0, 1, pl.c === 2 ? 3.3 : pl.c ? 3 : 2] })) // y: parks paved under their lawns
 	}
 	return { asphalt: asphalt.arrays(), pave: pave.arrays() }
 }

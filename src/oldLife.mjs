@@ -3,9 +3,9 @@
 // street, lamp posts. One instanced mesh a kind and tile, drawn only near; the signs and carpets one mesh each.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { terrainMode } from './terrain.mjs?v=12'
-import { paint, box, cyl, lantern, IRON } from './oldHouses.mjs?v=4'
-import { carpetCanvas } from './streetScenes.mjs?v=4'
+import { terrainMode } from './terrain.mjs?v=13'
+import { paint, box, cyl, lantern, IRON } from './oldHouses.mjs?v=6'
+import { carpetCanvas } from './streetScenes.mjs?v=5'
 import { POST_H } from './oldLifeCore.mjs?v=2'
 
 const TILE = 120, NEAR = { post: 480, parasol: 700, table: 320, tablec: 320, board: 260, copper: 260, crates: 260, barrel: 260 }, SHADE = 220
