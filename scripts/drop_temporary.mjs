@@ -239,6 +239,16 @@ const HEIGHT = [
 	// the next ten: Nizami street by the Landau house, 28 May 8, Rasul Rza 11 and 13, the department store's corner
 	// (panoramas, Commons photos; heights from storeys)
 	{ name: '28 May 8, five storeys', at: [49.844914, 40.375247], n: 13, h: 20.3, k: 8, ph: 1, rc: [0.58, 0.05, 0.62] },
+	// the next ten: Yusif Mammadaliyev 9 and, round the old New Europe hotel, Taghiyev street (Commons photos, panoramas;
+	// heights from storeys)
+	{ name: 'Yusif Mammadaliyev, the white house beside the Moorish one', at: [49.839539, 40.370415], n: 10, h: 14.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'the old New Europe hotel (Lukoil), seven storeys', at: [49.838833, 40.369714], n: 10, h: 28, k: 8, ph: 1, rc: [0.55, 0.04, 0.6] },
+	{ name: 'Taghiyev 17', at: [49.838889, 40.370129], n: 13, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'Taghiyev 11', at: [49.838901, 40.36961], n: 7, h: 14.5, k: 8, ph: 1, rc: [0.0, 0.4, 0.42] },
+	{ name: 'Taghiyev 10', at: [49.839236, 40.370035], n: 5, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'Taghiyev 14', at: [49.838919, 40.370308], n: 12, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'Aliyarbeyov 8, the round corner', at: [49.838471, 40.369728], n: 8, h: 14, k: 8, ph: 1, rc: [0.05, 0.25, 0.38] },
+	{ name: '28 May street, the corner of Azadliq side', at: [49.845622, 40.375652], n: 7, h: 20, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
 	{ name: 'Nizami street, the arcade: its Samad Vurgun side', at: [49.842444, 40.373349], n: 10, h: 21, k: 8, ph: 1, rc: [0.1, 0.03, 0.75] },
 	{ name: 'Nizami street, the arcade', at: [49.842422, 40.373398], n: 9, h: 21.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
 	{ name: 'Khagani 19', at: [49.842477, 40.372844], n: 10, h: 21.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.55] },
