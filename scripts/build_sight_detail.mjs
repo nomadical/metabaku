@@ -63,7 +63,7 @@ const add = (id, style, list, extra = {}) => {
 add('philharmonic', 'classic', inside(outline(feat('way', 152190848))), { col: 0xe2bd62, fh: 7, cupolas: 2, h: 15 })
 add('palace-of-happiness', 'gothic', inside(outline(feat('way', 387070885))), { col: 0xbab3a3, fh: 5.6, h: 17 })
 add('nizami-museum', 'arcade', under(at(feat('node', 4452302341))), { col: 0xe9d9a4, fh: 6 })
-add('history-museum', 'classic', under(at(feat('node', 4618962458))), { col: 0xdccb98, fh: 5.5 })
+// the history museum (Taghiyev's palace) has its fronts in scripts/city_facades.json
 add('opera', 'classic', under(at(feat('node', 4432864367))), { col: 0xc9a54c, fh: 6, opera: true, front: 155, h: 20 }) // main front on Nizami Street, SSE (towers on imagery)
 // State Theatre for Young Spectators across from the Opera, Akhundov National Library and the Rashid
 // Behbudov Song Theatre beside them (stone fronts; heights read from photos)
