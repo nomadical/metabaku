@@ -1,15 +1,13 @@
-// Three of Baku's mosques, from Wikimedia Commons photos and Esri aerial imagery (reference only), built on
+// Two of Baku's mosques (the Old City's Juma Mosque: jumaMosque.mjs), from Wikimedia Commons photos and Esri aerial imagery (reference only), built on
 // the Heydar Mosque's parts (ribbed dome on a drum, minaret, arched portal):
 // - Təzəpir (1905-1914): OSM's outline (w174900792) is the square domed hall; a broad ribbed sandstone dome
 //   on a drum ringed by small turrets, two minarets on the front corners, the portal facing the courtyard.
-// - Juma Mosque, Old City (1899 hall; minaret 1437): a low sandstone hall (w299418024) with a small white
-//   dome, its carved portal in the courtyard wall, and the old round stone minaret with one balcony.
 // - Bibi-Heybat (rebuilt 1998-2008): not mapped as a building; the hall traced on the aerial imagery, three
 //   fluted domes in a row along it, two minarets at the ends of the facade facing the plaza, a tall portal.
 import * as THREE from 'three'
-import { Mesher, material } from './stadiumMall.mjs?v=13'
+import { Mesher, material } from './stadiumMall.mjs?v=14'
 import { orientedBox } from './footprint.mjs?v=1'
-import { STONE, TRIM, LIT, lathe, dome, minaret, portal } from './heydarMosque.mjs?v=9'
+import { STONE, TRIM, LIT, lathe, dome, minaret, portal } from './heydarMosque.mjs?v=10'
 
 const ring = (r, proj) => r.slice(0, -1).map(([lon, lat]) => proj(lon, lat))
 const centre = P => P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0])
@@ -54,27 +52,6 @@ export function tazaPir(spec, proj, uNight) {
 	portal(m, C, P, box, F, spec.portal, { W: 7, Dp: 3, aw: 4.5, steps: 4 })
 	const ang = Math.atan2(box.uz, box.ux)
 	for (const s of [-1, 1]) minaret(m, [C[0] + nx * (reach + 1.5) + tx * s * (half + 1.5), C[1] + nz * (reach + 1.5) + tz * s * (half + 1.5)], ang, spec.minaret, spec.hallH)
-	return m.mesh(material(uNight))
-}
-
-// the Juma Mosque's old minaret: a plain round stone shaft tapering a little, a corbelled balcony, a short
-// top storey and a low cap
-const OLD = 0xc9b48e
-function oldMinaret(m, C, H) {
-	const r = 2.2, b = H * 0.78
-	lathe(m, C, [[r * 1.15, 0], [r * 1.15, 1.2], [r, 1.2], [r * 0.86, b - 1.6]], OLD, { seg: 16, em: LIT })
-	lathe(m, C, [[r * 0.86, b - 1.6], [r * 1.25, b - 0.3], [r * 1.25, b + 0.5], [r * 1.25 - 0.1, b + 1.4], [r * 0.7, b + 1.4]], TRIM, { seg: 16, em: LIT })
-	lathe(m, C, [[r * 0.7, b + 1.4], [r * 0.66, H - 1.2], [r * 0.78, H - 0.8], [r * 0.4, H + 0.6], [0.05, H + 1.2]], OLD, { seg: 16, em: LIT })
-}
-export function jumaMosque(spec, proj, uNight) {
-	const m = new Mesher(), P = ring(spec.ring, proj), box = orientedBox(P), C = [box.cx, box.cz]
-	hall(m, P, spec.hallH, { merlons: false })
-	// a small low white dome on a short drum
-	dome(m, C, spec.domeR, spec.hallH, spec.hallH + 1.2, spec.domeR * 0.75, { ribs: 0, seg: 24, col: 0xe8e3d8 })
-	// the portal in the courtyard wall, in front of the hall: a carved arch block on its own
-	const F = proj(...spec.front)
-	portal(m, C, P, box, F, spec.portal, { W: 3.2, Dp: 6, aw: 1.8, steps: 3 })
-	oldMinaret(m, proj(...spec.minaretAt), spec.minaret)
 	return m.mesh(material(uNight))
 }
 

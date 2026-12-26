@@ -9,56 +9,14 @@
 // The palace's three courts are levelled (src/shirvanshahsCore.mjs), the ground round them drawn to them over NEAR metres,
 // and the market square by the Maiden Tower (src/oldMonumentsCore.mjs), over its own shorter `near`.
 // Run after scripts/build_terrain.mjs (its tiles are in raw/terrain) and scripts/build_old_city.mjs.
-import fs from 'node:fs'
-import { decodePng } from './lib/png.mjs'
 import { COURTS } from '../src/shirvanshahsCore.mjs'
 import { LEVELS } from '../src/oldMonumentsCore.mjs'
+import { STEP, read, proj, base, inRing, edge, gridRound, bareGround, writePiece } from './lib/terrain_piece.mjs'
 
-const LON0 = 49.85, LAT0 = 40.375, KX = Math.cos(LAT0 * Math.PI / 180) * 111320, KY = 110540, SEA = -27.2, Z = 13
-const STEP = 5, BLEND = 75, SEEN = 22, SIGMA = 18, CAP = 9, NEAR = 30
-const read = f => JSON.parse(fs.readFileSync(f, 'utf8'))
-const proj = ([lon, lat]) => [(lon - LON0) * KX, -(lat - LAT0) * KY]
-const T = read('data/terrain.json'), png = decodePng(fs.readFileSync('data/terrain.png'))
-const base = (x, z) => {
-	const fx = (x - T.x0) / T.step, fz = (z - T.z0) / T.step, i = Math.floor(fx), j = Math.floor(fz), a = fx - i, b = fz - j
-	const v = (i, j) => { const k = (j * T.w + i) * png.bpp; return (png.data[k] * 256 + png.data[k + 1]) * T.unit }
-	return (v(i, j) * (1 - a) + v(i + 1, j) * a) * (1 - b) + (v(i, j + 1) * (1 - a) + v(i + 1, j + 1) * a) * b
-}
-const tiles = new Map()
-const srtm = (x, z) => {
-	const n = 2 ** Z * 256, lat = (LAT0 - z / KY) * Math.PI / 180
-	const fx = (LON0 + x / KX + 180) / 360 * n - 0.5, fy = (1 - Math.asinh(Math.tan(lat)) / Math.PI) / 2 * n - 0.5, px = Math.floor(fx), py = Math.floor(fy), a = fx - px, b = fy - py
-	const e = (X, Y) => {
-		const k = `${Z}_${X >> 8}_${Y >> 8}`
-		if (!tiles.has(k)) tiles.set(k, decodePng(fs.readFileSync(`raw/terrain/${k}.png`)))
-		const t = tiles.get(k), i = ((Y & 255) * 256 + (X & 255)) * t.bpp
-		return t.data[i] * 256 + t.data[i + 1] + t.data[i + 2] / 256 - 32768 - SEA
-	}
-	return (e(px, py) * (1 - a) + e(px + 1, py) * a) * (1 - b) + (e(px, py + 1) * (1 - a) + e(px + 1, py + 1) * a) * b
-}
-const inRing = (x, z, P) => { let s = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j]; if ((b > z) !== (d > z) && x < (c - a) * (z - b) / (d - b) + a) s = !s } return s }
+const BLEND = 75, SIGMA = 18, NEAR = 30
+const ring = read('scripts/old_city_houses.json').ring.map(proj), grid = gridRound(ring, BLEND + 5), { x0, z0, w, h } = grid
+const { W, pad, blur, bare: raw } = bareGround(grid), bare = blur(raw, SIGMA)
 
-// the piece: the walls' box and room to blend, on every second line of the 30 m grid (phones draw those only)
-const ring = read('scripts/old_city_houses.json').ring.map(proj), C = 2 * T.step
-const lo = (k, o) => Math.floor((Math.min(...ring.map(p => p[k])) - BLEND - 5 - o) / C) * C + o, hi = (k, o) => Math.ceil((Math.max(...ring.map(p => p[k])) + BLEND + 5 - o) / C) * C + o
-const x0 = lo(0, T.x0), z0 = lo(1, T.z0), w = (hi(0, T.x0) - x0) / STEP + 1, h = (hi(1, T.z0) - z0) / STEP + 1
-
-// roof heights over the ground, on the same grid (one test per node: houses are wider than 5 m)
-const pad = 14, W = w + 2 * pad, H = h + 2 * pad, roof = new Float32Array(W * H), X = i => x0 + (i - pad) * STEP, ZZ = j => z0 + (j - pad) * STEP
-for (const b of read('data/buildings.json').buildings) {
-	const P = b.r.map(proj), xs = P.map(p => p[0]), zs = P.map(p => p[1])
-	for (let j = Math.max(0, Math.ceil((Math.min(...zs) - ZZ(0)) / STEP)); j < H && ZZ(j) <= Math.max(...zs); j++) for (let i = Math.max(0, Math.ceil((Math.min(...xs) - X(0)) / STEP)); i < W && X(i) <= Math.max(...xs); i++)
-		if (inRing(X(i), ZZ(j), P) && !(b.i || []).some(q => inRing(X(i), ZZ(j), q.map(proj)))) roof[j * W + i] = Math.max(roof[j * W + i], Math.min(b.h, CAP))
-}
-const blur = (a, s) => {
-	const r = Math.ceil(s * 2.5 / STEP), k = Array.from({ length: 2 * r + 1 }, (_, d) => Math.exp(-(((d - r) * STEP) ** 2) / (2 * s * s))), sum = k.reduce((p, q) => p + q)
-	const pass = (a, dx, dy) => { const o = new Float32Array(W * H); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { let v = 0; for (let d = -r; d <= r; d++) v += k[d + r] * a[Math.min(H - 1, Math.max(0, j + d * dy)) * W + Math.min(W - 1, Math.max(0, i + d * dx))]; o[j * W + i] = v / sum } return o }
-	return pass(pass(a, 1, 0), 0, 1)
-}
-const seen = blur(roof, SEEN)
-const bare = blur(Float32Array.from(seen, (v, k) => srtm(X(k % W), ZZ(Math.floor(k / W))) - v), SIGMA)
-
-const edge = (x, z, ring) => { let d = Infinity; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[j], dx = ring[i][0] - a, dz = ring[i][1] - b, t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(x - a - dx * t, z - b - dz * t)) } return d }
 const court = (x, z) => COURTS.find(c => inRing(x, z, c.P))
 function courts(x, z, v) {
 	let near = Infinity, sum = 0, by = 0
@@ -86,7 +44,5 @@ for (const { y, near, P } of LEVELS) for (let j = 1; j < h - 1; j++) for (let i 
 	const x = x0 + i * STEP, z = z0 + j * STEP, d = inRing(x, z, P) ? 0 : Math.max(0, edge(x, z, P) - STEP), t = Math.min(1, d / near)
 	V[idx(i, j)] += (y - V[idx(i, j)]) * (1 - t * t * (3 - 2 * t))
 }
-const cm = Array.from(V, v => Math.round(v * 100))
-// row by row, each height as what it differs by from the one before it
-fs.writeFileSync('data/terrain_oldcity.json', JSON.stringify({ x0, z0, step: STEP, w, h, unit: 0.01, source: T.source, d: cm.map((v, i) => v - (i ? cm[i - 1] : 0)) }))
+writePiece('data/terrain_oldcity.json', grid, V)
 console.log(`terrain_oldcity: ${w} x ${h} at ${STEP} m; inside the walls ${(sum / n).toFixed(1)} m from the 30 m ground on average, ${most.toFixed(1)} m at most`)
