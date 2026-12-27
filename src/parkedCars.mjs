@@ -4,7 +4,7 @@
 // was pulled in against the other half of a dual carriageway. Fuller in the inner city.
 // Instanced in 500 m tiles: two boxes beyond LOD, hidden beyond FAR, shadows only within SHADOW.
 import * as THREE from 'three'
-import { rim } from './toon.mjs?v=2'
+import { rim } from './toon.mjs?v=3'
 import { travelHwOf, sideOf, hwOf } from './streets.mjs?v=34'
 import { lodOf, updateLod } from './tiles.mjs?v=9'
 
@@ -31,12 +31,12 @@ class Grid {
 	}
 }
 
-// Baku's parked cars: mostly white, silver, grey and black, some dark blue, a few red, beige, green
-const PAINT = [[0xf6f4ec, 28], [0xb9c4cf, 18], [0x7d8894, 12], [0x20242c, 20], [0x2456ae, 8], [0xd0281e, 5], [0xe3bd72, 5], [0x2f8a55, 2], [0x4f6a8a, 2]]
+// the colours of the Zhiguli years: ivory, beige, sky blue, cherry, red, navy, bottle green, mustard, brown
+export const PAINT = [[0xf3ecd8, 24], [0xdcc698, 16], [0x8fb0bb, 10], [0x7c2430, 12], [0xbd3f2b, 10], [0x2d4468, 9], [0x3d6048, 8], [0xcf9a35, 7], [0x6d4b35, 4]]
 const PAINT_SUM = PAINT.reduce((a, p) => a + p[1], 0)
 function paint(r) { for (const [c, w] of PAINT) { if ((r -= w / PAINT_SUM) < 0) return c } return PAINT[0][0] }
 
-// returns [[x, z, heading, kind]]; kind 0 = saloon, 1 = hatchback, 2 = SUV
+// returns [[x, z, heading, kind]]; kind 0 = saloon (a Zhiguli), 1 = its estate, 2 = the short 4x4 (a Niva)
 // centre: [x, z]; density falls from `full` near it to `sparse` at `reach` m and beyond (no cars further)
 export function parkedCarSpots(roadsDoc, proj, { centre, reach = 9000, full = 0.78, sparse = 0.35, elev = null } = {}) {
 	const roads = roadsDoc.roads.filter(r => r.p.length > 1)
@@ -96,7 +96,7 @@ export function parkedCarSpots(roadsDoc, proj, { centre, reach = 9000, full = 0.
 // One low-poly car per kind, along +z, 1 m units: paint (instance colour) on the body, dark glass and
 // tyres (150 vertices); lod: body, cabin and roof only (90)
 export function carGeometry(kind, lod = false) {
-	const L = [4.5, 4.0, 4.6][kind], W = [1.78, 1.74, 1.86][kind], H = [1.45, 1.48, 1.72][kind]
+	const L = [4.1, 4.1, 3.75][kind], W = [1.62, 1.62, 1.68][kind], H = [1.42, 1.44, 1.62][kind]
 	const pos = [], col = [], pnt = [], idx = []
 	const quad = (a, b, c, d, rgb, p) => {
 		const n = pos.length / 3
@@ -113,13 +113,12 @@ export function carGeometry(kind, lod = false) {
 		quad(b[3], b[0], t[0], t[3], side, p)
 	}
 	const W2 = W / 2, z0 = -L / 2, z1 = L / 2, white = [1, 1, 1], glass = [0.05, 0.06, 0.07]
-	const sill = 0.32, belt = kind === 2 ? 1.02 : 0.86
+	const sill = 0.32, belt = kind === 2 ? 1.0 : 0.88
 	if (!lod) return toyCar(kind, L, W, H, belt, prism, quad, { pos, col, pnt, idx })
 	// lower body: rear panel and front fascia carry tail and head lamps as a darker/brighter tint
 	prism(lod ? 0.12 : sill, belt, z0, z1, W2, z0 + 0.05, z1 - 0.12, W2 - 0.02, white, [0.9, 0.9, 0.88], [0.8, 0.78, 0.78], white, 1)
 	// cabin: glass all round, painted roof
-	const c0 = z0 + (kind === 1 ? 0.25 : kind === 2 ? 0.35 : 0.75), c1 = z1 - (kind === 2 ? 1.25 : 1.55)
-	const r0 = c0 + (kind === 1 ? 0.15 : 0.45), r1 = c1 - (kind === 2 ? 0.35 : 0.65)
+	const [c0, c1, r0, r1] = cabinOf(kind, z0, z1)
 	prism(belt, H - 0.06, c0, c1, W2 - 0.04, r0, r1, W2 - 0.16, glass, glass, glass, glass, 0)
 	prism(H - 0.06, H, r0, r1, W2 - 0.16, r0 + 0.04, r1 - 0.04, W2 - 0.2, white, white, white, white, 1)
 	return finish({ pos, col, pnt, idx })
@@ -135,38 +134,55 @@ function finish({ pos, col, pnt, idx }) {
 	return g
 }
 
-// A toy of the same car, as long and as wide: rounded shoulders, a bubble of a cabin with painted posts, fat wheels with
-// bright hubs standing out of the sides, round lamps. ~600 vertices; lod's block stands for it from afar
+// the cabin's foot (c0, c1) and roof (r0, r1), from the tail to the nose
+const cabinOf = (kind, z0, z1) => kind === 0 ? [z0 + 0.82, z1 - 1.2, z0 + 1.2, z1 - 1.72] : kind === 1 ? [z0 + 0.06, z1 - 1.2, z0 + 0.3, z1 - 1.72] : [z0 + 0.06, z1 - 1.12, z0 + 0.34, z1 - 1.52]
+
+// A toy of the same car, as long and as wide: the square three-box cars every yard in Baku had. A boot and a bonnet as
+// flat as tables, tall thin-posted glass, a chrome bumper at each end, a black grille with round lamps in it, small wheels
+// under square arches. ~700 vertices; lod's block stands for it from afar
 function toyCar(kind, L, W, H, belt, prism, quad, out) {
-	const W2 = W / 2, z0 = -L / 2, z1 = L / 2, white = [1, 1, 1], glass = [0.1, 0.17, 0.24], shine = [0.2, 0.32, 0.42], dark = [0.035, 0.035, 0.045], trim = [0.16, 0.17, 0.19]
-	const mid = 0.62, top = H + 0.08
+	const W2 = W / 2, z0 = -L / 2, z1 = L / 2, white = [1, 1, 1], glass = [0.13, 0.19, 0.21], shine = [0.3, 0.38, 0.38], dark = [0.035, 0.032, 0.035], trim = [0.12, 0.11, 0.11], chrome = [0.78, 0.76, 0.7]
 	const body = (y0, y1, a, b, w, ta, tb, tw, c = white, p = 1) => prism(y0, y1, a, b, w, ta, tb, tw, c, c, c, c, p)
-	body(0.2, 0.32, z0 + 0.1, z1 - 0.1, W2 - 0.1, z0 + 0.02, z1 - 0.02, W2 - 0.03, trim, 0) // skirts and bumpers
-	body(0.32, mid, z0 + 0.03, z1 - 0.03, W2 - 0.05, z0, z1, W2)
-	body(mid, belt + 0.02, z0, z1, W2, z0 + 0.16, z1 - 0.3, W2 - 0.13) // the shoulders roll in
-	const c0 = z0 + (kind === 1 ? 0.22 : kind === 2 ? 0.28 : 0.7), c1 = z1 - (kind === 2 ? 1.15 : 1.4), r0 = c0 + (kind === 0 ? 0.42 : 0.18), r1 = c1 - (kind === 2 ? 0.4 : 0.6), g1 = top - 0.2
-	prism(belt, g1, c0, c1, W2 - 0.1, r0, r1, W2 - 0.2, glass, shine, glass, glass, 0)
-	body(g1, top - 0.06, r0 - 0.05, r1 + 0.06, W2 - 0.17, r0 + 0.02, r1 - 0.04, W2 - 0.2) // the roof, a little over the glass
-	body(top - 0.06, top, r0 + 0.02, r1 - 0.04, W2 - 0.2, r0 + 0.16, r1 - 0.2, W2 - 0.34)
-	const at = (y, t, end) => [(W2 - 0.1) + (-0.1) * t, y, end ? c1 + (r1 - c1) * t : c0 + (r0 - c0) * t]
-	for (const s of [-1, 1]) for (const zc of [(r0 + r1) / 2 - 0.05]) { // the post between the doors
-		const a = at(belt, 0), b = at(g1, 1)
-		quad([s * (a[0] + 0.012), belt, zc - 0.05], [s * (a[0] + 0.012), belt, zc + 0.05], [s * (b[0] + 0.012), g1, zc + 0.05], [s * (b[0] + 0.012), g1, zc - 0.05], white, 1)
-	}
+	const niva = kind === 2, lift = niva ? 0.08 : 0, mid = 0.64 + lift
+	body(0.22 + lift, 0.34 + lift, z0 + 0.12, z1 - 0.12, W2 - 0.08, z0 + 0.06, z1 - 0.06, W2 - 0.03, trim, 0) // sills
+	body(0.34 + lift, mid, z0 + 0.05, z1 - 0.05, W2 - 0.03, z0 + 0.02, z1 - 0.02, W2)
+	body(mid, belt, z0 + 0.02, z1 - 0.02, W2, z0 + 0.07, z1 - 0.1, W2 - 0.06) // a crease along the side, then flat decks
+	body(mid - 0.015, mid + 0.015, z0 + 0.3, z1 - 0.3, W2 + 0.012, z0 + 0.3, z1 - 0.3, W2 + 0.012, niva ? trim : chrome, 0) // the moulding
+	for (const [a, b] of [[z1 - 0.06, z1 + 0.09], [z0 - 0.09, z0 + 0.06]]) body(0.4 + lift, 0.51 + lift, a, b, W2 + 0.01, a, b, W2 + 0.01, chrome, 0) // bumpers
+	const [c0, c1, r0, r1] = cabinOf(kind, z0, z1), g1 = H - 0.09
+	prism(belt, g1, c0, c1, W2 - 0.08, r0, r1, W2 - 0.17, glass, shine, shine, glass, 0)
+	body(g1, H - 0.02, r0 - 0.05, r1 + 0.06, W2 - 0.14, r0 + 0.01, r1 - 0.02, W2 - 0.17)
+	body(H - 0.02, H, r0 + 0.01, r1 - 0.02, W2 - 0.17, r0 + 0.12, r1 - 0.14, W2 - 0.3)
+	// painted posts: the corners and between the doors
+	const wx = t => W2 - 0.08 - 0.09 * t + 0.012
+	for (const s of [-1, 1]) for (const [a, b, w] of [[c0 + 0.03, r0 + 0.02, 0.07], [c1 - 0.03, r1 - 0.02, 0.05], [(r0 + r1) / 2 - 0.1, (r0 + r1) / 2 - 0.1, 0.045], ...(kind === 1 ? [[r0 + 0.72, r0 + 0.72, 0.045]] : [])])
+		quad([s * wx(0), belt, a - w], [s * wx(0), belt, a + w], [s * wx(1), g1, b + w], [s * wx(1), g1, b - w], white, 1)
 	const disc = (x, y, z, r, axis, c, n = 8) => { for (let i = 0; i < n; i += 2) { const p = j => { const a = j / n * Math.PI * 2, u = Math.cos(a) * r, v = Math.sin(a) * r; return axis ? [x + u, y + v, z] : [x, y + v, z + u] }; quad([x, y, z], p(i), p(i + 1), p(i + 2), c, 0) } }
-	const R = kind === 2 ? 0.4 : 0.36
-	for (const zc of [z0 + 0.8, z1 - 0.85]) for (const s of [-1, 1]) {
-		const xo = s * (W2 + 0.05), xi = s * (W2 - 0.22), n = 10
+	const R = niva ? 0.35 : 0.3
+	for (const zc of [z0 + 0.82, z1 - 0.72]) for (const s of [-1, 1]) {
+		const xo = s * (W2 + 0.025), xi = s * (W2 - 0.2), n = 10
 		for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = (i + 1) / n * Math.PI * 2, P = (x, t) => [x, R + Math.sin(t) * R, zc + Math.cos(t) * R]; quad(P(xi, a), P(xo, a), P(xo, b), P(xi, b), dark, 0) }
-		disc(xo, R, zc, R, 0, dark, 10); disc(xo + s * 0.012, R, zc, R * 0.55, 0, [0.62, 0.65, 0.7])
+		disc(xo, R, zc, R, 0, dark, 10); disc(xo + s * 0.012, R, zc, R * 0.6, 0, chrome)
 	}
+	const face = (x0, x1, y0, y1, z, c) => quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], c, 0)
+	const F = z1 + 0.004, B = z0 - 0.004, y0 = mid - 0.05, y1 = belt - 0.05
+	face(-W2 + 0.1, W2 - 0.1, y0, y1, F, trim) // the grille, across the whole nose
 	for (const s of [-1, 1]) {
-		disc(s * (W2 - 0.3), 0.6, z1 + 0.012, 0.13, 1, [1.5, 1.4, 1.1]); disc(s * (W2 - 0.27), 0.62, z0 - 0.012, 0.11, 1, [0.75, 0.04, 0.03])
+		const lamp = [1.5, 1.35, 0.95]
+		disc(s * (W2 - 0.23), (y0 + y1) / 2, F + 0.012, 0.095, 1, lamp)
+		if (!niva) disc(s * (W2 - 0.43), (y0 + y1) / 2, F + 0.012, 0.08, 1, lamp) // twin lamps, as the 2106 has
+		const a = s * (W2 - 0.12), b = s * (W2 - 0.44)
+		face(Math.min(a, b), Math.max(a, b), y0, y1 - 0.02, B, [0.7, 0.05, 0.03]); face(Math.min(a, a - s * 0.09), Math.max(a, a - s * 0.09), y0, y1 - 0.02, B - 0.006, [0.95, 0.42, 0.05])
 	}
-	quad([-0.26, 0.38, z1 + 0.004], [0.26, 0.38, z1 + 0.004], [0.26, 0.48, z1 + 0.012], [-0.26, 0.48, z1 + 0.012], [0.85, 0.85, 0.82], 0)
-	quad([-0.26, 0.38, z0 - 0.004], [0.26, 0.38, z0 - 0.004], [0.26, 0.48, z0 - 0.012], [-0.26, 0.48, z0 - 0.012], [0.85, 0.85, 0.82], 0)
+	face(-0.26, 0.26, 0.4 + lift, 0.51 + lift, z1 + 0.1, [0.9, 0.89, 0.84]); face(-0.26, 0.26, 0.55 + lift, 0.66 + lift, B - 0.03, [0.9, 0.89, 0.84])
+	if (kind === 1) { // the estate's roof rack
+		for (const x of [-0.5, 0.5]) body(H + 0.06, H + 0.09, r0 + 0.2, r1 - 0.25, 0.015, r0 + 0.2, r1 - 0.25, 0.015, chrome, 0), shift(out, x, 20)
+		for (let k = 0; k < 4; k++) { const z = r0 + 0.25 + k * (r1 - r0 - 0.55) / 3; body(H, H + 0.07, z - 0.015, z + 0.015, 0.52, z - 0.015, z + 0.015, 0.52, chrome, 0) }
+	}
 	return finish(out)
 }
+// the last n vertices moved by x
+function shift(out, x, n) { for (let i = out.pos.length - n * 3; i < out.pos.length; i += 3) out.pos[i] += x }
 
 export function carMaterial() {
 	const mat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.42, metalness: 0.25, envMapIntensity: 0.6 })

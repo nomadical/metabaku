@@ -3,15 +3,16 @@
 // (signals.mjs phases, the same clock the buses obey) and for people at zebras, gives way at junctions and turns through them on a
 // curve: trafficSim.mjs. Main roads carry most of them, residential streets few, and fewer still at night (a
 // daily curve). Cars live within RADIUS of the camera: one that falls behind is placed again ahead. Headlights
-// and tail lights at night. Models are the parked cars' (parkedCars.mjs); Baku's taxis are the purple
-// London-style cabs and others, so some cars are purple.
+// and tail lights at night. Models are the parked cars' (parkedCars.mjs); the taxis are yellow
+// saloons, as in the 1990s.
 import * as THREE from 'three'
-import { carGeometry, carMaterial } from './parkedCars.mjs?v=17'
+import { carGeometry, carMaterial, PAINT as CAR_PAINT } from './parkedCars.mjs?v=18'
 import { lanesOf, travelHwOf, medianLimits } from './streetsCore.mjs?v=7'
 import { CYCLE, GREEN, AMBER } from './signalsCore.mjs?v=7'
 import { createTraffic } from './trafficSim.mjs?v=4'
 
-const PAINT = [[0xf6f4ec, 26], [0xb9c4cf, 17], [0x7d8894, 11], [0x20242c, 20], [0x2456ae, 8], [0xd0281e, 5], [0xe3bd72, 4], [0x7a2fc0, 9]]
+const TAXI = 0xf2b21f
+const PAINT = [...CAR_PAINT, [TAXI, 9]]
 const PAINT_SUM = PAINT.reduce((a, p) => a + p[1], 0)
 
 export function buildTraffic(roadsDoc, proj, { elev = null, signalNodes = null, ground = () => 0, capacity = 1600, radius = 1400 } = {}) {
@@ -23,7 +24,7 @@ export function buildTraffic(roadsDoc, proj, { elev = null, signalNodes = null, 
 		let r = rnd() * PAINT_SUM
 		c.col = PAINT[0][0]
 		for (const [col, wt] of PAINT) { if ((r -= wt) < 0) { c.col = col; break } }
-		c.kind = c.col === 0x7a2fc0 ? 1 : rnd() < 0.5 ? 0 : rnd() < 0.55 ? 1 : 2
+		c.kind = c.col === TAXI ? 0 : rnd() < 0.5 ? 0 : rnd() < 0.55 ? 1 : 2
 	}
 
 	// ---- drawing ----
@@ -89,7 +90,7 @@ export function buildTraffic(roadsDoc, proj, { elev = null, signalNodes = null, 
 			if (night > 0.02) {
 				const g = ground(p.x, p.z) + y + 0.72, rx = p.dz * 0.62, rz = -p.dx * 0.62
 				const braking = c.v < c.vmax * 0.5 ? 1.6 : 1
-				for (const [along, s, cr, cg, cb] of [[2.2, 1, 1.7, 1.55, 1.25], [2.2, -1, 1.7, 1.55, 1.25], [-2.2, 1, 1.1 * braking, 0.06, 0.03], [-2.2, -1, 1.1 * braking, 0.06, 0.03]]) {
+				for (const [along, s, cr, cg, cb] of [[2.08, 1, 1.7, 1.4, 0.85], [2.08, -1, 1.7, 1.4, 0.85], [-2.08, 1, 1.1 * braking, 0.06, 0.03], [-2.08, -1, 1.1 * braking, 0.06, 0.03]]) {
 					lp[nl * 3] = p.x + p.dx * along + rx * s; lp[nl * 3 + 1] = g; lp[nl * 3 + 2] = p.z + p.dz * along + rz * s
 					lc[nl * 3] = cr; lc[nl * 3 + 1] = cg; lc[nl * 3 + 2] = cb; nl++
 				}
