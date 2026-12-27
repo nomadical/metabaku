@@ -505,6 +505,7 @@
 		import { createSound } from './src/sound.mjs?v=12'
 		import { rainRate } from './src/surfaceWeatherCore.mjs?v=1'
 		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=1'
+		import { installLightReach } from './src/lightReach.mjs?v=1'
 		import { installLampLight, lampDimmed, lampFlat, createLampLight } from './src/lampLight.mjs?v=1'
 		import { createTrails } from './src/trails.mjs?v=12'
 		import { createTinyCull } from './src/tinyCull.mjs?v=2'
@@ -871,6 +872,7 @@
 		streetWorker?.postMessage({ terrain: { on: terrain.on, grid: terrain.grid, data: terrain.data, tol: SMALL ? 0.05 : 0.02, farTol: 0.25 } })
 		installTerrain(terrain)
 		installLampLight({ size: SMALL ? 1024 : 2048 }) // the lamps' light on the ground and the walls by them, at night
+		installLightReach() // far fires and the shaded side of walls: not worked out
 		installSurfaceWeather() // rain and snow on every surface
 		const ground = terrain.ground
 		// the house build needs the ground under each footprint: start it now, alongside the rest of the loading
