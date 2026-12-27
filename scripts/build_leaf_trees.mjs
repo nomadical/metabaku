@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Grows the trees with leaves (on trial: Eldar pine, plane, cypress and olive) with EZ-Tree and writes data/models/leaf_trees.bin,
+// Grows the trees with leaves (Eldar pine, plane, cypress and olive) with EZ-Tree and writes data/models/leaf_trees.bin,
 // read by src/leafTrees.mjs.
 //   git clone https://github.com/dgreenheck/ez-tree <folder>       (offline tool, MIT; made with commit dcf309b, 1.1.0;
 //                                                                   without git-lfs the pictures fail: they aren't needed)
@@ -36,7 +36,7 @@ const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t) }
 // The crown is a number of clumps, each a dark solid heart with a few cards standing off it: the heart hides what is
 // behind it, so few cards are enough (they are what these trees cost to draw).
 // cell: the quarter of the leaf picture (src/leafTrees.mjs) its cards show; clumps, cards: how many clumps, and cards on each
-// (full, light); flat: a clump's height over its width; heart: its heart's size in clump radii; card: a card's length in clump radii; up: how far cards turn upwards;
+// (full, light); flat: a clump's height over its width; heart: its heart's size in clump radii (0: none, the olive's crown is loose and they showed); card: a card's length in clump radii; up: how far cards turn upwards;
 // outline: the card's corners, close round what is painted on it; aspect: crown radius over height, as most registered ones are
 const CELLS = 4
 const KINDS = {
@@ -57,7 +57,7 @@ const KINDS = {
 		leaves: { count: 3, start: 0.2, angle: 45, size: 1, sizeVariance: 0.3 },
 	},
 	olive: { // a short crooked trunk that forks low, a loose round crown
-		seeds: [3, 17, 61], cell: 3, clumps: 18, cards: [12, 5], flat: 0.8, heart: 0.3, card: 1.3, up: 0.3, aspect: 0.6, core: 0.24, gain: 1.15,
+		seeds: [3, 17, 61], cell: 3, clumps: 18, cards: [12, 5], flat: 0.8, heart: 0, card: 1.3, up: 0.3, aspect: 0.6, gain: 1.15,
 		outline: [[0.34, 0], [0.66, 0], [1, 0.4], [0.96, 0.78], [0.66, 1], [0.34, 1], [0.04, 0.78], [0, 0.4]],
 		bark: (y, k) => mix([0.2, 0.18, 0.15], [0.3, 0.28, 0.24], k),
 		branch: { levels: 3, angle: { 1: 50, 2: 52, 3: 50 }, children: { 0: 6, 1: 5, 2: 4 }, force: { direction: { x: 0, y: 1, z: 0 }, strength: 0.01 }, gnarliness: { 0: 0.16, 1: 0.24, 2: 0.2, 3: 0.1 },
@@ -125,9 +125,9 @@ for (const [name, K] of Object.entries(KINDS)) for (const seed of K.seeds) {
 		const T = rnd(seed * 31 + 5), later = []
 		for (const { c, r } of clumps) {
 			const b = pos.length / 3
-			for (let i = 0; i < hearts.count; i++) {
+			if (K.heart) for (let i = 0; i < hearts.count; i++) {
 				const d = new THREE.Vector3().fromBufferAttribute(hearts, i), q = c.clone().add(d.clone().multiply(new THREE.Vector3(1, K.flat, 1)).multiplyScalar(r * K.heart))
-				put(q, round(q), 0.5, 0.004, ((K.core ?? 0.34) + 0.12 * d.y) * K.gain); idx.push(b + i)
+				put(q, round(q), 0.5, 0.004, (0.15 + 0.054 * d.y) * K.gain); idx.push(b + i)
 			}
 			const n = K.cards[light ? 1 : 0], turn = T() * 6.283
 			for (let i = 0; i < n; i++) {
