@@ -3,7 +3,7 @@
 // gully, the steps up the hill and the letters there. The hill itself is the ground's (data/terrain_yanardag.json).
 // Layout: yanarDagCore.mjs. Everything at absolute heights (the caller sets terrainMode 'off').
 import * as THREE from 'three'
-import { Mesher } from './stadiumMall.mjs?v=15'
+import { Mesher } from './stadiumMall.mjs?v=16'
 import { stoneKit, stone, dist, lerp, SLABS, UNLIT } from './stoneKit.mjs?v=3'
 import { PLAZA, PLAZA_Y, ROAD_Y, FLAMES, SEATS, WINGS, BRIDGE, DECK_Y, PLATFORM, LETTERS, LETTERS_Y, LETTERS_H, TERRACE, RAIL, RAILS, ABUTMENT, LANDING, SEAT_TOP, footAt, treads, rows, walls } from './yanarDagCore.mjs?v=2'
 

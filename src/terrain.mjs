@@ -8,7 +8,7 @@
 // ground(x, z) on the CPU is the same lookup as the shader's, for cameras, labels and picking.
 import * as THREE from 'three'
 import { makeGround, unpackPatch } from './groundSample.mjs?v=5'
-import { curvature, tessellateArrays } from './drapeCore.mjs?v=5'
+import { curvature, tessellateArrays } from './drapeCore.mjs?v=6'
 import { terrainFromBin } from './packed.mjs?v=4'
 
 const PIECES = ['_oldcity.json?v=2', '_bluff.json?v=1', '_yanardag.json?v=1'] // the finer pieces of ground, data/terrain...
