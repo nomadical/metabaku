@@ -4,7 +4,7 @@
 // The kid is a box figure, nobody in particular.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { terrainMode } from './terrain.mjs?v=14'
+import { terrainMode } from './terrain.mjs?v=15'
 
 const YARD = [49.828295, 40.398402] // the yard's middle: open ground between the long house and the street
 const GOAL_Z = 4.2, POST = 1.25, FIELD = 5.6 // m: the goal line south of the middle; half the goal's width; the ball's leash

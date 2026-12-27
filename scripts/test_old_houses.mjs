@@ -11,7 +11,7 @@ let bad = 0
 const check = (what, ok, show = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', what, show) }
 const none = (what, list) => check(what, !list.length, list.length ? `${list.length}, first ${JSON.stringify(list[0])}` : '')
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8')), meta = read('data/terrain.json'), bin = fs.readFileSync('data/terrain.bin')
-const patches = ['oldcity', 'bluff'].map(n => unpackPatch(read(`data/terrain_${n}.json`))), T = terrainFromBin(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length))
+const patches = ['oldcity', 'bluff', 'yanardag'].map(n => unpackPatch(read(`data/terrain_${n}.json`))), T = terrainFromBin(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length))
 const ground = makeGround({ ...meta, patches }, Float32Array.from(T.data, d => d * meta.unit))
 const KX = Math.cos(40.375 * Math.PI / 180) * 111320, ring = r => r.slice(0, -1).map(([a, b]) => [(a - 49.85) * KX, -(b - 40.375) * 110540])
 const all = read('data/buildings.json').buildings.map((b, id) => ({ id, oc: b.oc, k: b.k, h: b.h, P: ring(b.r), holes: (b.i || []).map(ring) })).filter(b => b.k === 9)
