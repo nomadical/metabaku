@@ -36,7 +36,7 @@ const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t) }
 // The crown is a number of clumps, each a dark solid heart with a few cards standing off it: the heart hides what is
 // behind it, so few cards are enough (they are what these trees cost to draw).
 // cell: the quarter of the leaf picture (src/leafTrees.mjs) its cards show; clumps, cards: how many clumps, and cards on each
-// (full, light); flat: a clump's height over its width; heart: its heart's size in clump radii (0: none, the olive's crown is loose and they showed); card: a card's length in clump radii; up: how far cards turn upwards;
+// (full, light); flat: a clump's height over its width; heart: its heart's size in clump radii (0: none, in the plane and the olive they showed); card: a card's length in clump radii; up: how far cards turn upwards;
 // outline: the card's corners, close round what is painted on it; aspect: crown radius over height, as most registered ones are
 const CELLS = 4
 const KINDS = {
@@ -49,7 +49,7 @@ const KINDS = {
 		leaves: { count: 3, start: 0.3, angle: 30, size: 1, sizeVariance: 0.25 },
 	},
 	plane: {
-		seeds: [5, 29, 71], cell: 1, clumps: 20, cards: [10, 4], flat: 0.8, heart: 0.55, card: 1.25, up: 0.15, aspect: 0.43, gain: 1.05,
+		seeds: [5, 29, 71], cell: 1, clumps: 20, cards: [10, 4], flat: 0.8, heart: 0, card: 1.25, up: 0.15, aspect: 0.43, gain: 1.05,
 		outline: [[0.3, 0], [0.7, 0], [1, 0.3], [1, 0.7], [0.7, 1], [0.3, 1], [0, 0.7], [0, 0.3]],
 		bark: (y, k) => k < 0.34 ? [0.27, 0.24, 0.17] : k < 0.62 ? [0.2, 0.19, 0.13] : k < 0.85 ? [0.36, 0.33, 0.25] : [0.15, 0.13, 0.09], // it flakes: cream, olive and grey patches
 		branch: { levels: 3, angle: { 1: 46, 2: 48, 3: 50 }, children: { 0: 8, 1: 5, 2: 4 }, force: { direction: { x: 0, y: 1, z: 0 }, strength: 0.012 }, gnarliness: { 0: 0.04, 1: 0.14, 2: 0.16, 3: 0.1 },
