@@ -10,7 +10,7 @@ import { tileInstances } from './tiles.mjs?v=9'
 import { batchTiles } from './batch.mjs?v=4'
 import { lump, tinted, crownLight, swaying } from './toon.mjs?v=2'
 import { spreadTwins } from './treeFit.mjs?v=6'
-import { leafKind, foldingLumps, buildLeafTrees } from './leafTrees.mjs?v=2'
+import { leafKind, foldingLumps, buildLeafTrees } from './leafTrees.mjs?v=3'
 
 // full: height (m) of a full-grown city tree; r0 + r1 x trunk cm: crown radius (m); hsl: foliage
 const FORMS = {

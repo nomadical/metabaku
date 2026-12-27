@@ -5,10 +5,10 @@
 import * as THREE from 'three'
 import { swaying } from './toon.mjs?v=2'
 
-const FILE = new URL('../data/models/leaf_trees.bin?v=2', import.meta.url)
-// the stretch: the boulevard south of the Government House, [lon, lat] corners; both kinds stand there in numbers
+const FILE = new URL('../data/models/leaf_trees.bin?v=3', import.meta.url)
+// the stretch: the boulevard south of the Government House, [lon, lat] corners; all four kinds stand there in numbers
 export const STRETCH = [49.8465, 40.3690, 49.8535, 40.3728]
-const KIND = { pinus: 'pine', platanus: 'plane' }
+const KIND = { pinus: 'pine', platanus: 'plane', cupressus: 'cypress', mediterranean: 'cypress', leylandi: 'cypress', olea: 'olive' } // 'Mediterranean cypress', 'Leylandi': as the register writes them
 export const LEAFY = new URLSearchParams(globalThis.location?.search ?? '').get('trees') !== 'plain'
 export function leafKind(latin, lon, lat) {
 	if (!LEAFY || lon < STRETCH[0] || lon > STRETCH[2] || lat < STRETCH[1] || lat > STRETCH[3]) return null
@@ -52,11 +52,11 @@ export function readLeafTrees(buf) {
 	return out
 }
 
-// The leaves, painted here: left half a pine shoot in needles, right half a twig of plane leaves, both growing up from the
-// bottom edge; near white, since each tree brings its own green
-const CELL = 256
+// The leaves, painted here side by side: a pine shoot in needles, a twig of plane leaves, a cypress spray, a twig of olive
+// leaves, all growing up from the bottom edge; near white, since each tree brings its own green
+const CELL = 256, CELLS = 4
 function paintLeaves() {
-	const cv = document.createElement('canvas'); cv.width = CELL * 2; cv.height = CELL
+	const cv = document.createElement('canvas'); cv.width = CELL * CELLS; cv.height = CELL
 	const c = cv.getContext('2d', { willReadFrequently: true })
 	let s = 7
 	const R = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296 }, grey = (l, warm = 0) => `rgb(${l + warm},${l},${l - 22 - warm})`
@@ -91,22 +91,49 @@ function paintLeaves() {
 		leaf(384 + Math.cos(a) * d, 128 + Math.sin(a) * d * 0.95, (R() - 0.5) * 1.6 + Math.cos(a) * 0.7, 27 + 12 * R() - 4 * t)
 	}
 	c.restore()
-	return c.getImageData(0, 0, CELL * 2, CELL).data
+	// a cypress spray: a plume of short upright twigs, all scales, no single leaf to be seen
+	c.save(); c.beginPath(); c.rect(CELL * 2, 0, CELL, CELL); c.clip()
+	const twig = (x, y, a, len, w) => {
+		for (let i = 0, n = Math.round(len / 3.2); i < n; i++) {
+			const t = i / n, b = a + (i % 2 ? 1 : -1) * (0.35 + 0.3 * R()), L = (15 + 9 * R()) * (1.1 - 0.7 * t), px = x + Math.sin(a) * len * t, py = y - Math.cos(a) * len * t
+			c.strokeStyle = grey(105 + 60 * t + 80 * R(), 4); c.lineWidth = w * (0.8 + 0.5 * R())
+			c.beginPath(); c.moveTo(px, py); c.lineTo(px + Math.sin(b) * L, py - Math.cos(b) * L); c.stroke()
+		}
+	}
+	for (let i = 0; i < 26; i++) { const t = i / 25, k = i % 2 ? 1 : -1; twig(640 + k * (8 + 30 * R()) * (1 - t), 252 - 150 * t, k * (0.12 + 0.62 * R()) * (1 - 0.65 * t), (62 + 46 * R()) * (1 - 0.15 * t), 4.2) }
+	twig(640, 254, 0, 232, 4.6)
+	c.restore()
+	// an olive twig: narrow leaves in pairs, grey-green, some showing their silver underside
+	c.save(); c.beginPath(); c.rect(CELL * 3, 0, CELL, CELL); c.clip()
+	for (const [a, len] of [[-1, 120], [0.96, 126], [-0.62, 172], [0.58, 164], [-0.28, 204], [0.26, 196], [0, 214]]) {
+		c.strokeStyle = 'rgb(140,130,112)'; c.lineWidth = 2
+		c.beginPath(); c.moveTo(896, 254); c.lineTo(896 + Math.sin(a) * len, 254 - Math.cos(a) * len); c.stroke()
+		for (let i = 0, n = Math.round(len / 7); i < n; i++) {
+			const t = 0.16 + 0.84 * i / (n - 1), b = a + (i % 2 ? 1 : -1) * (0.5 + 0.55 * R()) * (1.1 - 0.75 * t), L = 32 + 14 * R(), l = R() < 0.22 ? 212 : 130 + 60 * R()
+			c.save(); c.translate(896 + Math.sin(a) * len * t, 254 - Math.cos(a) * len * t); c.rotate(b)
+			c.fillStyle = `rgb(${l},${l},${l - 8})`; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-5.6, -L * 0.5, 0, -L); c.quadraticCurveTo(5.6, -L * 0.5, 0, 0); c.fill()
+			c.restore()
+		}
+	}
+	c.restore()
+	return c.getImageData(0, 0, CELL * CELLS, CELL).data
 }
 // its smaller copies by hand: averaged as usual, leaves would thin out with distance, so each keeps the share of the picture they cover
 const CUT = 0.4
 function leafTexture() {
-	const px = paintLeaves(), W = CELL * 2
+	const px = paintLeaves(), W = CELL * CELLS, all = [...Array(CELLS).keys()]
 	let w = W, h = CELL, a = new Float32Array(w * h * 4)
 	for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = ((h - 1 - y) * w + x) * 4, o = (y * w + x) * 4, k = px[i + 3] / 255; a[o] = px[i] * k; a[o + 1] = px[i + 1] * k; a[o + 2] = px[i + 2] * k; a[o + 3] = k }
-	const cover = (a, w, h, cell, k) => { let n = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w / 2; x++) if (a[(y * w + x + cell * w / 2) * 4 + 3] * k > CUT) n++; return n / (h * w / 2) }
-	const want = [0, 1].map(c => cover(a, w, h, c, 1)), mean = [0, 1].map(c => { const s = [0, 0, 0, 0]; for (let y = 0; y < h; y++) for (let x = 0; x < w / 2; x++) for (let k = 0; k < 4; k++) s[k] += a[(y * w + x + c * w / 2) * 4 + k]; return s.slice(0, 3).map(v => v / s[3]) })
+	// one quarter's own pixels; the last copies are narrower than four, and quarters share them
+	const span = (w, c) => { const x0 = Math.floor(c * w / CELLS); return [x0, Math.max(x0 + 1, Math.floor((c + 1) * w / CELLS))] }
+	const cover = (a, w, h, c, k) => { const [x0, x1] = span(w, c); let n = 0; for (let y = 0; y < h; y++) for (let x = x0; x < x1; x++) if (a[(y * w + x) * 4 + 3] * k > CUT) n++; return n / (h * (x1 - x0)) }
+	const want = all.map(c => cover(a, w, h, c, 1)), mean = all.map(c => { const s = [0, 0, 0, 0], [x0, x1] = span(w, c); for (let y = 0; y < h; y++) for (let x = x0; x < x1; x++) for (let k = 0; k < 4; k++) s[k] += a[(y * w + x) * 4 + k]; return s.slice(0, 3).map(v => v / s[3]) })
 	const mipmaps = []
 	for (;;) {
-		const gain = [0, 1].map(c => { let lo = 0.5, hi = 8; for (let i = 0; i < 14; i++) { const k = (lo + hi) / 2; if (cover(a, w, h, c, k) < want[c]) lo = k; else hi = k } return mipmaps.length ? hi : 1 })
+		const gain = all.map(c => { let lo = 0.5, hi = 8; for (let i = 0; i < 14; i++) { const k = (lo + hi) / 2; if (cover(a, w, h, c, k) < want[c]) lo = k; else hi = k } return mipmaps.length ? hi : 1 })
 		const d = new Uint8Array(w * h * 4)
 		for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-			const o = (y * w + x) * 4, c = x < w / 2 ? 0 : 1, k = a[o + 3]
+			const o = (y * w + x) * 4, c = Math.floor(x * CELLS / w), k = a[o + 3]
 			for (let j = 0; j < 3; j++) d[o + j] = k > 0.02 ? a[o + j] / k : mean[c][j]
 			d[o + 3] = Math.min(255, k * gain[c] * 255)
 			if (y < Math.max(1, h / 64) && Math.abs(x + 0.5 - w / 2) <= Math.max(1, w / 128)) d.fill(255, o, o + 4) // the bark's plain spot
@@ -140,7 +167,7 @@ function leafMaterial() {
 }
 
 const hash = n => { const v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v) }
-// trees: [{ x, z, h, r, hidden, leaf: 'pine' | 'plane', tint: Color }]. Within `reach` m of the camera each has leaves,
+// trees: [{ x, z, h, r, hidden, leaf: 'pine' | 'plane' | 'cypress' | 'olive', tint: Color }]. Within `reach` m of the camera each has leaves,
 // within `full` m the full model. update(camera position) -> true when what casts shadows changed
 export function buildLeafTrees(trees, ground, { full = 90, reach = 250, load = 700 } = {}) {
 	const group = new THREE.Group(); group.name = 'leaf trees'
