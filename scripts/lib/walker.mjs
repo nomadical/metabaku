@@ -5,7 +5,7 @@ import { makeGround, unpackPatch } from '../../src/groundSample.mjs'
 import { terrainFromBin } from '../../src/packed.mjs'
 
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8')), meta = read('data/terrain.json'), bin = fs.readFileSync('data/terrain.bin')
-const patches = ['oldcity', 'bluff'].map(n => unpackPatch(read(`data/terrain_${n}.json`))), T = terrainFromBin(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length))
+const patches = ['oldcity', 'bluff', 'yanardag'].map(n => unpackPatch(read(`data/terrain_${n}.json`))), T = terrainFromBin(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length))
 export const ground = makeGround({ ...meta, patches }, Float32Array.from(T.data, d => d * meta.unit))
 const RADIUS = 0.4064, HULL = 1.83, STEP = 0.457
 // solids with heights over the ground at their `on` -> absolute
