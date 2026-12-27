@@ -14,7 +14,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 export const ORIGIN_Y = 3
 const ROAD_Y = 0.3
 
-const P = { paint: 0, glass: 1, head: 2, tail: 3, sign: 4, trim: 5, shade: 6, tyre: 7, hub: 8, screen: 9 }
+const P = { paint: 0, glass: 1, head: 2, tail: 3, sign: 4, trim: 5, shade: 6, tyre: 7, hub: 8, screen: 9, board: 10, cabin: 11 }
 
 const L2 = 6, W = 2.55, HW = W / 2, ROOF = 3.0, FLOOR = 0.32
 const BS = 0.06 // body edge rounding (ExtrudeGeometry bevel: grows the outline by this much)
@@ -209,10 +209,63 @@ export function busGeometry({ paint = 0xb3141f, trim = 0x16181b, glass = 0x1c253
 	return g
 }
 
+// The yellow Ikarus of the 1980s and 90s, as long as the other: a box with rounded edges, single windows in black rubber
+// with a sliding pane on top, a flat windscreen in two halves, twin round lamps, folding doors, and a lit white board
+// with the number painted on it. Its bulbs light the whole cabin at night
+export function ikarusGeometry({ paint = 0xe2a11f, rubber = 0x1d1a18, glass = 0x3a4546, cream = 0xefe0ba } = {}) {
+	const parts = [], TOP = 2.96
+	const s = new THREE.Shape()
+	s.moveTo(-L2 + 0.1, FLOOR + 0.06)
+	for (const ax of [AXLE_R, AXLE_F]) { s.lineTo(ax - ARCH_R, FLOOR + 0.06); s.lineTo(ax - ARCH_R, WHEEL_R); s.absarc(ax, WHEEL_R, ARCH_R, Math.PI, 0, true); s.lineTo(ax + ARCH_R, FLOOR + 0.06) }
+	s.lineTo(L2 - 0.1, FLOOR + 0.06); s.quadraticCurveTo(L2, FLOOR + 0.06, L2, 0.6)
+	s.lineTo(L2, 0.95); s.lineTo(L2 - 0.05, TOP - 0.2); s.quadraticCurveTo(L2 - 0.06, TOP, L2 - 0.3, TOP)
+	s.lineTo(-L2 + 0.3, TOP); s.quadraticCurveTo(-L2, TOP, -L2, TOP - 0.3); s.lineTo(-L2, 0.6); s.quadraticCurveTo(-L2, FLOOR + 0.06, -L2 + 0.1, FLOOR + 0.06)
+	const depth = W - 2 * BS
+	parts.push(finish(new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: BS, bevelSize: BS, bevelSegments: 2, curveSegments: 6 }).translate(0, 0, -depth / 2).rotateY(-Math.PI / 2), P.paint, paint))
+	const DOORS = [[4.4, 5.6], [-0.4, 0.95], [-5.3, -3.95]], WY0 = 1.28, WY1 = 2.42
+	const pane = (sd, z0, z1) => { parts.push(sideRect(sd, z0, z1, WY0, WY1, EPS, P.trim, rubber), sideRect(sd, z0 + 0.05, z1 - 0.05, WY0 + 0.05, 2.02, EPS * 2, P.cabin, glass), sideRect(sd, z0 + 0.05, z1 - 0.05, 2.06, WY1 - 0.05, EPS * 2, P.cabin, glass)) }
+	const run = (sd, z0, z1) => { const n = Math.max(1, Math.round((z1 - z0) / 1.45)), st = (z1 - z0) / n; for (let i = 0; i < n; i++) pane(sd, z0 + i * st + 0.05, z0 + (i + 1) * st - 0.05) }
+	run(1, -L2 + 0.3, 4.35); run(1, 4.4, L2 - 0.3)
+	run(-1, DOORS[2][1] + 0.08, DOORS[1][0] - 0.08); run(-1, DOORS[1][1] + 0.08, DOORS[0][0] - 0.08)
+	for (const [z0, z1] of DOORS) { // four narrow leaves each
+		parts.push(sideRect(-1, z0 - 0.05, z1 + 0.05, FLOOR + 0.04, 2.5, EPS, P.trim, rubber))
+		const w = (z1 - z0) / 4
+		for (let i = 0; i < 4; i++) parts.push(sideRect(-1, z0 + i * w + 0.025, z0 + (i + 1) * w - 0.025, FLOOR + 0.1, 2.45, EPS * 2, P.paint, paint), sideRect(-1, z0 + i * w + 0.07, z0 + (i + 1) * w - 0.07, 0.62, 2.36, EPS * 3, P.cabin, glass))
+	}
+	// a cream belt under the windows, broken by the doors
+	for (const sd of [1, -1]) { let z = -L2 + 0.1; for (const [a, b] of [...(sd < 0 ? [...DOORS].reverse() : []), [L2 - 0.1, L2]]) { if (a - 0.06 - z > 0.05) parts.push(sideRect(sd, z, a - 0.06, 1.08, 1.17, EPS, P.trim, cream)); z = b + 0.06 } }
+	parts.push(sideRect(-1, 3.72, 4.26, 2.5, 2.74, EPS * 2, P.board, 0xf6ecd0, signUv(0.54, 0.24)))
+	// front
+	for (const sx of [-1, 1]) {
+		const [a, b] = sx < 0 ? [-HW + 0.12, -0.03] : [0.03, HW - 0.12]
+		parts.push(frontRect(a, b, 1.12, 2.4, EPS, P.trim, rubber), frontRect(a + 0.05, b - 0.05, 1.17, 2.35, EPS * 2, P.screen, glass))
+		for (const x of [0.98, 0.7]) for (const [r, p, c, o] of [[0.125, P.hub, 0xc9c2b0, 0.012], [0.1, P.head, 0xf6eccb, 0.024]]) parts.push(finish(new THREE.CircleGeometry(r, 16).translate(sx * x, 0.8, frontZ(0.8) + o), p, c))
+		parts.push(box(0.04, 0.04, 0.3, sx * 1.22, 2.3, SHELL_F + 0.14, P.trim, rubber), box(0.2, 0.32, 0.05, sx * 1.3, 2.1, SHELL_F + 0.28, P.trim, rubber))
+	}
+	parts.push(frontRect(-0.95, 0.95, 2.52, 2.8, EPS, P.board, 0xf6ecd0, signUv(1.9, 0.28)))
+	parts.push(frontRect(-0.5, 0.5, 0.68, 0.92, EPS, P.trim, rubber)) // the grille between the lamps
+	for (let i = 0; i < 3; i++) parts.push(frontRect(-0.46, 0.46, 0.71 + i * 0.07, 0.735 + i * 0.07, EPS * 2, P.hub, 0xb9b2a2))
+	parts.push(box(W - 0.02, 0.2, 0.16, 0, 0.47, SHELL_F + 0.03, P.trim, 0x3a332d))
+	// rear
+	parts.push(rearRect(-0.95, 0.95, 1.4, 2.38, EPS, P.trim, rubber), rearRect(-0.9, 0.9, 1.45, 2.33, EPS * 2, P.cabin, glass), rearRect(-0.27, 0.27, 2.5, 2.74, EPS, P.board, 0xf6ecd0, signUv(0.54, 0.24)))
+	parts.push(rearRect(-0.8, 0.8, 0.66, 1.18, EPS, P.trim, 0x4a3a22))
+	for (let i = 0; i < 5; i++) parts.push(rearRect(-0.76, 0.76, 0.71 + i * 0.09, 0.745 + i * 0.09, EPS * 2, P.paint, paint))
+	for (const sx of [-1, 1]) for (const [y, c, p] of [[1.05, 0x8a1510, P.tail], [0.82, 0xc8741c, P.trim]]) parts.push(finish(new THREE.CircleGeometry(0.085, 12).rotateY(Math.PI).translate(sx * 1.05, y, SHELL_R - 0.02), p, c))
+	parts.push(box(W - 0.02, 0.2, 0.16, 0, 0.47, SHELL_R - 0.03, P.trim, 0x3a332d))
+	for (const z of [2.6, -2.4]) parts.push(box(0.8, 0.1, 0.8, 0, TOP + BS + 0.04, z, P.paint, paint)) // roof hatches
+	for (const [az, w] of [[AXLE_F, 0.32], [AXLE_R, 0.58]]) for (const sx of [-1, 1]) {
+		parts.push(finish(new THREE.CylinderGeometry(WHEEL_R, WHEEL_R, w, 20).rotateZ(Math.PI / 2).translate(sx * (HW - 0.05 - w / 2), WHEEL_R, az), P.tyre, 0x161616))
+		parts.push(finish(new THREE.CylinderGeometry(0.28, 0.28, 0.02, 16).rotateZ(Math.PI / 2).translate(sx * (HW - 0.045), WHEEL_R, az), P.hub, 0xcabf9f))
+	}
+	parts.push(quad([[-HW + 0.1, 0.03, L2 - 0.2], [HW - 0.1, 0.03, L2 - 0.2], [HW - 0.1, 0.03, -L2 + 0.2], [-HW + 0.1, 0.03, -L2 + 0.2]], [0, 1, 0], P.shade, 0x000000))
+	const g = mergeGeometries(parts, false)
+	g.translate(0, ROAD_Y - ORIGIN_Y, 0); g.computeBoundingSphere()
+	return g
+}
+
 // Instanced bus mesh: callers write mesh.instanceMatrix.array directly, the route via setRoute(i, route),
 // then commit(count) once per frame
-export function buildBusModel(max, uNight) {
-	const geo = busGeometry()
+export function buildBusModel(max, uNight, geo = busGeometry()) {
 	const route = new THREE.InstancedBufferAttribute(new Float32Array(max), 1)
 	route.setUsage(THREE.DynamicDrawUsage)
 	geo.setAttribute('aRouteNo', route)
@@ -258,11 +311,13 @@ export function buildBusModel(max, uNight) {
 				int part = int(vPart + 0.5);`)
 			.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 				// glass: glossy by day; matte at night, when the (below-horizon, unshadowed) sun would glint off it
-				roughnessFactor = part == 1 || part == 9 ? mix(0.12, 1.0, uNight) : part == 2 ? 0.15 : part == 5 ? 0.65 : part >= 6 && part <= 7 ? 0.9 : part == 4 ? 0.5 : roughnessFactor;`)
+				roughnessFactor = part == 1 || part == 9 || part == 11 ? mix(0.12, 1.0, uNight) : part == 2 ? 0.15 : part == 5 ? 0.65 : part >= 6 && part <= 7 ? 0.9 : part == 4 ? 0.5 : roughnessFactor;`)
 			.replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
 				metalnessFactor = part == 8 ? 0.7 : part == 0 ? 0.15 : 0.0;`)
 			.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 				if (part == 1) totalEmissiveRadiance += vec3(0.75, 0.82, 0.9) * 0.012 * uNight; // cabin lights through tinted glass
+				else if (part == 11) totalEmissiveRadiance += vec3(1.0, 0.6, 0.22) * 0.34 * uNight; // the Ikarus' bulbs
+				else if (part == 10) { float ink = ledOn(vSign, vRouteNo); diffuseColor.rgb *= 1.0 - 0.9 * ink; totalEmissiveRadiance += vec3(1.0, 0.84, 0.55) * (1.0 - ink) * 1.1 * uNight; }
 				else if (part == 9) totalEmissiveRadiance += vec3(0.5, 0.55, 0.6) * 0.003 * uNight; // dim driver's area
 				else if (part == 2) totalEmissiveRadiance += vec3(1.0, 0.96, 0.88) * (0.35 + 2.8 * uNight);
 				else if (part == 3) totalEmissiveRadiance += vec3(1.0, 0.07, 0.04) * (0.25 + 1.5 * uNight);

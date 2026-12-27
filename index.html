@@ -20,113 +20,113 @@
 	<meta name="twitter:card" content="summary_large_image" />
 	<style>
 		:root { color-scheme: dark; }
-		html, body { margin: 0; height: 100%; overflow: hidden; background: #05070b; font: 13px/1.4 ui-monospace, Menlo, monospace; color: #cfe3f2; }
+		html, body { margin: 0; height: 100%; overflow: hidden; background: #24170d; font: 13px/1.4 ui-monospace, Menlo, monospace; color: #f6e8cb; }
 		#app { position: absolute; inset: 0; z-index: 0; }
 		#hud {
 			position: absolute; top: 12px; left: 12px; z-index: 4;
-			background: rgba(5, 7, 11, 0.7); backdrop-filter: blur(8px);
-			border: 1px solid #1d2a38; border-radius: 10px; padding: 11px 14px; width: 210px;
+			background: rgba(44, 28, 16, 0.7); backdrop-filter: blur(8px);
+			border: 1px solid #6a4c2e; border-radius: 10px; padding: 11px 14px; width: 210px;
 		}
 		#hud h1 { font-size: 13px; margin: 0 0 2px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-		#hudMini { color: #37c0e8; font-weight: 400; }
-		#hudToggle { margin-left: auto; width: 28px; height: 24px; display: grid; place-items: center; font: 600 14px/1 ui-monospace, Menlo, monospace; color: #9fb3c6; background: #0c131c; border: 1px solid #1d2a38; border-radius: 5px; padding: 0; cursor: pointer; }
+		#hudMini { color: #8fcbb8; font-weight: 400; }
+		#hudToggle { margin-left: auto; width: 28px; height: 24px; display: grid; place-items: center; font: 600 14px/1 ui-monospace, Menlo, monospace; color: #e2cda8; background: #3b2818; border: 1px solid #6a4c2e; border-radius: 5px; padding: 0; cursor: pointer; }
 		#hud.collapsed #hudBody { display: none; }
 		#hud:not(.collapsed) #hudMini { display: none; }
-		#hud .sub { color: #5f7488; font-size: 11px; margin-bottom: 9px; }
+		#hud .sub { color: #bda581; font-size: 11px; margin-bottom: 9px; }
 		#hud .row { display: flex; justify-content: space-between; }
-		#hud b { color: #eaf4fb; }
-		#clock { color: #37c0e8; }
-		#sun { color: #e8b14a; }
-		.stn { font: 600 10px/1 ui-monospace, Menlo, monospace; color: #eaf4fb; background: rgba(5,7,11,.72); border: 1px solid var(--c); border-radius: 3px; padding: 2px 5px; white-space: nowrap; transform: translateY(-14px); pointer-events: none; }
+		#hud b { color: #fff4dc; }
+		#clock { color: #8fcbb8; }
+		#sun { color: #f0b34a; }
+		.stn { font: 600 10px/1 ui-monospace, Menlo, monospace; color: #fff4dc; background: rgba(44, 28, 16, .72); border: 1px solid var(--c); border-radius: 3px; padding: 2px 5px; white-space: nowrap; transform: translateY(-14px); pointer-events: none; }
 		#modes { display: flex; gap: 4px; margin-top: 9px; }
-		#modes button { flex: 1; font: inherit; font-size: 11px; color: #9fb3c6; background: #0c131c; border: 1px solid #1d2a38; border-radius: 5px; padding: 4px 0; cursor: pointer; }
-		#modes button[aria-pressed="true"] { color: #05070b; background: #37c0e8; border-color: #37c0e8; }
+		#modes button { flex: 1; font: inherit; font-size: 11px; color: #e2cda8; background: #3b2818; border: 1px solid #6a4c2e; border-radius: 5px; padding: 4px 0; cursor: pointer; }
+		#modes button[aria-pressed="true"] { color: #24170d; background: #8fcbb8; border-color: #8fcbb8; }
 		#time { display: flex; gap: 4px; align-items: center; margin-top: 7px; }
-		#time button { font: inherit; font-size: 11px; color: #9fb3c6; background: #0c131c; border: 1px solid #1d2a38; border-radius: 5px; padding: 4px 7px; cursor: pointer; }
-		#time button[aria-pressed="true"] { color: #05070b; background: #e8b14a; border-color: #e8b14a; }
-		#scrub { width: 100%; margin-top: 6px; accent-color: #e8b14a; }
-		#ride { margin-top: 7px; font-size: 11px; color: #e8b14a; min-height: 1.4em; }
+		#time button { font: inherit; font-size: 11px; color: #e2cda8; background: #3b2818; border: 1px solid #6a4c2e; border-radius: 5px; padding: 4px 7px; cursor: pointer; }
+		#time button[aria-pressed="true"] { color: #24170d; background: #f0b34a; border-color: #f0b34a; }
+		#scrub { width: 100%; margin-top: 6px; accent-color: #f0b34a; }
+		#ride { margin-top: 7px; font-size: 11px; color: #f0b34a; min-height: 1.4em; }
 		#follow { display: flex; gap: 4px; margin-top: 5px; }
 		#follow[hidden] { display: none; }
-		#tree { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 5; margin: 0; padding: 10px 14px; display: grid; grid-template-columns: auto auto; gap: 3px 14px; max-width: calc(100vw - 32px); font-size: 12px; color: #dbe6f0; background: #0c131cee; border: 1px solid #1d2a38; border-radius: 8px; }
+		#tree { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 5; margin: 0; padding: 10px 14px; display: grid; grid-template-columns: auto auto; gap: 3px 14px; max-width: calc(100vw - 32px); font-size: 12px; color: #dbe6f0; background: #3b2818ee; border: 1px solid #6a4c2e; border-radius: 8px; }
 		#tree[hidden] { display: none; }
-		#tree dt { color: #9fb3c6; } #tree dd { margin: 0; }
-		#inside { width: 100%; margin-top: 5px; font: inherit; font-size: 11px; color: #9fb3c6; background: #0c131c; border: 1px solid #1d2a38; border-radius: 5px; padding: 4px 0; cursor: pointer; }
+		#tree dt { color: #e2cda8; } #tree dd { margin: 0; }
+		#inside { width: 100%; margin-top: 5px; font: inherit; font-size: 11px; color: #e2cda8; background: #3b2818; border: 1px solid #6a4c2e; border-radius: 5px; padding: 4px 0; cursor: pointer; }
 		#inside[hidden] { display: none; }
-		#inside[aria-pressed="true"] { color: #0c131c; background: #e8b14a; border-color: #e8b14a; }
-		#follow button { flex: 1; font: inherit; font-size: 11px; color: #9fb3c6; background: #0c131c; border: 1px solid #1d2a38; border-radius: 5px; padding: 4px 0; cursor: pointer; }
-		#toast { position: fixed; left: 50%; top: 24px; transform: translateX(-50%); z-index: 6; padding: 8px 14px; font-size: 13px; color: #05070b; background: #e8b14a; border-radius: 8px; pointer-events: none; }
+		#inside[aria-pressed="true"] { color: #3b2818; background: #f0b34a; border-color: #f0b34a; }
+		#follow button { flex: 1; font: inherit; font-size: 11px; color: #e2cda8; background: #3b2818; border: 1px solid #6a4c2e; border-radius: 5px; padding: 4px 0; cursor: pointer; }
+		#toast { position: fixed; left: 50%; top: 24px; transform: translateX(-50%); z-index: 6; padding: 8px 14px; font-size: 13px; color: #24170d; background: #f0b34a; border-radius: 8px; pointer-events: none; }
 		#toast[hidden] { display: none; }
-		#hint { margin-top: 6px; font-size: 12px; color: #8196aa; }
-		#hint kbd { font: inherit; color: #eaf4fb; background: #0c131c; border: 1px solid #2a3a4c; border-radius: 4px; padding: 0 4px; }
+		#hint { margin-top: 6px; font-size: 12px; color: #cbb48f; }
+		#hint kbd { font: inherit; color: #fff4dc; background: #3b2818; border: 1px solid #7d5c3a; border-radius: 4px; padding: 0 4px; }
 		/* credits: behind the (i) button under the legend's, on hover or tap */
-		#credits { position: absolute; right: 50px; bottom: 0; width: 270px; z-index: 5; margin: 0; padding: 10px 12px; font-size: 12px; line-height: 1.5; color: #9fb3c6;
-			background: rgba(5, 7, 11, 0.9); backdrop-filter: blur(8px); border: 1px solid #1d2a38; border-radius: 8px;
+		#credits { position: absolute; right: 50px; bottom: 0; width: 270px; z-index: 5; margin: 0; padding: 10px 12px; font-size: 12px; line-height: 1.5; color: #e2cda8;
+			background: rgba(44, 28, 16, 0.9); backdrop-filter: blur(8px); border: 1px solid #6a4c2e; border-radius: 8px;
 			visibility: hidden; opacity: 0; transition: opacity .15s, visibility 0s .3s; }
 		#credits::after { content: ''; position: absolute; top: 0; bottom: 0; right: -14px; width: 14px; } /* hover bridge to the button */
-		#credits h2 { font-size: 12px; margin: 0 0 4px; font-weight: 600; color: #eaf4fb; }
+		#credits h2 { font-size: 12px; margin: 0 0 4px; font-weight: 600; color: #fff4dc; }
 		#credits ul { margin: 0; padding: 0; list-style: none; }
-		#credits a { color: #cfe3f2; }
+		#credits a { color: #f6e8cb; }
 		#nav:has(#navInfo:hover) #credits, #credits:hover, #credits.open { visibility: visible; opacity: 1; transition: opacity .15s, visibility 0s; }
 		#sights { display: flex; gap: 4px; margin-top: 5px; }
-		#sights button, #sights select { font: inherit; font-size: 11px; color: #9fb3c6; background: #0c131c; border: 1px solid #1d2a38; border-radius: 5px; padding: 4px 6px; cursor: pointer; }
+		#sights button, #sights select { font: inherit; font-size: 11px; color: #e2cda8; background: #3b2818; border: 1px solid #6a4c2e; border-radius: 5px; padding: 4px 6px; cursor: pointer; }
 		#sights select { flex: 1; min-width: 0; }
-		#sights select.on { color: #05070b; background: #37c0e8; border-color: #37c0e8; }
+		#sights select.on { color: #24170d; background: #8fcbb8; border-color: #8fcbb8; }
 		#cross { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; pointer-events: none; z-index: 2; opacity: .8;
 			background: linear-gradient(#e8f1f8, #e8f1f8) center / 2px 14px no-repeat, linear-gradient(#e8f1f8, #e8f1f8) center / 14px 2px no-repeat; mix-blend-mode: difference; }
 		#walkHelp { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; pointer-events: none; text-align: center;
-			font: 12px/1.7 ui-monospace, Menlo, monospace; color: #d6e2ec; background: rgba(5,7,11,.78); border: 1px solid #1d2a38; border-radius: 8px; padding: 14px 18px; }
-		#walkHelp b { color: #e8b14a; font-weight: 600; }
+			font: 12px/1.7 ui-monospace, Menlo, monospace; color: #f3e4c6; background: rgba(44, 28, 16, .78); border: 1px solid #6a4c2e; border-radius: 8px; padding: 14px 18px; }
+		#walkHelp b { color: #f0b34a; font-weight: 600; }
 		#cross[hidden], #walkHelp[hidden] { display: none; }
 		/* walk and fly by touch (touchPad.mjs) */
 		#pad { position: absolute; inset: 0; z-index: 3; pointer-events: none; font: 600 13px/1 ui-monospace, Menlo, monospace; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 		#pad[hidden] { display: none; }
-		#pad .stick { position: absolute; left: 86px; top: calc(100% - 96px - env(safe-area-inset-bottom, 0px)); width: 112px; height: 112px; margin: -56px 0 0 -56px; box-sizing: border-box; border: 2px solid rgba(232, 241, 248, .55); border-radius: 50%; background: rgba(5, 7, 11, .25); opacity: .6; }
+		#pad .stick { position: absolute; left: 86px; top: calc(100% - 96px - env(safe-area-inset-bottom, 0px)); width: 112px; height: 112px; margin: -56px 0 0 -56px; box-sizing: border-box; border: 2px solid rgba(232, 241, 248, .55); border-radius: 50%; background: rgba(44, 28, 16, .25); opacity: .6; }
 		#pad .stick.held { opacity: 1; }
 		#pad .stick i { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(232, 241, 248, .7); }
-		#pad button { pointer-events: auto; touch-action: none; font: inherit; color: #eaf4fb; background: rgba(5, 7, 11, .6); border: 1px solid rgba(232, 241, 248, .4); padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+		#pad button { pointer-events: auto; touch-action: none; font: inherit; color: #fff4dc; background: rgba(44, 28, 16, .6); border: 1px solid rgba(232, 241, 248, .4); padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 		#pad .top { position: absolute; right: 10px; top: 10px; display: grid; gap: 8px; }
 		#pad .top button { width: 56px; height: 44px; border-radius: 8px; }
 		#pad .keys { position: absolute; right: 16px; bottom: calc(40px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: auto auto; justify-items: end; gap: 10px; }
 		#pad .keys [data-do="fast"] { grid-column: 2; }
 		#pad .keys button { width: 60px; height: 60px; border-radius: 50%; }
 		#pad .keys [data-key="Space"] { width: 76px; height: 76px; }
-		#pad button.held, #pad button[aria-pressed="true"] { color: #05070b; background: #37c0e8; border-color: #37c0e8; }
+		#pad button.held, #pad button[aria-pressed="true"] { color: #24170d; background: #8fcbb8; border-color: #8fcbb8; }
 		#pad[data-mode="walk"] :is([data-do="walk"], [data-do="fast"], [data-key="KeyQ"], [data-key="KeyE"]), #pad[data-mode="fly"] :is([data-do="fly"], [data-key="Space"]) { display: none; }
 		.padded :is(#nav, #scale) { display: none; }
 		#app, .padded { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } /* a thumb held still selects nothing */
 		/* map controls, bottom right */
 		#nav { position: absolute; right: 14px; bottom: 40px; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-		#nav .grp { display: flex; flex-direction: column; background: rgba(5, 7, 11, 0.78); backdrop-filter: blur(8px); border: 1px solid #1d2a38; border-radius: 8px; overflow: hidden; }
-		#nav .grp button + button { border-top: 1px solid #1d2a38; }
-		#nav button { width: 38px; height: 38px; display: grid; place-items: center; font: 600 17px/1 ui-monospace, Menlo, monospace; color: #d6e2ec; background: transparent; border: 0; cursor: pointer; padding: 0; }
+		#nav .grp { display: flex; flex-direction: column; background: rgba(44, 28, 16, 0.78); backdrop-filter: blur(8px); border: 1px solid #6a4c2e; border-radius: 8px; overflow: hidden; }
+		#nav .grp button + button { border-top: 1px solid #6a4c2e; }
+		#nav button { width: 38px; height: 38px; display: grid; place-items: center; font: 600 17px/1 ui-monospace, Menlo, monospace; color: #f3e4c6; background: transparent; border: 0; cursor: pointer; padding: 0; }
 		#nav button:hover { background: #142030; color: #fff; }
-		#nav button:focus-visible { outline: 2px solid #37c0e8; outline-offset: -2px; }
-		#nav button[aria-pressed="true"] { color: #37c0e8; }
+		#nav button:focus-visible { outline: 2px solid #8fcbb8; outline-offset: -2px; }
+		#nav button[aria-pressed="true"] { color: #8fcbb8; }
 		#nav .small { font-size: 12px; }
-		#navCompass { width: 44px !important; height: 44px !important; border-radius: 50%; background: rgba(5, 7, 11, 0.78) !important; border: 1px solid #1d2a38 !important; }
+		#navCompass { width: 44px !important; height: 44px !important; border-radius: 50%; background: rgba(44, 28, 16, 0.78) !important; border: 1px solid #6a4c2e !important; }
 		#needle { position: relative; width: 10px; height: 30px; transition: transform .08s linear; }
 		#needle::before, #needle::after { content: ''; position: absolute; left: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; }
 		#needle::before { top: 0; border-bottom: 15px solid #e8322b; }
-		#needle::after { bottom: 0; border-top: 15px solid #cfe3f2; }
-		#scale { position: absolute; right: 14px; bottom: 12px; z-index: 4; display: flex; align-items: center; gap: 6px; font-size: 12px; color: #cfe3f2; text-shadow: 0 1px 2px #000; }
-		#scaleBar { height: 6px; border: 2px solid #cfe3f2; border-top: 0; box-shadow: 0 1px 2px #000; }
+		#needle::after { bottom: 0; border-top: 15px solid #f6e8cb; }
+		#scale { position: absolute; right: 14px; bottom: 12px; z-index: 4; display: flex; align-items: center; gap: 6px; font-size: 12px; color: #f6e8cb; text-shadow: 0 1px 2px #000; }
+		#scaleBar { height: 6px; border: 2px solid #f6e8cb; border-top: 0; box-shadow: 0 1px 2px #000; }
 		#scale[hidden] { display: none; }
 		.legend-open #nav, .legend-open #scale { right: 358px; }
 		/* legend: controls and what's on the map */
-		#legend { position: absolute; top: 12px; right: 12px; bottom: 12px; z-index: 5; width: 300px; overflow: auto; background: rgba(5, 7, 11, 0.86); backdrop-filter: blur(8px); border: 1px solid #1d2a38; border-radius: 10px; padding: 12px 16px 16px; font-size: 12px; line-height: 1.55; }
+		#legend { position: absolute; top: 12px; right: 12px; bottom: 12px; z-index: 5; width: 300px; overflow: auto; background: rgba(44, 28, 16, 0.86); backdrop-filter: blur(8px); border: 1px solid #6a4c2e; border-radius: 10px; padding: 12px 16px 16px; font-size: 12px; line-height: 1.55; }
 		#legend[hidden] { display: none; }
-		#legend h2 { font-size: 13px; margin: 0; font-weight: 600; color: #eaf4fb; }
-		#legend h3 { font-size: 12px; margin: 14px 0 4px; font-weight: 600; color: #e8b14a; }
-		#legend section.here h3::after { content: ' · now'; color: #37c0e8; font-weight: 400; }
+		#legend h2 { font-size: 13px; margin: 0; font-weight: 600; color: #fff4dc; }
+		#legend h3 { font-size: 12px; margin: 14px 0 4px; font-weight: 600; color: #f0b34a; }
+		#legend section.here h3::after { content: ' · now'; color: #8fcbb8; font-weight: 400; }
 		#legend dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; margin: 0; }
-		#legend dt { color: #eaf4fb; white-space: nowrap; }
-		#legend dd { margin: 0; color: #9fb3c6; }
-		#legend kbd { font: inherit; color: #eaf4fb; background: #0c131c; border: 1px solid #2a3a4c; border-radius: 4px; padding: 0 4px; }
+		#legend dt { color: #fff4dc; white-space: nowrap; }
+		#legend dd { margin: 0; color: #e2cda8; }
+		#legend kbd { font: inherit; color: #fff4dc; background: #3b2818; border: 1px solid #7d5c3a; border-radius: 4px; padding: 0 4px; }
 		#legend .sw { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 2px; }
 		#legend .box { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; }
 		#legendHead { display: flex; justify-content: space-between; align-items: center; }
-		#legendClose { font: inherit; font-size: 16px; color: #9fb3c6; background: none; border: 0; cursor: pointer; padding: 2px 6px; }
+		#legendClose { font: inherit; font-size: 16px; color: #e2cda8; background: none; border: 0; cursor: pointer; padding: 2px 6px; }
 		/* phones: a narrower panel that never runs off screen, bigger touch targets, full-width legend;
 		   short landscape screens lay the map controls out in a row */
 		@media (max-width: 640px), (max-height: 500px) {
@@ -143,27 +143,27 @@
 		@media (max-height: 500px) {
 			#nav { flex-direction: row; align-items: flex-end; bottom: 36px; right: 10px; }
 			#nav .grp { flex-direction: row; }
-			#nav .grp button + button { border-top: 0; border-left: 1px solid #1d2a38; }
+			#nav .grp button + button { border-top: 0; border-left: 1px solid #6a4c2e; }
 		}
 		/* map notes: pins, the list (where the legend goes) and the editor */
-		.notePin { font: 600 11px/1 ui-monospace, Menlo, monospace; min-width: 22px; height: 22px; padding: 0 5px; color: #05070b; background: #e8b14a; border: 2px solid #05070b; border-radius: 11px 11px 11px 2px; cursor: pointer; pointer-events: auto; }
+		.notePin { font: 600 11px/1 ui-monospace, Menlo, monospace; min-width: 22px; height: 22px; padding: 0 5px; color: #24170d; background: #f0b34a; border: 2px solid #24170d; border-radius: 11px 11px 11px 2px; cursor: pointer; pointer-events: auto; }
 		.notePin:hover, .notePin:focus-visible { background: #ffd27a; }
 		#notes { position: absolute; top: 12px; right: 12px; bottom: 12px; z-index: 5; width: 300px; overflow: auto; }
 		#noteEdit { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 6; width: min(420px, calc(100vw - 32px)); box-sizing: border-box; }
-		#notes, #noteEdit { background: rgba(5, 7, 11, 0.9); backdrop-filter: blur(8px); border: 1px solid #1d2a38; border-radius: 10px; padding: 12px 16px 16px; font-size: 12px; line-height: 1.55; }
+		#notes, #noteEdit { background: rgba(44, 28, 16, 0.9); backdrop-filter: blur(8px); border: 1px solid #6a4c2e; border-radius: 10px; padding: 12px 16px 16px; font-size: 12px; line-height: 1.55; }
 		#notes[hidden], #noteEdit[hidden], #notes [hidden] { display: none; }
-		#notes h2, #noteEdit h2 { font-size: 13px; margin: 0; font-weight: 600; color: #eaf4fb; }
-		#notes p, #noteEdit p { margin: 4px 0 8px; color: #9fb3c6; }
+		#notes h2, #noteEdit h2 { font-size: 13px; margin: 0; font-weight: 600; color: #fff4dc; }
+		#notes p, #noteEdit p { margin: 4px 0 8px; color: #e2cda8; }
 		#notes .head { display: flex; justify-content: space-between; align-items: center; }
-		#notes .head button { font: inherit; font-size: 16px; color: #9fb3c6; background: none; border: 0; cursor: pointer; padding: 2px 6px; }
+		#notes .head button { font: inherit; font-size: 16px; color: #e2cda8; background: none; border: 0; cursor: pointer; padding: 2px 6px; }
 		#notes ol { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 12px; }
-		#notes .go { display: grid; gap: 4px; width: 100%; padding: 0; font: inherit; text-align: left; color: #eaf4fb; background: none; border: 0; cursor: pointer; }
+		#notes .go { display: grid; gap: 4px; width: 100%; padding: 0; font: inherit; text-align: left; color: #fff4dc; background: none; border: 0; cursor: pointer; }
 		#notes .go img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; }
 		#notes .go span { white-space: pre-wrap; overflow-wrap: anywhere; }
 		.acts { display: flex; gap: 4px; margin-top: 5px; }
-		.acts button { flex: 1; font: inherit; font-size: 11px; color: #9fb3c6; background: #0c131c; border: 1px solid #1d2a38; border-radius: 5px; padding: 5px 4px; cursor: pointer; }
-		.acts button.main { color: #05070b; background: #e8b14a; border-color: #e8b14a; }
-		#noteEdit textarea { width: 100%; box-sizing: border-box; font: 13px/1.5 ui-monospace, Menlo, monospace; color: #eaf4fb; background: #0c131c; border: 1px solid #2a3a4c; border-radius: 6px; padding: 7px 9px; resize: vertical; }
+		.acts button { flex: 1; font: inherit; font-size: 11px; color: #e2cda8; background: #3b2818; border: 1px solid #6a4c2e; border-radius: 5px; padding: 5px 4px; cursor: pointer; }
+		.acts button.main { color: #24170d; background: #f0b34a; border-color: #f0b34a; }
+		#noteEdit textarea { width: 100%; box-sizing: border-box; font: 13px/1.5 ui-monospace, Menlo, monospace; color: #fff4dc; background: #3b2818; border: 1px solid #7d5c3a; border-radius: 6px; padding: 7px 9px; resize: vertical; }
 		body.noting canvas { cursor: crosshair !important; }
 		@media (max-width: 640px), (max-height: 500px) {
 			#notes { top: 8px; right: 8px; bottom: 8px; left: 8px; width: auto; }
@@ -171,7 +171,7 @@
 			#noteEdit textarea { font-size: 16px; } /* under 16 px iOS zooms the page in */
 			.acts button { padding: 9px 4px; }
 		}
-		#loading { position: absolute; inset: 0; display: grid; place-items: center; z-index: 3; color: #5f7488; }
+		#loading { position: absolute; inset: 0; display: grid; place-items: center; z-index: 3; color: #bda581; }
 	</style>
 </head>
 <body>
@@ -382,8 +382,8 @@
 			<dl id="legendLines"></dl>
 			<dl style="margin-top:6px">
 				<dt><span class="box" style="background:#d8a"></span> boxes</dt><dd>buses, one colour per route; simulated from timetables, modelled buses up close</dd>
-				<dt><span class="sw" style="background:linear-gradient(90deg,transparent,#e8b14a)"></span> trails</dt><dd>the last few hundred metres of each vehicle's route</dd>
-				<dt><span class="box" style="border:1px solid #e8322b;background:#05070b"></span> labels</dt><dd>metro stations, in their line's colour</dd>
+				<dt><span class="sw" style="background:linear-gradient(90deg,transparent,#f0b34a)"></span> trails</dt><dd>the last few hundred metres of each vehicle's route</dd>
+				<dt><span class="box" style="border:1px solid #e8322b;background:#24170d"></span> labels</dt><dd>metro stations, in their line's colour</dd>
 				<dt><span class="box" style="border:2px solid #ffb840;border-radius:50%"></span> ring</dt><dd>the vehicle you follow</dd>
 				<dt><span class="box" style="background:#ff2a1a;border-radius:50%"></span> red lights</dt><dd>aviation lights on roofs over 75 m</dd>
 				<dt><span class="sw" style="background:#dfe9f0"></span> wakes</dt><dd>boats circling the bay (simulated)</dd>
@@ -449,37 +449,37 @@
 		import { headwayOf, keepTrip } from './src/busService.mjs?v=1'
 		import { buildNetwork, busesAt, attachSignals, attachLanes } from './src/busSim.mjs?v=24'
 		import earcut from 'https://esm.sh/earcut@2.2.4'
-		import { buildGbaTiles, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=13'
+		import { buildGbaTiles, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=14'
 		import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
 		import { buildMetro, trainsAt } from './src/metroSim.mjs?v=6'
-		import { createMetroCars } from './src/metroCars.mjs?v=20'
+		import { createMetroCars } from './src/metroCars.mjs?v=21'
 		import { createCinematic } from './src/cinematic.mjs?v=15'
-		import { createMetroInterior } from './src/metroInterior.mjs?v=27'
+		import { createMetroInterior } from './src/metroInterior.mjs?v=28'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=15'
 		import { createWalk } from './src/walk.mjs?v=10'
-		import { createTouchPad } from './src/touchPad.mjs?v=2'
+		import { createTouchPad } from './src/touchPad.mjs?v=3'
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=2'
 		import { createNav } from './src/nav.mjs?v=1'
-		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=11'
+		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=12'
 		import { tileMesh, adoptTiles, tileInstances, distanceLod } from './src/tiles.mjs?v=9'
 		import { batchTiles, batching } from './src/batch.mjs?v=4'
 		const BATCH = !new URLSearchParams(location.search).has('nobatch') // ?nobatch: one draw per tile, for comparison
-		import { stoneStyle, stoneSeen, stonePale, stoneGrid, STALIN } from './src/stoneStyle.mjs?v=1'
-		import { makePalette, isGlass } from './src/palette.mjs?v=11'
+		import { stoneStyle, stoneSeen, stonePale, stoneGrid, STALIN } from './src/stoneStyle.mjs?v=2'
+		import { makePalette, isGlass } from './src/palette.mjs?v=12'
 		import { buildRailPlatforms } from './src/railPlatforms.mjs?v=1'
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
 		import { buildTerrainLod } from './src/terrainLod.mjs?v=7'
-		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=29'
-		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=18'
-		import { buildTraffic } from './src/traffic.mjs?v=22'
-		import { buildPedestrians } from './src/pedestrians.mjs?v=23'
+		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=30'
+		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=19'
+		import { buildTraffic } from './src/traffic.mjs?v=23'
+		import { buildPedestrians } from './src/pedestrians.mjs?v=24'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
 		import { buildSlip } from './src/slip.mjs?v=7'
 		import { buildCats } from './src/cats.mjs?v=7'
 		import { buildMehelle } from './src/mehelle.mjs?v=8'
 		import { buildTirtir } from './src/tirtir.mjs?v=7'
-		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=13'
+		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=14'
 		import { buildScenes } from './src/streetScenes.mjs?v=8'
 		import { buildGhostTram } from './src/ghostTram.mjs?v=6'
 		import { buildPumpjacks } from './src/pumpjacks.mjs?v=6'
@@ -492,21 +492,24 @@
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
 		import { fitTrees, fitTreesToHouses } from './src/treeFit.mjs?v=6'
-		import { toonU, grade, paintSky } from './src/toon.mjs?v=2'
-		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=18'
+		import { toonU, grade, paintSky } from './src/toon.mjs?v=3'
+		import { LOOK, installCelShading, inkLines } from './src/look.mjs?v=1'
+		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=19'
 		import { buildFountains } from './src/fountains.mjs?v=6'
-		import { buildMonuments } from './src/monuments.mjs?v=20'
+		import { buildMonuments } from './src/monuments.mjs?v=21'
 		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=17'
-		import { buildBusModel } from './src/busModel.mjs?v=1'
+		import { buildBusModel, ikarusGeometry } from './src/busModel.mjs?v=2'
+		import { antennaSpots, buildAntennas } from './src/antennas.mjs?v=1'
+		import { buildKiosks } from './src/kiosks.mjs?v=1'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
-		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=15'
+		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=16'
 		import { podiumTop } from './src/flamePodium.mjs?v=11'
 		import { buildFunicular } from './src/funicular.mjs?v=12'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=10'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=111'
-		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=9'
-		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=11'
-		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=19'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=112'
+		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=10'
+		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=12'
+		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=20'
 		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=15'
 		import { jumaMosque } from './src/jumaMosque.mjs?v=3'
 		import { teaGarden } from './src/teaGarden.mjs?v=3'
@@ -515,7 +518,7 @@
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=3'
 		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=9'
 		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=47'
-		import { createWeather } from './src/weather.mjs?v=5'
+		import { createWeather } from './src/weather.mjs?v=6'
 		import { createNightSky } from './src/nightSky.mjs?v=1'
 		import { uLit, setWindowHour } from './src/windowHours.mjs?v=1'
 		import { createNotes } from './src/notes.mjs?v=1'
@@ -525,22 +528,22 @@
 		import { rainRate } from './src/surfaceWeatherCore.mjs?v=1'
 		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=1'
 		import { installLightReach } from './src/lightReach.mjs?v=1'
-		import { installLampLight, lampDimmed, lampFlat, createLampLight } from './src/lampLight.mjs?v=1'
+		import { installLampLight, lampDimmed, lampFlat, createLampLight } from './src/lampLight.mjs?v=2'
 		import { createTrails } from './src/trails.mjs?v=12'
 		import { createTinyCull } from './src/tinyCull.mjs?v=2'
-		import { detailGround, detailGrass, detailSea, FACADE_DAY, NOISE, AA_STEP } from './src/surfaceDetail.mjs?v=25'
-		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=35'
-		import { buildTunnelPortals } from './src/tunnels.mjs?v=21'
+		import { detailGround, detailGrass, detailSea, FACADE_DAY, NOISE, AA_STEP } from './src/surfaceDetail.mjs?v=26'
+		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=36'
+		import { buildTunnelPortals } from './src/tunnels.mjs?v=22'
 		import { junctionAsphalt } from './src/gores.mjs?v=4'
-		import { buildElevation } from './src/elevation.mjs?v=23'
+		import { buildElevation } from './src/elevation.mjs?v=24'
 		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=21'
 		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=14'
 		import { standOn } from './src/stand.mjs?v=1'
-		import { buildBalconies } from './src/balconies.mjs?v=2'
+		import { buildBalconies } from './src/balconies.mjs?v=3'
 		import { inside as insideRing, parapetSteps } from './src/oldHousesCore.mjs?v=5'
-		import { buildOldHouses } from './src/oldHouses.mjs?v=12'
+		import { buildOldHouses } from './src/oldHouses.mjs?v=13'
 		import { layLife, lifeLines, keptOff, SCENES } from './src/oldLifeCore.mjs?v=4'
-		import { buildOldLife } from './src/oldLife.mjs?v=11'
+		import { buildOldLife } from './src/oldLife.mjs?v=12'
 		import { palaceSolids } from './src/shirvanshahsCore.mjs?v=2'
 		import { monumentSolids, offMonuments } from './src/oldMonumentsCore.mjs?v=3'
 		import { landmarkSolids } from './src/oldLandmarksCore.mjs?v=4'
@@ -664,6 +667,7 @@
 		outputPass.needsSwap = false
 		const uGrade = grade(outputPass) // stronger colours, cool shadows, warm lights (toon.mjs)
 		addGlow(outputPass, bloom)
+		const uInk = inkLines(composer, outputPass, camera, REVERSED_Z) // brown lines round things (look.mjs)
 		composer.addPass(outputPass)
 		// fewer pixels while frames run long, back up when they don't (adaptiveRes.mjs): at most half the
 		// screen's ratio, never under 0.75
@@ -749,13 +753,13 @@
 			sun.target.updateMatrixWorld(); sun.updateMatrixWorld()
 			return true
 		}
-		const hemi = new THREE.HemisphereLight(0xd2dcff, 0x6e5d4c, 0.6)
+		const hemi = new THREE.HemisphereLight(LOOK.hemiSky, LOOK.hemiGround, 0.6)
 		scene.add(hemi)
-		const ambient = new THREE.AmbientLight(0x4a5a70, 0.4)
+		const ambient = new THREE.AmbientLight(LOOK.ambient, 0.4)
 		scene.add(ambient)
 
-		const NIGHT_SKY = new THREE.Color(0x0a1533)
-		const GROUND_DAY = new THREE.Color(0x978a6e), GROUND_NIGHT = new THREE.Color(0x0a0f15), ROAD_DAY = new THREE.Color(0x46433f), PAVE_DAY = new THREE.Color(0x8f8a80), FOG_DAY = new THREE.Color(0xa3c3e2), FOG_NIGHT = new THREE.Color(0x0c1633)
+		const NIGHT_SKY = new THREE.Color(LOOK.nightSky)
+		const GROUND_DAY = new THREE.Color(LOOK.ground), GROUND_NIGHT = new THREE.Color(LOOK.groundNight), ROAD_DAY = new THREE.Color(LOOK.road), PAVE_DAY = new THREE.Color(LOOK.pave), FOG_DAY = new THREE.Color(LOOK.fogDay), FOG_LOW = new THREE.Color(LOOK.fogLow), FOG_DUSK = new THREE.Color(LOOK.fogDusk), FOG_NIGHT = new THREE.Color(LOOK.fogNight)
 		function updateSun(date) {
 			const pos = SunCalc.getPosition(date, LAT0, LON0)
 			const alt = pos.altitude // radians above horizon
@@ -794,13 +798,13 @@
 				sun.color.setRGB(0.72, 0.8, 1)
 			} else {
 				sun.intensity = (1.2 + Math.min(day * 2.5, 1) * 2.6) * sunUp
-				sun.color.setHSL(0.09 + day * 0.04, 0.6, 0.55 + day * 0.35) // warm low, white high
+				sun.color.setHSL(...LOOK.sun(day)) // warm low, white high
 			}
 			// with the sun on the horizon its light only grazes the ground, and the sky does the lighting: more of it then,
 			// as an eye or a camera opens up at that hour (none by 12 degrees up, none once it is dark)
 			const low = (1 - dark) * (1 - ease(deg, 0, 12))
 			hemi.intensity = mix(1.05 + day * 0.25 + 0.5 * low, 0.9) // shade is a colour here, not a darkness
-			ambient.intensity = mix(0.06, 0.85)
+			ambient.intensity = mix(LOOK.ambientDay, LOOK.ambientNight)
 			// buildings read as lit at night (window glow), subtle by day
 			buildingMat.emissiveIntensity = mix(0.2, 0.5)
 			uNight.value = dark // lit windows and lamps fade in through the twilight
@@ -815,9 +819,9 @@
 				green.material.color.setScalar(dim)
 			}
 			// haze matches the sky: light by day (no dark band at the horizon), deep blue-black at night
-			scene.fog.color.lerpColors(FOG_DAY, FOG_NIGHT, Math.min(uNight.value * 1.3, 1))
+			scene.fog.color.lerpColors(FOG_DAY, FOG_LOW, 1 - ease(deg, 2, 20)).lerp(FOG_DUSK, 1 - ease(deg, LOOK.dusk[1], LOOK.dusk[0])).lerp(FOG_NIGHT, 1 - ease(deg, -11, -5))
 			// bloom strong at night; by day only very hot pixels (sun glints) bloom
-			bloom.strength = 0.05 + 0.65 * uNight.value
+			bloom.strength = 0.05 + LOOK.bloom * uNight.value
 			bloom.threshold = 1.35 + 2.0 * (1 - uNight.value)
 			bloom.radius = 0.25
 			bloom.enabled = uNight.value > 0.02 // by day nothing clears the threshold: skip its five blur passes
@@ -826,14 +830,15 @@
 			const deep = alt < -0.2
 			if (sky.visible === deep) { sky.visible = !deep; refreshEnv() }
 			scene.background = deep ? NIGHT_SKY : null
-			renderer.toneMappingExposure = mix(0.78, 0.85)
-			uGrade.value = mix(1, 0.35)
+			renderer.toneMappingExposure = mix(...LOOK.exposure)
+			uGrade.value = mix(...LOOK.grade)
+			uInk.value = mix(0.75, 0.45)
 			// water: deep teal at night, brighter by day; reflects the env map either way
 			if (typeof seaMat !== 'undefined') {
-				seaMat.color.setHSL(0.56, 0.6, mix(0.11 + day * 0.05, 0.045))
+				seaMat.color.setHSL(...LOOK.sea, mix(0.11 + day * 0.05, 0.045))
 				seaMat.envMapIntensity = mix(0.35 + day * 0.15, 0.3)
 				// with no sky to reflect at night the bay would vanish into the land: faint moonlit blue keeps the coastline
-				seaMat.emissive.setRGB(0.012, 0.035, 0.065).multiplyScalar(uNight.value)
+				seaMat.emissive.setRGB(...LOOK.seaNight).multiplyScalar(uNight.value)
 			}
 			return { alt, day, night, dark, dir, moonAlt, moonLit }
 		}
@@ -848,7 +853,7 @@
 		// the GBA houses: downloaded, parsed and built into tiles by a worker (gbaWorker.mjs), started now
 		const GBA_URL = new URL('./data/buildings_gba.json?v=24', location.href).href
 		let gbaWorker = null
-		try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=20', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
+		try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=21', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
 		// the bus lane worker (laneWorker.mjs), started now so it has loaded by the time it gets the roads: a
 		// worker's script loads through this thread, which is then busy building the city for seconds
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
@@ -892,6 +897,7 @@
 		installTerrain(terrain)
 		installLampLight({ size: SMALL ? 1024 : 2048 }) // the lamps' light on the ground and the walls by them, at night
 		installLightReach() // far fires and the shaded side of walls: not worked out
+		installCelShading() // look.mjs
 		installSurfaceWeather() // rain and snow on every surface
 		const ground = terrain.ground
 		// the house build needs the ground under each footprint: start it now, alongside the rest of the loading
@@ -928,7 +934,7 @@
 		// grey-beige, white-grey; old one-storey houses have red or green tin roofs
 		const { wallColour, roofColour, tinColour } = makePalette(THREE.Color)
 		const uNight = { value: 0 }, uTime = { value: 0 }, uWave = { value: 0.5 } // uWave: sea chop, from the real wind
-		const oldHouses = [], balconyList = [], flameTowers = [], bw = new BuildingWriter(), CENTRE = proj(49.8367, 40.3708) // Fountains Square
+		const oldHouses = [], balconyList = [], antennaList = [], flameTowers = [], bw = new BuildingWriter(), CENTRE = proj(49.8367, 40.3708) // Fountains Square
 		const fronts = [...(detailDoc.facades || []), ...(detailDoc.fronts || [])].map(f => ({ ...f, p: proj(...f.at), faces: f.faces.map(e => ({ ...e, p: proj(...e.at) })) })) // houses copied from photos: the Old City's (b.oc) and others (b.ph)
 		const oldOnes = buildingsDoc.buildings.filter(b => b.oc), steps = parapetSteps(oldOnes.map(b => b.r.slice(0, -1).map(([lon, lat]) => proj(lon, lat)))), stepOf = new Map(oldOnes.map((b, i) => [b, steps[i]]))
 		let bi = 0
@@ -992,6 +998,8 @@
 				balconySlots(ring, b.h, r1 * 1000 + bi, balconyList, grid ? { fh: grid.fh, ww: grid.ww, centre: 0.5, floors: grid.n - 2, colShare: st === STALIN ? 0.12 : 0.25 } : {})
 				for (let i = from + 4; i < balconyList.length; i += 7) balconyList[i] += bw.base
 			}
+			// aerials on the flat roofs of the blocks and the older houses (antennas.mjs); none on phones
+			if (!SMALL && !pitch && !tiers && !mh && !isGlass(b) && b.h <= 45 && (sov || b.k <= 1 || b.k === 8 || b.k === 9)) antennaSpots(ring, holes, bw.base + b.h, r1 * 1000 + bi, antennaList)
 			// the draws follow the count of buildings drawn: one brought back from under a model (it carries its
 			// model's measured colour, wc) takes no number of its own, so every other building keeps its colours
 			if (!b.wc) bi++
@@ -1074,7 +1082,7 @@
 					// by the hour (windowHours.mjs): each window has its own time to go out; glass office fronts keep office hours
 					+ ' lit*=step(fract(rr*57.3),vB.x>5.5&&vB.x<7.5?uLit.y:uLit.x);'
 					// Soviet blocks: one window a bay (none on blind ends); the stairwell every sixth bay of the entrance side,
-					// its landing windows half a storey up, nearly all lit in a cool fluorescent light
+					// its landing windows half a storey up, nearly all lit by a dim bulb
 					+ ' float svS=0.0; vec2 svW=vec2(0.0);'
 					+ ' if(sv>0.5){ float xl=(cx-0.5)*ww, yl=fy*fh; svS=svE*(1.0-step(0.1,abs(mod(floor(u/ww),6.0)-2.0)));'
 					+ '  row=aaStep(0.85,yl, qv)*aaStep(yl,fh-0.8, qv)*aaStep(vWPos.y,vB.y-1.1, pv); colm=aaStep(abs(xl),0.75, qu)*(1.0-svB)*(1.0-svS);'
@@ -1097,8 +1105,8 @@
 					+ ' if(st>0.5){ wo=stW; wp=stP; }'
 					+ ' float fr=max(max(aaStep(wo.x,0.05, wp.x),aaStep(0.95,wo.x, wp.x)),max(aaStep(wo.y,0.05, wp.y),aaStep(0.95,wo.y, wp.y)))+aaStep(abs(wo.x-0.5),0.025, wp.x);'
 					+ ' win*=1.0-0.85*clamp(fr,0.0,1.0)*(1.0-step(12.0,vB.y)*aaStep(vWPos.y,4.2, pv));'
-					// warm lamps, the odd cool LED or TV-blue room
-					+ ' vec3 lampC=fract(rr*13.7)<0.12||svS>0.5?vec3(0.75,0.85,1.0):vec3(1.0,0.74,0.42);'
+					// bulbs under orange and yellow shades, the odd room blue with the television
+					+ ' vec3 lampC=svS>0.5?vec3(1.0,0.7,0.34)*0.7:fract(rr*13.7)<0.04?vec3(0.6,0.78,1.0):mix(vec3(1.0,0.5,0.16),vec3(1.0,0.72,0.34),fract(rr*31.3));'
 					+ ' totalEmissiveRadiance += win*lampC*uNight*(0.7+1.1*rr); }')
 		}
 		if (SMALL) buildingMat.defines = { BALC_PAINT: '' }
@@ -1116,6 +1124,9 @@
 		const balconies = buildBalconies(balconyList, uNight)
 		terrainMode(balconies.group, 'off') // lifted onto their building's base above
 		scene.add(balconies.group)
+		const antennas = buildAntennas(antennaList, proj(...landmarksDoc.tvTower.at))
+		terrainMode(antennas.group, 'off')
+		scene.add(antennas.group)
 		// the Old City's houses: their walls with real windows and doors, balconies, pipes, lamps (oldHouses.mjs)
 		const copied = buildingsDoc.buildings.filter(b => b.ph), byFront = b => copied.some(c => Math.abs(b.r[0][0] - c.r[0][0]) < 0.0025 && Math.abs(b.r[0][1] - c.r[0][1]) < 0.002) // and the neighbours of those outside it
 		const oldTown = buildOldHouses(oldHouses, buildingsDoc.buildings.filter(b => b.base != null && (b.k === 9 || byFront(b))).map(b => { const P = b.r.map(([lon, lat]) => proj(lon, lat)); P.pop(); return { id: b, P, top: b.base + b.h } }), ground, {
@@ -1588,6 +1599,9 @@
 		busNear.mesh.count = 1 // one instance far below ground, so warmUp draws (and finishes) its shaders
 		busNear.mesh.instanceMatrix.array[13] = -1e4
 		scene.add(busNear.mesh)
+		// about a third of them are the old yellow Ikaruses
+		const ikarus = buildBusModel(MAXN, uNight, ikarusGeometry()), isIkarus = b => ((b._h ?? 0) * 37 & 63) < 21
+		scene.add(ikarus.mesh)
 		const dummy = new THREE.Object3D()
 		const tmpCol = new THREE.Color()
 
@@ -1725,11 +1739,16 @@
 		scene.add(streets.group)
 		const streaks = buildLampStreaks([...streets.lampSpots, ...(parkDetail ? parkDetail.lampSpots.map(([x, z, b]) => [x, 4.55, z, 1, 0.86, 0.66, 0.15 + 0.85 * b]) : [])], terrain.uniforms) // the lamps in wet streets; faint in the parks, over lawns
 		scene.add(streaks.mesh)
+		// kiosks by the bus stops, lit all night (kiosks.mjs)
+		const kiosksDoc = await fetch('./data/kiosks.json?v=1').then(r => r.ok ? r.json() : null).catch(() => null)
+		const kiosks = kiosksDoc && buildKiosks(kiosksDoc, proj, ground, uNight)
+		if (kiosks) { terrainMode(kiosks.group, 'off'); scene.add(kiosks.group) }
 		// and their light on the ground and the walls beside them (lampLight.mjs); a street lamp's y is 7 m over the ground or the deck it stands on
 		const lampLight = createLampLight([
 			...streets.lamps.map(([x, y, z, s, w]) => [x, ground(x, z) + y - 7, z, 7, s, w]),
 			...(parkDetail ? parkDetail.lampSpots.map(([x, z, b]) => [x, ground(x, z), z, 4.55, 0.55 + 0.35 * b, 1]) : []),
 			...oldLamps.map(([x, y, z, h]) => [x, y - h, z, h, 0.62, 0.35]),
+			...(kiosks ? kiosks.lamps : []),
 		], { gain: Number(new URLSearchParams(location.search).get('lamps') ?? 1) })
 		lampDimmed(streetSurf.asphaltMat, streetSurf.paveMat, green.material)
 		lampFlat(groundMat, GROUND_DAY)
@@ -1757,7 +1776,7 @@
 		const walk = createWalk({
 			camera, canvas: renderer.domElement, ground,
 			colliders: () => {
-				const all = [...walkColliders(detailDoc, buildingsDoc.buildings, proj).map(c => { const b = c.base ?? (c.on ? ground(...c.on) : baseOf(ground, c.P)); return { ...c, bottom: c.bottom + b, top: c.top + b } }), ...(oldTown.life ? oldTown.life.solids.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) })) : []), ...(gbaHouses ? gbaColliders(gbaHouses) : [])]
+				const all = [...walkColliders(detailDoc, buildingsDoc.buildings, proj).map(c => { const b = c.base ?? (c.on ? ground(...c.on) : baseOf(ground, c.P)); return { ...c, bottom: c.bottom + b, top: c.top + b } }), ...(oldTown.life ? oldTown.life.solids.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) })) : []), ...(kiosks ? kiosks.solids.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) })) : []), ...(gbaHouses ? gbaColliders(gbaHouses) : [])]
 				// the Maiden Tower can be gone into: its stairs, door and hall in place of its outline (maidenCore.mjs)
 				const m = landmarks.maiden
 				return m?.userData.inside ? withTower(all, m.position.x, m.position.z, m.position.y) : all
@@ -2042,7 +2061,7 @@
 			o.width = Math.round(c.width * k); o.height = Math.round(c.height * k)
 			const g = o.getContext('2d')
 			g.drawImage(c, 0, 0, o.width, o.height)
-			for (const [w, col] of [[6, '#05070b'], [3, '#e8b14a']]) { g.lineWidth = w; g.strokeStyle = col; g.beginPath(); g.arc(x * q, y * q, 16, 0, 7); g.stroke() }
+			for (const [w, col] of [[6, '#24170d'], [3, '#f0b34a']]) { g.lineWidth = w; g.strokeStyle = col; g.beginPath(); g.arc(x * q, y * q, 16, 0, 7); g.stroke() }
 			return new Promise(ok => o.toBlob(ok, 'image/jpeg', 0.85))
 		}
 		const notes = createNotes({
@@ -2159,7 +2178,7 @@
 			for (const o of [buildingMesh, green.mesh, streets.group, streetSurf.group, streetsFar && streetsFar.group, groundLod && groundLod.group]) if (o) o.traverse(m => { if (m.isMesh && m.userData.tile !== undefined) tiles.push(m) })
 			batchTiles(tiles)
 		}
-		freeze(balconies.group, oldTown.group, oldLife && oldLife.group, streetTrees.mesh, parkedCars.mesh, parkTrees.group, inventory && inventory.group, groundLod && groundLod.group, streetSurf.group, streetsFar && streetsFar.group, buildingMesh, green.mesh)
+		freeze(balconies.group, antennas.group, kiosks && kiosks.group, oldTown.group, oldLife && oldLife.group, streetTrees.mesh, parkedCars.mesh, parkTrees.group, inventory && inventory.group, groundLod && groundLod.group, streetSurf.group, streetsFar && streetsFar.group, buildingMesh, green.mesh)
 		singlePass(scene)
 		await warmUp()
 		document.getElementById('loading').remove()
@@ -2377,7 +2396,7 @@
 			followBuses(nearBuses, virtual / 1000, speed === 1 ? traffic.sim.cars : [])
 			const n = Math.min(list.length, MAX)
 			const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z
-			let nf = 0, nn = 0
+			let nf = 0, nn = 0, ni = 0
 			roadBuses.length = 0 // those the cars look out for; in time-lapse they go too fast for that
 			for (let i = 0; i < n; i++) {
 				const b = list[i]
@@ -2396,9 +2415,12 @@
 				const M = b._m, x = M[12], y = M[13], z = M[14]
 				const dx = x - cx, dz = z - cz
 				if (speed === 1 && dx * dx + dz * dz < 1500 * 1500) roadBuses.push(b)
-				let near = nn < MAXN && dx * dx + dz * dz < BUS_NEAR * BUS_NEAR
+				let near = nn + ni < MAXN && dx * dx + dz * dz < BUS_NEAR * BUS_NEAR
 				if (near) { const dy = y + ground(x, z) - cy; near = dx * dx + dy * dy + dz * dz < BUS_NEAR * BUS_NEAR }
-				if (near) {
+				if (near && isIkarus(b)) {
+					ikarus.mesh.instanceMatrix.array.set(M, ni * 16)
+					ikarus.setRoute(ni++, b.route)
+				} else if (near) {
 					busNear.mesh.instanceMatrix.array.set(M, nn * 16)
 					busNear.setRoute(nn++, b.route)
 				} else {
@@ -2407,7 +2429,7 @@
 				}
 			}
 			buses.count = nf
-			busNear.commit(nn)
+			busNear.commit(nn); ikarus.commit(ni)
 			prof.mark('buses')
 
 			const tl = trainsAt(metroNet, date)
@@ -2499,7 +2521,8 @@
 			prof.mark('landmarks, fountains')
 			if (groundLod) groundLod.update(camera.position)
 			prof.mark('ground lod')
-			const castersChanged = balconies.update(camera.position) | (bikes ? bikes.update(camera.position) : false) | oldTown.update(camera.position) | (oldLife ? oldLife.update(camera.position) : false) | streetTrees.update(camera.position) | parkedCars.update(camera.position) | (parkDetail ? parkDetail.update(camera.position, uNight.value) : false) | parkTrees.update(camera.position) | (inventory ? inventory.update(camera.position) : false) | (gbaLod ? gbaLod.update(camera.position) : false)
+			antennas.update(camera.position)
+			const castersChanged = balconies.update(camera.position) | (kiosks ? kiosks.update(camera.position) : false) | (bikes ? bikes.update(camera.position) : false) | oldTown.update(camera.position) | (oldLife ? oldLife.update(camera.position) : false) | streetTrees.update(camera.position) | parkedCars.update(camera.position) | (parkDetail ? parkDetail.update(camera.position, uNight.value) : false) | parkTrees.update(camera.position) | (inventory ? inventory.update(camera.position) : false) | (gbaLod ? gbaLod.update(camera.position) : false)
 			const shadowMoved = sun.castShadow && followShadow()
 			if (castersChanged || shadowMoved || speed > 1 || now - shadowAt > 250) { renderer.shadowMap.needsUpdate = true; shadowAt = now }
 			prof.mark('near detail lods')
@@ -2562,7 +2585,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>
