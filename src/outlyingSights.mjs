@@ -4,24 +4,16 @@
 //   open pavilion under a small dome with fires in its four corner chimneys and on the hearth beneath.
 //   The courtyard is OSM (w218848941, ODbL); the ring of cells, the gate and the altar's place are traced on
 //   Esri aerial imagery (reference only), forms from photos, approximate.
-// - Yanar Dağ: the hillside that has burned for as long as anyone remembers, a strip of flame along the foot
-//   of a scorched sandstone bank, faced by the visitor centre's tiers of seats and its three fanned roof
-//   wings (2019). Traced on Esri aerial imagery (reference only); the OSM point n2768993504 marks it.
+// - Yanar Dağ, the burning hillside: yanarDag.mjs.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { yanarDag } from './yanarDag.mjs?v=3'
 import { NOISE } from './surfaceDetail.mjs?v=24'
 
 // courtyard: OSM's ring without the little notch of the gate passage
 const COURT = [[50.0087492, 40.4156705], [50.0087939, 40.4153589], [50.0086575, 40.4152688], [50.0083005, 40.4155097], [50.0084288, 40.4156315]]
 const CELLS_W = 8.5, CELLS_H = 4.4
 const ALTAR = [50.008564, 40.4155546], GATE = [50.0083387, 40.415575]
-const FIRE = [[49.8911959, 40.502073], [49.8913676, 40.5021016]]
-const WINGS = [
-	[[49.890866, 40.5020649], [49.8910886, 40.5020363], [49.8909813, 40.5018936], [49.8908257, 40.5018936]],
-	[[49.8907721, 40.5018772], [49.8909733, 40.5018874], [49.8909545, 40.5017182], [49.8908392, 40.5017141]],
-	[[49.8908123, 40.5016937], [49.8909599, 40.5017651], [49.8910671, 40.5015815], [49.8910001, 40.5015611]],
-]
-const AMPHI = [49.8912147, 40.501816]
 
 const area = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1] } return a / 2 }
 // polygon pushed out by d metres (mitred corners)
@@ -125,55 +117,11 @@ function ateshgah(proj, ground, group, anim) {
 	return outer
 }
 
-function yanarDag(proj, ground, group, anim) {
-	const stone = limestone(null)
-	// the flame strip along the foot of the bank, and the scorched bank behind it
-	const [a, b] = FIRE.map(p => proj(...p))
-	const d = [b[0] - a[0], b[1] - a[1]], L = Math.hypot(...d), u = [d[0] / L, d[1] / L], n = [u[1], -u[0]]
-	const [amx, amz] = proj(...AMPHI)
-	const s = (amx - a[0]) * n[0] + (amz - a[1]) * n[1] > 0 ? -1 : 1 // the bank is away from the seats
-	const spots = []
-	for (let i = 0; i <= 22; i++) {
-		const t = i / 22, j = Math.sin(i * 12.9898) * 0.5
-		const x = a[0] + d[0] * t + n[0] * s * j, z = a[1] + d[1] * t + n[1] * s * j
-		spots.push([x, ground(x, z) - 0.1, z, 0.9 + 0.9 * Math.abs(Math.sin(i * 4.1)) * (0.6 + 0.4 * Math.sin(t * 3.14))])
-	}
-	fires(spots, group, anim, [(a[0] + b[0]) / 2 - n[0] * s * 2, ground(a[0], a[1]) + 3, (a[1] + b[1]) / 2 - n[1] * s * 2, 60, 90])
-	const bankPts = [[0, 0.6], [1, 0.6], [1.05, 9], [-0.05, 9]].map(([t, w]) => [a[0] + d[0] * t + n[0] * s * w, a[1] + d[1] * t + n[1] * s * w])
-	const bank = new THREE.BufferGeometry()
-	const gy = (x, z, up) => ground(x, z) + up
-	const v = [[bankPts[0], 0], [bankPts[1], 0], [bankPts[2], 4.5], [bankPts[3], 4.5]].map(([[x, z], h]) => [x, gy(x, z, h), z])
-	bank.setAttribute('position', new THREE.Float32BufferAttribute([...v[0], ...v[1], ...v[2], ...v[0], ...v[2], ...v[3]], 3)); bank.computeVertexNormals()
-	const scorched = new THREE.MeshStandardMaterial({ color: 0x3b3029, roughness: 1, side: THREE.DoubleSide })
-	group.add(new THREE.Mesh(bank, scorched))
-	// tiers of seats in an arc facing the fire
-	const tiers = []
-	const face = Math.atan2((a[0] + b[0]) / 2 - amx, (a[1] + b[1]) / 2 - amz)
-	for (let r = 0; r < 9; r++) {
-		const R0 = 9 + r * 1.1
-		const shape = new THREE.Shape()
-		const a0 = face + Math.PI - 0.95, a1 = a0 + 1.9, N = 16
-		for (let k = 0; k <= N; k++) { const t = a0 + (a1 - a0) * k / N; shape[k ? 'lineTo' : 'moveTo'](amx + Math.sin(t) * R0, -(amz + Math.cos(t) * R0)) }
-		for (let k = N; k >= 0; k--) { const t = a0 + (a1 - a0) * k / N; shape.lineTo(amx + Math.sin(t) * (R0 + 1.1), -(amz + Math.cos(t) * (R0 + 1.1))) }
-		tiers.push(prism(shape, ground(amx, amz) - 1, 1 + 0.45 * (r + 1)))
-	}
-	const seats = new THREE.Mesh(mergeGeometries(tiers.map(clean)), stone)
-	seats.castShadow = seats.receiveShadow = true
-	// the visitor centre: three wings with pale roofs rising away from the seats
-	const wings = WINGS.map(W => {
-		const P = W.map(p => proj(...p)), [x, z] = P[0], g = ground(x, z)
-		return prism(shapeOf(P), g - 1, 7.5)
-	})
-	const centre = new THREE.Mesh(mergeGeometries(wings.map(clean)), new THREE.MeshStandardMaterial({ color: 0xd7d3ca, roughness: 0.7 }))
-	centre.castShadow = centre.receiveShadow = true
-	group.add(seats, centre)
-}
-
-export function buildOutlyingSights(proj, ground) {
+export function buildOutlyingSights(proj, ground, uNight) {
 	const group = new THREE.Group(), anim = []
 	group.name = 'outlying-sights'
 	ateshgah(proj, ground, group, anim)
-	yanarDag(proj, ground, group, anim)
+	group.add(yanarDag(proj, ground, uNight, anim))
 	const t0 = performance.now()
 	return { group, update(night) { const t = (performance.now() - t0) / 1000; for (const f of anim) f(t, night) } }
 }

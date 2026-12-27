@@ -31,5 +31,5 @@ export const SIGHTS = [
 	{ id: 'bahramov-stadium', name: 'Tofiq Bahramov Stadium', note: 'opened 1951, rebuilt 2012; Ganjlik Mall beside it', at: [49.85238, 40.39757], y: 15, r: 300, up: 40 },
 	{ id: 'olympic-stadium', name: 'Baku Olympic Stadium', note: 'built for the 2015 European Games', at: [49.91951, 40.43003], y: 20, r: 380, up: 90 },
 	{ id: 'ateshgah', name: 'Ateşgah', note: 'fire temple at Suraxanı, 17th–18th century', at: [50.008564, 40.4155546], y: 3, r: 75, up: 38 },
-	{ id: 'yanar-dag', name: 'Yanar Dağ', note: 'the burning hillside, fed by natural gas', at: [49.89125, 40.50198], y: 2, r: 65, up: 28 },
+	{ id: 'yanar-dag', name: 'Yanar Dağ', note: 'the burning hillside, fed by natural gas', at: [49.891306, 40.501850], y: 3, r: 60, up: 20 },
 ]

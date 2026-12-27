@@ -436,7 +436,7 @@
 		import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
 		import { buildMetro, trainsAt } from './src/metroSim.mjs?v=6'
 		import { createMetroCars } from './src/metroCars.mjs?v=20'
-		import { createCinematic } from './src/cinematic.mjs?v=16'
+		import { createCinematic } from './src/cinematic.mjs?v=15'
 		import { createMetroInterior } from './src/metroInterior.mjs?v=27'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=15'
 		import { createWalk } from './src/walk.mjs?v=9'
@@ -495,7 +495,7 @@
 		import { oldLandmarks } from './src/oldLandmarks.mjs?v=9'
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=3'
 		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=9'
-		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=47'
+		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=46'
 		import { createWeather } from './src/weather.mjs?v=5'
 		import { createNightSky } from './src/nightSky.mjs?v=1'
 		import { uLit, setWindowHour } from './src/windowHours.mjs?v=1'
@@ -1352,7 +1352,7 @@
 		// Bayil Castle's island: sand, its shoal and the fortress ruins (bayilCastle.mjs)
 		scene.add(buildBayilCastle(proj))
 		// the fire sights out on the peninsula: Ateşgah and Yanar Dağ (outlyingSights.mjs)
-		const fireSights = buildOutlyingSights(proj, ground)
+		const fireSights = buildOutlyingSights(proj, ground, uNight)
 		terrainMode(fireSights.group, 'off') // stood on the ground above
 		scene.add(fireSights.group)
 
