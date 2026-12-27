@@ -35,6 +35,9 @@ const CLEAR = [
 	// AF Mall, where the tower's shadow was read as a house (Esri and Google imagery)
 	{ name: 'school yard on Narimanov avenue', gbaOnly: true, ring: [[49.82398, 40.37203], [49.82429, 40.37203], [49.82429, 40.37225], [49.82398, 40.37225]] },
 	{ name: 'park lawn by AF Mall', gbaOnly: true, ring: [[49.84055, 40.37626], [49.84083, 40.37626], [49.84083, 40.3765], [49.84055, 40.3765]] },
+	// the building site on the pier by the Crescent: bare ground in Esri and Google imagery, 22 houses in the satellite
+	// footprints
+	{ name: 'building site on the pier', gbaOnly: true, ring: [[49.8602, 40.3701], [49.863, 40.3701], [49.863, 40.372], [49.8602, 40.372]] },
 	{ name: 'Jafar Jabbarly monument', gbaOnly: true, ring: [[49.84772, 40.37918], [49.84814, 40.37918], [49.84814, 40.37947], [49.84772, 40.37947]] },
 	{ name: 'House of Government', gbaOnly: true, ring: [[49.851576, 40.373867], [49.853343, 40.374468], [49.853709, 40.373835], [49.851941, 40.373234]] },
 ]
@@ -275,6 +278,12 @@ const HEIGHT = [
 	{ name: 'Yusif Mammadaliyev 11', at: [49.839741, 40.37019], n: 10, h: 16.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.65] },
 	{ name: 'Yusif Mammadaliyev 14', at: [49.840065, 40.370263], n: 6, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.5] },
 	{ name: 'Yusif Mammadaliyev 16', at: [49.839682, 40.370465], n: 9, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.55] },
+	// the next ten: the Marine Academy, the ibis with the blue tower beside it (visitors' photos; heights from storeys) and
+	// the roof between the towers of the Holiday Inn, in deep shade like the one beside it (Esri and Google imagery)
+	{ name: 'the Marine Academy', at: [49.84338, 40.370433], n: 6, h: 20.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'ibis, a ground floor and six', at: [49.874439, 40.382793], n: 7, h: 25, k: 8, ph: 1, rc: [0.08, 0.05, 0.6] },
+	{ name: 'the blue tower beside the ibis', at: [49.873994, 40.382654], n: 10, g: 1 },
+	{ name: 'the roof between the Holiday Inn towers', at: [49.858479, 40.376104], n: 5, h: 15.2 },
 	{ name: 'the old New Europe hotel (Lukoil), seven storeys', at: [49.838833, 40.369714], n: 10, h: 28, k: 8, ph: 1, rc: [0.55, 0.04, 0.6] },
 	{ name: 'Taghiyev 17', at: [49.838889, 40.370129], n: 13, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
 	{ name: 'Taghiyev 11', at: [49.838901, 40.36961], n: 7, h: 14.5, k: 8, ph: 1, rc: [0.0, 0.4, 0.42] },
