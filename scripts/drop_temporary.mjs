@@ -27,6 +27,17 @@ const CLEAR = [
 	{ name: 'Botanical Garden plot', ring: [[49.81595, 40.35650], [49.81633, 40.35650], [49.81633, 40.35690], [49.81595, 40.35690]] },
 	// the car park of Pishavari park: the satellite footprints carry a 23 m block there (Esri and Google imagery)
 	{ name: 'Pishavari park car park', gbaOnly: true, ring: [[49.8444, 40.3946], [49.8448, 40.3941], [49.8455, 40.3944], [49.8452, 40.3952], [49.8444, 40.3951]] },
+	// a lawn and a car park by the Port Baku towers: the satellite footprints carry five houses of 7 to 41 m there (Esri
+	// and Google imagery)
+	{ name: 'lawn by Port Baku', gbaOnly: true, ring: [[49.86488, 40.37674], [49.86544, 40.37674], [49.8653, 40.37745], [49.8648, 40.37738]] },
+	{ name: 'car park by Port Baku', gbaOnly: true, ring: [[49.86412, 40.37686], [49.86470, 40.37686], [49.86456, 40.37733], [49.86410, 40.37728]] },
+	// a school yard on Narimanov avenue (a 14 m house of 1,450 m2 in the satellite footprints) and the lawn of the park by
+	// AF Mall, where the tower's shadow was read as a house (Esri and Google imagery)
+	{ name: 'school yard on Narimanov avenue', gbaOnly: true, ring: [[49.82398, 40.37203], [49.82429, 40.37203], [49.82429, 40.37225], [49.82398, 40.37225]] },
+	{ name: 'park lawn by AF Mall', gbaOnly: true, ring: [[49.84055, 40.37626], [49.84083, 40.37626], [49.84083, 40.3765], [49.84055, 40.3765]] },
+	// the building site on the pier by the Crescent: bare ground in Esri and Google imagery, 22 houses in the satellite
+	// footprints
+	{ name: 'building site on the pier', gbaOnly: true, ring: [[49.8602, 40.3701], [49.863, 40.3701], [49.863, 40.372], [49.8602, 40.372]] },
 	{ name: 'Jafar Jabbarly monument', gbaOnly: true, ring: [[49.84772, 40.37918], [49.84814, 40.37918], [49.84814, 40.37947], [49.84772, 40.37947]] },
 	{ name: 'House of Government', gbaOnly: true, ring: [[49.851576, 40.373867], [49.853343, 40.374468], [49.853709, 40.373835], [49.851941, 40.373234]] },
 ]
@@ -112,6 +123,39 @@ const SPLIT = [
 		{ h: 29.5, k: 8, ph: 1, rc: [0.1, 0.04, 0.6], r: [[49.845288, 40.371624], [49.845369, 40.371493], [49.845529, 40.371552], [49.845448, 40.371681], [49.845288, 40.371624]] },
 		{ h: 4.4, k: 8, ph: 1, rc: [0.1, 0.05, 0.6], r: [[49.845369, 40.371493], [49.845466, 40.371338], [49.845625, 40.371397], [49.845529, 40.371552], [49.845369, 40.371493]] },
 	] },
+	// Khagani 47, Musa Naghiyev's house: four storeys with a taller corner (its dome is not modelled); it passed for a
+	// glass building of 39 m
+	{ name: 'Khagani 47', at: [49.851308, 40.375958], n: 7, parts: [
+		{ h: 17.5, k: 8, g: undefined, ph: 1, rc: [0.5, 0.08, 0.5], r: [[49.851308, 40.375958], [49.851462, 40.375705], [49.851396, 40.375685], [49.851426, 40.375636], [49.851039, 40.375517], [49.85096, 40.375666], [49.851236, 40.375751], [49.851152, 40.375909], [49.851308, 40.375958]] },
+		{ h: 20.5, k: 8, g: undefined, ph: 1, rc: [0.5, 0.1, 0.42], r: [[49.851492, 40.375656], [49.851426, 40.375636], [49.851396, 40.375685], [49.851462, 40.375705], [49.851492, 40.375656]] },
+	] },
+	// Azadlıq Palace: a stone tower with two round glass corners on the avenue (Esri imagery, the developer's picture)
+	{ name: 'Azadlıq Palace', at: [49.843627, 40.385559], n: 10, parts: [
+		{ h: 81, k: 2, g: 1, r: [[49.844376, 40.38571], [49.844366, 40.385734], [49.844339, 40.385749], [49.844307, 40.385749], [49.84428, 40.385734], [49.84427, 40.38571], [49.84428, 40.385686], [49.844307, 40.385671], [49.844339, 40.385671], [49.844366, 40.385686], [49.844376, 40.38571]] },
+		{ h: 81, k: 2, g: 1, r: [[49.844592, 40.3852], [49.844582, 40.385224], [49.844555, 40.385239], [49.844523, 40.385239], [49.844496, 40.385224], [49.844486, 40.3852], [49.844496, 40.385176], [49.844523, 40.385161], [49.844555, 40.385161], [49.844582, 40.385176], [49.844592, 40.3852]] },
+		{ h: 76.3, k: 1, wc: [0.09, 0.26, 0.56], rc: [0.6, 0.05, 0.35], r: [[49.843627, 40.385559], [49.844337, 40.38573], [49.844354, 40.385691], [49.844438, 40.385492], [49.844525, 40.385287], [49.844566, 40.38519], [49.843844, 40.385001], [49.843689, 40.385395], [49.843679, 40.38543], [49.843627, 40.385559]] },
+	] },
+	// ten storeys on the corner only (panorama from the park, 2021); the other two wings are lower, their 19 m a guess
+	{ name: 'block by Samad Vurgun park', at: [49.856087, 40.380017], n: 13, parts: [
+		{ h: 19, k: 1, r: [[49.856087, 40.380017], [49.856143, 40.379902], [49.856282, 40.379615], [49.85642, 40.379655], [49.856295, 40.379941], [49.85629, 40.379953], [49.857217, 40.38019], [49.857239, 40.380195], [49.857189, 40.380314], [49.857166, 40.380308], [49.856087, 40.380017]] },
+		{ h: 32, k: 1, wc: [0.58, 0.06, 0.78], r: [[49.857239, 40.380195], [49.857474, 40.379661], [49.857674, 40.379715], [49.857387, 40.380364], [49.857189, 40.380314], [49.857239, 40.380195]] }] },
+	// the State Bank workers' house: five storeys on the corner, three along both streets (Commons photos)
+	{ name: 'the State Bank house', at: [49.82921, 40.367819], n: 8, parts: [
+		{ h: 20, k: 8, ph: 1, rc: [0.1, 0.05, 0.6], r: [[49.829542, 40.367842], [49.829595, 40.367712], [49.829461, 40.367671], [49.829408, 40.367801], [49.829542, 40.367842]] },
+		{ h: 12.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6], r: [[49.82921, 40.367819], [49.829387, 40.367779], [49.829275, 40.368075], [49.829447, 40.368076], [49.829542, 40.367842], [49.829408, 40.367801], [49.829461, 40.367671], [49.829215, 40.367722], [49.82921, 40.367819]] }] },
+	// the Univerium student house: a low northern wing, nine storeys on the eastern one (a panorama and a visitor's photo)
+	{ name: 'Univerium', at: [49.844984, 40.390762], n: 7, parts: [
+		{ h: 18, k: 8, ph: 1, rc: [0.55, 0.02, 0.6], r: [[49.844984, 40.390762], [49.845598, 40.390899], [49.845617, 40.390712], [49.84505, 40.3906], [49.844984, 40.390762]] },
+		{ h: 31, k: 8, ph: 1, rc: [0.55, 0.02, 0.6], r: [[49.845598, 40.390899], [49.845814, 40.390947], [49.846037, 40.39033], [49.845809, 40.390268], [49.845617, 40.390712], [49.845598, 40.390899]] }] },
+	// Port Baku Walk: six storeys, stepping down to the west (a visitor's photo; where the steps are is a guess)
+	{ name: 'Port Baku Walk', at: [49.862747, 40.378074], n: 8, parts: [
+		{ h: 24, k: 8, ph: 1, rc: [0.08, 0.08, 0.66], r: [[49.8632, 40.377962], [49.86342, 40.378006], [49.8635, 40.37779], [49.863725, 40.377833], [49.863573, 40.378251], [49.8632, 40.378171], [49.8632, 40.377962]] },
+		{ h: 17, k: 8, ph: 1, rc: [0.08, 0.08, 0.66], r: [[49.863, 40.377923], [49.8632, 40.377962], [49.8632, 40.378171], [49.863, 40.378128], [49.863, 40.377923]] },
+		{ h: 13, k: 8, ph: 1, rc: [0.08, 0.08, 0.66], r: [[49.862747, 40.378074], [49.86281, 40.37797], [49.86294, 40.377911], [49.863, 40.377923], [49.863, 40.378128], [49.862747, 40.378074]] }] },
+	// 28 May 17 and 15 in one outline: three tall storeys, then four (Commons photos and a panorama; where they meet is approximate)
+	{ name: '28 May 17 and 15', at: [49.846237, 40.375969], n: 10, parts: [
+		{ h: 15.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6], r: [[49.846237, 40.375969], [49.846383, 40.376026], [49.846421, 40.375963], [49.8466, 40.376025], [49.846659, 40.375926], [49.846381, 40.375829], [49.846337, 40.375813], [49.846237, 40.375969]] },
+		{ h: 18.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6], r: [[49.8466, 40.376025], [49.846804, 40.376096], [49.846765, 40.376161], [49.846855, 40.376192], [49.846953, 40.376028], [49.846659, 40.375926], [49.8466, 40.376025]] }] },
 ]
 const HEIGHT = [
 	// The first of the buildings most seen from the streets whose heights were satellite estimates. ph: its fronts are
@@ -203,6 +247,70 @@ const HEIGHT = [
 	{ name: 'Winter Park hotel, the glass half', at: [49.837428, 40.375886], n: 7, h: 56, k: 2, g: 1 },
 	// the long housing block on Pushkin street by the bank: six storeys, not ten (panorama)
 	{ name: 'Pushkin street, the long block', at: [49.852861, 40.377709], n: 7, h: 22.5, k: 8, ph: 1, rc: [0.1, 0.03, 0.74] },
+	// the next ten: houses of three, four, five and six storeys that passed for taller ones (panoramas, Commons photos,
+	// Esri imagery; heights from storeys). The three wings of the Azadlıq avenue house have one roof line
+	{ name: 'Nizami street and Bulbul avenue, the corner', at: [49.844164, 40.374109], n: 11, h: 15, k: 8, ph: 1, rc: [0.1, 0.05, 0.55] },
+	{ name: 'Elitar gymnasium', at: [49.856255, 40.376709], n: 21, h: 18.5, k: 8, ph: 1, rc: [0.1, 0.03, 0.72] },
+	{ name: 'five storeys and a mansard opposite it', at: [49.856617, 40.375875], n: 7, h: 20.5, k: 8, ph: 1, rc: [0.58, 0.1, 0.5] },
+	{ name: '28 May 7', at: [49.845197, 40.376009], n: 5, h: 16, k: 8, ph: 1, rc: [0.58, 0.08, 0.6] },
+	{ name: '28 May 5', at: [49.845053, 40.376195], n: 11, h: 16, k: 8, ph: 1, rc: [0.58, 0.08, 0.6] },
+	{ name: 'Azadlıq avenue house, the corner', at: [49.845175, 40.377729], n: 9, h: 22.5, k: 8, ph: 1, rc: [0.6, 0.03, 0.72] },
+	{ name: 'Azadlıq avenue house, the avenue', at: [49.84533, 40.377329], n: 6, h: 22.5, k: 8, ph: 1, rc: [0.6, 0.03, 0.72] },
+	{ name: 'Azadlıq avenue house, the east wing', at: [49.845708, 40.377809], n: 5, h: 22.5 },
+	// the next ten: the corner house on 28 May street by the Nizami cinema, one house over two outlines, and six storeys
+	// of flats by the funicular (panoramas, Commons photos; heights from storeys)
+	{ name: '28 May street, the corner by the Nizami cinema', at: [49.844844, 40.375715], n: 12, h: 16, k: 8, ph: 1, rc: [0.58, 0.08, 0.6] },
+	// the next ten: Nizami street by the Landau house, 28 May 8, Rasul Rza 11 and 13, the department store's corner
+	// (panoramas, Commons photos; heights from storeys)
+	{ name: '28 May 8, five storeys', at: [49.844914, 40.375247], n: 13, h: 20.3, k: 8, ph: 1, rc: [0.58, 0.05, 0.62] },
+	// the next ten: Yusif Mammadaliyev 9 and, round the old New Europe hotel, Taghiyev street (Commons photos, panoramas;
+	// heights from storeys)
+	{ name: 'Yusif Mammadaliyev, the white house beside the Moorish one', at: [49.839539, 40.370415], n: 10, h: 14.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	// the next ten: Yusif Mammadaliyev 18 to 24 and the corner of Bunyad Sardarov street (Commons photos; heights from storeys)
+	{ name: 'Yusif Mammadaliyev 24, four storeys', at: [49.839521, 40.370632], n: 7, h: 17.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.55] },
+	{ name: 'Yusif Mammadaliyev 18 to 22', at: [49.839682, 40.370465], n: 8, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'Bunyad Sardarov 3, the corner', at: [49.829499, 40.367496], n: 9, h: 14, k: 8, ph: 1, rc: [0.08, 0.1, 0.5] },
+	{ name: 'Bunyad Sardarov 3', at: [49.829187, 40.367561], n: 5, h: 14, k: 8, ph: 1, rc: [0.08, 0.1, 0.5] },
+	// the next ten: Tafakkur University, the pink corner on Istiglaliyyat, the crossing of Yusif Mammadaliyev and Alizade
+	// streets (a panorama, Commons photos, Esri imagery; heights from storeys)
+	{ name: 'Tafakkur University, two tall storeys (the tower is the house behind it)', at: [49.852612, 40.389122], n: 7, h: 11, k: 8, ph: 1, rc: [0.1, 0.05, 0.5] },
+	{ name: 'Istiglaliyyat 11', at: [49.829485, 40.362266], n: 9, h: 17, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'Yusif Mammadaliyev 11', at: [49.839741, 40.37019], n: 10, h: 16.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.65] },
+	{ name: 'Yusif Mammadaliyev 14', at: [49.840065, 40.370263], n: 6, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.5] },
+	{ name: 'Yusif Mammadaliyev 16', at: [49.839682, 40.370465], n: 9, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.55] },
+	// the next ten: the Marine Academy, the ibis with the blue tower beside it (visitors' photos; heights from storeys) and
+	// the roof between the towers of the Holiday Inn, in deep shade like the one beside it (Esri and Google imagery)
+	{ name: 'the Marine Academy', at: [49.84338, 40.370433], n: 6, h: 20.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'ibis, a ground floor and six', at: [49.874439, 40.382793], n: 7, h: 25, k: 8, ph: 1, rc: [0.08, 0.05, 0.6] },
+	{ name: 'the blue tower beside the ibis', at: [49.873994, 40.382654], n: 10, g: 1 },
+	{ name: 'the roof between the Holiday Inn towers', at: [49.858479, 40.376104], n: 5, h: 15.2 },
+	// the next ten: Port Baku Walk's low restaurant row, the low wings behind the Hilton (70 m
+	// before, from the leaning tower in the satellite picture), and two houses by Əlizadə and Yusif
+	// Mammadaliyev streets with the ones beside them (panoramas, Commons and visitors' photos; heights from storeys)
+	{ name: "Port Baku Walk's restaurant row", at: [49.862694, 40.378087], n: 13, h: 6.5, k: 8, ph: 1, rc: [0.07, 0.15, 0.25] },
+	{ name: 'Əlizadə 8', at: [49.839059, 40.369338], n: 5, h: 15.2, ph: 1 },
+	{ name: 'Əlizadə 8, its corner', at: [49.838933, 40.369264], n: 6, h: 15.2, ph: 1 },
+	{ name: 'the Hilton, its low southern wing', at: [49.849577, 40.371708], n: 11, h: 13, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'the Hilton, its low rear wing', at: [49.849428, 40.372239], n: 9, h: 13, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'Yusif Mammadaliyev 6', at: [49.840609, 40.369835], n: 7, h: 12.6, ph: 1 },
+	{ name: 'Yusif Mammadaliyev 8', at: [49.840323, 40.369896], n: 7, h: 12.4, ph: 1 },
+	{ name: 'the old New Europe hotel (Lukoil), seven storeys', at: [49.838833, 40.369714], n: 10, h: 28, k: 8, ph: 1, rc: [0.55, 0.04, 0.6] },
+	{ name: 'Taghiyev 17', at: [49.838889, 40.370129], n: 13, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'Taghiyev 11', at: [49.838901, 40.36961], n: 7, h: 14.5, k: 8, ph: 1, rc: [0.0, 0.4, 0.42] },
+	{ name: 'Taghiyev 10', at: [49.839236, 40.370035], n: 5, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'Taghiyev 14', at: [49.838919, 40.370308], n: 12, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'Aliyarbeyov 8, the round corner', at: [49.838471, 40.369728], n: 8, h: 14, k: 8, ph: 1, rc: [0.05, 0.25, 0.38] },
+	{ name: '28 May street, the corner of Azadliq side', at: [49.845622, 40.375652], n: 7, h: 20, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'Nizami street, the arcade: its Samad Vurgun side', at: [49.842444, 40.373349], n: 10, h: 21, k: 8, ph: 1, rc: [0.1, 0.03, 0.75] },
+	{ name: 'Nizami street, the arcade', at: [49.842422, 40.373398], n: 9, h: 21.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'Khagani 19', at: [49.842477, 40.372844], n: 10, h: 21.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.55] },
+	{ name: 'Rasul Rza 11, with its three bay windows', at: [49.839947, 40.371105], n: 8, h: 17.5, k: 8, ph: 1, rc: [0.1, 0.02, 0.8] },
+	{ name: 'Rasul Rza 13', at: [49.840247, 40.370782], n: 5, h: 18, k: 8, ph: 1, rc: [0.1, 0.05, 0.55] },
+	{ name: 'Alizade 3', at: [49.837814, 40.368893], n: 10, h: 14, k: 8, ph: 1, rc: [0.58, 0.05, 0.62] },
+	{ name: 'the same block on the square', at: [49.83738, 40.369346], n: 10, h: 14, k: 8, ph: 1, rc: [0.58, 0.05, 0.62] },
+	{ name: 'four storeys opposite Burizza', at: [49.844768, 40.379952], n: 9, h: 17, k: 1 },
+	{ name: 'its northern half', at: [49.844485, 40.375817], n: 9, h: 16, k: 8, ph: 1, rc: [0.58, 0.08, 0.6] },
+	{ name: 'house 22-28, six storeys', at: [49.828268, 40.36164], n: 5, h: 22.5, k: 8, ph: 1, rc: [0.1, 0.03, 0.72] },
 	// Həsən Seyidzadə street: Shaig Agayev's 3D Warehouse models of these five-storey panel blocks stood here until
 	// they were taken out for the city's own Soviet blocks (same outline, walls and balconies as their neighbours):
 	// each block's height measured on its model (with the roof) instead of the GBA guesses (8-16 m); wc (HSL, working
@@ -333,7 +441,7 @@ osm.buildings = osm.buildings.filter(b => {
 // building's colours follow its place)
 for (const s of SPLIT) {
 	const i = osm.buildings.findIndex(b => b.r.length === s.n && b.r[0][0] === s.at[0] && b.r[0][1] === s.at[1])
-	if (i < 0 || s.parts.some(p => JSON.stringify(p.r) === JSON.stringify(osm.buildings[i].r))) continue // the second: a part, so split by an earlier run
+	if (i < 0 || s.parts.every(p => osm.buildings.some(b => JSON.stringify(b.r) === JSON.stringify(p.r)))) continue // the second: split by an earlier run
 	const parts = s.parts.map(p => ({ ...osm.buildings[i], ...p }))
 	osm.buildings[i] = parts[0]; osm.buildings.push(...parts.slice(1))
 	console.log('split:', s.name, 'into', parts.length)
@@ -411,6 +519,10 @@ if (gbaPath) {
 		for (let i = 1; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; sx += x; sy += y; n++ }
 		return !cleared([cx + sx / n * q, cy + sy / n * q], true)
 	})
+	// satellite houses of a wrong height: a flat-roofed low house in the old quarter by Suleyman Rahimov street, read as
+	// 33.5 m (no walls in view on Esri imagery, while its 29 m neighbour shows them; the height a guess at two storeys)
+	const LOW = [{ at: [49.840822, 40.379476], h: 7 }, { at: [49.84332, 40.376941], h: 5 }]
+	for (const a of gba.buildings) for (const f of LOW) if (Math.abs(cx + a[1] * q - f.at[0]) < 1e-6 && Math.abs(cy + a[2] * q - f.at[1]) < 1e-6 && a[0] !== f.h * 10) { console.log('GBA height:', a[0] / 10, '->', f.h); a[0] = f.h * 10 }
 	const g1 = gba.buildings.length
 	const vehicle = vehicleTest()
 	gba.buildings = gba.buildings.filter(a => {
