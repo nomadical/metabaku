@@ -22,7 +22,7 @@ MetaBaku is a 3D model of Baku on the real clock and the real weather: sun, sky,
 - **Time and weather:** live, or a day in 60 seconds (`T`). Windows follow the hour: full in the evening, going out one by one towards midnight, few at three, offices dark after work. The moon is where it really is, in its real phase, and lights the city when it is up; the stars turn with the real sky (the brightest are real, the faint ones scattered). Weather from [Open-Meteo](https://open-meteo.com), refreshed every 15 minutes. Streets, squares and roofs get wet in rain, stay wet for a few hours after it, and go white in snow; `?weather=rain` (or `storm`, `wet`, `snow`, `clear`) shows that weather instead of the real one. At night the street and park lamps light the ground and the lower walls beside them.
 - **Sound:** `M` or the ♪ button. Passing cars and buses, rain, wind, waves, gulls, fountains, footsteps and the metro from inside, all synthesized in the browser.
 - **Notes:** `P` (or the ✎ button) pins a remark to a spot, with the view and a picture. They stay in your browser; copy them as text or download them with the pictures. A note's link (`#view=…`) reopens its view at its time of day.
-- **Cameras:** free orbit (`1`), drone (`2`), ride the metro (`3`), walk (`4`), fly (`5`), and a sightseeing tour of 30 landmarks. `L` shows all controls.
+- **Cameras:** free orbit (`1`), drone (`2`), ride the metro (`3`), walk (`4`), fly (`5`; on a touch screen the left thumb moves, the right looks), and a sightseeing tour of 30 landmarks. `L` shows all controls.
 
 ## Run it
 

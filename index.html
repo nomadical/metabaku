@@ -78,6 +78,22 @@
 			font: 12px/1.7 ui-monospace, Menlo, monospace; color: #d6e2ec; background: rgba(5,7,11,.78); border: 1px solid #1d2a38; border-radius: 8px; padding: 14px 18px; }
 		#walkHelp b { color: #e8b14a; font-weight: 600; }
 		#cross[hidden], #walkHelp[hidden] { display: none; }
+		/* walk and fly by touch (touchPad.mjs) */
+		#pad { position: absolute; inset: 0; z-index: 3; pointer-events: none; font: 600 13px/1 ui-monospace, Menlo, monospace; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+		#pad[hidden] { display: none; }
+		#pad .stick { position: absolute; left: 86px; top: calc(100% - 96px - env(safe-area-inset-bottom, 0px)); width: 112px; height: 112px; margin: -56px 0 0 -56px; box-sizing: border-box; border: 2px solid rgba(232, 241, 248, .55); border-radius: 50%; background: rgba(5, 7, 11, .25); opacity: .6; }
+		#pad .stick.held { opacity: 1; }
+		#pad .stick i { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(232, 241, 248, .7); }
+		#pad button { pointer-events: auto; touch-action: none; font: inherit; color: #eaf4fb; background: rgba(5, 7, 11, .6); border: 1px solid rgba(232, 241, 248, .4); padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+		#pad .top { position: absolute; right: 10px; top: 10px; display: grid; gap: 8px; }
+		#pad .top button { width: 56px; height: 44px; border-radius: 8px; }
+		#pad .keys { position: absolute; right: 16px; bottom: calc(40px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: auto auto; justify-items: end; gap: 10px; }
+		#pad .keys [data-do="fast"] { grid-column: 2; }
+		#pad .keys button { width: 60px; height: 60px; border-radius: 50%; }
+		#pad .keys [data-key="Space"] { width: 76px; height: 76px; }
+		#pad button.held, #pad button[aria-pressed="true"] { color: #05070b; background: #37c0e8; border-color: #37c0e8; }
+		#pad[data-mode="walk"] :is([data-do="walk"], [data-do="fast"], [data-key="KeyQ"], [data-key="KeyE"]), #pad[data-mode="fly"] :is([data-do="fly"], [data-key="Space"]) { display: none; }
+		.padded :is(#nav, #scale) { display: none; }
 		/* map controls, bottom right */
 		#nav { position: absolute; right: 14px; bottom: 40px; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 		#nav .grp { display: flex; flex-direction: column; background: rgba(5, 7, 11, 0.78); backdrop-filter: blur(8px); border: 1px solid #1d2a38; border-radius: 8px; overflow: hidden; }
@@ -439,7 +455,8 @@
 		import { createCinematic } from './src/cinematic.mjs?v=15'
 		import { createMetroInterior } from './src/metroInterior.mjs?v=27'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=15'
-		import { createWalk } from './src/walk.mjs?v=9'
+		import { createWalk } from './src/walk.mjs?v=10'
+		import { createTouchPad } from './src/touchPad.mjs?v=1'
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=2'
 		import { createNav } from './src/nav.mjs?v=1'
 		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=11'
@@ -828,13 +845,13 @@
 		const monumentsReq = fetch('./data/monuments.json?v=7').then(r => r.ok ? r.json() : {}).catch(() => ({}))
 		const terrainReq = loadTerrain(new URLSearchParams(location.search).has('flat') ? null : './data/terrain') // ?flat: the old flat city, for comparison
 		// the GBA houses: downloaded, parsed and built into tiles by a worker (gbaWorker.mjs), started now
-		const GBA_URL = new URL('./data/buildings_gba.json?v=22', location.href).href
+		const GBA_URL = new URL('./data/buildings_gba.json?v=24', location.href).href
 		let gbaWorker = null
 		try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=20', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
 		// the bus lane worker (laneWorker.mjs), started now so it has loaded by the time it gets the roads: a
 		// worker's script loads through this thread, which is then busy building the city for seconds
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
-		const ROADS_URL = './data/roads.json?v=15', DETAIL_URL = './data/city_detail.json?v=41'
+		const ROADS_URL = './data/roads.json?v=15', DETAIL_URL = './data/city_detail.json?v=44'
 		let streetWorker = null
 		const streetsReq = new Promise(res => {
 			try {
@@ -848,7 +865,7 @@
 		let laneWorker = null
 		try { laneWorker = new Worker(new URL('./src/laneWorker.mjs?v=8', location.href), { type: 'module' }); laneWorker.onerror = e => { laneWorker.failed = e.message || 'worker error' } } catch (e) { laneWorker = null }
 		const [buildingsDoc, routesDoc, waterDoc, metroDoc, roadsDoc, greenDoc, landmarksDoc, railDoc, piersDoc, detailDoc, treesBuf, inventoryDoc] = await Promise.all([
-			must('./data/buildings.json?v=49'),
+			must('./data/buildings.json?v=52'),
 			// a local data/bus_routes.json (not shipped) wins; otherwise the published OSM routes
 			fetch('./data/bus_routes.json').then(r => r.ok ? r.json() : Promise.reject())
 				.catch(() => fetchJSON('./data/bus_routes_osm.json?v=4').then(d => d || { routes: [] }))
@@ -1752,6 +1769,11 @@
 			},
 			onMode: m => cine.setMode(m)
 		})
+		let padMet = false
+		const pad = createTouchPad({
+			canvas: renderer.domElement, walk, coarse: matchMedia('(pointer: coarse)').matches, onMode: m => cine.setMode(m),
+			onStart: () => { setHud(false); if (!padMet) { padMet = true; toast('left thumb moves · right thumb looks') } }
+		})
 		if (landmarks.maiden) landmarks.maiden.userData.onReady = () => walk.resetColliders()
 		let inHall = false // in the Maiden Tower's hall (maidenInside.mjs)
 		// a rind on the pavement where «Бриллиантовая рука» was shot (slip.mjs)
@@ -1832,6 +1854,7 @@
 				modeButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)))
 				labelRenderer.domElement.style.display = m === 'drone' || m === 'walk' || m === 'fly' ? 'none' : '' // clean frames
 				legendHere(m)
+				pad.setMode(m)
 				elRide.textContent = ''
 				elInside.hidden = m !== 'ride'
 				if (m !== 'ride' && interior.active) setInside(false)
@@ -2185,6 +2208,8 @@
 			const rows = [['drag', 'rotate'], ['two fingers', 'pan'], ['pinch', 'zoom'], ['tap a vehicle', 'follow it; the URL links to it']]
 			const dl = document.querySelector('#legend section[data-for="free"] dl')
 			rows.forEach(([t, d], i) => { dl.children[i * 2].textContent = t; dl.children[i * 2 + 1].textContent = d })
+			const pads = { walk: [['left thumb', 'walk; further is faster'], ['right thumb', 'look around'], ['jump', 'jump'], ['fly', 'take off']], fly: [['left thumb', 'forward, back, sideways'], ['right thumb', 'steer'], ['up / down', 'climb, descend'], ['fast', 'boost ×4'], ['land', 'land and walk']] }
+			for (const [m, L] of Object.entries(pads)) document.querySelector(`#legend section[data-for="${m}"] dl`).replaceChildren(...L.flatMap(([t, d]) => [Object.assign(document.createElement('dt'), { textContent: t }), Object.assign(document.createElement('dd'), { textContent: d })]))
 		}
 
 		// houses OSM lacks (GlobalBuildingAtlas, satellite-derived heights): same material, lean meshes from

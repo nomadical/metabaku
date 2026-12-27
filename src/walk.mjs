@@ -91,7 +91,8 @@ export function createWalk({ camera, canvas, colliders: getColliders, onHelp, on
 	let yaw = 0, pitch = 0, onGround = false, ducked = false, eye = HL.eye, noclip = false
 	// engaged: mouse captured, or (where the browser refuses pointer lock) drag-to-look after a click
 	let active = false, locked = false, dragLook = false, jumpHeld = false, bobTime = 0, roll = 0
-	const engaged = () => locked || dragLook
+	let touch = false, stickX = 0, stickY = 0 // by touch (touchPad.mjs): the stick, right and forward, 0..1
+	const engaged = () => locked || dragLook || touch
 	const keys = new Set()
 	// flight: cruise speed (m/s at low altitude), smoothed turn rate for banking
 	let flying = false, flySpeed = 25, turnRate = 0, lastYaw = 0
@@ -153,7 +154,7 @@ export function createWalk({ camera, canvas, colliders: getColliders, onHelp, on
 	function exit() {
 		active = false
 		dragLook = false
-		keys.clear()
+		keys.clear(); stickX = stickY = 0
 		if (document.pointerLockElement === canvas) document.exitPointerLock()
 		camera.fov = 55; camera.near = 1; camera.updateProjectionMatrix()
 		camera.rotation.z = 0
@@ -203,8 +204,8 @@ export function createWalk({ camera, canvas, colliders: getColliders, onHelp, on
 		dt = Math.min(dt, 0.05)
 		if (fallT && (fallT += dt) > FALL[2]) fallT = 0
 		const down = fallT > 0 // on the way down or on the back: the legs don't answer
-		const fwd = down ? 0 : (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0)
-		const side = down ? 0 : (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0)
+		const fwd = down ? 0 : (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) + stickY
+		const side = down ? 0 : (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + stickX
 		const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw)
 
 		if (flying) {
@@ -263,7 +264,7 @@ export function createWalk({ camera, canvas, colliders: getColliders, onHelp, on
 			let wishspeed = 0
 			if (wl > 0) {
 				wx /= wl; wz /= wl
-				wishspeed = HL.maxspeed * (keys.has('ShiftLeft') || keys.has('ShiftRight') ? HL.walk : 1) * (ducked ? HL.duck : 1)
+				wishspeed = HL.maxspeed * Math.min(1, wl) * (keys.has('ShiftLeft') || keys.has('ShiftRight') ? HL.walk : 1) * (ducked ? HL.duck : 1)
 			}
 			const wish = { x: wx, z: wz }
 
@@ -334,7 +335,18 @@ export function createWalk({ camera, canvas, colliders: getColliders, onHelp, on
 		return v.set(pos.x - Math.sin(yaw) * 40, pos.y, pos.z - Math.cos(yaw) * 40)
 	}
 
+	// touchPad.mjs: in place of the mouse and the keys
+	function setTouch(on) {
+		if (touch === on) return
+		touch = on; stickX = stickY = 0; keys.clear()
+		if (on && locked) document.exitPointerLock()
+		if (active) onHelp?.(!engaged())
+	}
+	function stick(x, y) { stickX = x; stickY = y }
+	function look(dx, dy) { yaw -= dx; pitch = Math.max(-1.55, Math.min(1.55, pitch - dy)) }
+	function press(code, on) { if (on && active) keys.add(code); else keys.delete(code) }
+
 	// colliders changed (houses that load late): rebuild the grid now if walking, else on the next enter
 	function resetColliders() { grid = null; if (active) ensureGrid() }
-	return { enter, exit, update, ahead, resetColliders, setFlying, slip, get fallen() { return fallT > 0 }, get flying() { return flying }, get altitude() { return pos.y - ground(pos.x, pos.z) }, get flySpeed() { return flySpeed }, get active() { return active }, get locked() { return engaged() }, get noclip() { return noclip }, get grounded() { return onGround && !flying && !noclip }, get speed() { return flying ? vel.length() : Math.hypot(vel.x, vel.z) } }
+	return { enter, exit, update, setTouch, stick, look, press, ahead, resetColliders, setFlying, slip, get fallen() { return fallT > 0 }, get flying() { return flying }, get altitude() { return pos.y - ground(pos.x, pos.z) }, get flySpeed() { return flySpeed }, get active() { return active }, get locked() { return engaged() }, get noclip() { return noclip }, get grounded() { return onGround && !flying && !noclip }, get speed() { return flying ? vel.length() : Math.hypot(vel.x, vel.z) } }
 }
