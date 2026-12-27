@@ -460,7 +460,7 @@
 		import { createTouchPad } from './src/touchPad.mjs?v=2'
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=2'
 		import { createNav } from './src/nav.mjs?v=1'
-		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=11'
+		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=12'
 		import { tileMesh, adoptTiles, tileInstances, distanceLod } from './src/tiles.mjs?v=9'
 		import { batchTiles, batching } from './src/batch.mjs?v=4'
 		const BATCH = !new URLSearchParams(location.search).has('nobatch') // ?nobatch: one draw per tile, for comparison
@@ -470,16 +470,16 @@
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
 		import { buildTerrainLod } from './src/terrainLod.mjs?v=7'
 		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=29'
-		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=18'
-		import { buildTraffic } from './src/traffic.mjs?v=22'
-		import { buildPedestrians } from './src/pedestrians.mjs?v=23'
+		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=19'
+		import { buildTraffic } from './src/traffic.mjs?v=23'
+		import { buildPedestrians } from './src/pedestrians.mjs?v=24'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
 		import { buildSlip } from './src/slip.mjs?v=7'
 		import { buildCats } from './src/cats.mjs?v=7'
 		import { buildMehelle } from './src/mehelle.mjs?v=8'
 		import { buildTirtir } from './src/tirtir.mjs?v=7'
-		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=13'
+		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=14'
 		import { buildScenes } from './src/streetScenes.mjs?v=8'
 		import { buildGhostTram } from './src/ghostTram.mjs?v=6'
 		import { buildPumpjacks } from './src/pumpjacks.mjs?v=6'
@@ -492,8 +492,9 @@
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
 		import { fitTrees, fitTreesToHouses } from './src/treeFit.mjs?v=6'
-		import { toonU, grade, paintSky } from './src/toon.mjs?v=2'
-		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=18'
+		import { toonU, grade, paintSky } from './src/toon.mjs?v=3'
+		import { installHaze, updateHaze, cityGlow } from './src/haze.mjs?v=1'
+		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=19'
 		import { buildFountains } from './src/fountains.mjs?v=6'
 		import { buildMonuments } from './src/monuments.mjs?v=20'
 		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=17'
@@ -515,7 +516,7 @@
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=3'
 		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=9'
 		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=47'
-		import { createWeather } from './src/weather.mjs?v=5'
+		import { createWeather } from './src/weather.mjs?v=6'
 		import { createNightSky } from './src/nightSky.mjs?v=1'
 		import { uLit, setWindowHour } from './src/windowHours.mjs?v=1'
 		import { createNotes } from './src/notes.mjs?v=1'
@@ -751,6 +752,8 @@
 		}
 		const hemi = new THREE.HemisphereLight(0xd2dcff, 0x6e5d4c, 0.6)
 		scene.add(hemi)
+		const HEMI_SKY = hemi.color.clone(), glowDome = cityGlow() // the haze's (haze.mjs)
+		scene.add(glowDome)
 		const ambient = new THREE.AmbientLight(0x4a5a70, 0.4)
 		scene.add(ambient)
 
@@ -893,6 +896,7 @@
 		installLampLight({ size: SMALL ? 1024 : 2048 }) // the lamps' light on the ground and the walls by them, at night
 		installLightReach() // far fires and the shaded side of walls: not worked out
 		installSurfaceWeather() // rain and snow on every surface
+		installHaze() // the air: low, lit from the sun's side, the city's glow in it at night (haze.mjs)
 		const ground = terrain.ground
 		// the house build needs the ground under each footprint: start it now, alongside the rest of the loading
 		const gbaReady = buildHouses()
@@ -2112,6 +2116,7 @@
 		elScrub.addEventListener('change', () => { scrubbing = false })
 		addEventListener('keydown', e => { if (e.key === 't' || e.key === 'T') elLapse.click() })
 
+		let envAlt = 9 // the sun's height the reflected sky was last drawn for
 		let virtual = Date.now(), last = performance.now(), lastEnv = -1e9, shadowAt = -1e9
 		// a note's link: its view, at its time of day
 		{ const v = parseView(location.hash); if (v) { virtual = v.t; showView(v); setSpeed(1) } }
@@ -2362,8 +2367,9 @@
 			const date = new Date(virtual)
 			const s = updateSun(date)
 			weather.update({ sun, hemi, fog: scene.fog, night: s.night, dark: uNight.value })
+			updateHaze({ dir: s.dir, dark: s.dark, cloud: weather.state.ok ? weather.state.cloud : 0, fog: scene.fog, hemi, hemiSky: HEMI_SKY }); glowDome.update()
 			nightSky.update({ date, dark: s.dark, sun: s.dir, moonDir, moonAlt: s.moonAlt, fraction: s.moonLit, px: renderer.getPixelRatio() })
-			if (now - lastEnv > (speed > 1 ? 400 : 15000)) { refreshEnv(); lastEnv = now } // sky changes fast in time-lapse
+			if (now - lastEnv > (speed > 1 || Math.abs(s.alt - envAlt) > 0.01 ? 400 : 15000)) { refreshEnv(); lastEnv = now; envAlt = s.alt } // sky changes fast in time-lapse
 			prof.mark('sun, weather')
 
 			busFrame++
