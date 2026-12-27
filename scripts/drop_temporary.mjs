@@ -38,6 +38,10 @@ const CLEAR = [
 	// the building site on the pier by the Crescent: bare ground in Esri and Google imagery, 22 houses in the satellite
 	// footprints
 	{ name: 'building site on the pier', gbaOnly: true, ring: [[49.8602, 40.3701], [49.863, 40.3701], [49.863, 40.372], [49.8602, 40.372]] },
+	// a building site by Pishavari park (foundations in Esri, bare earth in Google imagery) and an empty walled plot by
+	// the Ateshgah
+	{ name: 'building site by Pishavari park', ring: [[49.8439, 40.3951], [49.8455, 40.3951], [49.8455, 40.3964], [49.8439, 40.3964]] },
+	{ name: 'empty plot by the Ateshgah', gbaOnly: true, ring: [[50.00736, 40.4163], [50.00752, 40.4163], [50.00752, 40.41652], [50.00736, 40.41652]] },
 	{ name: 'Jafar Jabbarly monument', gbaOnly: true, ring: [[49.84772, 40.37918], [49.84814, 40.37918], [49.84814, 40.37947], [49.84772, 40.37947]] },
 	{ name: 'House of Government', gbaOnly: true, ring: [[49.851576, 40.373867], [49.853343, 40.374468], [49.853709, 40.373835], [49.851941, 40.373234]] },
 ]
@@ -156,6 +160,12 @@ const SPLIT = [
 	{ name: '28 May 17 and 15', at: [49.846237, 40.375969], n: 10, parts: [
 		{ h: 15.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6], r: [[49.846237, 40.375969], [49.846383, 40.376026], [49.846421, 40.375963], [49.8466, 40.376025], [49.846659, 40.375926], [49.846381, 40.375829], [49.846337, 40.375813], [49.846237, 40.375969]] },
 		{ h: 18.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6], r: [[49.8466, 40.376025], [49.846804, 40.376096], [49.846765, 40.376161], [49.846855, 40.376192], [49.846953, 40.376028], [49.846659, 40.375926], [49.8466, 40.376025]] }] },
+	// the house on Nasimi square: six storeys between two corner towers a storey higher (a visitor's panorama; the towers'
+	// depth is a guess)
+	{ name: 'the house on Nasimi square', at: [49.841396, 40.37384], n: 11, parts: [
+		{ h: 25.3, k: 8, ph: 1, rc: [0.1, 0.05, 0.6], r: [[49.841448, 40.373722], [49.841515, 40.373574], [49.841566, 40.373458], [49.841657, 40.373481], [49.841609, 40.37359], [49.841687, 40.37361], [49.841612, 40.373778], [49.841534, 40.373758], [49.841487, 40.373863], [49.841396, 40.37384], [49.841448, 40.373722]] },
+		{ h: 29.4, k: 8, ph: 1, rc: [0.1, 0.05, 0.6], r: [[49.841612, 40.373778], [49.841578, 40.373855], [49.841525, 40.373842], [49.841513, 40.37387], [49.841487, 40.373863], [49.841534, 40.373758], [49.841612, 40.373778]] },
+		{ h: 29.4, k: 8, ph: 1, rc: [0.1, 0.05, 0.6], r: [[49.841687, 40.37361], [49.841609, 40.37359], [49.841657, 40.373481], [49.841678, 40.373487], [49.841664, 40.373518], [49.841721, 40.373533], [49.841687, 40.37361]] }] },
 ]
 const HEIGHT = [
 	// The first of the buildings most seen from the streets whose heights were satellite estimates. ph: its fronts are
@@ -294,6 +304,24 @@ const HEIGHT = [
 	{ name: 'the Hilton, its low rear wing', at: [49.849428, 40.372239], n: 9, h: 13, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
 	{ name: 'Yusif Mammadaliyev 6', at: [49.840609, 40.369835], n: 7, h: 12.6, ph: 1 },
 	{ name: 'Yusif Mammadaliyev 8', at: [49.840323, 40.369896], n: 7, h: 12.4, ph: 1 },
+	// the next ten: the shop arcade by the Ateshgah, and two houses opposite the History Museum (visitors' panoramas)
+	{ name: 'the arcade by the Ateshgah', at: [50.009244, 40.416388], n: 13, k: 8, ph: 1, rc: [0.1, 0.2, 0.66] },
+	{ name: 'Taghiyev 5', at: [49.839879, 40.369236], n: 7, ph: 1 },
+	{ name: 'the house with the atlantes, beside it', at: [49.839747, 40.369365], n: 6, h: 14.6, ph: 1 },
+	// the next ten: the blue mansard roof by the Old City wall, and three neighbours on 28 May street (visitors' panoramas,
+	// Commons photos; heights from storeys)
+	{ name: 'the blue mansard roof by the Old City wall', at: [49.83236, 40.367418], n: 5, k: 8, ph: 1, rc: [0.57, 0.5, 0.42] },
+	{ name: 'School 23, 28 May street', at: [49.846506, 40.376619], n: 10, h: 21.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: '28 May 31 to 37', at: [49.846824, 40.376605], n: 5, h: 19, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'the five storeys opposite the Kapellhaus', at: [49.847826, 40.376479], n: 6, h: 19, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	// the next ten: the wings of the house on Nasimi square, the Officers' House, a block and a tower with balconies
+	// (visitors' panoramas and photos; heights from storeys)
+	{ name: 'the house on Nasimi square, its northern wing', at: [49.841396, 40.37384], n: 5, h: 21.2, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'the house on Nasimi square, its southern wing', at: [49.841515, 40.373574], n: 5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: "the Officers' House", at: [49.843294, 40.372443], n: 15, h: 12.6, k: 8, ph: 1, rc: [0.33, 0.25, 0.4] },
+	{ name: 'the six storeys on Dilara Aliyeva street', at: [49.845445, 40.377077], n: 6, h: 22, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'the six storeys on Dilara Aliyeva street, their corner', at: [49.845406, 40.377161], n: 5, h: 22, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'the tower with the rounded balconies, Samad Vurgun street', at: [49.841808, 40.384553], n: 5, k: 8, ph: 1, rc: [0.1, 0.03, 0.6] },
 	{ name: 'the old New Europe hotel (Lukoil), seven storeys', at: [49.838833, 40.369714], n: 10, h: 28, k: 8, ph: 1, rc: [0.55, 0.04, 0.6] },
 	{ name: 'Taghiyev 17', at: [49.838889, 40.370129], n: 13, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
 	{ name: 'Taghiyev 11', at: [49.838901, 40.36961], n: 7, h: 14.5, k: 8, ph: 1, rc: [0.0, 0.4, 0.42] },
@@ -521,7 +549,11 @@ if (gbaPath) {
 	})
 	// satellite houses of a wrong height: a flat-roofed low house in the old quarter by Suleyman Rahimov street, read as
 	// 33.5 m (no walls in view on Esri imagery, while its 29 m neighbour shows them; the height a guess at two storeys)
-	const LOW = [{ at: [49.840822, 40.379476], h: 7 }, { at: [49.84332, 40.376941], h: 5 }]
+	const LOW = [{ at: [49.840822, 40.379476], h: 7 }, { at: [49.84332, 40.376941], h: 5 },
+		// low roofs behind the ÜNS stage, 19 and 20 m before (as high as the stage, an estimate from imagery)
+		{ at: [49.834308, 40.361368], h: 9.5 }, { at: [49.833971, 40.361377], h: 9.5 }, { at: [49.83406, 40.361518], h: 9.5 },
+		// the two-storey houses at Shamil Azizbekov 157 and 159 (Commons photos) and the low ones across the street
+		{ at: [49.841005, 40.380169], h: 9 }, { at: [49.840504, 40.379466], h: 8 }]
 	for (const a of gba.buildings) for (const f of LOW) if (Math.abs(cx + a[1] * q - f.at[0]) < 1e-6 && Math.abs(cy + a[2] * q - f.at[1]) < 1e-6 && a[0] !== f.h * 10) { console.log('GBA height:', a[0] / 10, '->', f.h); a[0] = f.h * 10 }
 	const g1 = gba.buildings.length
 	const vehicle = vehicleTest()

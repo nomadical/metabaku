@@ -463,7 +463,7 @@
 		import { tileMesh, adoptTiles, tileInstances, distanceLod } from './src/tiles.mjs?v=9'
 		import { batchTiles, batching } from './src/batch.mjs?v=4'
 		const BATCH = !new URLSearchParams(location.search).has('nobatch') // ?nobatch: one draw per tile, for comparison
-		import { makePalette, isGlass } from './src/palette.mjs?v=11'
+		import { makePalette, isGlass } from './src/palette.mjs?v=10'
 		import { buildRailPlatforms } from './src/railPlatforms.mjs?v=1'
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
 		import { buildTerrainLod } from './src/terrainLod.mjs?v=7'
@@ -844,13 +844,13 @@
 		const monumentsReq = fetch('./data/monuments.json?v=7').then(r => r.ok ? r.json() : {}).catch(() => ({}))
 		const terrainReq = loadTerrain(new URLSearchParams(location.search).has('flat') ? null : './data/terrain') // ?flat: the old flat city, for comparison
 		// the GBA houses: downloaded, parsed and built into tiles by a worker (gbaWorker.mjs), started now
-		const GBA_URL = new URL('./data/buildings_gba.json?v=22', location.href).href
+		const GBA_URL = new URL('./data/buildings_gba.json?v=24', location.href).href
 		let gbaWorker = null
-		try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=20', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
+		try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=19', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
 		// the bus lane worker (laneWorker.mjs), started now so it has loaded by the time it gets the roads: a
 		// worker's script loads through this thread, which is then busy building the city for seconds
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
-		const ROADS_URL = './data/roads.json?v=15', DETAIL_URL = './data/city_detail.json?v=41'
+		const ROADS_URL = './data/roads.json?v=15', DETAIL_URL = './data/city_detail.json?v=44'
 		let streetWorker = null
 		const streetsReq = new Promise(res => {
 			try {
@@ -864,7 +864,7 @@
 		let laneWorker = null
 		try { laneWorker = new Worker(new URL('./src/laneWorker.mjs?v=8', location.href), { type: 'module' }); laneWorker.onerror = e => { laneWorker.failed = e.message || 'worker error' } } catch (e) { laneWorker = null }
 		const [buildingsDoc, routesDoc, waterDoc, metroDoc, roadsDoc, greenDoc, landmarksDoc, railDoc, piersDoc, detailDoc, treesBuf, inventoryDoc] = await Promise.all([
-			must('./data/buildings.json?v=49'),
+			must('./data/buildings.json?v=52'),
 			// a local data/bus_routes.json (not shipped) wins; otherwise the published OSM routes
 			fetch('./data/bus_routes.json').then(r => r.ok ? r.json() : Promise.reject())
 				.catch(() => fetchJSON('./data/bus_routes_osm.json?v=4').then(d => d || { routes: [] }))
@@ -922,8 +922,8 @@
 
 		// buildings: extrude each footprint, vertex-colour by building class (Baku limestone, glass towers,
 		// plaster, industrial grey), separate roof colour, vertical fake-AO; merge into one mesh
-		// Baku palette: honey Absheron limestone dominates; Soviet blocks are painted pastels (ochre,
-		// peach, pale blue, mint) or white plaster; old one-storey houses have red or green tin roofs
+		// Baku palette, in the shares seen in street panoramas (palette.mjs): sand and tan limestone, pink-beige,
+		// grey-beige, white-grey; old one-storey houses have red or green tin roofs
 		const { wallColour, roofColour, tinColour } = makePalette(THREE.Color)
 		const uNight = { value: 0 }, uTime = { value: 0 }, uWave = { value: 0.5 } // uWave: sea chop, from the real wind
 		const oldHouses = [], balconyList = [], flameTowers = [], bw = new BuildingWriter(), CENTRE = proj(49.8367, 40.3708) // Fountains Square
