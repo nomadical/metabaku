@@ -38,6 +38,10 @@ const CLEAR = [
 	// the building site on the pier by the Crescent: bare ground in Esri and Google imagery, 22 houses in the satellite
 	// footprints
 	{ name: 'building site on the pier', gbaOnly: true, ring: [[49.8602, 40.3701], [49.863, 40.3701], [49.863, 40.372], [49.8602, 40.372]] },
+	// a building site by Pishavari park (foundations in Esri, bare earth in Google imagery) and an empty walled plot by
+	// the Ateshgah
+	{ name: 'building site by Pishavari park', ring: [[49.8439, 40.3951], [49.8455, 40.3951], [49.8455, 40.3964], [49.8439, 40.3964]] },
+	{ name: 'empty plot by the Ateshgah', gbaOnly: true, ring: [[50.00736, 40.4163], [50.00752, 40.4163], [50.00752, 40.41652], [50.00736, 40.41652]] },
 	{ name: 'Jafar Jabbarly monument', gbaOnly: true, ring: [[49.84772, 40.37918], [49.84814, 40.37918], [49.84814, 40.37947], [49.84772, 40.37947]] },
 	{ name: 'House of Government', gbaOnly: true, ring: [[49.851576, 40.373867], [49.853343, 40.374468], [49.853709, 40.373835], [49.851941, 40.373234]] },
 ]
@@ -294,6 +298,10 @@ const HEIGHT = [
 	{ name: 'the Hilton, its low rear wing', at: [49.849428, 40.372239], n: 9, h: 13, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
 	{ name: 'Yusif Mammadaliyev 6', at: [49.840609, 40.369835], n: 7, h: 12.6, ph: 1 },
 	{ name: 'Yusif Mammadaliyev 8', at: [49.840323, 40.369896], n: 7, h: 12.4, ph: 1 },
+	// the next ten: the shop arcade by the Ateshgah, and two houses opposite the History Museum (visitors' panoramas)
+	{ name: 'the arcade by the Ateshgah', at: [50.009244, 40.416388], n: 13, k: 8, ph: 1, rc: [0.1, 0.2, 0.66] },
+	{ name: 'Taghiyev 5', at: [49.839879, 40.369236], n: 7, ph: 1 },
+	{ name: 'the house with the atlantes, beside it', at: [49.839747, 40.369365], n: 6, h: 14.6, ph: 1 },
 	{ name: 'the old New Europe hotel (Lukoil), seven storeys', at: [49.838833, 40.369714], n: 10, h: 28, k: 8, ph: 1, rc: [0.55, 0.04, 0.6] },
 	{ name: 'Taghiyev 17', at: [49.838889, 40.370129], n: 13, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
 	{ name: 'Taghiyev 11', at: [49.838901, 40.36961], n: 7, h: 14.5, k: 8, ph: 1, rc: [0.0, 0.4, 0.42] },
@@ -521,7 +529,9 @@ if (gbaPath) {
 	})
 	// satellite houses of a wrong height: a flat-roofed low house in the old quarter by Suleyman Rahimov street, read as
 	// 33.5 m (no walls in view on Esri imagery, while its 29 m neighbour shows them; the height a guess at two storeys)
-	const LOW = [{ at: [49.840822, 40.379476], h: 7 }, { at: [49.84332, 40.376941], h: 5 }]
+	const LOW = [{ at: [49.840822, 40.379476], h: 7 }, { at: [49.84332, 40.376941], h: 5 },
+		// low roofs behind the ÜNS stage, 19 and 20 m before (as high as the stage, an estimate from imagery)
+		{ at: [49.834308, 40.361368], h: 9.5 }, { at: [49.833971, 40.361377], h: 9.5 }, { at: [49.83406, 40.361518], h: 9.5 }]
 	for (const a of gba.buildings) for (const f of LOW) if (Math.abs(cx + a[1] * q - f.at[0]) < 1e-6 && Math.abs(cy + a[2] * q - f.at[1]) < 1e-6 && a[0] !== f.h * 10) { console.log('GBA height:', a[0] / 10, '->', f.h); a[0] = f.h * 10 }
 	const g1 = gba.buildings.length
 	const vehicle = vehicleTest()
