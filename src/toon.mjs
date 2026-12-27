@@ -75,15 +75,15 @@ export function grade(outputPass) {
 	m.uniforms.uGrade = u
 	const at = m.fragmentShader.lastIndexOf('}')
 	m.fragmentShader = (m.fragmentShader.slice(0, at) + `
-` + (COZY ? `			// an old colour print: blue faded out of it, blacks gone brown, whites cream, the corners a little darker
+` + (COZY ? `			// a film of the city: orange where light falls and a little green-blue in the dark, deep shade, the corners darker
 			vec3 g = clamp(gl_FragColor.rgb, 0.0, 1.0);
 			float l = dot(g, vec3(0.2126, 0.7152, 0.0722)), sat = max(g.r, max(g.g, g.b)) - min(g.r, min(g.g, g.b));
-			g = l + (g - l) * (1.0 + 0.35 * (1.0 - sat));
-			g *= mix(vec3(1.05, 0.98, 0.93), vec3(1.05, 1.01, 0.9), smoothstep(0.15, 0.8, l));
-			g = mix(g, g * g * (3.0 - 2.0 * g), 0.22);
-			g = vec3(0.05, 0.034, 0.034) + g * vec3(0.95, 0.955, 0.93);
+			g = l + (g - l) * (1.0 + 0.42 * (1.0 - sat));
+			g *= mix(vec3(0.94, 0.99, 1.0), vec3(1.09, 1.0, 0.84), smoothstep(0.12, 0.7, l));
+			g = mix(g, g * g * (3.0 - 2.0 * g), 0.5);
+			g = vec3(0.022, 0.024, 0.028) + g * vec3(0.98, 0.965, 0.93);
 			vec2 e = vUv - 0.5;
-			g *= 1.0 - 0.35 * pow(dot(e, e) * 1.6, 1.5);
+			g *= 1.0 - 0.55 * pow(dot(e, e) * 1.6, 1.4);
 ` : `			vec3 g = clamp(gl_FragColor.rgb, 0.0, 1.0);
 			float l = dot(g, vec3(0.2126, 0.7152, 0.0722)), sat = max(g.r, max(g.g, g.b)) - min(g.r, min(g.g, g.b));
 			g = l + (g - l) * (1.0 + 0.4 * (1.0 - sat)); // dull colours gain most, bright ones hardly

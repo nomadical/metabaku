@@ -2,7 +2,7 @@
 // enclosures most Baku blocks have grown since the 1990s. Instanced per 300 m tile; tiles further than
 // MAX_DIST from the camera are hidden, the rest are frustum-culled by three.
 import * as THREE from 'three'
-import { toonU } from './toon.mjs?v=3'
+import { toonU } from './toon.mjs?v=4'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 
 const W = 3.4, D = 1.25, TILE = 300, MAX_DIST = 950, SHADOW_DIST = 350, WASH_DIST = 550 // only nearby tiles cast shadows: the far ones cost a lot for nothing visible
