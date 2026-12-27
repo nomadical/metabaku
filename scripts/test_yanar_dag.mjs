@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import { makeGround, unpackPatch } from '../src/groundSample.mjs'
 import { terrainFromBin } from '../src/packed.mjs'
-import { PLAZA, PLAZA_Y, ROAD_Y, FLAMES, SEATS, WINGS, BRIDGE, DECK_Y, PLATFORM, STAIRS, LETTERS, footAt, toFoot, treads, yanarDagSolids } from '../src/yanarDagCore.mjs'
+import { PLAZA, PLAZA_Y, ROAD_Y, FLAMES, SEATS, WINGS, BRIDGE, DECK_Y, PLATFORM, STAIRS, LETTERS, footAt, toFoot, treads, POSTS, yanarDagSolids } from '../src/yanarDagCore.mjs'
 import { ground, stand, walker } from './lib/walker.mjs'
 
 let bad = 0
@@ -34,6 +34,8 @@ const over = treads().flatMap(({ P, y }) => P.map(p => y - ground(...p))); check
 	goes('from the platform up the steps to the hilltop', [...over, ...hill], 100.6); goes('and all the way back', [...over, ...hill, ...[...hill].reverse(), ...[...over].reverse()], ground(...start))
 	goes('under the bridge from the plaza', [[3496, -14030], [3498, -14038], [3500, -14047]], ground(3500, -14047))
 	stops("the bridge's rails hold", [start, a, mid, [mid[0], mid[1] - 3]]); stops('on both sides', [start, a, mid, [mid[0], mid[1] + 3]]); stops("and the platform's", [...over, [3512, -14044.5], [3516, -14044.5]])
+	check('each post under it stops you, and there is room between them', POSTS.every(([x, z]) => walk([[x, z + 2], [x, z - 2]]).stop) && !walk([[mid[0], mid[1] + 3], [mid[0], mid[1] - 3]]).stop)
+	check('they stand in the ground', POSTS.every(p => ground(...p) > PLAZA_Y - 3 && ground(...p) < DECK_Y - 2.5), POSTS.map(p => ground(...p).toFixed(1)).join(' '))
 	stops('the platform is a wall from below', [[3500, -14047], [3510, -14046]])
 	stops('the visitor centre is shut', [[3486, -14020], [3477, -14020], [3468, -14020]]); stops('the letters stand in the way', [[3520, -14011], [3530, -14011]])
 	goes('down between the seats to the fire', [[3476.6, -14026.4], [3478.2, -14026], [3486.4, -14024.7], [3498, -14020]], PLAZA_Y + 0.12)

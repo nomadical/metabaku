@@ -6,7 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { buildSightDetail, sightBuildingKeys, sightKey } from './sightDetail.mjs?v=27'
 import { palaceSolids } from './shirvanshahsCore.mjs?v=2'
 import { landmarkSolids } from './oldLandmarksCore.mjs?v=4'
-import { yanarDagSolids } from './yanarDagCore.mjs?v=2'
+import { yanarDagSolids } from './yanarDagCore.mjs?v=3'
 import { monumentSolids, isModelled } from './oldMonumentsCore.mjs?v=3'
 import { orientedBox } from './footprint.mjs?v=1'
 
