@@ -1,6 +1,7 @@
 // Cinematic camera: a looping drone flight over Baku, a chase cam that rides a metro train,
 // 'follow' — the same chase cam locked onto any clicked vehicle (bus, metro or suburban train),
 // 'sight' — fly to a landmark and circle it slowly, and 'walk' — first person on foot (walk.mjs).
+// 'film' — shots about the city, cut one after another (director.mjs),
 // 'note' — a still view from a map note or a #view link, kept exactly as it was taken (notes.mjs).
 // Any mouse/touch input on the canvas hands control back to the free orbit camera, except in walk.
 import * as THREE from 'three'
@@ -22,7 +23,7 @@ const KEYS = [
 const DRONE_SECONDS = 150
 
 // ground(x, z): terrain height (terrain.mjs); every height above is relative to it
-export function createCinematic({ camera, controls, canvas, proj, walk, onChange, onTarget, onSight, ground = () => 0 }) {
+export function createCinematic({ camera, controls, canvas, proj, walk, onChange, onTarget, onSight, onCut, director = null, film = () => ({}), ground = () => 0 }) {
 	const lift = ([x, y, z]) => new THREE.Vector3(x, y + ground(x, z), z)
 	const posCurve = new THREE.CatmullRomCurve3(KEYS.map(k => lift(k[0])), true, 'centripetal')
 	const lookCurve = new THREE.CatmullRomCurve3(KEYS.map(k => lift(k[1])), true, 'centripetal')
@@ -51,6 +52,11 @@ export function createCinematic({ camera, controls, canvas, proj, walk, onChange
 		}
 		const prev = mode
 		mode = m
+		if (prev === 'film') {
+			camera.fov = 55; camera.near = 1; camera.updateProjectionMatrix()
+			if (camera.position.y - ground(camera.position.x, camera.position.z) < 30 && !firstPerson(m)) camera.position.set(look.x + 60, 45 + ground(look.x + 60, look.z + 60), look.z + 60)
+		}
+		if (m === 'film') director.start()
 		if (prev === 'note') {
 			camera.fov = 55; camera.near = 1; camera.updateProjectionMatrix()
 			// a note may look kilometres off; orbiting something that far away would fling the camera across the city
@@ -124,6 +130,15 @@ export function createCinematic({ camera, controls, canvas, proj, walk, onChange
 		dt = Math.min(dt, 0.1) // no lurch after a stalled frame or a background tab
 		if (firstPerson(mode)) { walk.update(dt); return }
 		if (mode === 'note') { camera.lookAt(look); return }
+		if (mode === 'film') {
+			const s = director.update(dt, film())
+			if (!s) return
+			camera.position.set(...s.from); look.set(...s.to)
+			if (s.cut) { camera.fov = s.fov; camera.near = 0.3; camera.updateProjectionMatrix() }
+			if (s.cut || s.name !== info) onCut?.(s)
+			camera.lookAt(look); info = s.name
+			return
+		}
 		if (mode === 'sight' && sight) {
 			sightAng += dt * Math.PI * 2 / 120 // a slow lap every two minutes
 			goal.set(focus.x + Math.cos(sightAng) * sight.r, focus.y + sight.up, focus.z + Math.sin(sightAng) * sight.r)
