@@ -1,18 +1,16 @@
-// On trial: trees with branches and leaves in place of the lumps, near the camera, on one stretch of the boulevard.
+// Pines, planes, cypresses and olives (43,000 of the register's 71,000 trees) with branches and leaves in place of the
+// lumps, near the camera.
 // Shapes: data/models/leaf_trees.bin (scripts/build_leaf_trees.mjs), fetched when the camera first comes near.
 // Which tree stands where, its height and its crown stay the register's (inventoryTrees.mjs).
 // ?trees=plain: the lumps everywhere, to compare.
 import * as THREE from 'three'
 import { swaying } from './toon.mjs?v=2'
 
-const FILE = new URL('../data/models/leaf_trees.bin?v=3', import.meta.url)
-// the stretch: the boulevard south of the Government House, [lon, lat] corners; all four kinds stand there in numbers
-export const STRETCH = [49.8465, 40.3690, 49.8535, 40.3728]
+const FILE = new URL('../data/models/leaf_trees.bin?v=4', import.meta.url)
 const KIND = { pinus: 'pine', platanus: 'plane', cupressus: 'cypress', mediterranean: 'cypress', leylandi: 'cypress', olea: 'olive' } // 'Mediterranean cypress', 'Leylandi': as the register writes them
 export const LEAFY = new URLSearchParams(globalThis.location?.search ?? '').get('trees') !== 'plain'
-export function leafKind(latin, lon, lat) {
-	if (!LEAFY || lon < STRETCH[0] || lon > STRETCH[2] || lat < STRETCH[1] || lat > STRETCH[3]) return null
-	return KIND[(latin || '').trim().toLowerCase().split(/\s+/)[0]] || null
+export function leafKind(latin) {
+	return LEAFY && KIND[(latin || '').trim().toLowerCase().split(/\s+/)[0]] || null
 }
 
 // where the leaves were last sorted out from (x, z) and how far they reach (0: nowhere): the lumps of the same trees fold up within it
@@ -167,12 +165,20 @@ function leafMaterial() {
 }
 
 const hash = n => { const v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v) }
+// leaves shade each other and came out about half as bright as the lumps, a dark patch round the camera seen from above
+const GAIN = { pine: 1.7, plane: 1.55, cypress: 1.5, olive: 1.95 }
 // trees: [{ x, z, h, r, hidden, leaf: 'pine' | 'plane' | 'cypress' | 'olive', tint: Color }]. Within `reach` m of the camera each has leaves,
-// within `full` m the full model. update(camera position) -> true when what casts shadows changed
-export function buildLeafTrees(trees, ground, { full = 90, reach = 250, load = 700 } = {}) {
+// within `full` m the full model, but no more than `most` trees, `mostFull` of them full: the nearest. In the thickest
+// parks (2,300 such trees within 250 m) the leaves therefore end sooner. update(camera position) -> true when what casts shadows changed
+export function buildLeafTrees(trees, ground, { full = 90, reach = 250, load = 700, most = 900, mostFull = 240 } = {}) {
 	const group = new THREE.Group(); group.name = 'leaf trees'
-	const box = trees.reduce((b, t) => [Math.min(b[0], t.x), Math.min(b[1], t.z), Math.max(b[2], t.x), Math.max(b[3], t.z)], [Infinity, Infinity, -Infinity, -Infinity])
-	const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), last = new THREE.Vector3(Infinity, 0, 0)
+	const C = 50, cells = new Map(), key = (i, j) => (i + 32768) * 65536 + (j + 32768)
+	for (const t of trees) { const k = key(Math.floor(t.x / C), Math.floor(t.z / C)), a = cells.get(k); if (a) a.push(t); else cells.set(k, [t]) }
+	const around = (x, z, r, f) => { // f(trees of a cell) for every cell within r m; stops when f returns true
+		for (let i = Math.floor((x - r) / C); i <= Math.floor((x + r) / C); i++) for (let j = Math.floor((z - r) / C); j <= Math.floor((z + r) / C); j++) { const a = cells.get(key(i, j)); if (a && f(a)) return true }
+		return false
+	}
+	const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), last = new THREE.Vector3(Infinity, 0, 0), c = new THREE.Color()
 	const near = [] // the trees with leaves, nearest first: what stands behind them is hidden before it is painted
 	let sets = null, asked = false, stale = true, on = true
 	async function fetchThem() {
@@ -180,9 +186,9 @@ export function buildLeafTrees(trees, ground, { full = 90, reach = 250, load = 7
 		if (!r.ok) throw new Error('HTTP ' + r.status)
 		const shapes = readLeafTrees(await r.arrayBuffer()), material = leafMaterial(), made = {}
 		for (const [kind, G] of Object.entries(shapes)) {
-			const n = trees.filter(t => t.leaf === kind).length
+			const n = trees.reduce((a, t) => a + (t.leaf === kind), 0)
 			made[kind] = Object.fromEntries(Object.entries(G).map(([level, list]) => [level, list.map(g => {
-				const mesh = new THREE.InstancedMesh(g, material, n)
+				const mesh = new THREE.InstancedMesh(g, material, Math.max(1, Math.min(n, level === 'full' ? mostFull : most)))
 				mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.setColorAt(0, new THREE.Color()); mesh.instanceColor.setUsage(THREE.DynamicDrawUsage)
 				mesh.count = 0; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false // the camera stands among them
 				mesh.name = `leaf-${kind}-${level}`; mesh.userData.noLift = true
@@ -194,26 +200,29 @@ export function buildLeafTrees(trees, ground, { full = 90, reach = 250, load = 7
 	}
 	function update(cam) {
 		if (!sets) {
-			if (!asked && Math.hypot(Math.max(box[0] - cam.x, 0, cam.x - box[2]), cam.y, Math.max(box[1] - cam.z, 0, cam.z - box[3])) < load) { asked = true; fetchThem().catch(e => console.warn('trees stay plain:', e)) }
+			if (!asked && cam.y - ground(cam.x, cam.z) < load && around(cam.x, cam.z, load, () => true)) { asked = true; fetchThem().catch(e => console.warn('trees stay plain:', e)) }
 			return false
 		}
 		if (!stale && last.distanceToSquared(cam) < 9) return false
 		last.copy(cam); stale = false
 		const all = Object.values(sets).flatMap(k => [...k.full, ...k.light]), before = all.reduce((a, x) => a + x.count, 0)
 		for (const x of all) x.count = 0
-		const dy = cam.y - ground(cam.x, cam.z), R = on ? Math.sqrt(Math.max(reach * reach - dy * dy, 0)) : 0, F = Math.sqrt(Math.max(full * full - dy * dy, 0))
-		uLeaf.value.set(cam.x, cam.z, R)
+		const dy = cam.y - ground(cam.x, cam.z), F = Math.sqrt(Math.max(full * full - dy * dy, 0))
+		let R = on ? Math.sqrt(Math.max(reach * reach - dy * dy, 0)) : 0, fulls = 0
 		near.length = 0
-		if (R) for (const t of trees) { t.d = Math.hypot(t.x - cam.x, t.z - cam.z); if (!t.hidden && t.d < R) near.push(t) }
+		if (R) around(cam.x, cam.z, R, a => { for (const t of a) { t.d = Math.hypot(t.x - cam.x, t.z - cam.z); if (!t.hidden && t.d < R) near.push(t) } })
 		near.sort((a, b) => a.d - b.d)
+		if (near.length > most) { R = (near[most - 1].d + near[most].d) / 2; near.length = most } // the lumps begin between the two
+		uLeaf.value.set(cam.x, cam.z, R)
 		for (const t of near) {
-			const k = hash(t.x + t.z * 1.7), G = sets[t.leaf][t.d < F ? 'full' : 'light'], mesh = G[Math.floor(hash(k * 57) * G.length)], i = mesh.count++
+			const k = hash(t.x + t.z * 1.7), G = sets[t.leaf][t.d < F && fulls++ < mostFull ? 'full' : 'light'], mesh = G[Math.floor(hash(k * 57) * G.length)], i = mesh.count++
 			mesh.setMatrixAt(i, m.compose(v.set(t.x, 0, t.z), q.setFromAxisAngle(up, k * Math.PI * 2), s.set(t.r, t.h, t.r)))
-			mesh.setColorAt(i, t.tint)
+			mesh.setColorAt(i, c.copy(t.tint).multiplyScalar(GAIN[t.leaf]))
 		}
 		let now = 0
-		for (const x of all) { now += x.count; x.visible = x.count > 0; x.instanceMatrix.needsUpdate = x.instanceColor.needsUpdate = true }
+		for (const x of all) { now += x.count; x.visible = x.count > 0; if (!x.count) continue
+			for (const a of [x.instanceMatrix, x.instanceColor]) { a.clearUpdateRanges(); a.addUpdateRange(0, x.count * a.itemSize); a.needsUpdate = true } }
 		return now > 0 || before > 0
 	}
-	return { group, update, refresh() { stale = true }, trees, get ready() { return !!sets }, show(v, o = {}) { on = v; full = o.full ?? full; reach = o.reach ?? reach; stale = true } } // tests: show(false) the lumps again, or other distances
+	return { group, update, refresh() { stale = true }, trees, get ready() { return !!sets }, show(v, o = {}) { on = v; full = o.full ?? full; reach = o.reach ?? reach; most = Math.min(o.most ?? most, 900); mostFull = Math.min(o.mostFull ?? mostFull, 240); stale = true } } // tests: show(false) the lumps again, or other distances
 }
