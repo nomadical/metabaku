@@ -302,6 +302,12 @@ const HEIGHT = [
 	{ name: 'the arcade by the Ateshgah', at: [50.009244, 40.416388], n: 13, k: 8, ph: 1, rc: [0.1, 0.2, 0.66] },
 	{ name: 'Taghiyev 5', at: [49.839879, 40.369236], n: 7, ph: 1 },
 	{ name: 'the house with the atlantes, beside it', at: [49.839747, 40.369365], n: 6, h: 14.6, ph: 1 },
+	// the next ten: the blue mansard roof by the Old City wall, and three neighbours on 28 May street (visitors' panoramas,
+	// Commons photos; heights from storeys)
+	{ name: 'the blue mansard roof by the Old City wall', at: [49.83236, 40.367418], n: 5, k: 8, ph: 1, rc: [0.57, 0.5, 0.42] },
+	{ name: 'School 23, 28 May street', at: [49.846506, 40.376619], n: 10, h: 21.5, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: '28 May 31 to 37', at: [49.846824, 40.376605], n: 5, h: 19, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'the five storeys opposite the Kapellhaus', at: [49.847826, 40.376479], n: 6, h: 19, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
 	{ name: 'the old New Europe hotel (Lukoil), seven storeys', at: [49.838833, 40.369714], n: 10, h: 28, k: 8, ph: 1, rc: [0.55, 0.04, 0.6] },
 	{ name: 'Taghiyev 17', at: [49.838889, 40.370129], n: 13, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
 	{ name: 'Taghiyev 11', at: [49.838901, 40.36961], n: 7, h: 14.5, k: 8, ph: 1, rc: [0.0, 0.4, 0.42] },
@@ -531,7 +537,9 @@ if (gbaPath) {
 	// 33.5 m (no walls in view on Esri imagery, while its 29 m neighbour shows them; the height a guess at two storeys)
 	const LOW = [{ at: [49.840822, 40.379476], h: 7 }, { at: [49.84332, 40.376941], h: 5 },
 		// low roofs behind the ÜNS stage, 19 and 20 m before (as high as the stage, an estimate from imagery)
-		{ at: [49.834308, 40.361368], h: 9.5 }, { at: [49.833971, 40.361377], h: 9.5 }, { at: [49.83406, 40.361518], h: 9.5 }]
+		{ at: [49.834308, 40.361368], h: 9.5 }, { at: [49.833971, 40.361377], h: 9.5 }, { at: [49.83406, 40.361518], h: 9.5 },
+		// the two-storey houses at Shamil Azizbekov 157 and 159 (Commons photos) and the low ones across the street
+		{ at: [49.841005, 40.380169], h: 9 }, { at: [49.840504, 40.379466], h: 8 }]
 	for (const a of gba.buildings) for (const f of LOW) if (Math.abs(cx + a[1] * q - f.at[0]) < 1e-6 && Math.abs(cy + a[2] * q - f.at[1]) < 1e-6 && a[0] !== f.h * 10) { console.log('GBA height:', a[0] / 10, '->', f.h); a[0] = f.h * 10 }
 	const g1 = gba.buildings.length
 	const vehicle = vehicleTest()
