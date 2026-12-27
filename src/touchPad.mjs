@@ -72,6 +72,8 @@ export function createTouchPad({ canvas, walk, onMode, onStart, coarse }) {
 			look.x = e.clientX; look.y = e.clientY
 		}
 	})
+	// iOS: no magnifier, selection or double-tap zoom under a thumb held on the picture; the pointer events still come
+	canvas.addEventListener('touchstart', e => { if (!el.hidden && e.cancelable) e.preventDefault() }, { passive: false })
 	const up = e => {
 		if (e.pointerId === stick?.id) {
 			stick = null; walk.stick(0, 0)
