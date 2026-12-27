@@ -3,6 +3,7 @@
 // last colour pass (stronger colours, cool shadows, warm lights).
 import * as THREE from 'three'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
+import { COZY } from './look.mjs?v=1'
 
 // uSway: 0 still air .. about 1.5 in a storm; both set every frame by the page
 export const toonU = { uToon: { value: 0 }, uSway: { value: 0.5 } }
@@ -74,12 +75,21 @@ export function grade(outputPass) {
 	m.uniforms.uGrade = u
 	const at = m.fragmentShader.lastIndexOf('}')
 	m.fragmentShader = (m.fragmentShader.slice(0, at) + `
+` + (COZY ? `			// an old colour print: blue faded out of it, blacks gone brown, whites cream, the corners a little darker
 			vec3 g = clamp(gl_FragColor.rgb, 0.0, 1.0);
+			float l = dot(g, vec3(0.2126, 0.7152, 0.0722)), sat = max(g.r, max(g.g, g.b)) - min(g.r, min(g.g, g.b));
+			g = l + (g - l) * (1.0 + 0.35 * (1.0 - sat));
+			g *= mix(vec3(1.05, 0.98, 0.93), vec3(1.05, 1.01, 0.9), smoothstep(0.15, 0.8, l));
+			g = mix(g, g * g * (3.0 - 2.0 * g), 0.22);
+			g = vec3(0.05, 0.034, 0.034) + g * vec3(0.95, 0.955, 0.93);
+			vec2 e = vUv - 0.5;
+			g *= 1.0 - 0.35 * pow(dot(e, e) * 1.6, 1.5);
+` : `			vec3 g = clamp(gl_FragColor.rgb, 0.0, 1.0);
 			float l = dot(g, vec3(0.2126, 0.7152, 0.0722)), sat = max(g.r, max(g.g, g.b)) - min(g.r, min(g.g, g.b));
 			g = l + (g - l) * (1.0 + 0.4 * (1.0 - sat)); // dull colours gain most, bright ones hardly
 			g = mix(g, g * g * (3.0 - 2.0 * g), 0.1);
 			g += mix(vec3(0.004, 0.004, 0.022), vec3(0.028, 0.012, -0.018), smoothstep(0.1, 0.85, l)) * smoothstep(0.0, 0.12, l);
-			gl_FragColor.rgb = mix(gl_FragColor.rgb, clamp(g, 0.0, 1.0), uGrade);
+`) + `			gl_FragColor.rgb = mix(gl_FragColor.rgb, clamp(g, 0.0, 1.0), uGrade);
 		}`).replace('uniform sampler2D tDiffuse;', 'uniform sampler2D tDiffuse; uniform float uGrade;')
 	return u
 }
@@ -91,12 +101,13 @@ export function paintSky(sky) {
 	if (!m.fragmentShader.includes(at)) return
 	m.fragmentShader = m.fragmentShader.replace(at, `float tH = max(direction.y, 0.0), tS = vSunDirection.y, tLow = 1.0 - smoothstep(0.02, 0.34, tS);
 			float tSide = 0.5 + 0.5 * dot(normalize(direction.xz + 1e-5), normalize(vSunDirection.xz + 1e-5));
-			vec3 tHor = mix(vec3(0.42, 0.66, 0.86), mix(vec3(0.46, 0.36, 0.5), vec3(1.05, 0.46, 0.17), tSide * tSide), tLow);
-			vec3 tTop = mix(vec3(0.045, 0.2, 0.62), vec3(0.07, 0.13, 0.4), tLow);
-			vec3 tSky = mix(tHor, tTop, pow(smoothstep(0.0, 0.75, tH), 0.62));
+			vec3 tHor = ${COZY ? 'mix(vec3(1.5, 1.3, 0.92), mix(vec3(0.72, 0.42, 0.4), vec3(1.25, 0.56, 0.16), tSide * tSide), tLow)' : 'mix(vec3(0.42, 0.66, 0.86), mix(vec3(0.46, 0.36, 0.5), vec3(1.05, 0.46, 0.17), tSide * tSide), tLow)'};
+			vec3 tTop = ${COZY ? 'mix(vec3(0.06, 0.5, 0.74), vec3(0.1, 0.27, 0.46), tLow)' : 'mix(vec3(0.045, 0.2, 0.62), vec3(0.07, 0.13, 0.4), tLow)'};
+			vec3 tSky = mix(tHor, tTop, pow(smoothstep(0.0, ${COZY ? '0.3' : '0.75'}, tH), ${COZY ? '0.7' : '0.62'}));
 			tSky += vec3(1.0, 0.75, 0.45) * (0.5 * pow(max(cosTheta, 0.0), 90.0) + 0.16 * pow(max(cosTheta, 0.0), 8.0)); // a glow round the sun
 			tSky += vec3(8.0, 6.5, 4.5) * smoothstep(0.99955, 0.9997, cosTheta); // a big round sun, over three times the real one's width
-			retColor = mix(retColor, tSky, 0.88 * smoothstep(-0.05, 0.06, tS));
+			${COZY ? `tSky *= mix(vec3(0.1, 0.08, 0.16), vec3(1.0), smoothstep(-0.075, 0.05, tS)); // the afterglow: peach going violet
+			retColor = mix(retColor, tSky, 0.98 * smoothstep(-0.13, -0.05, tS));` : 'retColor = mix(retColor, tSky, 0.88 * smoothstep(-0.05, 0.06, tS));'}
 			gl_FragColor = vec4( retColor, 1.0 );`)
 	m.needsUpdate = true
 }
