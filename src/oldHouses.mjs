@@ -7,16 +7,23 @@ import earcut from 'https://esm.sh/earcut@2.2.4'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { terrainMode } from './terrain.mjs?v=14'
 import { NOISE } from './surfaceDetail.mjs?v=24'
-import * as K from './oldHousesCore.mjs?v=4'
+import * as K from './oldHousesCore.mjs?v=5'
+import { drawKit } from './facadeKit.mjs?v=1'
 
 const TILE = 120, IN = 0.2, OUT = 0.05, BAND = 0.16 // m: panes set back, surrounds stood out, a surround's width
-const NEAR = { step: 420, balcony: 900, canopy: 900, box: 1100, pipe: 380, lamp: 420, ac: 420, column: 700, pot: 260, tank: 900, dish: 600 }, SHADE = 300
+const NEAR = { step: 420, balcony: 900, canopy: 900, box: 1100, pipe: 380, lamp: 420, ac: 420, column: 700, balus: 420, bracket: 700, archlet: 420, pot: 260, tank: 900, dish: 600 }, SHADE = 300
 
 // an opening's outline from its bottom left, anticlockwise: [u, y]
 function outline(o, grow = 0) {
 	const a = o.w / 2 + grow, y0 = o.y0 - grow, R = [[o.u - a, y0], [o.u + a, y0]]
 	if (!o.arch) return R.concat([[o.u + a, o.y1 + grow], [o.u - a, o.y1 + grow]])
 	const N = 7, c = o.y1 - o.w / 2
+	if (o.point) { // two arcs meeting in a point
+		const h = o.w / 2, q = h * 1.25, y = o.y1 - Math.sqrt(q * q - (q - h) * (q - h)), r = q + grow, A = Math.acos((q - h) / r)
+		for (let i = 0; i <= 4; i++) R.push([o.u - (q - h) + Math.cos(A * i / 4) * r, y + Math.sin(A * i / 4) * r])
+		for (let i = 3; i >= 0; i--) R.push([o.u + (q - h) - Math.cos(A * i / 4) * r, y + Math.sin(A * i / 4) * r])
+		return R
+	}
 	for (let i = 0; i <= N; i++) { const t = Math.PI * i / N; R.push([o.u + Math.cos(t) * a, c + Math.sin(t) * a]) }
 	return R
 }
@@ -49,14 +56,14 @@ const rgb = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b] }
 const framed = (v, f) => { const fr = x => x - Math.floor(x), is = v => fr(v * 11) > 0.72 ? 'white' : fr(v * 7) >= 0.5 ? 'dark' : 'brown'; while (f && is(v) !== f) v = fr(v + 0.1373); return v }
 const STONE = [0.5, 0.35, 0.185], CREAMS = [[0.6, 0.48, 0.32], [0.54, 0.39, 0.22], [0.62, 0.53, 0.4], [0.5, 0.35, 0.2]] // sand and honey, as photographed
 
-function shell(m, house, lay) {
+function shell(m, house, lay, add) {
 	const { style: S, walls } = lay, r = house.r, base = house.base, own = [house.wall.r, house.wall.g, house.wall.b]
 	const col = S.col ? rgb(S.col) : S.kind === K.PLASTER ? CREAMS[Math.floor(r * 977) % CREAMS.length] : mix(own, STONE, S.kind === K.ASHLAR ? 0.7 : 0.55)
 	const trim = S.kind === K.PLASTER ? mul(mix(col, STONE, 0.35), 1.02) : mul(col, 1.12)
 	const S2 = [S.fh, house.h]
 	for (const w of walls) {
 		const { p, t, n } = w, at = (u, y, d) => [p[0] + t[0] * u + n[0] * d, y, p[1] + t[1] * u + n[1] * d], f = [n[0], 0, n[1]]
-		const A = (u, y, k) => [u + (w.i % 7) * 3.1, y - base, k, S.rough ? r + 1 : r], face = 20 + S.kind
+		const A = (u, y, k) => [u + (w.i % 7) * 3.1, y - base, k, S.rough ? r + 1 : r], face = S.clean ? 23 : 20 + S.kind // clean: a modern one, its plaster not worn
 		// the wall with its openings left out
 		const flat = [0, w.y0, w.L, w.y0, w.L, w.y1, 0, w.y1], holes = []
 		for (const o of w.openings) { holes.push(flat.length / 2); for (const q of outline(o)) flat.push(q[0], q[1]) }
@@ -65,17 +72,18 @@ function shell(m, house, lay) {
 		const T = earcut(flat, holes.length ? holes : null)
 		for (let i = 0; i < T.length; i += 3) m.tri(at0 + T[i], at0 + T[i + 1], at0 + T[i + 2], f)
 		for (const o of w.openings) {
-			const R = outline(o), c = [o.u, (o.y0 + o.y1) / 2], N = R.length, dressed = S.kind !== K.RUBBLE, lip = dressed ? OUT : 0, H = o.y1 - o.y0
+			const R = outline(o), c = [o.u, (o.y0 + o.y1) / 2], N = R.length, dressed = S.kind !== K.RUBBLE, IN2 = o.deep || IN, lip = dressed ? OUT : 0, H = o.y1 - o.y0
 			const ring = (P, d, cl, k) => { const s = m.pos.length / 3; for (const q of P) m.v(at(q[0], q[1], d), f, cl, A(q[0], q[1], k), S2); return s }
 			const side = (a, b, into) => { for (let i = 0; i < N; i++) { const j = (i + 1) % N, e = [(R[i][0] + R[j][0]) / 2 - c[0], (R[i][1] + R[j][1]) / 2 - c[1]], s = into ? -1 : 1, l = into ? 0 : 2; m.quad(a + i, a + j, b + j, b + i, [t[0] * e[0] * s + n[0] * l, e[1] * s, t[1] * e[0] * s + n[1] * l]) } }
-			const front = ring(R, lip, dressed ? trim : col, 23), back = ring(R, -IN, mul(col, 0.8), 23)
+			const front = ring(R, lip, dressed ? trim : col, 23), back = ring(R, -IN2, mul(col, o.deep ? 0.55 : 0.8), 23)
 			if (dressed) side(ring(outline(o, BAND), 0, trim, 23), front, false) // the surround, sloped out to the opening's edge
 			side(front, back, true)
 			const k = 10 + o.type + (o.arch ? 0.5 : 0), s0 = m.pos.length / 3
-			for (const q of R) m.v(at(q[0], q[1], -IN), f, [1, 1, 1], [q[0] - o.u, q[1] - o.y0, k, framed((r * 91.7 + o.u * 1.37 + o.y0 * 0.73) % 1, S.frame)], [o.w, H])
+			for (const q of R) m.v(at(q[0], q[1], -IN2), f, [1, 1, 1], [q[0] - o.u, q[1] - o.y0, k, framed((r * 91.7 + o.u * 1.37 + o.y0 * 0.73) % 1, S.frame)], [o.w, H])
 			for (let i = 1; i < N - 1; i++) m.tri(s0, s0 + i, s0 + i + 1, f)
 		}
 	}
+	if (lay.kit.length) drawKit(m, lay.kit, { base, r, S2, trim, col, rgb }, add)
 	// string courses and the cornice, mitred round the corners
 	if (S.kind === K.RUBBLE) return
 	const bands = S.kind === K.ASHLAR ? [[house.h - 0.42, house.h - 0.02, 0.2]] : [[house.h - 0.2, house.h - 0.02, 0.1]]
@@ -87,7 +95,15 @@ function shell(m, house, lay) {
 		const P = outer[(i + M - 1) % M], Q = outer[(i + 1) % M], q = [w.p[0] + w.t[0] * w.L, w.p[1] + w.t[1] * w.L], f = [w.n[0], 0, w.n[1]]
 		for (const [y0, y1, d] of bands) {
 			const a = base + y0, b = base + y1
-			if (w.openings.some(o => o.y0 - BAND < b && o.y1 + BAND > a)) continue // a door on a slope stands through it
+			const through = w.openings.filter(o => o.y0 - BAND < b && o.y1 + BAND > a)
+			if (through.some(o => o.type < K.GLASS && !(o.y1 - o.y0 > 4.5))) continue // a door on a slope stands through it
+			if (through.length) { // what runs over several storeys breaks it
+				let u = 0; for (const o of [...through.sort((a, b) => a.u - b.u), { u: w.L + 9, w: 18 }]) {
+					const v = o.u - o.w / 2 - BAND, z = Math.min(w.L, Math.max(u, v)); if (z - u > 0.2) { const P = (x, y, k) => at2(w, x, y, k), c4 = (A, nn) => { const s = A.map(q => m.v(q, nn, trim, [u, q[1] - base, 23, r], S2)); m.quad(...s, nn) }; c4([P(u, a, d), P(z, a, d), P(z, b, d), P(u, b, d)], f); for (const [y, up] of [[b, 1], [a, -1]]) c4([P(u, y, 0), P(z, y, 0), P(z, y, d), P(u, y, d)], [0, up, 0]) }
+					u = o.u + o.w / 2 + BAND
+				}
+				continue
+			}
 			const e = mitre(P, w, d), g = mitre(w, Q, d), pt = (c, m2, y) => [c[0] + m2[0], y, c[1] + m2[1]], O = [0, 0]
 			const v = (x, u, nn) => m.v(x, nn, trim, [u, x[1] - base, 23, r], S2)
 			const fr = [v(pt(w.p, e, a), 0, f), v(pt(q, g, a), w.L, f), v(pt(q, g, b), w.L, f), v(pt(w.p, e, b), 0, f)]
@@ -96,6 +112,8 @@ function shell(m, house, lay) {
 		}
 	})
 }
+
+const at2 = (w, u, y, d) => [w.p[0] + w.t[0] * u + w.n[0] * d, y, w.p[1] + w.t[1] * u + w.n[1] * d]
 
 function material({ uNight, uLit }) {
 	const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, flatShading: true, envMapIntensity: 0.35 })
@@ -132,7 +150,8 @@ function material({ uNight, uLit }) {
 						float row = floor(y / 0.24 + 0.25 * sdNoise(vec2(u * 0.6, r * 9.0))), len = 0.35 + 0.3 * sdHash(vec2(row, r)), q = u / len + sdHash(vec2(row, r + 3.0));
 						c *= mix(0.72 + 0.5 * sdHash(vec2(row, floor(q)) + r), 0.96, far);
 						c *= (1.0 - 0.35 * max(ohBar(y / 0.24 + 0.25 * sdNoise(vec2(u * 0.6, r * 9.0)), 0.12), ohBar(q, 0.07))) * (0.85 + 0.3 * blotch);
-					} else c *= 0.9 + 0.16 * grain * (1.0 - far);
+					} else if (kind > 3.5) c *= (0.92 + 0.12 * blotch) * (1.0 - 0.3 * ohBar(u / 0.55, 0.09)) * (1.0 - 0.1 * ohBar(y / 1.8, 0.03)); // sheet metal, its standing seams
+					else c *= 0.9 + 0.16 * grain * (1.0 - far);
 					c *= 1.0 - 0.22 * (1.0 - smoothstep(0.0, 1.3, y)) * (0.6 + 0.6 * blotch); // damp at the foot
 					c *= 1.0 - 0.16 * smoothstep(vS.y - 1.4, vS.y - 0.4, y) * sdNoise(vec2(u * 2.2, r * 40.0)); // streaks under the eaves
 					diffuseColor.rgb = c;
@@ -152,6 +171,11 @@ function material({ uNight, uLit }) {
 						c = wood * (0.85 + 0.35 * panel) * (0.9 + 0.2 * sdNoise(vec2(x * 40.0, y * 3.0))) * (1.0 - 0.7 * ohIn(0.012 - abs(x)));
 						float fan = ohIn(y - transom - 0.05) * ohIn(edge - 0.08) * step(2.6, h); c = mix(c, pane, fan); glass = fan;
 					} else {
+						if (k > 4.5) { // a glazed wall, or the back of a loggia: a grid of frames
+							float n = max(2.0, floor(w / 0.85 + 0.5)), m = max(2.0, floor(h / 1.05 + 0.5));
+							glass = ohIn(edge - 0.06) * (1.0 - ohBar(x / w * n + 0.5 * mod(n, 2.0), 0.07 * n / w)) * (1.0 - ohBar(y / h * m, 0.06 * m / h));
+							if (k < 5.5) { pane = vec3(0.05, 0.045, 0.045) + vec3(0.09, 0.07, 0.055) * sdNoise(vec2(x, y) * 0.8 + r * 20.0) ; wood = vec3(0.45, 0.42, 0.38); } else { pane *= 0.6; wood *= 1.3; }
+						}
 						if (k > 2.5 && k < 3.5) glass *= ohIn(y - 0.6); // a shop: timber to the knee
 						c = mix(wood, pane, glass);
 						if (k > 0.5 && k < 1.5) c = mix(c, vec3(0.05), max(ohBar(x / 0.13, 0.13), ohBar(y / 0.45, 0.05)) * 0.9); // bars
@@ -198,6 +222,10 @@ const PARTS = {
 	},
 	// a half-column 1 m high here, its base and capital wider
 	column: () => [cyl(0.21, 0.24, 0.86, 0, 0.05, 0.06, [0.5, 0.38, 0.23], 10), box(-0.29, 0.29, 0, 0.05, 0, 0.36, [0.46, 0.35, 0.21]), cyl(0.31, 0.21, 0.07, 0, 0.91, 0.06, [0.52, 0.4, 0.25], 10), box(-0.32, 0.32, 0.975, 1, 0, 0.38, [0.5, 0.38, 0.23])],
+	// what the richer fronts repeat (facadeKit.mjs), 1 m of it: white, tinted with the house's stone
+	balus: () => [0, 1, 2, 3].flatMap(i => { const x = -0.375 + i * 0.25; return [cyl(0.045, 0.075, 0.34, x, 0, 0, TIMBER, 6), cyl(0.075, 0.045, 0.2, x, 0.3, 0, TIMBER, 6), cyl(0.05, 0.05, 0.5, x, 0.5, 0, TIMBER, 6)] }),
+	bracket: () => { const g = box(-0.13, 0.13, -0.95, 0, 0, 1, TIMBER), P = g.attributes.position; for (let i = 0; i < P.count; i++) if (P.getY(i) < -0.5 && P.getZ(i) > 0.5) P.setXYZ(i, P.getX(i), -0.3, 1); g.computeVertexNormals(); return [g] },
+	archlet: () => [-0.25, 0.25].flatMap(x => { const o = [box(x + 0.17, x + 0.25, -1, 0, 0, 0.13, TIMBER), box(x - 0.25, x - 0.17, -1, 0, 0, 0.13, TIMBER)]; for (const [a, h] of [[0.12, 0.62], [0.04, 0.35], [-0.04, 0.35], [-0.12, 0.62]]) o.push(box(x + a - 0.045, x + a + 0.045, -h, 0, 0, 0.13, TIMBER)); return o }),
 	// wide ones have more bars and panes
 	balconyw: () => PARTS.balcony(46), canopyw: () => PARTS.canopy(46), boxw: () => PARTS.box(11),
 	step: () => [box(-0.5, 0.5, -0.9, -0.01, 0, 0.36, [0.36, 0.28, 0.18]), box(-0.58, 0.58, -1, -0.14, 0, 0.68, [0.32, 0.25, 0.16])],
@@ -242,7 +270,7 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 		const lay = K.layHouse(house, ground, index), i = Math.floor(house.P[0][0] / TILE), j = Math.floor(house.P[0][1] / TILE), key = i + ',' + j
 		if (!tiles.has(key)) tiles.set(key, { o: [(i + 0.5) * TILE, (j + 0.5) * TILE], m: new Shell(), fits: {} })
 		const tl = tiles.get(key)
-		shell(tl.m, house, lay)
+		shell(tl.m, house, lay, (part, f) => (tl.fits[part] ||= []).push({ ...f, wood: f.tint }))
 		const wood = lay.style.wood ? rgb(lay.style.wood) : TIMBERS[Math.floor(house.r * 331) % TIMBERS.length]
 		laid.push({ P: house.P, r: house.r, lay, tl })
 		for (const f of lay.fits) { const part = f.w > 4.2 && PARTS[f.part + 'w'] ? f.part + 'w' : f.part; (tl.fits[part] ||= []).push({ ...f, wood }) }
@@ -261,10 +289,10 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 			if (kin(part) === 'box' && !geos[part].attributes.aGlass) { const C = geos[part].attributes.color; geos[part].setAttribute('aGlass', new THREE.BufferAttribute(Float32Array.from({ length: C.count }, (_, i) => +(C.getX(i) < 0.5)), 1)) }
 			const im = new THREE.InstancedMesh(geos[part], part === 'lamp' ? lampMat : kin(part) === 'box' ? boxMat : fitMat, F.length)
 			F.forEach((f, k) => {
-				const sx = f.w || f.s || 1, sy = f.h || f.s || 1, sz = f.s || 1
+				const sx = f.w || f.s || 1, sy = f.h || f.s || 1, sz = f.s || (f.d ? f.d / K.BALCONY : 1)
 				M.set(f.nz * sx, 0, f.nx * sz, f.x - tl.o[0], 0, sy, 0, f.y, -f.nx * sx, 0, f.nz * sz, f.z - tl.o[1], 0, 0, 0, 1)
 				im.setMatrixAt(k, M)
-				im.setColorAt(k, kin(part) === 'box' ? c.setRGB(...f.wood) : c.setScalar(part === 'ac' || part === 'pot' ? 0.8 + 0.3 * ((k * 0.618) % 1) : 1))
+				im.setColorAt(k, kin(part) === 'box' ? c.setRGB(...f.wood) : Array.isArray(f.tint) ? c.setRGB(...f.tint) : c.setScalar(part === 'ac' || part === 'pot' ? 0.8 + 0.3 * ((k * 0.618) % 1) : 1))
 			})
 			im.position.set(tl.o[0], 0, tl.o[1]); im.receiveShadow = true; im.name = 'old-houses-' + part
 			im.computeBoundingSphere(); group.add(im); parts.push([part, im])
