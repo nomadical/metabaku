@@ -45,6 +45,9 @@ export function makePalette(Color) {
 			if (r2 < 0.98) return c.setHSL(0.09, 0.14, 0.5 + r1 * 0.05)                          // white-grey
 			return r1 < 0.5 ? c.setHSL(0.04, 0.32, 0.44) : c.setHSL(0.56, 0.16, 0.44)           // peach, pale blue
 		}
+		// Stalin-era blocks and new houses clad in stone (b.st, stoneStyle.mjs): sand, some grey-beige; sand, a few off-white; b.pale: as seen
+		if (b.st === 13) return !(b.pale ?? r2 >= 0.6) ? c.setHSL(0.083 + r1 * 0.014, 0.36 + r1 * 0.08, 0.42 + r1 * 0.08) : c.setHSL(0.085, 0.22 + r1 * 0.05, 0.4 + r1 * 0.07)
+		if (b.st === 14) return !(b.pale ?? r2 >= 0.85) ? c.setHSL(0.08 + r1 * 0.018, 0.32 + r1 * 0.1, 0.47 + r1 * 0.09) : c.setHSL(0.09, 0.14, 0.52 + r1 * 0.05)
 		if (isGlass(b)) return c.setHSL(0.55 + r1 * 0.06, 0.22 + r2 * 0.14, 0.26 + r1 * 0.08) // glass/steel towers
 		// in the shares the colours were seen: mostly beige and sand, some pink-beige, grey, cream or white, red-brown
 		if (isTower(b)) {
