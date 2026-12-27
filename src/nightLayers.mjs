@@ -1,5 +1,6 @@
 // Night layers: street lights from the OSM road network, and the Flame Towers with their LED fire facade.
 import * as THREE from 'three'
+import { plan, middle } from './flameShape.mjs?v=1'
 
 // ---------- street lights ----------
 // rank 0 motorway/trunk, 1 primary, 2 secondary/tertiary, 3 residential
@@ -141,7 +142,7 @@ const NOISE = `
 `
 
 // The Flame Towers' LED show, as an emissive term over vT (0..1 up the tower), vU (0..1 round it) and
-// vP (metres round, metres up, perimeter, height); used on the lofted towers and on a downloaded model
+// vP (metres round, metres up, perimeter, height)
 const FLAME_SHOW = `				{
 					// The LED show cycles (60 s here) like the real one: fire, the national flag waving across
 					// the towers, then water filling them up, and back to fire.
@@ -184,75 +185,57 @@ const FLAME_SHOW = `				{
 				}
 `
 
-// Loft the real OSM footprint up to a flame tip: each level is the footprint scaled toward an anchor
-// pulled slightly toward the trio's centre, so the inner faces stay upright and the outer faces curve in.
-function flameAnchor(P, C, groupCentre) {
-	let near = P[0], nd = Infinity
-	for (const p of P) { const d = Math.hypot(p[0] - groupCentre[0], p[1] - groupCentre[1]); if (d < nd) { nd = d; near = p } }
-	return [near[0] + (C[0] - near[0]) * 0.3, near[1] + (C[1] - near[1]) * 0.3]
-}
-
-// width of a Flame Tower at height t (0..1) relative to its footprint: full width with a slight
-// swell up to half height, then a pointed arch to the tip (from photos of the towers)
-export function flameProfile(t) {
-	const T0 = 0.52
-	if (t <= T0) return 1 + 0.045 * Math.sin((t / T0) * Math.PI * 0.5)
-	const u = (t - T0) / (1 - T0)
-	return Math.max(1.045 * Math.pow(1 - u * u, 0.7), 0.003)
-}
-
-// smooth the footprint polygon into n points (closed centripetal Catmull-Rom)
-function smoothRing(P, n) {
-	const c = new THREE.CatmullRomCurve3(P.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'centripetal')
-	return c.getSpacedPoints(n).slice(0, n).map(v => [v.x, v.z])
-}
-
 // tip of each Flame Tower in world space (for its aviation light), same geometry as buildFlameTowers
+const plans = (towers, proj) => { const Ps = towers.map(b => b.r.slice(0, -1).map(([lon, lat]) => proj(lon, lat))), G = middle(Ps); return Ps.map(P => plan(P, G)) }
 export function flameTips(towers, proj) {
-	const Ps = towers.map(b => b.r.slice(0, -1).map(([lon, lat]) => proj(lon, lat)))
-	const cents = Ps.map(P => P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0]))
-	const G = cents.reduce((a, c) => [a[0] + c[0] / cents.length, a[1] + c[1] / cents.length], [0, 0])
-	return towers.map((b, i) => { const A = flameAnchor(Ps[i], cents[i], G); return new THREE.Vector3(A[0], b.h * 1.05 + 1, A[1]) })
+	return plans(towers, proj).map((p, i) => new THREE.Vector3(p.tip[0], towers[i].h + 1, p.tip[1]))
 }
 
-function flameGeometry(ring, H, groupCentre, proj, skirt = 0) {
-	let P = ring.slice(0, -1).map(([lon, lat]) => proj(lon, lat))
-	const C = P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0])
-	// The flame's tip sits above the side facing the other two towers: that face rises almost sheer
-	// and the outer face sweeps in to meet it. Anchor = footprint vertex nearest the group centre,
-	// pulled a little back toward the tower's own centre so the tip isn't a knife edge.
-	const A = flameAnchor(P, C, groupCentre)
-	P = smoothRing(P, 96)
-	// perimeter parameter for the facade pattern
-	const per = [0]
-	for (let j = 1; j <= P.length; j++) { const a = P[j - 1], b = P[j % P.length]; per.push(per[j - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])) }
-	const perim = per[P.length]
-	const LV = 90, n = P.length + 1
-	const pos = [], aT = [], aU = [], aP = [], idx = []
-	for (let i = 0; i <= LV; i++) {
-		const t = i / LV
-		const s = flameProfile(t)
-		for (let j = 0; j < n; j++) {
-			const p = P[j % P.length]
-			pos.push(A[0] + (p[0] - A[0]) * s, i ? t * H : -skirt, A[1] + (p[1] - A[1]) * s)
-			aT.push(t); aU.push(per[j] / perim); aP.push(per[j], t * H, perim, H)
+// a tower's glass: sections of its plan (flameShape.mjs) one above the other. Its corners stay sharp: the three sides
+// share no points. aT: height 0..1, aU: place round it 0..1 from the outer edge, aP: metres round, metres up, perimeter, height
+function flameGeometry(p, H, skirt = 0) {
+	const LV = 72, per = p.sides.map(S => S.slice(1).reduce((a, q, i) => { const A = p.at(S[i], 0), B = p.at(q, 0); a.push(a.at(-1) + Math.hypot(B[0] - A[0], B[1] - A[1])); return a }, [0]))
+	const perim = per.reduce((a, d) => a + d.at(-1), 0), pos = [], aT = [], aU = [], aP = [], idx = []
+	const A = p.sides.flat().map(q => p.at(q, 0)), flip = A.reduce((s, q, k) => { const r = A[(k + 1) % A.length]; return s + q[0] * r[1] - r[0] * q[1] }, 0) < 0
+	const tri = (a, b, c) => idx.push(a, ...(flip ? [c, b] : [b, c]))
+	let from = 0
+	p.sides.forEach((S, k) => {
+		const n = S.length, base = pos.length / 3
+		for (let i = 0; i <= LV; i++) {
+			const t = i / LV
+			S.forEach((q, j) => { const [x, z] = p.at(q, t), m = from + per[k][j]; pos.push(x, i ? t * H : -skirt, z); aT.push(t); aU.push(m / perim); aP.push(m, t * H, perim, H) })
+			if (i) for (let j = 0; j < n - 1; j++) { const a = base + (i - 1) * n + j, c = a + n; tri(a, c, a + 1); tri(a + 1, c, c + 1) }
 		}
-		if (i) for (let j = 0; j < n - 1; j++) {
-			const a = (i - 1) * n + j, b = a + 1, c = i * n + j, d = c + 1
-			idx.push(a, c, b, b, c, d)
-		}
-	}
+		from += per[k].at(-1)
+	})
+	// the tip: a small cap
+	const cap = pos.length / 3
+	for (const q of p.sides.flat()) { const [x, z] = p.at(q, 1); pos.push(x, H, z); aT.push(1); aU.push(0); aP.push(0, H, perim, H) }
+	for (let j = 1; j < pos.length / 3 - cap - 1; j++) tri(cap, cap + j + 1, cap + j)
 	const g = new THREE.BufferGeometry()
 	g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
 	g.setAttribute('aT', new THREE.Float32BufferAttribute(aT, 1))
 	g.setAttribute('aU', new THREE.Float32BufferAttribute(aU, 1))
-	g.setAttribute('aP', new THREE.Float32BufferAttribute(aP, 4)) // metres round the perimeter, metres up, perimeter, height
+	g.setAttribute('aP', new THREE.Float32BufferAttribute(aP, 4))
 	g.setIndex(idx)
 	g.computeVertexNormals()
-	// orient faces outward whatever the footprint winding
-	const area = P.reduce((s, p, k) => { const q = P[(k + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1] }, 0)
-	if (area < 0) { const ix = g.index.array; for (let k = 0; k < ix.length; k += 3) { const tmp = ix[k + 1]; ix[k + 1] = ix[k + 2]; ix[k + 2] = tmp } g.computeVertexNormals() }
 	return g
+}
+
+// the white canopy on round columns at each tower's foot: round the outer edge of the west tower, by the inner corner
+// that faces the street on the other two (west on the south tower, east on the north one)
+function canopy(p, out) {
+	const S = p.axis[0] < -0.7 ? [...p.sides[2].slice(12, -1), ...p.sides[0].slice(0, 19)] : p.axis[1] > 0 ? p.sides[2].slice(0, 19) : p.sides[0].slice(-19), W = S.map(q => p.at(q, 0.02)), n = W.length
+	const N = W.map((q, i) => { const a = W[Math.max(i - 1, 0)], b = W[Math.min(i + 1, n - 1)], c = p.world(0.45, 0), l = Math.hypot(b[0] - a[0], b[1] - a[1]); const m = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; return m[0] * (q[0] - c[0]) + m[1] * (q[1] - c[1]) > 0 ? m : [-m[0], -m[1]] })
+	const quad = (a, b, c, d) => out.push(...a, ...b, ...c, ...a, ...c, ...d)
+	const rim = i => 0.4 + 5.6 * Math.sqrt(Math.sin(Math.PI * i / (n - 1))), at = (i, d, y) => [W[i][0] + N[i][0] * d, y, W[i][1] + N[i][1] * d]
+	for (let i = 0; i < n - 1; i++) {
+		const e = rim(i), f = rim(i + 1)
+		quad(at(i, -1.5, 6.6), at(i, e, 6.3), at(i + 1, f, 6.3), at(i + 1, -1.5, 6.6))
+		quad(at(i, e, 5.5), at(i + 1, f, 5.5), at(i + 1, f, 6.3), at(i, e, 6.3))
+		quad(at(i, -1.5, 5.5), at(i + 1, -1.5, 5.5), at(i + 1, f, 5.5), at(i, e, 5.5))
+	}
+	for (let i = 6; i < n - 4; i += 6) { const c = at(i, rim(i) - 1.6, 0); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5, b = a + Math.PI / 5, r = 0.65, v = (w, y) => [c[0] + r * Math.cos(w), y, c[2] + r * Math.sin(w)]; quad(v(a, -6), v(b, -6), v(b, 5.5), v(a, 5.5)) } }
 }
 
 export function isFlameTower(b) {
@@ -261,57 +244,10 @@ export function isFlameTower(b) {
 	return Math.abs(lon - 49.8264) < 0.002 && Math.abs(lat - 40.3600) < 0.0015
 }
 
-// a downloaded model of the three towers: each vertex gets the tower it belongs to (nearest OSM footprint),
-// its height up that tower (from the model's own base and tip) and its place round it, so the LED show runs
-// over the model's surfaces. Returns the tip of each tower in world space (for its aviation light), in the
-// order of `towers`.
-export function flameShowOnModel(model, towers, proj, uNight, uTime) {
-	model.updateMatrixWorld(true)
-	const T = towers.map(b => {
-		const P = b.r.slice(0, -1).map(([lon, lat]) => proj(lon, lat))
-		const c = P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0])
-		let per = 0; for (let i = 0; i < P.length; i++) { const a = P[i], q = P[(i + 1) % P.length]; per += Math.hypot(q[0] - a[0], q[1] - a[1]) }
-		return { c, per: per * 1.05, lo: Infinity, hi: -Infinity, tip: new THREE.Vector3() }
-	})
-	const v = new THREE.Vector3(), meshes = []
-	const near = (x, z) => { let b = 0, bd = Infinity; T.forEach((t, j) => { const d = (x - t.c[0]) ** 2 + (z - t.c[1]) ** 2; if (d < bd) { bd = d; b = j } }); return b }
-	model.traverse(o => { if (o.isMesh && o.geometry.attributes.position) meshes.push(o) })
-	// pass 1: each tower's base and tip
-	for (const o of meshes) {
-		const P = o.geometry.attributes.position
-		for (let i = 0; i < P.count; i++) {
-			v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld)
-			const t = T[near(v.x, v.z)]
-			if (v.y < t.lo) t.lo = v.y
-			if (v.y > t.hi) { t.hi = v.y; t.tip.copy(v) }
-		}
-	}
-	// pass 2: the show's coordinates
-	for (const o of meshes) {
-		const P = o.geometry.attributes.position, n = P.count
-		const aT = new Float32Array(n), aU = new Float32Array(n), aP = new Float32Array(n * 4)
-		for (let i = 0; i < n; i++) {
-			v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld)
-			const t = T[near(v.x, v.z)], H = Math.max(t.hi - t.lo, 1), y = v.y - t.lo
-			const u = Math.atan2(v.z - t.c[1], v.x - t.c[0]) / (2 * Math.PI) + 0.5
-			aT[i] = y / H; aU[i] = u
-			aP.set([u * t.per, y, t.per, H], i * 4)
-		}
-		o.geometry.setAttribute('aT', new THREE.BufferAttribute(aT, 1))
-		o.geometry.setAttribute('aU', new THREE.BufferAttribute(aU, 1))
-		o.geometry.setAttribute('aP', new THREE.BufferAttribute(aP, 4))
-	}
-	// its own surfaces are a flat swatch: the lofted towers' glass and LED show instead
-	const glass = flameGlass(uNight, uTime)
-	glass.side = THREE.DoubleSide // SketchUp faces come either way round
-	for (const o of meshes) { o.material = glass; o.castShadow = o.receiveShadow = true }
-	return T.map(t => t.tip.clone().setY(t.hi + 1))
-}
-
 // the towers' material: reflective blue curtain wall (floor lines, mullions, the dark plant band) by day and
 // the LED show at night, over the aT / aU / aP the geometry carries
 export function flameGlass(uNight, uTime) {
-	const mat = new THREE.MeshStandardMaterial({ color: 0x4a6684, metalness: 0.75, roughness: 0.1, envMapIntensity: 1.0 })
+	const mat = new THREE.MeshStandardMaterial({ color: 0x8c9ea4, metalness: 0.55, roughness: 0.18, envMapIntensity: 1.0 })
 	mat.onBeforeCompile = sh => {
 		sh.uniforms.uNight = uNight
 		sh.uniforms.uTime = uTime
@@ -322,15 +258,17 @@ export function flameGlass(uNight, uTime) {
 			.replace('#include <common>', '#include <common>\nuniform float uNight; uniform float uTime; varying float vT; varying float vU; varying vec4 vP;\n' + NOISE)
 			.replace('#include <color_fragment>', `#include <color_fragment>
 				{
-					// reflective curtain wall by day: faint floor lines, fine mullions, and the dark
-					// plant-room band near the top that is visible on all three towers
-					float fl = fract(vT * 44.0);
-					float band = smoothstep(0.86, 0.9, fl) * (1.0 - smoothstep(0.96, 1.0, fl));
-					float mull = step(0.94, fract(vU * 140.0));
-					diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.32, 0.38, 0.44), band * 0.25);
-					diffuseColor.rgb *= 1.0 + 0.18 * mull;
-					float crown = smoothstep(0.815, 0.82, vT) * (1.0 - smoothstep(0.835, 0.84, vT));
-					diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.04, 0.05, 0.06), crown);
+					// curtain wall by day: a dark joint between the storeys and between the panes, each pane a shade
+					// of its own (both fade out where they get finer than the picture), and two dark plant bands, the
+					// lower one stopping short of the outer edge
+					vec2 pane = vec2(vP.x / 1.55, vP.y / 4.1), fw = fwidth(pane), pf = fract(pane);
+					vec2 seen = 1.0 - smoothstep(0.25, 0.7, fw);
+					diffuseColor.rgb *= 1.0 + (fhash(floor(pane)) - 0.5) * 0.16 * seen.x * seen.y;
+					diffuseColor.rgb *= 1.0 - 0.45 * max(step(pf.x, 0.06) * seen.x * 0.8, step(pf.y, 0.05) * seen.y);
+					float edge = min(vU, 1.0 - vU);
+					float crown = smoothstep(0.856, 0.859, vT) * (1.0 - smoothstep(0.871, 0.874, vT));
+					float mid = max(smoothstep(0.592, 0.595, vT) * (1.0 - smoothstep(0.601, 0.604, vT)), smoothstep(0.616, 0.619, vT) * (1.0 - smoothstep(0.625, 0.628, vT))) * smoothstep(0.11, 0.115, edge);
+					diffuseColor.rgb *= 1.0 - 0.85 * max(crown, mid);
 				}`)
 			.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + FLAME_SHOW)
 	}
@@ -339,17 +277,18 @@ export function flameGlass(uNight, uTime) {
 
 // skirt: the towers' walls reach this far below their base (down the podium's lower terraces)
 export function buildFlameTowers(towers, proj, uNight, uTime, { skirt = 0 } = {}) {
-	const cents = towers.map(b => {
-		const P = b.r.slice(0, -1).map(([lon, lat]) => proj(lon, lat))
-		return P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0])
-	})
-	const G = cents.reduce((a, c) => [a[0] + c[0] / cents.length, a[1] + c[1] / cents.length], [0, 0])
-	const mat = flameGlass(uNight, uTime)
-	const group = new THREE.Group()
-	towers.forEach(b => {
-		const m = new THREE.Mesh(flameGeometry(b.r, b.h * 1.05, G, proj, skirt), mat)
-		m.castShadow = true; m.receiveShadow = true
+	const mat = flameGlass(uNight, uTime), group = new THREE.Group(), white = []
+	plans(towers, proj).forEach((p, i) => {
+		const m = new THREE.Mesh(flameGeometry(p, towers[i].h, skirt), mat)
+		m.castShadow = m.receiveShadow = true
 		group.add(m)
+		canopy(p, white)
 	})
+	const g = new THREE.BufferGeometry()
+	g.setAttribute('position', new THREE.Float32BufferAttribute(white, 3)); g.computeVertexNormals()
+	const c = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xd9d7d0, roughness: 0.7, side: THREE.DoubleSide }))
+	c.castShadow = c.receiveShadow = true
+	group.add(c)
+	group.name = 'flameTowers'
 	return { group, material: mat }
 }
