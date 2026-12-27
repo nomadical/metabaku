@@ -61,7 +61,8 @@ const add = (id, style, list, extra = {}) => {
 }
 // classical facades: colour, storey height; `towers` and `domes` placed by the renderer
 add('philharmonic', 'classic', inside(outline(feat('way', 152190848))), { col: 0xe2bd62, fh: 7, cupolas: 2, h: 15 })
-add('palace-of-happiness', 'gothic', inside(outline(feat('way', 387070885))), { col: 0xbab3a3, fh: 5.6, h: 17 })
+add('palace-of-happiness', 'gothic', [...inside(outline(feat('way', 387070885))), ...under([49.831645, 40.36883])], { // its wing, and the corner with the door and the spire
+	 col: 0xbab3a3, fh: 5.6, h: 17 })
 add('nizami-museum', 'arcade', under(at(feat('node', 4452302341))), { col: 0xe9d9a4, fh: 6 })
 // the history museum (Taghiyev's palace) has its fronts in scripts/city_facades.json
 add('opera', 'classic', under(at(feat('node', 4432864367))), { col: 0xc9a54c, fh: 6, opera: true, front: 155, h: 20 }) // main front on Nizami Street, SSE (towers on imagery)

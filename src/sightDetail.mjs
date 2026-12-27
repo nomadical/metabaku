@@ -6,6 +6,7 @@
 import * as THREE from 'three'
 import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { heydarFoundation } from './heydarFoundation.mjs?v=1'
+import { STATELY } from './stately.mjs?v=1'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const STYLE = { classic: 1, gothic: 2, arcade: 3, stalinist: 4, modern: 5, fins: 6, stone: 7, stadium: 8, pavilion: 7, venetian: 2, academy: 4, ogive: 9, constructivist: 10 }
@@ -150,6 +151,20 @@ function facadeMaterial(uNight, uTime) {
 							strap = mix(strap, 0.45, clamp(fwidth(p.y) * 5.0 - 0.6, 0.0, 1.0));
 							base *= mix(0.3, 1.0, strap);
 						} else if (st > 12.5 && st < 13.5) { // plain stone
+						} else if (st > 14.5 && st < 15.5) { // pale brick, a course to 0.24 m
+							float row = floor(y / 0.24), seen = clamp(1.5 - fwidth(y / 0.24) * 2.0, 0.0, 1.0), uu = u / 0.62 + 0.5 * mod(row, 2.0);
+							float joint = max(1.0 - smoothstep(0.08, 0.2, fract(y / 0.24)), 1.0 - smoothstep(0.03, 0.09, fract(uu)));
+							base *= mix(0.94, (0.9 + 0.16 * fHash(vec2(row, floor(uu)))) * (1.0 - 0.32 * joint), seen);
+						} else if (st > 15.5 && st < 16.5) { // glazed tiles: blue and turquoise stars and flowers on white
+							vec2 p = vec2(u, y) / 0.62, f = fract(p) - 0.5; float r = length(f), an = atan(f.y, f.x), aa = fwidth(p.y);
+							float star = smoothstep(-0.03, 0.03, 0.33 + 0.07 * cos(an * 8.0) - r), core = smoothstep(-0.03, 0.03, 0.15 + 0.04 * cos(an * 4.0) - r), grid = smoothstep(0.44, 0.47, max(abs(f.x), abs(f.y)));
+							vec3 t = mix(vec3(0.05, 0.13, 0.36), vec3(0.08, 0.42, 0.47), star); t = mix(t, vec3(0.85, 0.80, 0.62), core); t = mix(t, vec3(0.62, 0.72, 0.72), grid * 0.8);
+							base *= mix(t, vec3(0.13, 0.31, 0.44), clamp(aa * 2.6 - 0.4, 0.0, 1.0));
+						} else if (st > 16.5 && st < 17.5) { // raised lozenges, white lines on the wall's colour
+							vec2 d = vec2(u / 0.55 + y / 0.75, u / 0.55 - y / 0.75), f = abs(fract(d) - 0.5);
+							float line = smoothstep(0.36, 0.42, max(f.x, f.y));
+							base = mix(base, vec3(0.86, 0.83, 0.74), mix(line, 0.45, clamp(fwidth(d.x) * 2.0 - 0.4, 0.0, 1.0)));
+						} else if (st > 17.5) { // scales: drawn below, for they lie on slopes
 						} else if (st > 13.5) { // a window's glass; vS.y: chance of a light behind it
 							sWin = 1.0; sLit = step(0.5, vS.y);
 						} else { // stadium: diamond membrane panels
@@ -159,6 +174,11 @@ function facadeMaterial(uNight, uTime) {
 							sWin = 1.0 - seam; // panels glow, seams stay dark at night
 						}
 						diffuseColor.rgb = st == 8.0 ? base : mix(base, vec3(0.06, 0.08, 0.10), sWin * 0.9);
+					}
+					if (st > 17.5) { // roof scales, vS.y a row's height
+						float row = floor(vFP.y / H), uu = u / (H * 1.5) + 0.5 * mod(row, 2.0); vec2 q = vec2(fract(uu) - 0.5, fract(vFP.y / H));
+						float edge = smoothstep(0.0, 0.3, q.y - 0.75 * (1.0 - 4.0 * q.x * q.x) * 0.5) ;
+						diffuseColor.rgb *= mix(0.68 + 0.4 * edge + 0.1 * fHash(vec2(row, floor(uu))), 0.95, clamp(fwidth(vFP.y / H) * 2.0 - 0.5, 0.0, 1.0));
 					}
 				}`)
 			.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.2, sWin * max(step(vS.x, 7.5), step(9.5, vS.x)));\nroughnessFactor = mix(roughnessFactor, 0.12, step(8.5, vS.x) * step(vS.x, 9.5) * step(abs(vFN.y), 0.6));')
@@ -714,7 +734,7 @@ export const sightKey = b => key(b.r)
 
 export function buildSightDetail(doc, proj, uNight, stoneMat) {
 	const group = new THREE.Group(), uTime = { value: 0 }
-	const facades = [], parts = [], stone = [], flames = [], jets = []
+	const facades = [], parts = [], stone = [], flames = [], jets = [], stately = []
 	for (const s of doc.sights || []) {
 		const st = STYLE[s.style]
 		if (s.style === 'stadium') { stadium(s, proj, facades, parts); continue }
@@ -725,6 +745,7 @@ export function buildSightDetail(doc, proj, uNight, stoneMat) {
 		for (const r of s.roofs || []) mansard(r.map(([lon, lat]) => proj(lon, lat)), s.h, s.domeCol, new THREE.Color(s.col).multiplyScalar(0.8).getHex(), parts)
 		for (const b of s.b) {
 			const P = openRing(b.r).map(([lon, lat]) => proj(lon, lat))
+			if (STATELY[s.id]) { if (b === s.b[0]) stately.push([s.id, STATELY[s.id](P, s.b.map(q => openRing(q.r).map(([lon, lat]) => proj(lon, lat))))]); continue }
 			if (s.style === 'pavilion') { flames.push(pavilion(P, parts)); continue }
 			if (s.style === 'foundation') { heydarFoundation(P, facades, parts, (ring, y, col, rise, inset) => mansard(ring, y, col, null, parts, rise, inset)); continue }
 			if (s.style === 'ogive') { ogive(s, P, b.h, st, facades, parts); continue }
@@ -738,8 +759,17 @@ export function buildSightDetail(doc, proj, uNight, stoneMat) {
 		// the Academy's nine-storey core rises from the wings' roofs
 		if (s.style === 'academy' && s.core) { extrude(s.core, null, s.coreH, s.h, proj, s.col, st, s.fh, facades); academyParts(s, proj, parts) }
 	}
+	const faceMat = facadeMaterial(uNight, uTime)
+	// those modelled by hand: a mesh each (left out when not in view), their finest parts only from near
+	for (const [id, K] of stately) {
+		const far = new THREE.Mesh(merge(K.far), faceMat); far.name = id; far.castShadow = far.receiveShadow = true; group.add(far)
+		if (!K.near.length) continue
+		const g = merge(K.near); g.computeBoundingSphere()
+		const c = g.boundingSphere.center.clone(), lod = new THREE.LOD(), m = new THREE.Mesh(g.translate(-c.x, 0, -c.z), faceMat)
+		m.receiveShadow = true; m.name = id + ', fine parts'; lod.position.set(c.x, 0, c.z); lod.addLevel(m, 0); lod.addLevel(new THREE.Object3D(), 420); group.add(lod)
+	}
 	if (facades.length) {
-		const m = new THREE.Mesh(merge(facades.map(g => g)), facadeMaterial(uNight, uTime))
+		const m = new THREE.Mesh(merge(facades.map(g => g)), faceMat)
 		m.castShadow = m.receiveShadow = true; group.add(m)
 	}
 	if (stone.length) { const m = new THREE.Mesh(merge(stone), stoneMat); m.castShadow = m.receiveShadow = true; group.add(m) }
