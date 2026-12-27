@@ -94,6 +94,7 @@
 		#pad button.held, #pad button[aria-pressed="true"] { color: #05070b; background: #37c0e8; border-color: #37c0e8; }
 		#pad[data-mode="walk"] :is([data-do="walk"], [data-do="fast"], [data-key="KeyQ"], [data-key="KeyE"]), #pad[data-mode="fly"] :is([data-do="fly"], [data-key="Space"]) { display: none; }
 		.padded :is(#nav, #scale) { display: none; }
+		#app, .padded { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } /* a thumb held still selects nothing */
 		/* map controls, bottom right */
 		#nav { position: absolute; right: 14px; bottom: 40px; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 		#nav .grp { display: flex; flex-direction: column; background: rgba(5, 7, 11, 0.78); backdrop-filter: blur(8px); border: 1px solid #1d2a38; border-radius: 8px; overflow: hidden; }
@@ -456,7 +457,7 @@
 		import { createMetroInterior } from './src/metroInterior.mjs?v=27'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=15'
 		import { createWalk } from './src/walk.mjs?v=10'
-		import { createTouchPad } from './src/touchPad.mjs?v=1'
+		import { createTouchPad } from './src/touchPad.mjs?v=2'
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=2'
 		import { createNav } from './src/nav.mjs?v=1'
 		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=11'
