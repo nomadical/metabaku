@@ -39,7 +39,7 @@ if (uLamp[0].w > 0.001) {
 			// what faces up, near the ground the lamp stands on; what stands upright, less, and less the higher (the lamp is 5-7 m up)
 			float k = up * (1.0 - smoothstep(1.8, 3.5, dy)) * smoothstep(-4.0, -1.5, dy)
 				+ (1.0 - up) * step(-0.5, lpN.y) * 0.3 * (1.0 - smoothstep(1.0, 8.0, dy)) * smoothstep(-3.0, -1.0, dy);
-			vec3 lpC = mix(vec3(1.0, 0.56, 0.22), vec3(1.0, 0.86, 0.66), clamp(lp.g / lp.r, 0.0, 1.0));
+			vec3 lpC = mix(vec3(1.0, 0.56, 0.22), vec3(1.0, 0.76, 0.46), clamp(lp.g / lp.r, 0.0, 1.0));
 			vec3 lpA = diffuseColor.rgb;
 			#ifdef LAMP_DIM
 			lpA /= max(uLamp[1].x, 0.05); // the ground's colours are darkened at night (updateSun): its own colour back

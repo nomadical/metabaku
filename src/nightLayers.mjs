@@ -5,7 +5,7 @@ import * as THREE from 'three'
 // rank 0 motorway/trunk, 1 primary, 2 secondary/tertiary, 3 residential
 const RANK_GLOW = [1.0, 0.85, 0.6, 0.3]
 const LAMP_SPACING = [26, 30, 34, 46]
-const SODIUM = new THREE.Color(1.0, 0.56, 0.22), LED = new THREE.Color(1.0, 0.86, 0.66)
+const SODIUM = new THREE.Color(1.0, 0.56, 0.22), LED = new THREE.Color(1.0, 0.76, 0.46)
 
 // lamp heads: soft additive sprites, world-sized but never smaller than ~1.6 px so the grid survives at altitude
 function lampHeadMaterial(uNight) {
