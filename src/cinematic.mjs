@@ -4,7 +4,7 @@
 // 'note' — a still view from a map note or a #view link, kept exactly as it was taken (notes.mjs).
 // Any mouse/touch input on the canvas hands control back to the free orbit camera, except in walk.
 import * as THREE from 'three'
-import { SIGHTS } from './sights.mjs?v=6'
+import { SIGHTS } from './sights.mjs?v=7'
 
 // [camera position, look-at] keyframes in scene metres (x east, z south, y up).
 // Bay -> Flame Towers -> Old City -> boulevard -> White City -> high over the city -> back over the bay.

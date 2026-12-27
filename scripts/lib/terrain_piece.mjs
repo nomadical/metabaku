@@ -1,4 +1,4 @@
-// What the finer pieces of ground share (build_old_city_terrain.mjs, build_bluff_terrain.mjs): the city's 30 m ground,
+// What the finer pieces of ground share (build_old_city_terrain.mjs, build_bluff_terrain.mjs, build_yanar_dag_terrain.mjs): the city's 30 m ground,
 // the SRTM it was made from (raw/terrain, fetched by build_terrain.mjs), the same without the houses, and the file format.
 import fs from 'node:fs'
 import { decodePng } from './png.mjs'
@@ -31,11 +31,11 @@ export const inRing = (x, z, P) => { let s = false; for (let i = 0, j = P.length
 export const edge = (x, z, ring) => { let d = Infinity; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[j], dx = ring[i][0] - a, dz = ring[i][1] - b, t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(x - a - dx * t, z - b - dz * t)) } return d }
 
 // the piece's grid: the points' box and `room` round it, on every second line of the 30 m grid (phones draw those only)
-export function gridRound(points, room) {
+export function gridRound(points, room, step = STEP) {
 	const C = 2 * T.step
 	const lo = (k, o) => Math.floor((Math.min(...points.map(p => p[k])) - room - o) / C) * C + o, hi = (k, o) => Math.ceil((Math.max(...points.map(p => p[k])) + room - o) / C) * C + o
 	const x0 = lo(0, T.x0), z0 = lo(1, T.z0)
-	return { x0, z0, w: (hi(0, T.x0) - x0) / STEP + 1, h: (hi(1, T.z0) - z0) / STEP + 1 }
+	return { x0, z0, w: (hi(0, T.x0) - x0) / step + 1, h: (hi(1, T.z0) - z0) / step + 1 }
 }
 
 // a working grid `pad` samples wider than the piece on every side: SRTM lowered by the houses round each sample, and a blur
@@ -58,7 +58,7 @@ export function bareGround({ x0, z0, w, h }, pad = 14) {
 }
 
 // row by row, each height as what it differs by from the one before it
-export function writePiece(file, { x0, z0, w, h }, V) {
+export function writePiece(file, { x0, z0, w, h }, V, step = STEP) {
 	const cm = Array.from(V, v => Math.round(v * 100))
-	fs.writeFileSync(file, JSON.stringify({ x0, z0, step: STEP, w, h, unit: 0.01, source: T.source, d: cm.map((v, i) => v - (i ? cm[i - 1] : 0)) }))
+	fs.writeFileSync(file, JSON.stringify({ x0, z0, step, w, h, unit: 0.01, source: T.source, d: cm.map((v, i) => v - (i ? cm[i - 1] : 0)) }))
 }

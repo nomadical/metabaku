@@ -5,19 +5,22 @@
 // Only when the time goes to the GPU: a frame long because of the page's own work (the simulation, draw
 // calls) isn't helped by fewer pixels, so then the ratio goes back up. The page's share is the time from
 // update() to end() (the render call included); the rest of the frame is waiting, mostly on the GPU.
+// Slow is over 18 ms: a 60 Hz screen's 16.7 with a frame missed now and then. A 48 or 50 Hz screen's frames are that
+// long too, but even; those are left alone up to 22 ms. Only the first step down, hardly visible, is taken that early:
+// the further ones, softer, wait for 22 ms.
 // Off with ?bench (fixed numbers) and with ?dpr=<ratio> (pinned).
 
-export function adaptiveResolution(renderer, composer, { max, min, slowMs = 22, fastMs = 18 }) {
+export function adaptiveResolution(renderer, composer, { max, min, slowMs = 18, verySlowMs = 22, fastMs = 17.5 }) {
 	const pinned = Number(new URLSearchParams(location.search).get('dpr')) || 0
 	const off = /[?&]bench\b/.test(location.search) || pinned > 0
 	const levels = [max]
 	while (levels.at(-1) * 0.8 > min * 1.15) levels.push(+(levels.at(-1) * 0.8).toFixed(3))
 	if (levels.at(-1) > min) levels.push(min)
-	let level = 0, ratio = pinned || max, first = 0, ema = 0, work = 0, prev = 0, start = 0, lastChange = 0
+	let level = 0, ratio = pinned || max, first = 0, ema = 0, dev = 0, work = 0, prev = 0, start = 0, lastChange = 0
 	const failed = new Map() // level -> when it was too slow
 	const apply = (i, now) => {
 		level = i; const r = levels[i]
-		ratio = r; lastChange = now; ema = work = 0
+		ratio = r; lastChange = now; ema = dev = work = 0
 		renderer.setPixelRatio(r)
 		composer.setPixelRatio(r)
 	}
@@ -37,13 +40,14 @@ export function adaptiveResolution(renderer, composer, { max, min, slowMs = 22, 
 			prev = now
 			start = performance.now()
 			if (!first) first = now
-			if (now - first < 15000) return // loading: uploads and shader compiles, not the steady load
+			if (now - first < 15000) { lastChange = now; return } // loading: uploads and shader compiles, not the steady load
 			if (off || dt <= 0 || dt > 250) return // the first frame, a hidden tab, a stall while loading
 			ema = ema ? ema * 0.93 + dt * 0.07 : dt
+			dev = dev * 0.93 + Math.abs(dt - ema) * 0.07 // how uneven the frames are
 			const since = now - lastChange
 			if (since < 2000 || !work) return
 			const gpuBound = ema - work > 0.35 * ema
-			if (ema > slowMs && level < levels.length - 1 && gpuBound) {
+			if ((ema > verySlowMs || (level === 0 && ema > slowMs && dev > 1.5)) && level < levels.length - 1 && gpuBound) {
 				failed.set(level, now)
 				apply(level + 1, now)
 			} else if ((ema < fastMs || !gpuBound) && level > 0 && since > 6000) {

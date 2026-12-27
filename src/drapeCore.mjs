@@ -3,11 +3,13 @@
 // tol metres; attributes are interpolated linearly, as the rasteriser would.
 // The ground is flat on each of its mesh's triangles (groundSample.mjs), so a triangle over a bend is cut along the
 // mesh's own lines (then a finer piece's, on one): it then lies on the ground exactly, in no more pieces than it takes.
-// Line segments are halved until they fit.
+// Line segments are halved until they fit. A coarse drape (COARSE: what is only seen from afar, lakes) is cut line by line
+// too, but no further than it takes to fit: its pieces may part from their neighbours' by as much as they may leave the ground.
 import { patchAt } from './groundSample.mjs?v=5'
 
 // on the fine piece, with its short steep slopes, an edge is split down to this, and looked at in its quarters too
 const FINE_MIN = 0.8
+const COARSE = 0.1 // m of tolerance
 
 // max |second difference| / step^2 around each sample (a bound on the surface's curvature)
 // (a grid with finer patches, see groundSample.mjs: each one's own bounds in K.patches)
@@ -139,6 +141,40 @@ export function tessellateArrays(geo, mw, ground, grid, K, tol, minLen, lines) {
 		}
 		into.push(V)
 	}
+	// the polygon's two parts either side of line k of a family
+	const split = (V, fam, k) => {
+		const F = V.map(FAMILIES[fam]), lo = [], up = []
+		for (let i = 0; i < V.length; i++) {
+			const j = (i + 1) % V.length, sa = Math.abs(F[i] - k) < ON ? 0 : F[i] - k, sb = Math.abs(F[j] - k) < ON ? 0 : F[j] - k
+			if (sa <= 0) lo.push(V[i])
+			if (sa >= 0) up.push(V[i])
+			if (sa * sb < 0) { const m = crossing(fam, V[i], V[j], F[i], F[j], k); lo.push(m); up.push(m) }
+		}
+		return [lo, up]
+	}
+	// is a polygon, drawn as a fan, within tol of the ground? Looked at every third of a cell
+	const fits = V => {
+		for (let i = 1; i < V.length - 1; i++) {
+			const ax = XP(V[0]), az = ZP(V[0]), bx = XP(V[i]), bz = ZP(V[i]), cx = XP(V[i + 1]), cz = ZP(V[i + 1]), L = Math.max(Math.hypot(bx - ax, bz - az), Math.hypot(cx - bx, cz - bz), Math.hypot(ax - cx, az - cz))
+			const p = patches && patchAt(patches, (ax + bx + cx) / 3, (az + bz + cz) / 3), n = Math.max(3, Math.ceil(L / (p ? p.step : step) * 3))
+			if (n > 24) return false
+			const ga = ground(ax, az), gb = ground(bx, bz), gc = ground(cx, cz)
+			for (let u = 0; u <= n; u++) for (let v = 0; v <= n - u; v++) { const s = u / n, t = v / n, r = 1 - s - t; if (Math.abs(ground(ax * r + bx * s + cx * t, az * r + bz * s + cz * t) - ga * r - gb * s - gc * t) > tol) return false }
+		}
+		return true
+	}
+	// the line through a polygon nearest its middle, of the family it spans most of (the grid's, then a piece's), or null
+	const middleLine = V => {
+		for (let f = 0, p; f >= 0; f = f === 0 && patches && (p = patchAt(patches, V.reduce((n, i) => n + XP(i), 0) / V.length, V.reduce((n, i) => n + ZP(i), 0) / V.length)) ? 3 + 3 * patches.indexOf(p) : -1) {
+			let best = null, most = 0
+			for (let fam = f; fam < f + 3; fam++) {
+				const F = V.map(FAMILIES[fam]), a = Math.min(...F), b = Math.max(...F), k = Math.min(Math.max(Math.round((a + b) / 2), Math.ceil(a + ON)), Math.floor(b - ON))
+				if (k > a + ON && k < b - ON && b - a > most) { most = b - a; best = [fam, k] }
+			}
+			if (best) return best
+		}
+		return null
+	}
 	let out = new Uint32Array(Math.ceil(ni * 1.3) + 64), no = 0
 	const push = (...v) => { if (no + v.length > out.length) { const o2 = new Uint32Array(out.length * 2); o2.set(out); out = o2 } for (const x of v) out[no++] = x }
 	const stack = []
@@ -151,6 +187,14 @@ export function tessellateArrays(geo, mw, ground, grid, K, tol, minLen, lines) {
 			}
 		} else {
 			if (!how(I(q), I(q + 1), I(q + 2))) { push(I(q), I(q + 1), I(q + 2)); continue }
+			if (tol >= COARSE) {
+				const todo = [[I(q), I(q + 1), I(q + 2)]]
+				while (todo.length) {
+					const V = todo.pop(), at = fits(V) ? null : middleLine(V)
+					if (at) { for (const part of split(V, ...at)) if (part.length > 2) todo.push(part) } else for (let i = 1; i < V.length - 1; i++) push(V[0], V[i], V[i + 1])
+				}
+				continue
+			}
 			let polys = [[I(q), I(q + 1), I(q + 2)]]
 			const cut = f => { for (let fam = f; fam < f + 3; fam++) { const into = []; for (const p of polys) slice(p, fam, into); polys = into } }
 			cut(0)

@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { buildSightDetail, sightBuildingKeys, sightKey } from './sightDetail.mjs?v=27'
 import { palaceSolids } from './shirvanshahsCore.mjs?v=2'
 import { landmarkSolids } from './oldLandmarksCore.mjs?v=4'
+import { yanarDagSolids } from './yanarDagCore.mjs?v=3'
 import { monumentSolids, isModelled } from './oldMonumentsCore.mjs?v=3'
 import { orientedBox } from './footprint.mjs?v=1'
 
@@ -650,7 +651,7 @@ export function walkColliders(doc, buildings, proj) {
 	const out = []
 	const pr = ([lon, lat]) => proj(lon, lat)
 	const plazas = (doc.pyramids || []).map(p => p.r), palace = new Set(palaceBuildings(doc).map(sightKey))
-	{ const [ox, oz] = proj(49.85, 40.375), move = ([x, z]) => [x + ox, z + oz]; for (const c of [...(palace.size ? palaceSolids() : []), ...monumentSolids(), ...landmarkSolids()]) out.push({ ...c, P: c.P.map(move), on: move(c.on) }) }
+	{ const [ox, oz] = proj(49.85, 40.375), move = ([x, z]) => [x + ox, z + oz]; for (const c of [...(palace.size ? palaceSolids() : []), ...monumentSolids(), ...landmarkSolids(), ...yanarDagSolids()]) out.push({ ...c, P: c.P.map(move), on: move(c.on) }) }
 	for (const b of buildings) {
 		if (palace.has(sightKey(b)) || isModelled(b.r)) continue
 		const r = openRing(b.r)

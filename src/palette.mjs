@@ -32,17 +32,22 @@ export const isTower = b => b.h >= 45 && b.k <= 1 && !isGlass(b)
 export function makePalette(Color) {
 	function wallColour(b, r1, r2) {
 		const c = new Color()
+		// The day's light in the scene is bluish: a wall of a true grey looks lavender, so all of them are a little warmer here
 		if (b.wc) return c.setHSL(b.wc[0], b.wc[1], b.wc[2]) // measured or set by hand (scripts/drop_temporary.mjs)
-		// Soviet blocks (b.sov, buildingGeo.sovietType): five-storeys of sawn Absheron limestone (the shader
-		// draws the blocks when r1 < 0.55) or grey panels; the taller panel blocks mostly repainted beige or
-		// cream in the 2010s facade campaigns, some still raw grey concrete, a few white or pastel
-		if (b.sov === 10 && r1 < 0.55) return c.setHSL(0.1 + r2 * 0.02, 0.34 + r2 * 0.12, 0.42 + r1 * 0.12)
+		// Soviet blocks (b.sov, buildingGeo.sovietType): five-storeys of sawn Absheron limestone (the shader draws the
+		// blocks when r1 < 0.55) or panels. The 14 seen in panoramas were tan, pink-beige, grey-beige, sand, cream, grey
+		// and white-grey, none in a pastel; the few painted ones here are a guess
+		if (b.sov === 10 && r1 < 0.55) return r2 < 0.6 ? c.setHSL(0.082 + r2 * 0.02, 0.36 + r2 * 0.1, 0.4 + r1 * 0.12) : c.setHSL(0.062 + r1 * 0.018, 0.3 + r1 * 0.06, 0.42 + r1 * 0.1)
 		if (b.sov) {
-			if (r2 < 0.5) return c.setHSL(0.1 + r1 * 0.02, 0.3 + r1 * 0.12, 0.46 + r1 * 0.06)   // beige / cream
-			if (r2 < 0.8) return c.setHSL(0.09, 0.05, 0.4 + r1 * 0.08)                          // grey concrete
-			if (r2 < 0.9) return c.setHSL(0.6, 0.04, 0.5 + r1 * 0.04)                           // white
-			return r1 < 0.5 ? c.setHSL(0.04, 0.38, 0.44) : c.setHSL(0.56, 0.22, 0.44)           // peach / pale blue
+			if (r2 < 0.4) return c.setHSL(0.083 + r1 * 0.02, 0.31 + r1 * 0.1, 0.44 + r1 * 0.08) // beige, cream
+			if (r2 < 0.64) return c.setHSL(0.058 + r1 * 0.016, 0.28 + r1 * 0.07, 0.43 + r1 * 0.07) // pink-beige
+			if (r2 < 0.84) return c.setHSL(0.085, 0.13 + r1 * 0.09, 0.38 + r1 * 0.08)            // grey, grey-beige
+			if (r2 < 0.98) return c.setHSL(0.09, 0.14, 0.5 + r1 * 0.05)                          // white-grey
+			return r1 < 0.5 ? c.setHSL(0.04, 0.32, 0.44) : c.setHSL(0.56, 0.16, 0.44)           // peach, pale blue
 		}
+		// Stalin-era blocks and new houses clad in stone (b.st, stoneStyle.mjs): sand, some grey-beige; sand, a few off-white; b.pale: as seen
+		if (b.st === 13) return !(b.pale ?? r2 >= 0.6) ? c.setHSL(0.083 + r1 * 0.014, 0.36 + r1 * 0.08, 0.42 + r1 * 0.08) : c.setHSL(0.085, 0.22 + r1 * 0.05, 0.4 + r1 * 0.07)
+		if (b.st === 14) return !(b.pale ?? r2 >= 0.85) ? c.setHSL(0.08 + r1 * 0.018, 0.32 + r1 * 0.1, 0.47 + r1 * 0.09) : c.setHSL(0.09, 0.14, 0.52 + r1 * 0.05)
 		if (isGlass(b)) return c.setHSL(0.55 + r1 * 0.06, 0.22 + r2 * 0.14, 0.26 + r1 * 0.08) // glass/steel towers
 		// in the shares the colours were seen: mostly beige and sand, some pink-beige, grey, cream or white, red-brown
 		if (isTower(b)) {
@@ -53,19 +58,24 @@ export function makePalette(Color) {
 			return c.setHSL(0.03, 0.34, 0.32 + r1 * 0.04)
 		}
 		switch (b.k) {
-			case 2: return r2 < 0.5 ? c.setHSL(0.09, 0.32, 0.36 + r1 * 0.08) : c.setHSL(0.06 + r1 * 0.5, 0.18, 0.36 + r1 * 0.06) // commercial
+			case 2: return r2 < 0.5 ? c.setHSL(0.083 + r1 * 0.018, 0.34 + r1 * 0.08, 0.38 + r1 * 0.09) : c.setHSL(0.09, 0.13, 0.4 + r1 * 0.12) // commercial: sand, white-grey (3 seen)
 			case 3: return c.setHSL(0.58, 0.06, 0.32 + r1 * 0.08)              // industrial
-			case 4: return c.setHSL(0.11, 0.42, 0.46 + r1 * 0.06)              // civic: pale cream stone
+			case 4: return c.setHSL(0.066 + r2 * 0.032, 0.36, 0.45 + r1 * 0.06)       // civic: sand to pink-beige stone (2 seen)
 			case 5: return c.setHSL(0.07, 0.22, 0.28 + r1 * 0.08)              // sheds, garages
-			case 8: return c.setHSL(0.095 + r2 * 0.02, 0.52 + r1 * 0.12, 0.44 + r1 * 0.07) // oil-boom stone houses: honey limestone
+			case 8: return c.setHSL(0.08 + r2 * 0.016, 0.36 + r2 * 0.12, 0.43 + r1 * 0.08) // oil-boom stone houses: sand, tan, grey-beige (7 seen)
 			case 9: return c.setHSL(0.098 + r2 * 0.018, 0.36 + r1 * 0.12, 0.47 + r1 * 0.08) // Old City houses: weathered Absheron limestone
 			default:
-				if (r2 < 0.56) return c.setHSL(0.095 + r1 * 0.025, 0.42 + r1 * 0.16, 0.34 + r1 * 0.1) // Absheron limestone
-				if (r2 < 0.68) return c.setHSL(0.125, 0.5, 0.40 + r1 * 0.06)    // ochre-yellow paint
-				if (r2 < 0.76) return c.setHSL(0.04, 0.45, 0.38 + r1 * 0.06)    // peach / salmon
-				if (r2 < 0.82) return c.setHSL(0.56, 0.3, 0.40 + r1 * 0.06)     // pale blue
-				if (r2 < 0.86) return c.setHSL(0.4, 0.22, 0.38 + r1 * 0.06)     // mint
-				return c.setHSL(0.6, 0.05, 0.44 + r1 * 0.08)                    // white/grey plaster
+				// in the shares seen on 31 such buildings below 45 m (scripts/style_seen.json; only 4 were small houses): 12 sand
+				// or tan, 5 pink-beige, 3 grey-beige, 2 cream, 4 grey or brown-grey, 3 white or white-grey, 2 red-brown. None was
+				// yellow, blue or mint: with 31 seen, up to one in ten still could be; 2% are painted here, a guess
+				if (r2 < 0.39) return c.setHSL(0.082 + r1 * 0.02, 0.37 + r1 * 0.1, 0.38 + r1 * 0.1)   // sand, tan: Absheron limestone
+				if (r2 < 0.55) return c.setHSL(0.058 + r1 * 0.016, 0.28 + r1 * 0.07, 0.42 + r1 * 0.08) // pink-beige
+				if (r2 < 0.65) return c.setHSL(0.085, 0.21 + r1 * 0.05, 0.37 + r1 * 0.07)               // grey-beige
+				if (r2 < 0.72) return c.setHSL(0.1, 0.34, 0.5 + r1 * 0.06)                            // cream
+				if (r2 < 0.84) return c.setHSL(0.08, 0.13 + r1 * 0.06, 0.31 + r1 * 0.1)                // grey, brown-grey
+				if (r2 < 0.93) return c.setHSL(0.09, 0.14, 0.49 + r1 * 0.06)                            // white, white-grey
+				if (r2 < 0.98) return c.setHSL(0.03, 0.32, 0.31 + r1 * 0.05)                           // red-brown
+				return r1 < 0.5 ? c.setHSL(0.56, 0.18, 0.42) : c.setHSL(0.4, 0.14, 0.4)                // pale blue, mint
 		}
 	}
 	function roofColour(b, r1, r2) {

@@ -10,6 +10,7 @@ import { tileInstances } from './tiles.mjs?v=9'
 import { batchTiles } from './batch.mjs?v=4'
 import { lump, tinted, crownLight, swaying } from './toon.mjs?v=2'
 import { spreadTwins } from './treeFit.mjs?v=6'
+import { leafKind, foldingLumps, buildLeafTrees } from './leafTrees.mjs?v=5'
 
 // full: height (m) of a full-grown city tree; r0 + r1 x trunk cm: crown radius (m); hsl: foliage
 const FORMS = {
@@ -160,7 +161,7 @@ export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1
 		if (!looks[sp] || !Number.isFinite(lon) || !Number.isFinite(lat)) continue
 		const condition = doc.conditions[cond]
 		const [x, z] = proj(lon, lat), look = looks[sp]
-		const t = { no: no == null ? null : String(no), row, x, z, species: doc.species[sp], height: num(height), trunk: num(trunk), age: num(age), condition, look, ...treeSize(look, height, trunk, age) }
+		const t = { no: no == null ? null : String(no), row, x, z, species: doc.species[sp], height: num(height), trunk: num(trunk), age: num(age), condition, look, leaf: leafKind(doc.species[sp].latin), ...treeSize(look, height, trunk, age) }
 		trees.push(t)
 	}
 	// phone GPS is a few metres off: a trunk on the asphalt moves to the kerb and crowns stop at the walls and
@@ -185,13 +186,15 @@ export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1
 		delete fitted.free; delete fitted.inWall; delete fitted.crown // they hold the fit's road and wall grids: only the counts are kept
 	}
 	const drawn = trees.filter(t => !t.hidden)
-	for (const t of drawn) (byForm[t.look.form] ||= []).push(t)
+	for (const t of drawn) (byForm[t.leaf ? t.look.form + ' ' + t.leaf : t.look.form] ||= []).push(t) // those that get leaves near by: a set of their own
 	const material = swaying(new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.9, flatShading: true, side: THREE.DoubleSide, envMapIntensity: 0.3 }))
 	const group = new THREE.Group(), sets = [], tileTrees = [], TILE = 500
 	const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Color(), up = new THREE.Vector3(0, 1, 0)
-	for (const [form, list] of Object.entries(byForm)) {
+	let folding = null
+	for (const [key, list] of Object.entries(byForm)) {
+		const [form, leaf] = key.split(' '); if (leaf) folding ||= foldingLumps(material)
 		const { near, far: lodGeometry, farMatrix } = formGeometry(form, light)
-		const mesh = new THREE.InstancedMesh(near, material, list.length)
+		const mesh = new THREE.InstancedMesh(near, leaf ? folding.material : material, list.length)
 		list.forEach((t, i) => {
 			const k = hash(t.x + t.z * 1.7)
 			mesh.setMatrixAt(i, m.compose(v.set(t.x, 0, t.z), q.setFromAxisAngle(up, k * Math.PI * 2), s.set(t.r, t.h, t.r)))
@@ -200,11 +203,13 @@ export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1
 			if (t.condition && AILING.test(t.condition)) c.setHSL(0.1, 0.35, 0.16)
 			else c.setHSL(H + (k - 0.5) * 0.05, Math.min(1, S * 1.2), L * (1.35 - 0.4 * t.mature) * (0.9 + 0.2 * hash(k * 91)))
 			mesh.setColorAt(i, c)
+			if (leaf) t.tint = c.clone()
 		})
 		mesh.castShadow = mesh.receiveShadow = true
 		// coarse 1: no far blocks per form; the far meshes of all forms are joined below, blocks included
 		const set = tileInstances(mesh, { size: TILE, midGeometry: light ? null : formGeometry(form, true).near, midDist, ground, lodGeometry, lodDist, far, shadowDist, coarse: 1 })
 		set.farMatrix = farMatrix
+		if (leaf) for (const t of set.tiles) t.near.customDepthMaterial = folding.depth
 		sets.push(set); group.add(set.group)
 		// each tile's trees, in the order of its instances (tileInstances keeps the mesh's order)
 		const byTile = new Map(), tileKey = (x, z) => Math.floor(x / TILE) + ',' + Math.floor(z / TILE)
@@ -265,8 +270,10 @@ export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1
 		if (farBatch) farBatch.matrixAutoUpdate = false
 	}
 	bakeFar()
+	const leafy = drawn.filter(t => t.leaf), leaves = leafy.length ? buildLeafTrees(leafy, ground, light ? { full: 35, reach: 120, load: 400, most: 320, mostFull: 60 } : {}) : null
+	if (leaves) group.add(leaves.group)
 	function update(cam) {
-		const changed = sets.reduce((ch, st) => st.update(cam) || ch, false)
+		const changed = sets.reduce((ch, st) => st.update(cam) || ch, leaves ? leaves.update(cam) : false)
 		for (const ft of farTiles.values()) {
 			ft.far = ft.srcs.some(([l]) => l.visible)
 			for (const [l] of ft.srcs) l.visible = false
@@ -283,6 +290,7 @@ export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1
 			const e = mesh.instanceMatrix.array
 			list.forEach((t, j) => { t.r = Math.hypot(e[j * 16], e[j * 16 + 2]); t.hidden = t.r === 0 })
 		}
+		leaves?.refresh()
 	}
 	// the info card only reaches trees near enough to tell apart
 	const C = 50, REACH = 250, cells = new Map(), key = (i, j) => i + ',' + j
@@ -305,7 +313,7 @@ export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1
 		}
 		return best
 	}
-	return { group, trees, fitted, count: trees.length, at, tiles: sets.flatMap(s => s.tiles), refresh, update }
+	return { group, trees, fitted, count: trees.length, at, tiles: sets.flatMap(s => s.tiles), refresh, update, leaves }
 }
 
 // the card's rows: only what the register says. ids: the register's inventory numbers by row, where the packed
