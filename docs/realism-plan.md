@@ -42,7 +42,7 @@ So the generic facades come first: they are most of what anyone sees. Downloaded
 - **B. Fronts from photos:** ordinary box-shaped buildings in view: City Executive Power, the Hajinski house, School 6, ISR Plaza, Central Bank, Museum Center, Kapital Bank, Railways headquarters, Supreme Court.
 - **C. Own models:** shapes a front cannot carry, in order of view: Flame Towers, JW Marriott Absheron, Carpet Museum, İçərişəhər station, Mugham Center, Park Bulvar, Dalğa Plaza, Puppet Theatre, then the circus, the bus terminal, the mosques, the Lutheran church, the Heydar Aliyev Center's shell and the old station.
 
-Done: the Flame Towers (2026-12-27, `src/flameShape.mjs`), the JW Marriott Absheron (2026-12-27, `src/marriott.mjs`).
+Done: the Flame Towers (2026-12-27, `src/flameShape.mjs`), the JW Marriott Absheron (2026-12-27, `src/marriott.mjs`), the Carpet Museum (2026-12-27, `src/carpetMuseum.mjs`).
 
 Each replacement is compared with photos and the old model from the same view before the old file and its credit go. Shapes are made from photos and the map's outline, not traced from the downloaded model.
 

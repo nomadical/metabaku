@@ -178,6 +178,11 @@ const out = {
 		glass: [[49.856217, 40.374083], [49.856123, 40.374083], [49.855993, 40.374255], [49.855899, 40.374418], [49.855851, 40.374527], [49.85617, 40.37449], [49.8563, 40.374255]],
 		canopy: [[49.856252, 40.374054], [49.856099, 40.374038], [49.855981, 40.374183], [49.855881, 40.374364], [49.855803, 40.374528], [49.85617, 40.3745], [49.856311, 40.374246]],
 		block: [[49.85635, 40.373978], [49.856217, 40.374015], [49.856297, 40.374101], [49.856335, 40.374183], [49.856429, 40.374129]] },
+	// Carpet Museum: OSM's outline is a U, the roll along its longest side; its four inner corners are left out, so
+	// that the building's middle lies inside. Its loose ends' width, reach (from the south side) and edge height, the gallery
+	// and the terrace [along from the east end] from aerial imagery and photos (reference only; src/carpetMuseum.mjs)
+	carpetMuseum: { ring: outer(pick('way', 253082269, 'MultiPolygon')).filter((_, i) => i < 2 || i > 5), east: { w: 19, n: 49, y: 3.4 }, west: { w: 37, n: 40, y: 8.2 },
+		gallery: { s: [8, 43], n: [22, 31] }, terrace: { s: [50, 78], n: [22, 36] } },
 	// Park Bulvar: Teymur H.'s 3D Warehouse model (data/warehouse.json) replaced the drawn vault
 	// Little Venice: OSM's water outline; the planted islands [lon, lat, width, length] (along the canals) and
 	// the two footbridges traced on Esri aerial imagery (reference only)

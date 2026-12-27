@@ -302,7 +302,6 @@
 				<li>Lutheran Church of the Saviour: <a href="https://3dwarehouse.sketchup.com/model/55fa18010af0e7092a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Residential block: <a href="https://3dwarehouse.sketchup.com/model/10ed808d6b2ebd962a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Boulevard carousel: <a href="https://3dwarehouse.sketchup.com/model/a24b5f02dfb59d092a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
-				<li>Azerbaijan Carpet Museum: <a href="https://3dwarehouse.sketchup.com/model/efcc0966f8184da2798ee3cdd88f081c" target="_blank" rel="noopener">Tural C.</a> (3D Warehouse)</li>
 				<li>Heydar Aliyev Center: <a href="https://3dwarehouse.sketchup.com/model/09448072-d32f-4e94-8401-20454470de9c" target="_blank" rel="noopener">R&rsquo;chitectural D&rsquo;</a> (3D Warehouse)</li>
 				<li>AFEN Plaza: <a href="https://3dwarehouse.sketchup.com/model/11ef962d202dba0030929c39ef04fbc5" target="_blank" rel="noopener">SH M.</a> (3D Warehouse)</li>
 				<li>Dalğa Plaza: <a href="https://3dwarehouse.sketchup.com/model/69aecbbc531cbcc32a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
@@ -454,7 +453,7 @@
 		import { createCinematic } from './src/cinematic.mjs?v=15'
 		import { createMetroInterior } from './src/metroInterior.mjs?v=29'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=15'
-		import { createWalk } from './src/walk.mjs?v=10'
+		import { createWalk } from './src/walk.mjs?v=12'
 		import { createTouchPad } from './src/touchPad.mjs?v=2'
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=2'
 		import { createNav } from './src/nav.mjs?v=1'
@@ -512,7 +511,7 @@
 		import { oldLandmarks } from './src/oldLandmarks.mjs?v=10'
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=3'
 		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=10'
-		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=47'
+		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=48'
 		import { createWeather } from './src/weather.mjs?v=7'
 		import { createNightSky } from './src/nightSky.mjs?v=1'
 		import { uLit, setWindowHour } from './src/windowHours.mjs?v=1'
@@ -873,7 +872,7 @@
 			fetch('./data/metro.json').then(r => r.json()),
 			must(ROADS_URL),
 			must('./data/green.json?v=6'),
-			fetch('./data/landmarks.json?v=28').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=28').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
+			fetch('./data/landmarks.json?v=29').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=29').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
 			must('./data/rail.json?v=2'),
 			fetch('./data/piers.json?v=2').then(r => r.ok ? r.json() : { areas: [], lines: [] }).catch(() => ({ areas: [], lines: [] })),
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),
@@ -1171,7 +1170,7 @@
 		if (landmarksDoc.littleVenice) scene.add(littleVenice(landmarksDoc.littleVenice, proj, ground, uNight))
 		if (landmarksDoc.boulevardRail) scene.add(boulevardRail(landmarksDoc.boulevardRail, proj, ground, uNight))
 
-		// Old City walls, mosque domes and minarets, Carpet Museum, boats in the bay (simulated)
+		// Old City walls, mosque domes and minarets, boats in the bay (simulated)
 		// mosques with their own model (landmarks) lose the generic dome and minaret
 		if (detailDoc.mosques) detailDoc.mosques = detailDoc.mosques.filter(p => !isLandmark({ r: [p, p] }))
 		// sights replaced by a downloaded model (the Opera) lose their drawn facade
@@ -1179,7 +1178,6 @@
 		const detail = buildCityDetail(detailDoc, buildingsDoc.buildings, proj, uNight, BAY_LOOPS)
 		baseFromFootprints(detail.group, ground, fpIndex, 4)
 		detail.rebase(ground) // the Old City wall: one level base per piece
-		if (detail.carpet) baseConstant(detail.carpet, baseOf(ground, detail.carpet.userData.footprint)) // the Carpet Museum: one level
 		scene.add(detail.group)
 		if (detailDoc.sights?.some(s => s.id === 'shirvanshahs-palace')) scene.add(shirvanshahsPalace(proj, ground, uNight))
 		scene.add(oldMonuments(proj, ground, uNight), jumaMosque(proj, ground, uNight), teaGarden(proj, ground, uNight))

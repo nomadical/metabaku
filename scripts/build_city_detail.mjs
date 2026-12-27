@@ -49,7 +49,7 @@ for (const f of JSON.parse(fs.readFileSync(inp)).features) {
 		if (outer(g) && outer(g).some(inBB)) pyramids.push({ r: outer(g).map(p => p.map(r6)), h: t.height ? parseFloat(t.height) : null })
 		continue
 	}
-	// the Carpet Museum is Tural C.'s 3D Warehouse model now (data/warehouse.json): no drawn carpet
+	// the Carpet Museum is drawn from data/landmarks.json (src/carpetMuseum.mjs)
 	if (t.museum === 'carpet_museum') continue
 	const muslim = t.building === 'mosque' || t.religion === 'muslim'
 	if (!muslim) continue
