@@ -120,7 +120,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
   - Courtyard blocks on Hazi Aslanov: models [1](https://3dwarehouse.sketchup.com/model/42e8f113f45f791e709162b0ce6fb796), [2](https://3dwarehouse.sketchup.com/model/50aacb26539e10eb709162b0ce6fb796), [3](https://3dwarehouse.sketchup.com/model/60d2ce173a155c9c709162b0ce6fb796), [4](https://3dwarehouse.sketchup.com/model/9a6cbd3dabc55606709162b0ce6fb796) by sendercorp
   - University of Economics, second teaching building: [model](https://3dwarehouse.sketchup.com/model/394801d2e590bcb757743d8980cc36ed) by Tural C.
   - AFEN Plaza: [model](https://3dwarehouse.sketchup.com/model/11ef962d202dba0030929c39ef04fbc5) by SH M.
-  - Dalğa Plaza: [model](https://3dwarehouse.sketchup.com/model/69aecbbc531cbcc32a3a2d6c0c07d411) by Teymur H.
   - Crystal Plaza: [model](https://3dwarehouse.sketchup.com/model/d8d5584613efe65428d9312cf8e19ede) by Teymur H.
   - Azinko residential complex, tower 2: [model](https://3dwarehouse.sketchup.com/model/ef27eef7d01b1e612a3a2d6c0c07d411) by Teymur H.
   - School No. 141: [model](https://3dwarehouse.sketchup.com/model/f550d5122d1554c7e6098c2979f51258) by Optimus
