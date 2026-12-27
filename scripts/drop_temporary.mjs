@@ -334,6 +334,11 @@ const HEIGHT = [
 	{ name: 'the offices of the Baku seaport', at: [49.861818, 40.376884], n: 13, h: 13.5, k: 8, ph: 1, rc: [0.1, 0.04, 0.55] },
 	{ name: 'Nizami 118', at: [49.8614, 40.378748], n: 5, h: 18.5, k: 8, ph: 1, rc: [0.1, 0.03, 0.62] },
 	{ name: 'Afiyaddin Jalilov 5', at: [49.865554, 40.378253], n: 8, h: 18.5, k: 8, ph: 1, rc: [0.1, 0.03, 0.62] },
+	// the next ten: a five-storey block on Khagani street, the pavilion in the lawn by the Heydar Aliyev Center, and the
+	// Iranian embassy beside one of them (panoramas and Commons photos; heights from storeys)
+	{ name: 'the five storeys on Khagani by Keykab Safaraliyeva street', at: [49.857643, 40.377058], n: 7, h: 17.5, k: 8, ph: 1, rc: [0.1, 0.03, 0.6] },
+	{ name: 'the low pavilion in the lawn by the Heydar Aliyev Center', at: [49.867274, 40.398571], n: 7, h: 5.5, k: 5, rc: [0.1, 0.02, 0.5] },
+	{ name: 'the Iranian embassy, Bunyad Sardarov 4', at: [49.830615, 40.367646], n: 7, h: 12.5, k: 8, ph: 1, rc: [0.57, 0.2, 0.45] },
 	{ name: 'the old New Europe hotel (Lukoil), seven storeys', at: [49.838833, 40.369714], n: 10, h: 28, k: 8, ph: 1, rc: [0.55, 0.04, 0.6] },
 	{ name: 'Taghiyev 17', at: [49.838889, 40.370129], n: 13, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
 	{ name: 'Taghiyev 11', at: [49.838901, 40.36961], n: 7, h: 14.5, k: 8, ph: 1, rc: [0.0, 0.4, 0.42] },
