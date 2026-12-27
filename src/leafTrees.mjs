@@ -6,7 +6,7 @@
 import * as THREE from 'three'
 import { swaying } from './toon.mjs?v=3'
 
-const FILE = new URL('../data/models/leaf_trees.bin?v=4', import.meta.url)
+const FILE = new URL('../data/models/leaf_trees.bin?v=5', import.meta.url)
 const KIND = { pinus: 'pine', platanus: 'plane', cupressus: 'cypress', mediterranean: 'cypress', leylandi: 'cypress', olea: 'olive' } // 'Mediterranean cypress', 'Leylandi': as the register writes them
 export const LEAFY = new URLSearchParams(globalThis.location?.search ?? '').get('trees') !== 'plain'
 export function leafKind(latin) {

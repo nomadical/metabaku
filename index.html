@@ -94,6 +94,7 @@
 		#pad button.held, #pad button[aria-pressed="true"] { color: #24170d; background: #8fcbb8; border-color: #8fcbb8; }
 		#pad[data-mode="walk"] :is([data-do="walk"], [data-do="fast"], [data-key="KeyQ"], [data-key="KeyE"]), #pad[data-mode="fly"] :is([data-do="fly"], [data-key="Space"]) { display: none; }
 		.padded :is(#nav, #scale) { display: none; }
+		#app, .padded { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } /* a thumb held still selects nothing */
 		/* map controls, bottom right */
 		#nav { position: absolute; right: 14px; bottom: 40px; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 		#nav .grp { display: flex; flex-direction: column; background: rgba(44, 28, 16, 0.78); backdrop-filter: blur(8px); border: 1px solid #6a4c2e; border-radius: 8px; overflow: hidden; }
@@ -463,6 +464,7 @@
 		import { tileMesh, adoptTiles, tileInstances, distanceLod } from './src/tiles.mjs?v=9'
 		import { batchTiles, batching } from './src/batch.mjs?v=4'
 		const BATCH = !new URLSearchParams(location.search).has('nobatch') // ?nobatch: one draw per tile, for comparison
+		import { stoneStyle, stoneSeen, stonePale, stoneGrid, STALIN } from './src/stoneStyle.mjs?v=2'
 		import { makePalette, isGlass } from './src/palette.mjs?v=12'
 		import { buildRailPlatforms } from './src/railPlatforms.mjs?v=1'
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
@@ -966,15 +968,18 @@
 			const r3 = fract(Math.sin((bi + 1) * 39.3468) * 11057.2117)
 			const distC = Math.hypot(ring[0][0] - CENTRE[0], ring[0][1] - CENTRE[1])
 			// Soviet microdistrict blocks: their own panel / stone facades, stairwells, blind ends (buildingGeo.mjs)
-			const sov = sovietType(ring, holes, b.h, mh, b.k, b.g, distC, r3)
+			const sov = stoneSeen(b) ? null : sovietType(ring, holes, b.h, mh, b.k, b.g, distC, r3)
 			if (sov) b.sov = sov.cls
+			// Stalin-era and new stone-clad houses (stoneStyle.mjs)
+			const st = sov ? 0 : stoneStyle(b, ring, distC)
+			if (st) { b.st = st; b.pale = stonePale(b) }
 			const wall = wallColour(b, r1, r2)
-			const pitch = b.g || sov || b.ph ? null : pitchedRoof(ring, holes, b.h, mh, b.k, r3, distC)
+			const pitch = b.g || sov || st || b.ph ? null : pitchedRoof(ring, holes, b.h, mh, b.k, r3, distC)
 			if (pitch) { pitch.colour = tinColour(r1, r2); b.pitch = 1 }
-			const tiers = pitch || sov || b.ph ? null : setbackTiers(ring, holes, b.h, mh, r3)
+			const tiers = pitch || sov || st || b.ph ? null : setbackTiers(ring, holes, b.h, mh, r3)
 			bw.base = b.base || 0; bw.foot = b.foot || 0
 			const roof = pitch || { kind: 'flat', colour: roofColour(b, r1, r2) }
-			try { bw.building(ring, holes, b.h, mh, isGlass(b) ? GLASS_K : sov ? sov.cls : b.k, r1, wall, roof, tiers, sov && sov.edges, !!(b.oc || b.ph), stepOf.get(b)) } catch (e) { continue }
+			try { bw.building(ring, holes, b.h, mh, isGlass(b) ? GLASS_K : sov ? sov.cls : st || b.k, r1, wall, roof, tiers, sov && sov.edges, !!(b.oc || b.ph), stepOf.get(b)) } catch (e) { continue }
 			if (b.oc || b.ph) oldHouses.push({ id: b, front: fronts.find(f => insideRing(...f.p, ring)), P: ring, holes, h: b.h, base: bw.base, foot: bw.foot, wall })
 			if (sov) {
 				// lift machine rooms on the roof over each stairwell of the taller blocks (the shader's stair bays)
@@ -989,7 +994,8 @@
 			// balconies on mid-rise housing (painted on by the facade shader on phones instead)
 			else if (!SMALL && !pitch && !mh && !isGlass(b) && b.k <= 1 && b.h >= 10 && b.h < 90 && r2 < 0.6) {
 				const from = balconyList.length
-				balconySlots(ring, b.h, r1 * 1000 + bi, balconyList)
+				const grid = st && stoneGrid(st, b.h) // few on the stone ones, on their own storeys
+				balconySlots(ring, b.h, r1 * 1000 + bi, balconyList, grid ? { fh: grid.fh, ww: grid.ww, centre: 0.5, floors: grid.n - 2, colShare: st === STALIN ? 0.12 : 0.25 } : {})
 				for (let i = from + 4; i < balconyList.length; i += 7) balconyList[i] += bw.base
 			}
 			// aerials on the flat roofs of the blocks and the older houses (antennas.mjs); none on phones
@@ -1055,8 +1061,10 @@
 					// the Old City's houses (class 9): low storeys, 3 m bays, as in FACADE_DAY
 					+ ' float old9=step(8.5,vB.x)*step(vB.x,9.5); if(old9>0.5){ fh=clamp(vB.y/max(1.0,floor(vB.y/3.3+0.5)),2.8,4.0); ww=3.0; }'
 					// Soviet blocks (classes 10-12, surfaceDetail.mjs): storeys h / levels, 3.6 m bays; fraction of the class: + 0.25 entrance side, + 0.5 blind end
-					+ ' float sv=step(9.5,vB.x), svk=vB.x-floor(vB.x+0.01), svB=step(0.4,svk), svE=step(0.15,svk)*(1.0-svB);'
+					+ ' float sv=step(9.5,vB.x)*step(vB.x,12.9), svk=vB.x-floor(vB.x+0.01), svB=step(0.4,svk), svE=step(0.15,svk)*(1.0-svB);'
 					+ ' if(sv>0.5){ fh=vB.y/max(1.0,floor(vB.y/3.2+0.5)); ww=3.6; }'
+					// Stalin-era and new stone-clad houses (classes 13, 14; stoneStyle.mjs): storeys, bays and openings as in FACADE_DAY
+					+ ' float st=step(12.9,vB.x), neo=step(13.5,vB.x), stN=max(2.0,floor(vB.y/mix(3.9,3.4,neo)+0.5)); if(st>0.5){ fh=vB.y/stN; ww=mix(3.5,3.6,neo); }'
 					+ ' float fy=fract(vWPos.y/fh), qv=pxPer(dv,fh);' // pixels a metre, as in FACADE_DAY
 					+ ' float row=hist>0.5&&house<0.5?aaStep(0.95/fh,fy, qv * fh)*aaStep(fy,1.0-1.0/fh, qv * fh):aaStep(0.30,fy, qv * fh)*aaStep(fy,0.82, qv * fh)*(1.0-house*aaStep(vB.y-0.05,vWPos.y, pv));'
 					// columns run along each wall: horizontal coordinate = position along the wall's tangent
@@ -1082,6 +1090,11 @@
 					+ '  float ys=fract((vWPos.y-fh*0.5)/fh)*fh;'
 					+ '  float st=svS*aaStep(abs(xl),0.55, qu)*aaStep(0.9,ys, qv)*aaStep(ys,2.0, qv)*aaStep(fh*1.2,vWPos.y, pv)*step(0.12,fract(floor((vWPos.y-fh*0.5)/fh)*0.37+vB.z));'
 					+ '  row=max(row*(1.0-svS),st); colm=max(colm,st); lit=st>0.5?1.0:lit; }'
+					+ ' vec2 stW=vec2(0.5), stP=vec2(1.0);'
+					+ ' if(st>0.5){ float xl=(cx-0.5)*ww, yl=fy*fh, fl=floor(vWPos.y/fh), gF=1.0-step(0.5,fl), lF=step(stN-1.5,fl);'
+					+ '  float hw=mix(mix(0.6,0.78,neo),mix(0.8,1.3,neo),gF), y0=mix(mix(0.8,0.5,neo),mix(0.6,0.12,neo),gF), y1=fh-mix(mix(0.75,0.6,neo),0.5,gF)-0.65*lF, arch=neo*max(gF,lF), spring=y1-hw*arch;'
+					+ '  row=aaStep(y0,yl, qv)*aaStep(yl,y1, qv)*aaStep(vWPos.y,vB.y-1.1, pv); colm=max(aaStep(abs(xl),hw, qu)*aaStep(yl,spring, qv),arch*aaStep(length(vec2(xl,yl-spring)),hw));'
+					+ '  stW=vec2((xl+hw)/(2.0*hw),(yl-y0)/(y1-y0)); stP=vec2(qu*2.0*hw,qv*(y1-y0)); }'
 					+ ' float wall=(1.0-step(0.6,abs(vWNrm.y)))*step(-0.5,vB.x);'
 					// none on sheds, garages, roofs, kiosks (class 5) or a slope plinth (below the floor), as by day
 					+ ' wall*=(1.0-step(4.5,vB.x)*step(vB.x,5.5))*aaStep(-0.05,vWPos.y, pv);'
@@ -1089,6 +1102,7 @@
 					// frames and the mullion stay dark against the light (same opening as the day shader)
 					+ ' vec2 wo=sv>0.5?(svS>0.5?vec2(0.3):svW):vec2((cx-0.25)/0.55,(fy-0.30)/0.52);'
 					+ ' vec2 wp=sv>0.5?(svS>0.5?vec2(1e6):vec2(qu*1.5,qv*(fh-1.65))):vec2(qu*ww*0.55,qv*fh*0.52);' // pixels to a unit of wo
+					+ ' if(st>0.5){ wo=stW; wp=stP; }'
 					+ ' float fr=max(max(aaStep(wo.x,0.05, wp.x),aaStep(0.95,wo.x, wp.x)),max(aaStep(wo.y,0.05, wp.y),aaStep(0.95,wo.y, wp.y)))+aaStep(abs(wo.x-0.5),0.025, wp.x);'
 					+ ' win*=1.0-0.85*clamp(fr,0.0,1.0)*(1.0-step(12.0,vB.y)*aaStep(vWPos.y,4.2, pv));'
 					// bulbs under orange and yellow shades, the odd room blue with the television
