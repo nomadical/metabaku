@@ -473,7 +473,7 @@
 		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=30'
 		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=19'
 		import { buildTraffic } from './src/traffic.mjs?v=23'
-		import { buildPedestrians } from './src/pedestrians.mjs?v=24'
+		import { buildPedestrians } from './src/pedestrians.mjs?v=25'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
 		import { buildSlip } from './src/slip.mjs?v=7'
@@ -529,7 +529,7 @@
 		import { rainRate } from './src/surfaceWeatherCore.mjs?v=1'
 		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=1'
 		import { installLightReach } from './src/lightReach.mjs?v=1'
-		import { installLampLight, lampDimmed, lampFlat, createLampLight } from './src/lampLight.mjs?v=2'
+		import { installLampLight, lampDimmed, lampRoad, lampFlat, createLampLight } from './src/lampLight.mjs?v=3'
 		import { createTrails } from './src/trails.mjs?v=12'
 		import { createTinyCull } from './src/tinyCull.mjs?v=2'
 		import { detailGround, detailGrass, detailSea, FACADE_DAY, NOISE, AA_STEP } from './src/surfaceDetail.mjs?v=26'
@@ -761,7 +761,9 @@
 
 		const NIGHT_SKY = new THREE.Color(LOOK.nightSky)
 		const GROUND_DAY = new THREE.Color(LOOK.ground), GROUND_NIGHT = new THREE.Color(LOOK.groundNight), ROAD_DAY = new THREE.Color(LOOK.road), PAVE_DAY = new THREE.Color(LOOK.pave), FOG_DAY = new THREE.Color(LOOK.fogDay), FOG_LOW = new THREE.Color(LOOK.fogLow), FOG_DUSK = new THREE.Color(LOOK.fogDusk), FOG_NIGHT = new THREE.Color(LOOK.fogNight)
-		const GROUND_NEAR = 0.4, nightGround = new THREE.Color() // the share of its day colour bare ground keeps at night, seen from the street
+		// the share of their day colour bare ground and asphalt keep at night, seen from the street
+		const GROUND_NEAR = 0.4, ROAD_NEAR = 0.8, nightGround = new THREE.Color()
+		let roadDim = 1 // what the asphalt's colour is multiplied by now
 		function updateSun(date) {
 			const pos = SunCalc.getPosition(date, LAT0, LON0)
 			const alt = pos.altitude // radians above horizon
@@ -817,10 +819,12 @@
 				const dim = 1 - 0.82 * uNight.value
 				// bare ground goes darker than the streets, for the view from above; but down among the houses that is black,
 				// and one can't see what one stands on: there it keeps some of its colour
-				const over = camera.position.y - ground(camera.position.x, camera.position.z)
-				nightGround.copy(GROUND_DAY).multiplyScalar(GROUND_NEAR).lerp(GROUND_NIGHT, ease(over, 15, 150))
+				const high = ease(camera.position.y - ground(camera.position.x, camera.position.z), 15, 150)
+				nightGround.copy(GROUND_DAY).multiplyScalar(GROUND_NEAR).lerp(GROUND_NIGHT, high)
 				groundMat.color.lerpColors(GROUND_DAY, nightGround, uNight.value)
-				streetSurf.asphaltMat.color.copy(ROAD_DAY).multiplyScalar(dim)
+				// asphalt is dark by day already: with the share the paving keeps, a lane without lamps was black on foot
+				roadDim = 1 - (1 - (ROAD_NEAR + (0.18 - ROAD_NEAR) * high)) * uNight.value
+				streetSurf.asphaltMat.color.copy(ROAD_DAY).multiplyScalar(roadDim)
 				streetSurf.paveMat.color.copy(PAVE_DAY).multiplyScalar(dim)
 				green.material.color.setScalar(dim)
 			}
@@ -1756,7 +1760,7 @@
 			...oldLamps.map(([x, y, z, h]) => [x, y - h, z, h, 0.62, 0.35]),
 			...(kiosks ? kiosks.lamps : []),
 		], { gain: Number(new URLSearchParams(location.search).get('lamps') ?? 1) })
-		lampDimmed(streetSurf.asphaltMat, streetSurf.paveMat, green.material)
+		lampDimmed(streetSurf.paveMat, green.material); lampRoad(streetSurf.asphaltMat)
 		lampFlat(groundMat, GROUND_DAY)
 		const MAXT = 400
 		const trainGeo = new THREE.BoxGeometry(12, 9, 117) // 6 cars x 19.5 m, widened to read from above
@@ -2542,7 +2546,7 @@
 			// lamp points are sized in drawn pixels: at a lowered ratio smaller, so they keep their size on screen
 			streets.update(uNight.value, renderer.domElement.height / baseDpr)
 			streaks.update(uNight.value)
-			lampLight.update(renderer, camera, uNight.value, 1 - 0.82 * uNight.value, camera.position.y - ground(camera.position.x, camera.position.z))
+			lampLight.update(renderer, camera, uNight.value, 1 - 0.82 * uNight.value, roadDim, camera.position.y - ground(camera.position.x, camera.position.z))
 			if (parkLamps) parkLamps.update(uNight.value, renderer.domElement.height / baseDpr)
 			oldLampHeads.update(uNight.value, renderer.domElement.height / baseDpr)
 			if (uNight.value > 0.01) glints.update(camera.position, uTime.value)
