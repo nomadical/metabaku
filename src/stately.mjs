@@ -1,12 +1,8 @@
 // Landmarks modelled by hand from photos (Wikimedia Commons), on their OSM outlines: the Nizami Museum of Literature,
 // the Opera and Ballet Theatre, the House of Government, the State Philharmonic, the Palace of Happiness. Heights are read off the photos against people and cars in
 // them, to a metre or two; the backs, which few photos show, are kept simple.
-import { statelyKit, COURSED, PLAIN, BRICK, TILE, LOZENGE, SCALE } from './statelyKit.mjs?v=1'
-
-const RAD = Math.PI / 180
-// the wall of an outline that faces nearest to a compass bearing
-const facing = (ws, bearing) => ws.reduce((best, w) => { const o = w.at(0), n = w.at(0, 1), d = (n[0] - o[0]) * Math.sin(bearing * RAD) - (n[1] - o[1]) * Math.cos(bearing * RAD); return !best || d > best[0] ? [d, w] : best }, null)[1]
-const bays = (x0, x1, about) => { const n = Math.max(1, Math.round((x1 - x0) / about)), s = (x1 - x0) / n; return Array.from({ length: n }, (_, i) => ({ x: x0 + s * (i + 0.5), a: x0 + s * i, b: x0 + s * (i + 1), i, n, s })) }
+import { statelyKit, facing, bays, COURSED, PLAIN, BRICK, TILE, LOZENGE, SCALE } from './statelyKit.mjs?v=2'
+import { olympicStadium, historyMuseum } from './statelyMore.mjs?v=1'
 
 // ---------- the Nizami Museum of Literature ----------
 // cream walls behind white pilasters, blue tiles, and in the front to the poet's garden six tall ogee arches with six
@@ -362,4 +358,4 @@ export function palaceOfHappiness(_, all) {
 }
 
 // by the ids of data/city_detail.json's sights; P: the outline in scene metres, all: every outline of the sight
-export const STATELY = { 'nizami-museum': nizamiMuseum, opera: operaTheatre, 'house-of-government': houseOfGovernment, philharmonic, 'palace-of-happiness': palaceOfHappiness }
+export const STATELY = { 'nizami-museum': nizamiMuseum, opera: operaTheatre, 'house-of-government': houseOfGovernment, philharmonic, 'palace-of-happiness': palaceOfHappiness, 'olympic-stadium': olympicStadium, 'history-museum': historyMuseum }

@@ -4,7 +4,11 @@
 import * as THREE from 'three'
 
 // facade kinds of sightDetail.mjs's shader
-export const COURSED = 11, PLAIN = 13, PANE = 14, BRICK = 15, TILE = 16, LOZENGE = 17, SCALE = 18
+export const GLOW = 8, COURSED = 11, PLAIN = 13, PANE = 14, BRICK = 15, TILE = 16, LOZENGE = 17, SCALE = 18
+const RAD = Math.PI / 180
+// the wall of an outline that faces nearest to a compass bearing
+export const facing = (ws, bearing) => ws.reduce((best, w) => { const o = w.at(0), n = w.at(0, 1), d = (n[0] - o[0]) * Math.sin(bearing * RAD) - (n[1] - o[1]) * Math.cos(bearing * RAD); return !best || d > best[0] ? [d, w] : best }, null)[1]
+export const bays = (x0, x1, about) => { const n = Math.max(1, Math.round((x1 - x0) / about)), s = (x1 - x0) / n; return Array.from({ length: n }, (_, i) => ({ x: x0 + s * (i + 0.5), a: x0 + s * i, b: x0 + s * (i + 1), i, n, s })) }
 const unit = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l, l] }
 
 // an opening's outline, anticlockwise from its bottom left. k: rect, disc, round, seg (a flat arch), point, ogee
@@ -65,7 +69,7 @@ export function statelyKit(seed = 7) {
 		w.dress = (o, z, t, trim, bar) => {
 			const { x, y, w: W, h, frame = 0.22, glass = 0x5b564c } = o, hx = o.trim ?? trim, d = o.d ?? 0.14
 			if (glass) {
-				w.put(new THREE.ShapeGeometry(outline(new THREE.Shape(), o), 6).translate(0, 0, z - t + 0.12), glass, o.door ? PLAIN : PANE, rnd())
+				w.put(new THREE.ShapeGeometry(outline(new THREE.Shape(), o), 6).translate(0, 0, z - t + 0.12), glass, o.door || o.shut ? PLAIN : PANE, rnd())
 				if (o.door) { w.fine(x - 0.04, x + 0.04, y, y + h * 0.8, z - t + 0.1, z - t + 0.2, 0x2a1b10); for (const s of [-1, 1]) for (const [p, q] of [[0.08, 0.38], [0.44, 0.76]]) w.fine(x + s * W * 0.25 - W * 0.17, x + s * W * 0.25 + W * 0.17, y + h * p, y + h * q, z - t + 0.1, z - t + 0.19, bar) }
 				else {
 					const [nx, ny] = o.bars || [2, 3], top = y + h * (o.k && o.k !== 'rect' ? 0.93 : 1)

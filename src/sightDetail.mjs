@@ -6,7 +6,7 @@
 import * as THREE from 'three'
 import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { heydarFoundation } from './heydarFoundation.mjs?v=1'
-import { STATELY } from './stately.mjs?v=1'
+import { STATELY } from './stately.mjs?v=2'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const STYLE = { classic: 1, gothic: 2, arcade: 3, stalinist: 4, modern: 5, fins: 6, stone: 7, stadium: 8, pavilion: 7, venetian: 2, academy: 4, ogive: 9, constructivist: 10 }
@@ -167,12 +167,7 @@ function facadeMaterial(uNight, uTime) {
 						} else if (st > 17.5) { // scales: drawn below, for they lie on slopes
 						} else if (st > 13.5) { // a window's glass; vS.y: chance of a light behind it
 							sWin = 1.0; sLit = step(0.5, vS.y);
-						} else { // stadium: diamond membrane panels
-							vec2 d = vec2(u / 4.0 + y / 4.0, u / 4.0 - y / 4.0);
-							float seam = 1.0 - smoothstep(0.0, 0.06, min(min(fract(d.x), 1.0 - fract(d.x)), min(fract(d.y), 1.0 - fract(d.y))));
-							base *= 1.0 - 0.3 * seam;
-							sWin = 1.0 - seam; // panels glow, seams stay dark at night
-						}
+						} else sWin = 1.0; // the stadium's panels: all of them glow
 						diffuseColor.rgb = st == 8.0 ? base : mix(base, vec3(0.06, 0.08, 0.10), sWin * 0.9);
 					}
 					if (st > 17.5) { // roof scales, vS.y a row's height
@@ -189,9 +184,8 @@ function facadeMaterial(uNight, uTime) {
 					vec3 flood = diffuseColor.rgb * 0.3 * (1.0 - sWin);
 					vec3 lit = sWin * sLit * vec3(1.0, 0.75, 0.45) * 1.4;
 					if (st == 8.0 && abs(vFN.y) < 0.6) {
-						// colour waves running round the ring (position along the wall, not the world angle)
-						vec2 tg2 = normalize(vec2(-vFN.z, vFN.x) + 1e-5);
-						float a = dot(vFP.xz, tg2) * 0.025 + uTime * 0.5;
+						// colour waves running round the ring; vS.z: the way round, 0 to 1
+						float a = vS.z * 18.85 + uTime * 0.5;
 						flood = (0.5 + 0.5 * cos(vec3(0.0, 2.1, 4.2) + a)) * 0.8 * (0.75 + 0.25 * sWin);
 					}
 					totalEmissiveRadiance += (flood + lit) * uNight;
@@ -613,35 +607,6 @@ function pavilion(P, parts) {
 }
 
 // ---------- the Olympic Stadium: membrane facade ring, roof, stands, pitch and track ----------
-function stadium(s, proj, facade, parts) {
-	const P = openRing(s.ring).map(([lon, lat]) => proj(lon, lat))
-	const f = frame(P), H = Math.max(...s.b.map(b => b.h), 32)
-	const scaled = k => P.map(([x, z]) => [f.c[0] + (x - f.c[0]) * k, f.c[1] + (z - f.c[1]) * k])
-	const toLL = Q => Q.map(([x, z]) => [x, z])
-	// facade: the outline to 93 % of it, full height
-	const ringGeo = (outer, inner, y0, y1, col, st, fh) => {
-		const sh = new THREE.Shape(outer.map(([x, z]) => new THREE.Vector2(x, -z)))
-		if (inner) sh.holes.push(new THREE.Path(inner.map(([x, z]) => new THREE.Vector2(x, -z))))
-		const g = new THREE.ExtrudeGeometry(sh, { depth: y1 - y0, bevelEnabled: false, curveSegments: 1 })
-		g.rotateX(-Math.PI / 2); g.translate(0, y0, 0); g.deleteAttribute('uv'); paint(g, col)
-		if (st) { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([st, y1, fh], i * 3); g.setAttribute('aS', new THREE.BufferAttribute(a, 3)) }
-		return g
-	}
-	facade.push(ringGeo(toLL(P), scaled(0.93), 0, H, 0xeef0f2, 8, 4))
-	// roof: a thin canopy from the rim two thirds of the way in, white membrane
-	parts.push(paint(ringGeo(scaled(1.0), scaled(0.6), H, H + 1.2), WHITE))
-	// stands: stepped bowl in four tiers
-	for (let t = 0; t < 4; t++) {
-		const k0 = 0.5 + t * 0.1, y = 2 + t * (H - 8) / 4
-		parts.push(paint(ringGeo(scaled(Math.min(k0 + 0.12, 0.93)), scaled(k0), 0, y + (H - 8) / 4), t % 2 ? 0xa03535 : 0x8a2d2d))
-	}
-	// pitch and running track
-	const ry = -Math.atan2(f.u[1], f.u[0])
-	const track = new THREE.CylinderGeometry(1, 1, 0.3, 48); track.scale(f.L * 0.48, 1, f.W * 0.47)
-	parts.push(paint(place(track, f.c[0], 0.15, f.c[1], ry), 0xa5513a))
-	parts.push(paint(place(new THREE.BoxGeometry(105, 0.4, 68), f.c[0], 0.25, f.c[1], ry), 0x3c8a3a))
-	parts.push(paint(place(new THREE.BoxGeometry(0.4, 0.45, 68), f.c[0], 0.28, f.c[1], ry), 0xf2f2f2)) // halfway line
-}
 
 // ---------- Baku Sea Terminal (Dəniz Vağzalı, 1960s), from photos: a cream two-storey hall under a deep flat
 // roof slab that overhangs it on every side, its fascia angled at the ends, carried along both long sides by
@@ -737,7 +702,6 @@ export function buildSightDetail(doc, proj, uNight, stoneMat) {
 	const facades = [], parts = [], stone = [], flames = [], jets = [], stately = []
 	for (const s of doc.sights || []) {
 		const st = STYLE[s.style]
-		if (s.style === 'stadium') { stadium(s, proj, facades, parts); continue }
 		if (s.style === 'fountains') { jets.push(...fountains(s, proj, parts)); continue }
 		if (s.id === 'shirvanshahs-palace') continue // its own model (shirvanshahs.mjs)
 		if (s.style === 'gate-towers') continue // the Double Gates are drawn with the Old City wall (cityDetail.mjs)

@@ -8,7 +8,7 @@ let bad = 0
 const check = (what, ok, show = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', what, show) }
 const read = p => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8')
 const kit = read('src/statelyKit.mjs'), models = read('src/stately.mjs'), shader = read('src/sightDetail.mjs')
-const kinds = Object.fromEntries([...kit.match(/export const (COURSED.*)/)[1].matchAll(/(\w+) = (\d+)/g)].map(m => [m[1], +m[2]]))
+const kinds = Object.fromEntries([...kit.match(/export const (GLOW.*)/)[1].matchAll(/(\w+) = (\d+)/g)].map(m => [m[1], +m[2]]))
 const tests = [...shader.matchAll(/\bst (==|>|<) (\d+\.\d+)(?: && st < (\d+\.\d+))?/g)]
 for (const [name, k] of Object.entries(kinds)) {
 	const own = tests.some(([, op, a, b]) => (op === '==' && +a === k) || (op === '>' && k > +a && k - a < 1 && (!b || k < +b)))

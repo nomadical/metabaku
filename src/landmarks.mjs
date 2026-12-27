@@ -4,6 +4,7 @@
 import { isFlameTower, flameTips, flameShowOnModel } from './nightLayers.mjs?v=16'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { tvTower, crystalHall } from './skyline.mjs?v=1'
 import { terrainMode } from './terrain.mjs?v=16'
 import { bahramovStadium, ganjlikMall } from './stadiumMall.mjs?v=16'
 import { flamePodium, podiumTop } from './flamePodium.mjs?v=11'
@@ -231,37 +232,6 @@ function maidenTower(spec, proj, uNight, url, ground) {
 	return holder
 }
 
-// ---------- TV Tower ----------
-function tvTower(at, H, proj, uNight, uTime) {
-	// radius profile (metres): flared base, tapering shaft, restaurant pod at ~175 m, antenna mast
-	const prof = [[0, 16], [12, 12], [40, 8.5], [150, 6.5], [165, 7], [170, 17], [186, 18], [190, 12], [196, 5.5], [205, 4.2], [212, 2.2], [H, 0.5]]
-	const pts = prof.map(([y, r]) => new THREE.Vector2(r, y))
-	const g = new THREE.LatheGeometry(pts, 32)
-	const mat = new THREE.MeshStandardMaterial({ color: 0xd9d6cf, roughness: 0.7, metalness: 0.05 })
-	mat.onBeforeCompile = sh => {
-		sh.uniforms.uNight = uNight
-		sh.uniforms.uTime = uTime
-		sh.vertexShader = sh.vertexShader
-			.replace('#include <common>', '#include <common>\nvarying float vY;')
-			.replace('#include <begin_vertex>', '#include <begin_vertex>\nvY = position.y;')
-		sh.fragmentShader = sh.fragmentShader
-			.replace('#include <common>', '#include <common>\nuniform float uNight; uniform float uTime; varying float vY;')
-			.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-				{
-					// LED rings up the shaft, colour slowly cycling; the pod glows warm
-					float ring = step(0.82, fract(vY / 9.0)) * step(vY, 165.0);
-					vec3 c = 0.5 + 0.5 * cos(6.2832 * (uTime * 0.03 + vY * 0.004 + vec3(0.0, 0.33, 0.67)));
-					float pod = step(170.0, vY) * step(vY, 186.0);
-					totalEmissiveRadiance += (c * ring * 1.6 + vec3(1.0, 0.75, 0.45) * pod * 0.9) * uNight;
-				}`)
-	}
-	const m = new THREE.Mesh(g, mat)
-	m.castShadow = true
-	const [x, z] = proj(at[0], at[1])
-	m.position.set(x, 0, z)
-	return { mesh: m, top: new THREE.Vector3(x, H, z), extra: [new THREE.Vector3(x, 188, z)] }
-}
-
 // ---------- Parachute Tower (1936) on the boulevard: a 75 m steel lattice in the form of an oil derrick, the
 // legs tapering from a ~10 m square base, braced in X panels; the LED display box (time, temperature) near
 // the top, a small platform and a spire. Forms from photos; height from OSM.
@@ -437,95 +407,29 @@ function bakuEye(spec, proj, uNight, uTime) {
 	return { group, update }
 }
 
-// ---------- Crystal Hall: a ring of folded triangular pyramids round a flat roof ----------
-// After the 2018 photo on its Wikipedia page (Baku8423): the skin is a zigzag of tall triangles.
-// Up-pointing ones stand on the ground, folded along a ridge that leans out to a tip above the roof
-// edge; inverted ones between them meet the ground at a point and fold inward at the top. Every panel
-// is a grid of smaller triangles (steel mullions); at night each panel glows its own colour.
-function crystalHall(spec, proj, uNight, uTime) {
-	const R = spec.ring.slice(0, -1).map(([lon, lat]) => proj(lon, lat))
-	// orientation: outward normal of edge (a -> b) is (dz, -dx) for a counter-clockwise ring in x/z
-	let area = 0
-	R.forEach((p, i) => { const q = R[(i + 1) % R.length]; area += p[0] * q[1] - q[0] * p[1] })
-	const sgn = area > 0 ? -1 : 1
-	// resample the outline into equal segments ~17 m long (the width of one standing pyramid)
-	const cum = [0]
-	R.forEach((p, i) => { const q = R[(i + 1) % R.length]; cum.push(cum[i] + Math.hypot(q[0] - p[0], q[1] - p[1])) })
-	const L = cum[R.length], n = Math.max(8, Math.round(L / 17))
-	const at = s => {
-		s = ((s % L) + L) % L
-		let k = 0
-		while (cum[k + 1] < s) k++
-		const p = R[k], q = R[(k + 1) % R.length], f = (s - cum[k]) / (cum[k + 1] - cum[k] || 1)
-		const dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz) || 1
-		return { x: p[0] + dx * f, z: p[1] + dz * f, nx: sgn * dz / l, nz: -sgn * dx / l }
-	}
-	const H = spec.h, TIP = H + 1.5, out = (s, d, y) => { const a = at(s); return [a.x + a.nx * d, y, a.z + a.nz * d] }
-	const seg = L / n
-	const pos = [], bar = [], hue = []
-	const tri = (a, b, c, h) => { pos.push(...a, ...b, ...c); bar.push(1, 0, 0, 0, 1, 0, 0, 0, 1); hue.push(h, h, h) }
-	const roofPts = []
-	for (let i = 0; i < n; i++) {
-		const s0 = i * seg, s1 = s0 + seg, sm = s0 + seg / 2
-		const G0 = out(s0, 0, 0), G1 = out(s1, 0, 0)
-		const M = out(sm, 6.5, 0) // foot of the standing pyramid's ridge, pushed well out
-		const T = out(sm, 2.5, TIP) // its tip, just out over the roof edge
-		const N1 = out(s1, -4.5, H - 1) // top of the fold of the inverted triangle at s1, set back
-		const Tn = out(s1 + seg / 2, 2.5, TIP)
-		const h1 = (i * 0.618) % 1, h2 = (i * 0.618 + 0.31) % 1
-		// standing pyramid, two faces either side of its ridge
-		tri(G0, M, T, h1); tri(M, G1, T, h1)
-		// inverted triangle between this tip and the next, folded inward along G1 - N1
-		tri(T, G1, N1, h2); tri(N1, G1, Tn, h2)
-		roofPts.push([T[0], T[2]], [N1[0], N1[2]])
-	}
-	const g = new THREE.BufferGeometry()
-	g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
-	g.setAttribute('aB', new THREE.Float32BufferAttribute(bar, 3))
-	g.setAttribute('aHue', new THREE.Float32BufferAttribute(hue, 1))
-	g.computeVertexNormals()
-	const mat = new THREE.MeshStandardMaterial({ color: 0x8a8274, metalness: 0.35, roughness: 0.45, side: THREE.DoubleSide })
-	mat.onBeforeCompile = sh => {
-		sh.uniforms.uNight = uNight
-		sh.uniforms.uTime = uTime
-		sh.vertexShader = sh.vertexShader
-			.replace('#include <common>', '#include <common>\nattribute vec3 aB; attribute float aHue; varying vec3 vB; varying float vHue; varying vec3 vWPos;')
-			.replace('#include <begin_vertex>', '#include <begin_vertex>\nvB = aB; vHue = aHue; vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;')
-		sh.fragmentShader = sh.fragmentShader
-			.replace('#include <common>', '#include <common>\nuniform float uNight; uniform float uTime; varying vec3 vB; varying float vHue; varying vec3 vWPos;')
-			.replace('#include <color_fragment>', `#include <color_fragment>
-				// mullions: a triangular grid inside each panel, lines parallel to its three edges
-				vec3 fb = fract(vB * 5.0);
-				float edgeIn = min(min(vB.x, vB.y), vB.z);
-				float line = 1.0 - smoothstep(0.0, 0.06, min(min(min(fb.x, fb.y), fb.z), 1.0 - max(max(fb.x, fb.y), fb.z)));
-				float frame = 1.0 - smoothstep(0.0, 0.015, edgeIn);
-				diffuseColor.rgb *= 1.0 - 0.35 * max(line, frame);`)
-			.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-				{
-					// LED skin: each panel its own colour, a slow wave of hue sweeping round the hall
-					vec3 c = 0.5 + 0.5 * cos(6.2832 * (uTime * 0.05 + vHue * 0.35 + (vWPos.x - vWPos.z) * 0.003 + vec3(0.0, 0.33, 0.67)));
-					float edgeIn = min(min(vB.x, vB.y), vB.z);
-					float frame = smoothstep(0.0, 0.03, edgeIn);
-					totalEmissiveRadiance += c * (0.35 + 0.65 * frame) * uNight * 1.2;
-				}`)
-	}
-	const skin = new THREE.Mesh(g, mat)
-	skin.castShadow = true; skin.receiveShadow = true
-	// the roof: a pale membrane spanning the folds just under the tips
-	const shape = new THREE.Shape(roofPts.map(([x, z]) => new THREE.Vector2(x, -z)))
-	const rg = new THREE.ShapeGeometry(shape)
-	rg.rotateX(-Math.PI / 2)
-	rg.translate(0, H - 1, 0)
-	const roof = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: 0xd9d4c8, roughness: 0.8, side: THREE.DoubleSide }))
-	roof.receiveShadow = true
-	const group = new THREE.Group()
-	group.add(skin, roof)
-	return group
-}
-
 // ---------- Heydar Aliyev Center: one flowing shell over the footprint ----------
 // downloaded models of buildings floodlit at night: their own colour glows with the night, brightest low down
 const FLOODLIT = new Set(['heydar_aliyev_center'])
+// the seams between the white panels of the Heydar Aliyev Center: long lines flowing over it, short ones across
+const SEAMS = `if (min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)) > 0.6) {
+	float a = (vFloodP.x + vFloodP.z) * 0.7071 / 3.0, b = ((vFloodP.x - vFloodP.z) * 0.7071 + vFloodP.y) / 9.0 + 0.5 * mod(floor(a), 2.0);
+	vec2 w = vec2(fwidth(a), fwidth(b)), d = vec2(0.5 - abs(fract(a) - 0.5), 0.5 - abs(fract(b) - 0.5));
+	float la = (1.0 - smoothstep(0.02, 0.02 + w.x * 1.5, d.x)) * clamp(1.4 - w.x * 4.0, 0.0, 1.0), lb = (1.0 - smoothstep(0.008, 0.008 + w.y * 1.5, d.y)) * clamp(1.4 - w.y * 4.0, 0.0, 1.0);
+	diffuseColor.rgb *= 1.0 - 0.34 * max(la, lb * 0.8);
+}`
+// the white plaza its shell runs out into on the west, laid on the ground over the skirt of the model, which dips
+// under it. Corners: metres east and south of the point, on the plan of the model
+function centerPlaza(proj, uNight, ground) {
+	const [cx, cz] = proj(49.8675, 40.396), C = [[7, -106], [-24, -72], [-50, -43], [-81, -15], [-88, -2], [-74, 15], [-49, 37], [-27, 58], [-6, 79], [17, 95], [34, 78], [42, 40], [42, -20], [26, -60], [24, -98]].map(([x, z]) => new THREE.Vector3(x, 0, z))
+	const edge = new THREE.CatmullRomCurve3(C, true, 'centripetal').getPoints(96).slice(0, -1), n = edge.length, m = 14, pos = [], ix = []
+	for (let r = 0; r <= m; r++) for (const p of edge) { const k = r / m, x = cx - 8 + (p.x + 8) * k, z = cz - 4 + (p.z + 4) * k; pos.push(x, ground(x, z) + (r === m ? -0.4 : 0.35), z) }
+	for (let r = 0; r < m; r++) for (let i = 0; i < n; i++) { const j = (i + 1) % n, a = r * n + i, b = r * n + j; ix.push(a, a + n, b, b, a + n, b + n) }
+	const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals()
+	if (g.attributes.normal.getY(0) < 0) { g.setIndex(ix.map((_, i) => ix[i - i % 3 + 2 - i % 3])); g.computeVertexNormals() }
+	const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xf0eee8, roughness: 0.6 }))
+	mesh.receiveShadow = true; floodlit(mesh, uNight); terrainMode(mesh, 'off')
+	return mesh
+}
 function floodlit(model, uNight) {
 	model.updateMatrixWorld(true)
 	const top = new THREE.Box3().setFromObject(model).max.y || 1, seen = new Set()
@@ -540,10 +444,11 @@ function floodlit(model, uNight) {
 				sh.uniforms.uNight = uNight
 				sh.uniforms.uTop = { value: top }
 				sh.vertexShader = sh.vertexShader
-					.replace('#include <common>', '#include <common>\nvarying float vFloodY;')
-					.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFloodY = (modelMatrix * vec4(position, 1.0)).y;')
+					.replace('#include <common>', '#include <common>\nvarying float vFloodY; varying vec3 vFloodP;')
+					.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFloodP = (modelMatrix * vec4(position, 1.0)).xyz; vFloodY = vFloodP.y;')
 				sh.fragmentShader = sh.fragmentShader
-					.replace('#include <common>', '#include <common>\nuniform float uNight; uniform float uTop; varying float vFloodY;')
+					.replace('#include <common>', '#include <common>\nuniform float uNight; uniform float uTop; varying float vFloodY; varying vec3 vFloodP;')
+					.replace('#include <color_fragment>', '#include <color_fragment>\n' + SEAMS)
 					.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 					totalEmissiveRadiance += diffuseColor.rgb * uNight * mix(0.22, 0.07, clamp(vFloodY / uTop, 0.0, 1.0));`)
 			}
@@ -1044,7 +949,10 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	if (para) group.add(para.group)
 	group.add(eye.group)
 	group.add(crystalHall(doc.crystalHall, proj, uNight, uTime))
-	// the Heydar Aliyev Center is a 3D Warehouse model (data/warehouse.json); hacShell stays for reference
+	// the Heydar Aliyev Center is a 3D Warehouse model (data/warehouse.json); its plaza is laid here and shown with it.
+	// hacShell stays for reference
+	const plaza = ground ? centerPlaza(proj, uNight, ground) : null
+	if (plaza) { plaza.visible = false; group.add(plaza) }
 	// tolerate a stale cached landmarks.json without this entry
 	const cres = doc.crescent ? crescentTower(doc.crescent, proj, uNight) : { tips: [] }
 	if (cres.mesh) group.add(cres.mesh)
@@ -1177,7 +1085,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 			const { w, holder } = whQueue.splice(best, 1)[0]
 			whWanted--
 			whBusy++
-			loadGLB(new URL(`../${w.file}?v=6`, import.meta.url)).then(m => { if (m) { unbase(m, w); holder.add(solidify(m)); if (w.style) cityLike(m, w.win ? null : uNight); if (w.name === 'flame_towers') flameModel(m); if (FLOODLIT.has(w.name)) floodlit(m, uNight); if (w.win) litWindows(m, uNight, w.win); if (w.glass) glassy(m, w.glass); mergeByMaterial(m); terrainMode(holder, 'off'); m.visible = false; const done = () => { terrainMode(holder, 'off'); const n = reuse.children.length; copyBlocks(w, m); settle(m); show(w.name, m, reuse.children.slice(n)) }; if (w.name === 'flame_towers' || NO_ATLAS) done(); else atlasModel(m).then(done, e => { console.warn('atlas', w.name, e); done() }) } }).finally(() => whBusy--)
+			loadGLB(new URL(`../${w.file}?v=6`, import.meta.url)).then(m => { if (m) { unbase(m, w); holder.add(solidify(m)); if (w.style) cityLike(m, w.win ? null : uNight); if (w.name === 'flame_towers') flameModel(m); if (FLOODLIT.has(w.name)) floodlit(m, uNight); if (w.win) litWindows(m, uNight, w.win); if (w.glass) glassy(m, w.glass); mergeByMaterial(m); terrainMode(holder, 'off'); m.visible = false; const done = () => { terrainMode(holder, 'off'); const n = reuse.children.length; copyBlocks(w, m); settle(m); show(w.name, m, reuse.children.slice(n), plaza && w.name === 'heydar_aliyev_center' ? plaza : []) }; if (w.name === 'flame_towers' || NO_ATLAS) done(); else atlasModel(m).then(done, e => { console.warn('atlas', w.name, e); done() }) } }).finally(() => whBusy--)
 		}
 	}
 	if (doc.flamePodium && ground) group.add(flamePodium(doc.flamePodium, proj, uNight, ground))
