@@ -456,7 +456,8 @@
 		import { createCinematic } from './src/cinematic.mjs?v=15'
 		import { createMetroInterior } from './src/metroInterior.mjs?v=28'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=15'
-		import { createWalk } from './src/walk.mjs?v=10'
+		import { createWalkStart } from './src/walkStart.mjs?v=1'
+		import { createWalk } from './src/walk.mjs?v=11'
 		import { createTouchPad } from './src/touchPad.mjs?v=3'
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=2'
 		import { createNav } from './src/nav.mjs?v=1'
@@ -760,6 +761,7 @@
 
 		const NIGHT_SKY = new THREE.Color(LOOK.nightSky)
 		const GROUND_DAY = new THREE.Color(LOOK.ground), GROUND_NIGHT = new THREE.Color(LOOK.groundNight), ROAD_DAY = new THREE.Color(LOOK.road), PAVE_DAY = new THREE.Color(LOOK.pave), FOG_DAY = new THREE.Color(LOOK.fogDay), FOG_LOW = new THREE.Color(LOOK.fogLow), FOG_DUSK = new THREE.Color(LOOK.fogDusk), FOG_NIGHT = new THREE.Color(LOOK.fogNight)
+		const GROUND_NEAR = 0.4, nightGround = new THREE.Color() // the share of its day colour bare ground keeps at night, seen from the street
 		function updateSun(date) {
 			const pos = SunCalc.getPosition(date, LAT0, LON0)
 			const alt = pos.altitude // radians above horizon
@@ -813,7 +815,11 @@
 			// ground layers: daylight colours fade to near-black at night so the lights carry the scene
 			if (typeof groundMat !== 'undefined') {
 				const dim = 1 - 0.82 * uNight.value
-				groundMat.color.lerpColors(GROUND_DAY, GROUND_NIGHT, uNight.value)
+				// bare ground goes darker than the streets, for the view from above; but down among the houses that is black,
+				// and one can't see what one stands on: there it keeps some of its colour
+				const over = camera.position.y - ground(camera.position.x, camera.position.z)
+				nightGround.copy(GROUND_DAY).multiplyScalar(GROUND_NEAR).lerp(GROUND_NIGHT, ease(over, 15, 150))
+				groundMat.color.lerpColors(GROUND_DAY, nightGround, uNight.value)
 				streetSurf.asphaltMat.color.copy(ROAD_DAY).multiplyScalar(dim)
 				streetSurf.paveMat.color.copy(PAVE_DAY).multiplyScalar(dim)
 				green.material.color.setScalar(dim)
@@ -1773,8 +1779,15 @@
 		const modeButtons = [...document.querySelectorAll('#modes button')]
 		// walk mode: help card until the mouse is captured, then a crosshair
 		const elCross = document.getElementById('cross'), elWalkHelp = document.getElementById('walkHelp')
+		// the streets, footpaths and squares a walk can start on; put together at the first walk
+		let walkStart = null
+		const walkStarts = (...at) => (walkStart ??= createWalkStart([
+			...roadsDoc.roads.filter(r => !elev?.of(r)).map(r => ({ P: r.p.map(p => proj(...p)), hw: hwOf(r), off: hwOf(r) + 1.2 })),
+			...(roadsDoc.minor || []).map(m => ({ P: m.p.map(p => proj(...p)), hw: 0, off: 0 })),
+			...roadsDoc.paths.filter(p => !p.b && !elev?.ofPath(p)).map(p => ({ P: p.p.map(q => proj(...q)), hw: 0, off: 0 })),
+		], roadsDoc.plazas.map(p => p.r.map(q => proj(...q)))))(...at)
 		const walk = createWalk({
-			camera, canvas: renderer.domElement, ground,
+			camera, canvas: renderer.domElement, ground, starts: walkStarts,
 			colliders: () => {
 				const all = [...walkColliders(detailDoc, buildingsDoc.buildings, proj).map(c => { const b = c.base ?? (c.on ? ground(...c.on) : baseOf(ground, c.P)); return { ...c, bottom: c.bottom + b, top: c.top + b } }), ...(oldTown.life ? oldTown.life.solids.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) })) : []), ...(kiosks ? kiosks.solids.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) })) : []), ...(gbaHouses ? gbaColliders(gbaHouses) : [])]
 				// the Maiden Tower can be gone into: its stairs, door and hall in place of its outline (maidenCore.mjs)
