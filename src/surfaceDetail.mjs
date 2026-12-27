@@ -160,6 +160,63 @@ export const FACADE_DAY = `
 		if (k < -1.5) {
 			// class -2: glass balustrade, grey-green and reflective
 			roughnessFactor = 0.1; metalnessFactor = 0.6;
+		} else if (k > 12.5) {
+			// classes 13 and 14 (stoneStyle.mjs): Stalin-era blocks, and new houses clad in stone (neo). Both: tall storeys, a
+			// heavy ground floor, windows in light surrounds, a cornice. The first: rusticated foot, sills and hoods, pilasters.
+			// The second: large smooth slabs, a glazed arcade below, wide windows in dark frames, round-headed under the roof.
+			float neo = step(13.5, k);
+			float near = 1.0 - smoothstep(90.0, 420.0, length(vViewPosition));
+			float n = max(2.0, floor(bh / mix(3.9, 3.4, neo) + 0.5)), FH = bh / n, WW = mix(3.5, 3.6, neo);
+			qv = pxPer(dv, FH); qu = pxPer(du, WW);
+			float fl = floor(vWPos.y / FH), yl = fract(vWPos.y / FH) * FH, bay = floor(u / WW), xl = (fract(u / WW) - 0.5) * WW;
+			float gF = 1.0 - step(0.5, fl), lF = step(n - 1.5, fl);
+			float roofless = aaStep(vWPos.y, bh - para - 0.3, pv) * wallF;
+			float rr = fract(sin(dot(vec2(bay, fl), vec2(41.3, 17.9))) * 9731.17); // per window, as at night
+			float grain = sdNoise(vec2(u, vWPos.y) * 1.3 + seed * 11.0);
+			// the stone: staggered courses, or slabs in straight rows, each a touch different
+			float cH = mix(0.45, 0.6, neo), cW = mix(0.9, 1.2, neo), cr = floor(vWPos.y / cH), cu = u / cW + 0.5 * cr * (1.0 - neo);
+			float course = smoothstep(0.42, 0.5, abs(fract(vWPos.y / cH) - 0.5)), joint = smoothstep(0.46, 0.5, abs(fract(cu) - 0.5));
+			float tone = fract(sin(dot(vec2(floor(cu), cr), vec2(3.1, 11.7))) * 917.3);
+			diffuseColor.rgb *= mix(1.0, (0.95 + 0.07 * grain) * (0.96 + 0.08 * tone) * (1.0 - 0.1 * max(course, joint)), wallF * near);
+			diffuseColor.rgb *= 1.0 - gF * wallF * near * (1.0 - neo) * (0.26 * course + 0.1 * joint); // rustication
+			diffuseColor.rgb *= 1.0 - gF * wallF * mix(0.06, 0.16, neo); // a darker foot
+			vec3 pale = mix(diffuseColor.rgb, vec3(0.84, 0.78, 0.66), 0.6);
+			// pilasters, a flat strip every third bay: lit on one side, shaded on the other
+			float px = (fract(u / (WW * 3.0)) - 0.5) * WW * 3.0;
+			float pil = aaStep(abs(px), 1.5 * WW, pu) * aaStep(1.5 * WW - 0.32, abs(px), pu) * (1.0 - gF) * roofless;
+			diffuseColor.rgb = mix(diffuseColor.rgb, pale, pil * mix(0.45, 0.3, neo));
+			diffuseColor.rgb *= 1.0 - 0.22 * (1.0 - gF) * roofless * aaStep(abs(px), 1.5 * WW - 0.32, pu) * aaStep(1.5 * WW - 0.42, abs(px), pu);
+			// string courses over the ground floor and under the last one, their shadow below
+			float at = max(step(0.5, fl) * step(fl, 1.5), lF * step(2.5, n));
+			diffuseColor.rgb = mix(diffuseColor.rgb, pale, at * aaStep(yl, 0.3, qv) * roofless * 0.8);
+			float under = max(gF, step(n - 2.5, fl) * step(fl, n - 1.5));
+			diffuseColor.rgb *= 1.0 - 0.24 * under * aaStep(FH - 0.16, yl, qv) * roofless;
+			// the openings: half width, foot, head; the arcade and the last floor of the new ones end in a round arch
+			float hw = mix(mix(0.6, 0.78, neo), mix(0.8, 1.3, neo), gF), y0 = mix(mix(0.8, 0.5, neo), mix(0.6, 0.12, neo), gF);
+			float y1 = FH - mix(mix(0.75, 0.6, neo), 0.5, gF) - 0.65 * lF, arch = neo * max(gF, lF), spring = y1 - hw * arch;
+			float inRect = aaStep(abs(xl), hw, qu) * aaStep(y0, yl, qv) * aaStep(yl, spring, qv);
+			float inArch = arch * aaStep(length(vec2(xl, yl - spring)), hw) * aaStep(spring, yl, qv);
+			float open = max(inRect, inArch) * roofless;
+			float sr = mix(0.2, 0.14, neo);
+			float ring = max(aaStep(abs(xl), hw + sr, qu) * aaStep(y0 - 0.05, yl, qv) * aaStep(yl, spring + sr * (1.0 - arch), qv), arch * aaStep(length(vec2(xl, yl - spring)), hw + sr) * aaStep(spring, yl, qv)) * (1.0 - open) * roofless;
+			diffuseColor.rgb = mix(diffuseColor.rgb, pale, ring * 0.85);
+			float sill = (1.0 - gF) * aaStep(abs(xl), hw + 0.28, qu) * aaStep(y0 - 0.17, yl, qv) * aaStep(yl, y0, qv) * roofless;
+			float hood = (1.0 - neo) * (1.0 - gF) * (1.0 - lF) * aaStep(abs(xl), hw + 0.32, qu) * aaStep(y1 + 0.26, yl, qv) * aaStep(yl, y1 + 0.42, qv) * roofless;
+			diffuseColor.rgb = mix(diffuseColor.rgb, pale, max(sill, hood) * 0.9);
+			diffuseColor.rgb *= 1.0 - 0.26 * (1.0 - gF) * aaStep(abs(xl), hw + 0.28, qu) * aaStep(y0 - 0.29, yl, qv) * aaStep(yl, y0 - 0.17, qv) * roofless;
+			// glass, and frames: white or old timber on the first, dark bronze on the second
+			vec2 w = vec2((xl + hw) / (2.0 * hw), (yl - y0) / (y1 - y0));
+			vec3 g = glass + vec3(0.05) * rr + vec3(0.06, 0.08, 0.1) * smoothstep(0.3, 1.0, w.y) * near;
+			g = mix(g, vec3(0.42, 0.36, 0.3), step(0.74, rr) * (1.0 - gF) * aaStep(w.y, 0.72, qv * (y1 - y0)) * 0.55); // curtains
+			float fr = max(max(aaStep(hw - 0.07, abs(xl), qu) * inRect, aaStep(abs(xl), 0.035, qu)), aaStep(abs(w.y - 0.7), 0.02, qv * (y1 - y0)));
+			vec3 frameC = neo > 0.5 ? vec3(0.13, 0.1, 0.08) : rr > 0.3 ? vec3(0.8, 0.79, 0.75) : vec3(0.27, 0.19, 0.13);
+			g = mix(g, frameC, fr * near);
+			diffuseColor.rgb = mix(diffuseColor.rgb, g, open);
+			roughnessFactor = mix(roughnessFactor, 0.15, open);
+			metalnessFactor = mix(metalnessFactor, 0.25, open);
+			// blocks under the cornice
+			diffuseColor.rgb *= 1.0 - 0.3 * wallF * near * aaStep(bh - para - 0.02, vWPos.y, pv) * aaStep(vWPos.y, bh - para + 0.28, pv) * aaStep(0.25, abs(fract(u / 0.6) - 0.5), pu * 0.6);
+			diffuseColor.rgb *= 1.0 - 0.16 * wallF * (1.0 - smoothstep(0.3, 1.8, vWPos.y)); // grime at the foot
 		} else if (k > 9.5) {
 			// classes 10-12: Soviet microdistrict blocks (buildingGeo.sovietType): khrushchevkas (10), nine-storey
 			// slabs (11), towers (12). Storeys h / levels, 3.6 m bays = one panel each, dark mastic joints between
