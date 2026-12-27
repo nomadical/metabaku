@@ -184,8 +184,8 @@ const HEIGHT = [
 	// The next ones. İstiqlaliyyət 35 (mapped as two, one house under one roof): 14.4 m to the cornice against a passer-by at
 	// the corner, and an attic of 3 m. Qərb Universiteti (no. 27): 14.6 m the same way, the estimate fits. The boys'
 	// gymnasium: 23 m to the cornice, from the fall of the cornice along the front in a panorama, to about 2 m
-	{ name: 'İstiqlaliyyət 35', at: [49.831222, 40.367315], n: 9, h: 17.5, k: 8, ph: 1, rc: [0.58, 0.05, 0.5] },
-	{ name: 'İstiqlaliyyət 35, west part', at: [49.830812, 40.367405], n: 5, h: 17.5, k: 8, ph: 1, rc: [0.58, 0.05, 0.5] },
+	{ name: 'İstiqlaliyyət 35', at: [49.831222, 40.367315], n: 9, h: 14.4, k: 8, ph: 1, rc: [0.58, 0.05, 0.5] },
+	{ name: 'İstiqlaliyyət 35, west part', at: [49.830812, 40.367405], n: 5, h: 14.4, k: 8, ph: 1, rc: [0.58, 0.05, 0.5] },
 	{ name: 'Qərb Universiteti, İstiqlaliyyət 27', at: [49.83002, 40.365177], n: 20, k: 8, ph: 1, rc: [0.1, 0.06, 0.45] },
 	{ name: "Boys' gymnasium", at: [49.84035, 40.378664], n: 12, h: 23, k: 4, ph: 1, rc: [0.4, 0.05, 0.5] },
 	// seen in panoramas from the street: the estimates of their heights fit

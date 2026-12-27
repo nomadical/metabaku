@@ -100,7 +100,7 @@ export function drawKit(m, kit, c, add) {
 				if (q) { loft(R(1.05), y + q * fh - 0.1, R(1.05), y + q * fh + 0.1); lid(R(1.05), y + q * fh + 0.1, 1); lid(R(1.05), y + q * fh - 0.1, -1) }
 				for (const [x, z, fx, fz, w] of sides) {
 					const y0 = y + q * fh + 0.75, h = Math.min(e.win || 2.4, fh - 1.25), o = 0.03
-					if (sq && fz) { for (const s of [-1, 1]) pane(x + s * 0.42, y0, z + o, 0.62, h, 0, 1, true); hood(x, y0 + h - 0.35, 1.7, 0.16, 0.14, col, z); loft(ring(6, 0.1, x, z + 0.06), y0 - 0.1, ring(6, 0.09, x, z + 0.06), y0 + h - 0.3) }
+					if (sq && fz && !e.plain) { for (const s of [-1, 1]) pane(x + s * 0.42, y0, z + o, 0.62, h, 0, 1, true); hood(x, y0 + h - 0.35, 1.7, 0.16, 0.14, col, z); loft(ring(6, 0.1, x, z + 0.06), y0 - 0.1, ring(6, 0.09, x, z + 0.06), y0 + h - 0.3) }
 					else pane(x + fx * o, y0, z + fz * o, Math.max(0.5, w * 0.62), h, fx, fz, e.arch !== false && (sq || q === f - 1 || e.arch))
 				}
 			}
@@ -109,21 +109,38 @@ export function drawKit(m, kit, c, add) {
 			let yt = top + 0.18
 			if (e.cap) { // a low parapet, and a spire or a dome behind it
 				loft(R(0.98), yt, R(0.98), yt + 0.55); loft(R(1.05), yt + 0.55, R(1.05), yt + 0.7); lid(R(1.05), yt + 0.7, 1); yt += 0.7
-				const cap = c.rgb(e.capCol || '#7d93ad'), z = sq ? d - a : cz, h = e.rise || 4, q = a * 0.86 / Math.cos(Math.PI / 8)
+				const cap = c.rgb(e.capCol || '#7d93ad'), z = sq ? d - a : cz, h = e.rise || 4
+				if (e.drum) { // a narrower storey of small lights under the dome
+					loft(R(0.8), yt, R(0.8), yt + e.drum, c.col); for (const [x, zz, fx, fz, w] of sides) for (const s of [-1, 0, 1]) pane(x * 0.8 + fx * 0.03 + fz * s * w * 0.2, yt + 0.3, cz + (zz - cz) * 0.8 + fz * 0.03 - fx * s * w * 0.2, w * 0.15, e.drum - 0.6, fx, fz, true)
+					loft(R(0.86), yt + e.drum - 0.12, R(0.98), yt + e.drum + 0.12); lid(R(0.98), yt + e.drum + 0.12, 1); lid(R(0.86), yt + e.drum - 0.12, -1); yt += e.drum + 0.12
+				}
+				const q = a * (e.drum ? 0.9 : 0.86) / Math.cos(Math.PI / 8)
 				if (e.cap === 'spire') { loft(ring(8, q, 0, z), yt, ring(8, q * 0.12, 0, z), yt + h, cap, METAL); loft(ring(6, 0.1, 0, z), yt + h - 0.1, ring(6, 0.015, 0, z), yt + h + 1.3, DARK) }
 				else { let y0 = yt, r0 = q; for (let i = 1; i <= 6; i++) { const t = i / 6 * Math.PI / 2, y1 = yt + Math.sin(t) * h, r1 = Math.max(0.06, Math.cos(t) * q); loft(ring(12, r0, 0, z), y0, ring(12, r1, 0, z), y1, cap, METAL); y0 = y1; r0 = r1 } loft(ring(6, 0.1, 0, z), yt + h - 0.05, ring(6, 0.015, 0, z), yt + h + 1.2, DARK) }
 			}
-		} else if (e.part === 'gable') { // a small pointed gable over the cornice, three narrow lights in it
-			const h0 = e.h || 1.3, R = e.rise || 1.3, t = 0.55, P = [[-a, y - 0.1], [a, y - 0.1], [a, y + h0], [0, y + h0 + R], [-a, y + h0]]
-			face(P.map(p => [...p, 0.16]), [0, 0, 1], c.col); face(P.map(p => [...p, 0.16 - t]), [0, 0, -1], c.col)
-			for (const s of [-1, 1]) {
-				face([[s * a, y - 0.1, 0.16 - t], [s * a, y - 0.1, 0.16], [s * a, y + h0, 0.16], [s * a, y + h0, 0.16 - t]], [s, 0, 0], c.col)
-				const E = [s * (a + 0.22), y + h0 - 0.16], T = [0, y + h0 + R + 0.06], up = 0.26 // the raking cornice
-				face([[...E, 0.36], [...T, 0.36], [T[0], T[1] + up, 0.36], [E[0], E[1] + up, 0.36]], [0, 0, 1]); face([[E[0], E[1] + up, 0.36], [T[0], T[1] + up, 0.36], [T[0], T[1] + up, 0.1 - t], [E[0], E[1] + up, 0.1 - t]], [s * 0.6, 1, 0])
-				face([[...E, 0.36], [...T, 0.36], [...T, 0.1 - t], [...E, 0.1 - t]], [-s * 0.4, -1, 0]); face([[...E, 0.36], [E[0], E[1] + up, 0.36], [E[0], E[1] + up, 0.1 - t], [...E, 0.1 - t]], [s, 0, 0])
-				face([[...E, 0.1 - t], [...T, 0.1 - t], [T[0], T[1] + up, 0.1 - t], [E[0], E[1] + up, 0.1 - t]], [0, 0, -1])
+		} else if (e.part === 'gable') { // over the cornice: pointed, a pediment (low and wide), rounded, or a flat attic (no rise); lights in it
+			const h0 = e.h ?? 1.3, R = e.rise ?? 1.3, z = 0.16, back = z - (e.deep || 0.55), up = 0.26, N = 12
+			const T = !R ? [[-a, y + h0], [a, y + h0]] : e.round ? Array.from({ length: N + 1 }, (_, i) => [-Math.cos(Math.PI * i / N) * a, y + h0 + Math.sin(Math.PI * i / N) * R]) : e.bow ? Array.from({ length: N + 1 }, (_, i) => { const u = i / N * 2 - 1; return [u * a, y + h0 + (1 - u * u) * R] }) : [[-a, y + h0], [0, y + h0 + R], [a, y + h0]]
+			for (const [q, f] of [[z, 1], [back, -1]]) face([[-a, y - 0.1, q], [a, y - 0.1, q], ...[...T].reverse().map(p => [...p, q])], [0, 0, f], c.col)
+			for (const s of [-1, 1]) face([[s * a, y - 0.1, back], [s * a, y - 0.1, z], [s * a, y + h0, z], [s * a, y + h0, back]], [s, 0, 0], c.col)
+			for (let i = 0; i < T.length - 1; i++) { // the cornice along its edge
+				const [A, B] = [T[i], T[i + 1]], n = [A[1] - B[1], B[0] - A[0]], l = Math.hypot(...n), o = n.map(v => v / l * up), C = [A[0] + o[0], A[1] + o[1]], D = [B[0] + o[0], B[1] + o[1]], f = z + 0.2
+				face([[...A, f], [...B, f], [...D, f], [...C, f]], [0, 0, 1]); face([[...C, f], [...D, f], [...D, back], [...C, back]], [n[0], n[1], 0]); face([[...A, f], [...B, f], [...B, z], [...A, z]], [-n[0], -n[1], 0]); face([[...A, back], [...B, back], [...D, back], [...C, back]], [0, 0, -1])
 			}
-			for (const s of [-1, 0, 1]) pane(s * a * 0.36, y + 0.35, 0.19, a * 0.24, h0 + (s ? 0 : R * 0.35) - 0.3, 0, 1, true)
+			for (const [p, s] of [[T[0], -1], [T[T.length - 1], 1]]) box(p[0] - 0.2, p[0] + 0.2, p[1] - 0.25, p[1] + up + 0.15, back, z + 0.24)
+			if (e.base) box(-a - 0.2, a + 0.2, y - 0.1, y + 0.2, z, z + 0.24)
+			if (e.boss) { const n = 12, r = e.boss, q = Array.from({ length: n }, (_, i) => [Math.cos(i * 2 * Math.PI / n) * r, y + h0 + R * 0.36 + Math.sin(i * 2 * Math.PI / n) * r, z + 0.05]); face(q, [0, 0, 1], mul(c.col, 0.72)) }
+			const n = e.lights ?? 3; for (let i = 0; i < n; i++) {
+				const u = n > 1 ? (i / (n - 1) * 2 - 1) * (e.spread || 0.36) : 0, w = e.lw || a * 0.24, t = !R ? 0 : e.round ? Math.sqrt(1 - u * u) * R * 0.6 : e.bow ? (1 - (Math.abs(u) + w / 2 / a) ** 2) * R : (1 - Math.abs(u) - w / a) * R * 0.5
+				pane(u * a, y + (e.lsill ?? 0.35), z + 0.03, w, Math.max(0.5, h0 + Math.max(0, t) - (e.lsill ?? 0.35) - 0.3), 0, 1, !e.square)
+			}
+		} else if (e.part === 'order') { // columns over one or more storeys, at the bays given
+			const r = e.r || 0.4, z = (e.out || 0) + r * 0.7, h = e.h, H = r * 1.5
+			for (const x of e.xs) {
+				box(x - r * 1.35, x + r * 1.35, y, y + r * 0.7, z - r * 1.35, z + r * 1.35); loft(ring(10, r, x, z), y + r * 0.7, ring(10, r * 0.86, x, z), y + h - H)
+				const Q = k => [[x - r * k, z + r * k], [x + r * k, z + r * k], [x + r * k, z - r * k], [x - r * k, z - r * k]]; loft(Q(0.85), y + h - H, Q(1.35), y + h - r * 0.4); box(x - r * 1.45, x + r * 1.45, y + h - r * 0.4, y + h, Math.max(-0.05, z - r * 1.45), z + r * 1.45)
+			}
+			if (e.beam) box(-a, a, y + h, y + h + e.beam, 0, z + r * 1.45)
 		} else if (e.part === 'hood') { // one round arch over a pair of windows, a boss in its head
 			hood(0, y, e.w, 0.2, 0.16); loft(ring(10, 0.01, 0, 0.1), y + a * 0.45, ring(10, 0.01, 0, 0.1), y + a * 0.45)
 			const N = 10, r = a * 0.24, q = Array.from({ length: N }, (_, i) => [Math.cos(i * 2 * Math.PI / N) * r, y + a * 0.52 + Math.sin(i * 2 * Math.PI / N) * r, 0.1]); face(q, [0, 0, 1], mul(col, 0.8))
@@ -140,12 +157,25 @@ export function drawKit(m, kit, c, add) {
 			const x0 = -e.e0 * d, x1 = e.w + e.e1 * d, h = e.h || 0.22
 			box(x0, x1, y - h, y, -0.3, d); box(x0, x1, y - h - 0.12, y - h, 0, d * 0.82)
 			if (e.gap) { const n = Math.max(1, Math.round(e.w / e.gap)); for (let i = 0; i < n; i++) { const p = at((i + 0.5) * e.w / n, y - h - 0.12, 0); add('bracket', { x: p[0], y: p[1], z: p[2], nx: e.nx, nz: e.nz, s: d * 0.8, tint: col }) } }
+		} else if (e.part === 'crenel') { // battlements
+			const g = e.gap || 1.2, n = Math.max(1, Math.round(e.w / g)), W = e.w / n, h = e.h || 0.8
+			for (let i = 0; i < n; i++) { const x = (i + 0.5) * W; box(x - W * 0.3, x + W * 0.3, y - 0.02, y + h, d - 0.42, d); box(x - W * 0.34, x + W * 0.34, y + h, y + h + 0.1, d - 0.46, d + 0.04) }
 		} else if (e.part === 'rail') { rail(-e.e0 * Math.max(d, 0), e.w + e.e1 * Math.max(d, 0), y, d - 0.16, e.h || 0.95) }
 		else if (e.part === 'frieze') { const n = Math.max(1, Math.round(e.w / 1.2)); box(0, e.w, y - 0.1, y + 0.08, 0, 0.16); for (let i = 0; i < n; i++) { const p = at((i + 0.5) * e.w / n, y - 0.1, 0); add('archlet', { x: p[0], y: p[1], z: p[2], nx: e.nx, nz: e.nz, w: e.w / n, h: 0.55, tint: col }) } }
 		else if (e.part === 'crown') { // a turret set back on a tower's roof: arches, a carved band, battlements
 			const z = -e.back, h = e.h || 4.4, w = a; box(-w, w, y - 0.9, y + h * 0.5, z - w, z + w, c.col); box(-w - 0.14, w + 0.14, y + h * 0.5, y + h * 0.5 + 0.18, z - w - 0.14, z + w + 0.14)
 			box(-w + 0.05, w - 0.05, y + h * 0.5 + 0.18, y + h * 0.86, z - w + 0.05, z + w - 0.05, mul(col, 0.86)); box(-w - 0.3, w + 0.3, y + h * 0.86, y + h, z - w - 0.3, z + w + 0.3)
-			for (const [fx, fz] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) for (const s of [-0.58, 0, 0.58]) { pane(fx * (w + 0.03) + fz * s * w, y + 0.25, z + fz * (w + 0.03) + fx * s * w, w * 0.42, h * 0.5 - 0.5, fx, fz, true) }
+			for (const [fx, fz] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) for (const s of e.clock ? [] : [-0.58, 0, 0.58]) { pane(fx * (w + 0.03) + fz * s * w, y + 0.25, z + fz * (w + 0.03) + fx * s * w, w * 0.42, h * 0.5 - 0.5, fx, fz, true) }
+			if (e.clock) for (const [fx, fz] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { // a dial on each side, its hands at ten past ten
+				const r = Math.min(1, h * 0.17), cy = y + h * 0.69, o = w + 0.02, P = (u, v, k) => [fx * (o + k) + fz * u, v, z + fz * (o + k) - fx * u], disc = (q, k, cl) => face(Array.from({ length: 16 }, (_, i) => P(Math.cos(i * Math.PI / 8) * q, cy + Math.sin(i * Math.PI / 8) * q, k)), [fx, 0, fz], cl)
+				disc(r * 1.15, 0.03, col); disc(r, 0.06, [0.75, 0.72, 0.64]); for (const [t, l] of [[0.95, 0.5], [2.2, 0.75]]) { const v = [Math.cos(t), Math.sin(t)], n = [-v[1] * 0.06, v[0] * 0.06]; face([P(n[0], cy + n[1], 0.09), P(-n[0], cy - n[1], 0.09), P(v[0] * r * l - n[0], cy + v[1] * r * l - n[1], 0.09), P(v[0] * r * l + n[0], cy + v[1] * r * l + n[1], 0.09)], [fx, 0, fz], DARK) }
+			}
+			if (e.cap === 'bell') { // a bell-shaped tin roof, a lantern on it
+				const cap = c.rgb(e.capCol || '#aab4b8'), Q = k => [[-w * k, z + w * k], [w * k, z + w * k], [w * k, z - w * k], [-w * k, z - w * k]], G = [[1.12, 0], [0.95, 0.35], [0.78, 0.9], [0.5, 1.35], [0.34, 1.5]]
+				for (let i = 0; i < G.length - 1; i++) loft(Q(G[i][0]), y + h + G[i][1], Q(G[i + 1][0]), y + h + G[i + 1][1], cap, METAL)
+				loft(Q(0.3), y + h + 1.5, Q(0.3), y + h + 2.3, c.col); loft(Q(0.4), y + h + 2.3, Q(0.05), y + h + 3, cap, METAL); loft(ring(6, 0.07, 0, z), y + h + 2.9, ring(6, 0.02, 0, z), y + h + 4.6, DARK)
+				continue
+			}
 			const B = 5, s = 2 * (w + 0.3) / (2 * B - 1); for (const [fx, fz] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) for (let i = 0; i < B; i++) { const u = -w - 0.3 + s * (2 * i + 0.5), v = w + 0.3 - 0.15, x = fx * v + fz * u, q = z + fz * v + fx * u, hx = fx ? 0.15 : s / 2, hz = fz ? 0.15 : s / 2; box(x - hx, x + hx, y + h, y + h + 0.55, q - hz, q + hz) }
 		} else if (e.part === 'hip' || e.part === 'mansard') { // over a rectangle behind the wall: from s0 to s1 along it, b0 to b1 back
 			const o = e.over || 0, x0 = e.s[0] - o, x1 = e.s[1] + o, z1 = -e.b[0] + o, z0 = -e.b[1] - o, W = x1 - x0, D = z1 - z0, R = e.rise, cl = e.col ? c.rgb(e.col) : SLATE, i = e.part === 'hip' ? Math.min(W, D) / 2 : e.inset, y1 = y + R, L = Math.hypot(R, i)

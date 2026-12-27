@@ -84,8 +84,8 @@ function photoStyle(F, h, r) {
 
 // The richer parts (drawn by facadeKit.mjs): in `hang`, [part, storey, from, to, { ... }]; in a house's `top`, what runs along
 // its walls or stands on its roof. Sizes in metres; from and to in bays, as for the others
-export const TOPS = ['front', 'eaves', 'rail', 'frieze', 'bands', 'quoins']
-export const RICH = { stone: { d: 0.9 }, brackets: { d: 0.75 }, arcade: { d: 1.05 }, oriel: { d: 1.1 }, gable: {}, hood: {}, frame: {}, porch: { d: 4.5 }, crown: { back: 3.5 }, glass: {}, loggia: {}, gate: {}, iron: { d: 0.4 } }
+export const TOPS = ['front', 'eaves', 'rail', 'frieze', 'bands', 'quoins', 'crenel']
+export const RICH = { stone: { d: 0.9 }, brackets: { d: 0.75 }, order: {}, arcade: { d: 1.05 }, oriel: { d: 1.1 }, gable: {}, hood: {}, frame: {}, porch: { d: 4.5 }, crown: { back: 3.5 }, glass: {}, loggia: {}, gate: {}, iron: { d: 0.4 } }
 
 // one copied front: the wall nearest to its point, with those that carry straight on from it, bays left to right as
 // the street sees them; levels: its storeys' floors (absolute)
@@ -149,6 +149,8 @@ function layFront(face, walls, ground, roofs, id, top, base, S, fits, kit) {
 			if (part === 'iron') { put('balcony', q, y, { w, d: e.d }); continue }
 			if (part === 'arcade') q.w.openings.push({ type: LOGGIA, u: q.u, w: w - 0.45, y0: y + 0.06, y1: y + fh - 0.45, arch: false, deep: 1 })
 			if (part === 'oriel') { e.y1 = n.to === undefined ? top + (n.over || 0) : level(to) + fh + (n.over || 0); if (n.corner) { const s = n.corner === 'left' ? 0 : total, c = spot(s), k = s ? 1 : -1; e.x = c.w.p[0] + c.w.t[0] * (right > 0 ? (s ? c.w.L : 0) : (s ? 0 : c.w.L)); e.z = c.w.p[1] + c.w.t[1] * (right > 0 ? (s ? c.w.L : 0) : (s ? 0 : c.w.L)) } }
+			if (part === 'oriel' && n.in) { const s = n.corner === 'left' ? 1 : -1; e.x += e.nz * s * n.in - e.nx * n.in; e.z += -e.nx * s * n.in - e.nz * n.in } // the corner bay's middle, drawn into the building
+			if (part === 'order') { e.h = level(to) + fh - y - (n.head || 0); e.xs = (n.at || Array.from({ length: Math.round(b - a) + 1 }, (_, i) => a + i)).map(i => (i - (a + b) / 2) * W) }
 			if (part === 'porch') e.g = Math.max(...[-w / 2, 0, w / 2].map(u => ground(q.at(e.d)[0] + q.w.t[0] * u, q.at(e.d)[1] + q.w.t[1] * u)), ground(...q.at(0.35)))
 			if (part === 'gable' || part === 'crown') { e.y = top; e.h = n.h }
 			kit.push(e); continue
@@ -177,6 +179,7 @@ function layTop(T, walls, top, base, S, roofs, id, kit) {
 		if (roofs(...mid, id) > top - 1) return
 		if (T.eaves) kit.push({ ...e, part: 'eaves', ...T.eaves })
 		if (T.rail) kit.push({ ...e, part: 'rail', d: T.eaves?.d || 0.1, h: T.rail })
+		if (T.crenel) kit.push({ ...e, part: 'crenel', d: T.eaves?.d || 0.1, ...T.crenel })
 		if (T.frieze) kit.push({ ...e, part: 'frieze', y: top - T.frieze })
 		for (const f of T.bands || []) { // broken by what is glazed over several storeys
 			const y = base + S.levels[f], cuts = w.openings.filter(o => o.y0 < y && o.y1 > y).map(o => { const u = left ? o.u : w.L - o.u; return [u - o.w / 2 - 0.16, u + o.w / 2 + 0.16] }).sort((a, b) => a[0] - b[0])
