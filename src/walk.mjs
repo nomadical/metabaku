@@ -352,5 +352,8 @@ export function createWalk({ camera, canvas, colliders: getColliders, onHelp, on
 
 	// colliders changed (houses that load late): rebuild the grid now if walking, else on the next enter
 	function resetColliders() { grid = null; if (active) ensureGrid() }
-	return { enter, exit, update, setTouch, stick, look, press, ahead, resetColliders, setFlying, slip, get fallen() { return fallT > 0 }, get flying() { return flying }, get altitude() { return pos.y - ground(pos.x, pos.z) }, get flySpeed() { return flySpeed }, get active() { return active }, get locked() { return engaged() }, get noclip() { return noclip }, get grounded() { return onGround && !flying && !noclip }, get speed() { return flying ? vel.length() : Math.hypot(vel.x, vel.z) } }
+	// could a camera be at x, y, z: no wall there? (film mode, director.mjs)
+	function clear(x, y, z) { ensureGrid(); for (const i of near(x, z)) { const c = colliders[i]; if (c.top > y - 0.3 && c.bottom < y + 0.3 && overlaps(c, x, z, 0.35)) return false } return true }
+
+	return { clear, enter, exit, update, setTouch, stick, look, press, ahead, resetColliders, setFlying, slip, get fallen() { return fallT > 0 }, get flying() { return flying }, get altitude() { return pos.y - ground(pos.x, pos.z) }, get flySpeed() { return flySpeed }, get active() { return active }, get locked() { return engaged() }, get noclip() { return noclip }, get grounded() { return onGround && !flying && !noclip }, get speed() { return flying ? vel.length() : Math.hypot(vel.x, vel.z) } }
 }
