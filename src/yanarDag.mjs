@@ -5,7 +5,7 @@
 import * as THREE from 'three'
 import { Mesher } from './stadiumMall.mjs?v=16'
 import { stoneKit, stone, dist, lerp, SLABS, UNLIT } from './stoneKit.mjs?v=3'
-import { PLAZA, PLAZA_Y, ROAD_Y, FLAMES, SEATS, WINGS, BRIDGE, DECK_Y, PLATFORM, LETTERS, LETTERS_Y, LETTERS_H, TERRACE, RAIL, RAILS, ABUTMENT, LANDING, SEAT_TOP, footAt, treads, rows, walls } from './yanarDagCore.mjs?v=2'
+import { PLAZA, PLAZA_Y, ROAD_Y, FLAMES, SEATS, WINGS, BRIDGE, DECK_Y, PLATFORM, LETTERS, LETTERS_Y, LETTERS_H, TERRACE, RAIL, RAILS, POSTS, POST_R, ABUTMENT, LANDING, SEAT_TOP, footAt, treads, rows, walls } from './yanarDagCore.mjs?v=3'
 
 const CONCRETE = 0xb9b3a6, STEP = 0xc7c1b2, RISER = 0x9a9486, WHITE = 0xe6e4dd, GLASS = 0x3f4c52, TIMBER = 0x6a4630, STEEL = 0x55504a
 const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v) }
@@ -118,7 +118,7 @@ export function yanarDag(proj, ground, uNight, anim) {
 		beam(a, b, 2, DECK_Y - 0.12, DECK_Y, TIMBER, UNLIT)
 		for (const d of [-RAIL, RAIL]) beam(off(a, d), off(b, d), 0.16, DECK_Y - 0.5, DECK_Y - 0.1, STEEL, UNLIT)
 		for (const [p, q] of RAILS) rail(p, q, DECK_Y)
-		for (const k of [0.3, 0.68]) for (const d of [-0.7, 0.7]) { const p = off(lerp(a, b, k), d); m.strut([p[0], up(...p) - 0.5, p[1]], [p[0], DECK_Y - 0.4, p[1]], 0.13, STEEL) }
+		for (const p of POSTS) m.strut([p[0], up(...p) - 0.5, p[1]], [p[0], DECK_Y - 0.4, p[1]], POST_R, STEEL)
 		block(ABUTMENT, ROAD_Y - 2, DECK_Y, CONCRETE, UNLIT); for (const [P, y] of LANDING) block(P, ROAD_Y - 2, y, RISER, UNLIT, STEP)
 		block(PLATFORM, 91, DECK_Y + 0.02, CONCRETE, SLABS)
 		for (const [j, { P, y }] of treads().entries()) block(P, y - 3, y, j % 2 ? STEP : CONCRETE, UNLIT)

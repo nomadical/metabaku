@@ -45,6 +45,7 @@ const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], l
 // a strip w wide along a-b
 export const strip = (a, b, w) => { const l = len(a, b), x = -(b[1] - a[1]) / l * w / 2, z = (b[0] - a[0]) / l * w / 2; return [[a[0] + x, a[1] + z], [b[0] + x, b[1] + z], [b[0] - x, b[1] - z], [a[0] - x, a[1] - z]] }
 const side = d => { const [a, b] = BRIDGE, l = len(a, b), n = [-(b[1] - a[1]) / l * d, (b[0] - a[0]) / l * d]; return [a, b].map(p => [p[0] + n[0], p[1] + n[1]]) }
+export const POST_R = 0.13, POSTS = [0.3, 0.68].flatMap(k => [-0.7, 0.7].map(d => mix(...side(d), k))) // the posts under the bridge
 export const RAIL = 0.9, RAIL_H = 1.13 // the rails' distance from the bridge's middle, their height
 // round the platform they leave the bridge's end and the stairs' head open
 export const RAILS = [side(-RAIL), side(RAIL), [PLATFORM[0], PLATFORM[1]], [PLATFORM[1], PLATFORM[2]], [PLATFORM[2], [3509.7, -14039.87]], [PLATFORM[0], [3507.3, -14045.7]], [[3507.5, -14043.4], PLATFORM[3]]]
@@ -60,6 +61,7 @@ export function yanarDagSolids() {
 	const out = [], on = [3494, -14020], add = (P, bottom, top) => out.push({ P, holes: [], bottom: bottom - PLAZA_Y, top: top - PLAZA_Y, on })
 	add(PLAZA, PLAZA_Y - 1, PLAZA_Y + 0.12)
 	add(strip(...BRIDGE, 2), DECK_Y - 0.5, DECK_Y); add(ABUTMENT, ROAD_Y - 2, DECK_Y); add(PLATFORM, 91, DECK_Y + 0.02)
+	for (const [x, z] of POSTS) add([[x - POST_R, z - POST_R], [x + POST_R, z - POST_R], [x + POST_R, z + POST_R], [x - POST_R, z + POST_R]], PLAZA_Y - 3, DECK_Y - 0.4)
 	for (const [P, y] of LANDING) add(P, ROAD_Y - 2, y)
 	for (const r of RAILS) add(strip(...r, 0.1), DECK_Y, DECK_Y + RAIL_H)
 	for (const { P, y } of treads()) add(P, y - 3, y)
