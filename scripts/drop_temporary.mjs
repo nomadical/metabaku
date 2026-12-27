@@ -284,6 +284,16 @@ const HEIGHT = [
 	{ name: 'ibis, a ground floor and six', at: [49.874439, 40.382793], n: 7, h: 25, k: 8, ph: 1, rc: [0.08, 0.05, 0.6] },
 	{ name: 'the blue tower beside the ibis', at: [49.873994, 40.382654], n: 10, g: 1 },
 	{ name: 'the roof between the Holiday Inn towers', at: [49.858479, 40.376104], n: 5, h: 15.2 },
+	// the next ten: Port Baku Walk's low restaurant row, the low wings behind the Hilton (70 m
+	// before, from the leaning tower in the satellite picture), and two houses by Əlizadə and Yusif
+	// Mammadaliyev streets with the ones beside them (panoramas, Commons and visitors' photos; heights from storeys)
+	{ name: "Port Baku Walk's restaurant row", at: [49.862694, 40.378087], n: 13, h: 6.5, k: 8, ph: 1, rc: [0.07, 0.15, 0.25] },
+	{ name: 'Əlizadə 8', at: [49.839059, 40.369338], n: 5, h: 15.2, ph: 1 },
+	{ name: 'Əlizadə 8, its corner', at: [49.838933, 40.369264], n: 6, h: 15.2, ph: 1 },
+	{ name: 'the Hilton, its low southern wing', at: [49.849577, 40.371708], n: 11, h: 13, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'the Hilton, its low rear wing', at: [49.849428, 40.372239], n: 9, h: 13, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'Yusif Mammadaliyev 6', at: [49.840609, 40.369835], n: 7, h: 12.6, ph: 1 },
+	{ name: 'Yusif Mammadaliyev 8', at: [49.840323, 40.369896], n: 7, h: 12.4, ph: 1 },
 	{ name: 'the old New Europe hotel (Lukoil), seven storeys', at: [49.838833, 40.369714], n: 10, h: 28, k: 8, ph: 1, rc: [0.55, 0.04, 0.6] },
 	{ name: 'Taghiyev 17', at: [49.838889, 40.370129], n: 13, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
 	{ name: 'Taghiyev 11', at: [49.838901, 40.36961], n: 7, h: 14.5, k: 8, ph: 1, rc: [0.0, 0.4, 0.42] },
