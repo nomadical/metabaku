@@ -11,6 +11,7 @@ const W = 1.5, LINE = 0.12, STEP = 4 // m: the lane's width, its lines', a verte
 const Y = 0.34, Y_GREEN = 0.33 // over the highest asphalt (streetsCore.mjs, ROAD_Y) and the pavements
 const SIGN_EVERY = 45, SIGN_W = 1.05, SIGN_L = 1.75
 const CROSS = 0.5, ROOM = 1 // a street is crossed at more than 30°; the green runs ROOM m past its kerbs
+const RACKS = 600 // m: racks are drawn this near
 const HOOPS = 3, HOOP_R = 0.38, HOOP_H = 0.8, HOOP_GAP = 0.75
 
 function bicycle() {
@@ -26,8 +27,9 @@ function bicycle() {
 }
 
 // doc: data/bike_lanes.json; roads: data/roads.json's `roads`, hwOf: a street's half width (streetsCore.mjs), for the
-// green. Returns { group, flat }: flat holds what lies on the ground (for terrain.drapeFine), group that and the racks.
-export function buildBikeLanes(doc, proj, { roads = [], hwOf = () => 4 } = {}) {
+// green. Returns { group, flat, update(camera position) }: flat holds what lies on the ground (for terrain.drapeFine), group that and the racks.
+export function buildBikeLanes(doc, proj, { roads = [], hwOf = () => 4, ground = () => 0 } = {}) {
+	let update = () => false // true when the racks drawn changed
 	// the streets' segments, in 60 m cells
 	const cells = new Map(), C = 60
 	for (const r of roads) {
@@ -125,6 +127,19 @@ export function buildBikeLanes(doc, proj, { roads = [], hwOf = () => 4 } = {}) {
 		P.forEach(([lon, lat, a], i) => { const [x, z] = proj(lon, lat); racks.setMatrixAt(i, m.compose(new THREE.Vector3(x, 0.2, z), q.setFromAxisAngle(yAxis, -(a || 0)), one)) })
 		racks.frustumCulled = false; racks.castShadow = true
 		group.add(racks)
+		// a hoop is a pixel at a couple of hundred metres: only the racks near the camera are drawn, their matrices first
+		const all = racks.instanceMatrix.array.slice(), at = new THREE.Vector3(Infinity, 0, 0)
+		racks.count = 0
+		update = cam => {
+			if (at.distanceTo(cam) < RACKS / 6) return false
+			at.copy(cam)
+			const was = racks.count
+			let n = 0
+			for (let i = 0; i < P.length; i++) if (Math.hypot(all[i * 16 + 12] - cam.x, all[i * 16 + 14] - cam.z, cam.y - ground(all[i * 16 + 12], all[i * 16 + 14])) < RACKS) racks.instanceMatrix.array.set(all.subarray(i * 16, i * 16 + 16), n++ * 16)
+			racks.count = n; racks.visible = n > 0
+			racks.instanceMatrix.needsUpdate = true
+			return n > 0 || was > 0
+		}
 	}
-	return { group, flat, lanes: (doc.lanes || []).length, parking: P.length, greens: green.length / 18 }
+	return { group, flat, update, lanes: (doc.lanes || []).length, parking: P.length, greens: green.length / 18 }
 }

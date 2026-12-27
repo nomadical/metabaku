@@ -5,7 +5,7 @@
 import * as THREE from 'three'
 import earcut from 'https://esm.sh/earcut@2.2.4'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { terrainMode } from './terrain.mjs?v=14'
+import { terrainMode } from './terrain.mjs?v=16'
 import { NOISE } from './surfaceDetail.mjs?v=24'
 import * as K from './oldHousesCore.mjs?v=4'
 

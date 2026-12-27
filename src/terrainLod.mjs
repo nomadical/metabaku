@@ -5,7 +5,8 @@
 // fine surface it replaces, plus MARGIN: whatever is draped on the fine ground (streets, parks, rails,
 // buildings' bases) can then never sink into a coarse tile. Skirts hang from every tile's edge so tiles
 // of different levels meet without cracks.
-// attach(key, near, far): meshes (street tiles) swapped with the tile: `far` where the tile is coarse.
+// attach(key, near, far): meshes (street tiles) shown with the tile: `far` where it is coarse or beyond NEAR_MIN. Hilly
+// tiles stay fine for kilometres; the far streets, up to 0.25 m off the ground, still clear it there: it is drawn 0.5 m low.
 import * as THREE from 'three'
 import { makeGround } from './groundSample.mjs?v=5'
 
@@ -41,7 +42,7 @@ export function buildTerrainLod(terrain, material, { base = 1, cells = 64, level
 			meshes.push(m); errs.push(err)
 		}
 		tiles.set(ti + ',' + tj, {
-			meshes, errs, level: 0, near: [], far: [],
+			meshes, errs, level: 0, isFar: false, near: [], far: [],
 			x0: x0 + i0 * step, x1: x0 + i1 * step, z0: z0 + j0 * step, z1: z0 + j1 * step, y: (lo + hi) / 2,
 		})
 	}
@@ -54,11 +55,14 @@ export function buildTerrainLod(terrain, material, { base = 1, cells = 64, level
 				const d = Math.hypot(dx, dz, cam.y - t.y)
 				let l = 0
 				if (d > NEAR_MIN) while (l + 1 < t.meshes.length && t.errs[l + 1] <= TAU * d) l++
+				const far = l > 0 || d > NEAR_MIN
+				if (far !== t.isFar) {
+					for (const m of t.near) m.visible = !far
+					for (const m of t.far) m.visible = far
+					t.isFar = far
+				}
 				if (l === t.level) continue
 				t.meshes[t.level].visible = false; t.meshes[l].visible = true
-				const far = l > 0
-				for (const m of t.near) m.visible = !far
-				for (const m of t.far) m.visible = far
 				t.level = l
 			}
 		},
