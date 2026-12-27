@@ -14,7 +14,7 @@ import * as THREE from 'three'
 
 const REACH = 4 // a pool is drawn out to this many lamp heights
 const Y0 = 100, YS = 400 // feet between -100 and 300 m, as 0..1
-const nums = new Float32Array(8) // centre x, z, side, strength | the dimming of the ground's colours at night, -, -, -
+const nums = new Float32Array(8) // centre x, z, side, strength | the dimming of the ground's colours at night, of the asphalt's, -, -
 const maps = { 0: null, length: 1 } // not an Array: see installLampLight
 let rt = null
 
@@ -42,7 +42,7 @@ if (uLamp[0].w > 0.001) {
 			vec3 lpC = mix(vec3(1.0, 0.56, 0.22), vec3(1.0, 0.76, 0.46), clamp(lp.g / lp.r, 0.0, 1.0));
 			vec3 lpA = diffuseColor.rgb;
 			#ifdef LAMP_DIM
-			lpA /= max(uLamp[1].x, 0.05); // the ground's colours are darkened at night (updateSun): its own colour back
+			lpA /= max(LAMP_DIM, 0.05); // the ground's colours are darkened at night (updateSun): its own colour back
 			#endif
 			#ifdef LAMP_FLAT
 			lpA = LAMP_FLAT; // bare ground turns blue-black at night: its colour by day
@@ -73,8 +73,9 @@ export function installLampLight({ size = 2048 } = {}) {
 	for (const lib of Object.values(THREE.ShaderLib)) if (lib.fragmentShader.includes('lights_physical_fragment')) { lib.uniforms.uLamp = { value: nums }; lib.uniforms.uLampMap = { value: maps } }
 }
 
-// materials whose colour the frame loop darkens at night (asphalt, paving, lawns)
-export function lampDimmed(...mats) { for (const m of mats) if (m) { m.defines = { ...m.defines, LAMP_DIM: '' }; m.needsUpdate = true } }
+// materials whose colour the frame loop darkens at night (paving, lawns), and the asphalt, by an amount of its own
+const dimmed = by => (...mats) => { for (const m of mats) if (m) { m.defines = { ...m.defines, LAMP_DIM: by }; m.needsUpdate = true } }
+export const lampDimmed = dimmed('uLamp[1].x'), lampRoad = dimmed('uLamp[1].y')
 // a material kept out of the weather (surfaceKind 'off': people) that the lamps light all the same
 export function lampLit(m) { m.defines = { ...m.defines, LAMP_ON: '' }; m.needsUpdate = true }
 // a material that takes another colour at night: lit as this one (a THREE.Color)
@@ -122,10 +123,10 @@ export function createLampLight(lamps, { gain = 1 } = {}) {
 	return {
 		count: n, target: rt,
 		get view() { return uView.value },
-		// each frame. night 0..1; dim: what the ground's colours are multiplied by now; over: the camera's height over the ground
-		update(renderer, camera, night, dim, over) {
+		// each frame. night 0..1; dim, road: what the ground's colours and the asphalt's are multiplied by now; over: the camera's height over the ground
+		update(renderer, camera, night, dim, road, over) {
 			nums[3] = night > 0.01 ? night * gain : 0
-			nums[4] = dim
+			nums[4] = dim; nums[5] = road
 			if (!nums[3]) return false
 			const side = Math.min(16000, Math.max(1000, 2 ** Math.ceil(Math.log2(Math.max(over, 1) * 5)))), step = side / 8
 			camera.getWorldDirection(fwd)
