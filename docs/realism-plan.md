@@ -32,6 +32,8 @@ So the generic facades come first: they are most of what anyone sees. Downloaded
 
 **Done when** the held-out 50 get the right style at least 80% of the time, and no housing in the sample is drawn as glass.
 
+**So far (2026-12-27):** not reached for the two stone styles. Of 40 buildings their rules had picked, 18 could be seen in panoramas and 10 were right: 4 of 6 Stalin-era, 6 of 12 new stone (`scripts/style_check.json`). The map data does not tell the wrong ones apart, so the way on is looking at more buildings, the most visible first, not finer rules.
+
 ## 2. Downloaded models
 
 77 from 3D Warehouse (19 MB), 50 copies of two of them, and the old railway station from Sketchfab.
