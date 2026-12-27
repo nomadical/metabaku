@@ -195,10 +195,10 @@ export const FACADE_DAY = `
 			float hw = mix(mix(0.6, 0.78, neo), mix(0.8, 1.3, neo), gF), y0 = mix(mix(0.8, 0.5, neo), mix(0.6, 0.12, neo), gF);
 			float y1 = FH - mix(mix(0.75, 0.6, neo), 0.5, gF) - 0.65 * lF, arch = neo * max(gF, lF), spring = y1 - hw * arch;
 			float inRect = aaStep(abs(xl), hw, qu) * aaStep(y0, yl, qv) * aaStep(yl, spring, qv);
-			float inArch = arch * aaStep(length(vec2(xl, yl - spring)), hw) * aaStep(spring, yl, qv);
+			float inArch = arch * aaStep(length(vec2(xl, yl - spring)), hw) * aaStep(spring - 0.15, yl, qv); // reaching a little into the straight part: no seam
 			float open = max(inRect, inArch) * roofless;
 			float sr = mix(0.2, 0.14, neo);
-			float ring = max(aaStep(abs(xl), hw + sr, qu) * aaStep(y0 - 0.05, yl, qv) * aaStep(yl, spring + sr * (1.0 - arch), qv), arch * aaStep(length(vec2(xl, yl - spring)), hw + sr) * aaStep(spring, yl, qv)) * (1.0 - open) * roofless;
+			float ring = max(aaStep(abs(xl), hw + sr, qu) * aaStep(y0 - 0.05, yl, qv) * aaStep(yl, spring + sr * (1.0 - arch), qv), arch * aaStep(length(vec2(xl, yl - spring)), hw + sr) * aaStep(spring - 0.15, yl, qv)) * (1.0 - open) * roofless;
 			diffuseColor.rgb = mix(diffuseColor.rgb, pale, ring * 0.85);
 			float sill = (1.0 - gF) * aaStep(abs(xl), hw + 0.28, qu) * aaStep(y0 - 0.17, yl, qv) * aaStep(yl, y0, qv) * roofless;
 			float hood = (1.0 - neo) * (1.0 - gF) * (1.0 - lF) * aaStep(abs(xl), hw + 0.32, qu) * aaStep(y1 + 0.26, yl, qv) * aaStep(yl, y1 + 0.42, qv) * roofless;
