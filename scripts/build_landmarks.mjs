@@ -183,6 +183,10 @@ const out = {
 	// and the terrace [along from the east end] from aerial imagery and photos (reference only; src/carpetMuseum.mjs)
 	carpetMuseum: { ring: outer(pick('way', 253082269, 'MultiPolygon')).filter((_, i) => i < 2 || i > 5), east: { w: 19, n: 49, y: 3.4 }, west: { w: 37, n: 40, y: 8.2 },
 		gallery: { s: [8, 43], n: [22, 31] }, terrace: { s: [50, 78], n: [22, 36] } },
+	// İçərişəhər metro's glass entrance: the three corners of OSM's outline (north, south, by the walls); the point's height
+	// from two Street View panoramas, the way in (metres along the low side and in from it) from aerial imagery, its
+	// height by eye (reference only; src/oldCityStation.mjs)
+	oldCityStation: { ring: [[49.831379, 40.366168], [49.83172, 40.365651], [49.831857, 40.366061], [49.831379, 40.366168]], h: 14, plinth: 0.9, door: { u: [28, 36.5], n: [-5.4, 6], y: [4.2, 6.6] } },
 	// Park Bulvar: Teymur H.'s 3D Warehouse model (data/warehouse.json) replaced the drawn vault
 	// Little Venice: OSM's water outline; the planted islands [lon, lat, width, length] (along the canals) and
 	// the two footbridges traced on Esri aerial imagery (reference only)

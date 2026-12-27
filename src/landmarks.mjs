@@ -11,6 +11,7 @@ import { denizMall } from './denizMall.mjs?v=13'
 import { conventionCenter } from './conventionCenter.mjs?v=14'
 import { marriott } from './marriott.mjs?v=1'
 import { carpetMuseum } from './carpetMuseum.mjs?v=1'
+import { oldCityStation } from './oldCityStation.mjs?v=1'
 import { heydarMosque } from './heydarMosque.mjs?v=13'
 import { tazaPir, bibiHeybat } from './mosques.mjs?v=13'
 import { gymnasticsArena } from './arenas.mjs?v=12'
@@ -1062,6 +1063,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	if (doc.hilton) group.add(hilton(doc.hilton, proj, uNight))
 	if (doc.marriott) group.add(marriott(doc.marriott, proj, uNight))
 	if (doc.carpetMuseum) group.add(carpetMuseum(doc.carpetMuseum, proj, uNight))
+	if (doc.oldCityStation) group.add(oldCityStation(doc.oldCityStation, proj, uNight, ground))
 	if (doc.parkBulvar) group.add(parkBulvar(doc.parkBulvar, proj, uNight))
 	if (doc.tazaPir) group.add(tazaPir(doc.tazaPir, proj, uNight))
 	if (doc.bibiHeybat) group.add(bibiHeybat(doc.bibiHeybat, proj, uNight))
