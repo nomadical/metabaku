@@ -2,7 +2,7 @@
 // overcast sky is the flat deck in weather.mjs; in a clear one there are none.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { lump } from './toon.mjs?v=3'
+import { lump } from './toon.mjs?v=4'
 
 const MAX = 70, SPAN = 26000 // m: the field repeats around the camera
 export function buildClouds() {

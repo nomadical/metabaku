@@ -40,7 +40,7 @@ const n = THREE.ShaderLib.standard.uniforms.uHaze.value, fog = { color: new THRE
 const at = (deg, dark, cloud = 0) => { const a = deg * Math.PI / 180; updateHaze({ dir: new THREE.Vector3(Math.cos(a), Math.sin(a), 0), dark, cloud, fog, hemi, hemiSky: sky }); return [...n] }
 const noon = at(70, 0), eve = at(4, 0), night = at(-30, 1), grey = at(4, 0, 1)
 check('at noon the same all round', [4, 5, 6].every(i => Math.abs(noon[i] - noon[i + 4]) < 1e-6))
-check('at sunset warm on the sun\'s side, cool on the other', eve[8] > 2 * eve[10] && eve[6] > eve[5])
+check('at sunset much warmer on the sun\'s side than on the other', eve[8] / eve[10] > 2 * eve[4] / eve[6])
 check('no warm side under a grey sky', Math.abs(grey[8] - grey[4]) < 0.2 * Math.abs(eve[8] - eve[4]))
 check('the city glows at night only', noon[12] === 0 && night[12] > 0 && night[3] === 0)
 check('all numbers finite', [noon, eve, night, grey].flat().every(Number.isFinite))

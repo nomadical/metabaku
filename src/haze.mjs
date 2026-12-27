@@ -6,7 +6,7 @@
 // How far one sees stays the real weather's (scene.fog.density, weather.mjs).
 // ?haze=flat: three's own fog, to compare
 import * as THREE from 'three'
-import { HORIZON } from './toon.mjs?v=3'
+import { HORIZON } from './toon.mjs?v=4'
 
 export const HAZE = !/[?&]haze=flat\b/.test(globalThis.location?.search || '')
 export const LAYER = 260 // m: the haze is e times thinner every so many metres up

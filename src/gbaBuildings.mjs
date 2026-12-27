@@ -47,11 +47,11 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vW, vK);`)
 	float awake = step(0.22, fract(vSeed * 7.31 + 0.13));
 	float share = 0.07 * vK * uLit.x; // of the cells, lit at this hour (windowHours.mjs)
 	float lit = step(1.0 - 0.07 * vK, fract(rr * 91.7)) * awake * step(fract(rr * 57.3), uLit.x);
-	vec3 lampC = fract(rr * 13.7) < 0.12 ? vec3(0.75, 0.85, 1.0) : vec3(1.0, 0.74, 0.42);
+	vec3 lampC = fract(rr * 13.7) < 0.04 ? vec3(0.6, 0.78, 1.0) : mix(vec3(1.0, 0.5, 0.16), vec3(1.0, 0.72, 0.34), fract(rr * 31.3));
 	// the window: the middle 0.8 of the cell each way (0.64 of it, made up in brightness)
 	vec2 wb = clamp((0.4 - abs(fract(wc) - 0.5)) / wpx + 0.5, 0.0, 1.0);
 	vec3 near = lit * wb.x * wb.y * lampC * (0.7 + 1.1 * rr) / 0.64;
-	vec3 mean = share * awake * vec3(0.97, 0.753, 0.49) * 1.25; // the same light, averaged over cells
+	vec3 mean = share * awake * vec3(0.98, 0.62, 0.28) * 1.25; // the same light, averaged over cells
 	totalEmissiveRadiance += mix(near, mean, smoothstep(0.5, 1.5, max(wpx.x, wpx.y))) * uNight;
 }`)
 	}
