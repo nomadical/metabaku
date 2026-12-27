@@ -16,6 +16,8 @@ const pt = ([a, b]) => [(a - 49.85) * Math.cos(40.375 * Math.PI / 180) * 111320,
 const F = read('data/city_detail.json').fronts.map(f => ({ ...f, p: pt(f.at), faces: f.faces.map(e => ({ ...e, p: pt(e.at) })) })), src = read('scripts/city_facades.json').houses
 check('data/city_detail.json has the fronts of scripts/city_facades.json', JSON.stringify(read('data/city_detail.json').fronts) === JSON.stringify(src.map(({ photos, ...h }) => h)))
 check('each names its photos', src.every(h => h.photos?.length))
+const odd = src.flatMap(h => h.faces.flatMap(e => (e.hang || []).filter(([part, f, a, b]) => !(a >= 0 && b <= e.rows[f]?.length && (part === 'columns' ? a <= b : a < b))).map(g => `${h.name}: ${g.join(' ')}`)))
+check('what hangs on a wall spans a bay at least (from and to are the edges of the bays, counted from 0)', !odd.length, odd.slice(0, 5).join('; '))
 const all = read('data/buildings.json').buildings.map((b, id) => ({ id, b, h: b.h, P: ring(b.r), holes: (b.i || []).map(ring) })).filter(x => F.some(f => Math.hypot(x.P[0][0] - f.p[0], x.P[0][1] - f.p[1]) < 250))
 for (const b of all) { Object.assign(b, standOn(ground, b.P, b.h)); b.top = b.base + b.h; b.r = K.seedOf(b.P) }
 const roofs = K.roofIndex(all), marked = all.filter(x => x.b.ph)
