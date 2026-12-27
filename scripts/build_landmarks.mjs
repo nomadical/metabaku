@@ -185,10 +185,6 @@ const out = {
 		at: [49.85042, 40.380219], bearing: 128, scale: 0.9, pivot: [26.31, -42.02], front: [1, 1] },
 	// National Gymnastics Arena: OSM's outline; wall and dome heights from the Commons photos (5 levels in OSM)
 	gymnasticsArena: { ring: outer(pick('way', 337131956, 'MultiPolygon')), h: 22, rise: 7 },
-	// Təzəpir Mosque: OSM's outline is the domed hall; the portal and minarets face the courtyard (its fountain,
-	// on the aerial imagery); heights scaled on the Commons photos (minarets about twice the dome's top)
-	tazaPir: { ring: outer(pick('way', 174900792, 'MultiPolygon')), hallH: 12, domeR: 9.5, drum: 17, h: 28, minaret: 46, portal: 16,
-		front: [49.829069, 40.372111] },
 	// Juma Mosque (Old City): OSM's hall; its portal stands in the courtyard wall in front, the 15th-century
 	// minaret (about 22 m) off the hall's north-east corner (photos; placed on the aerial imagery)
 	jumaMosque: { ring: outer(pick('way', 299418024, 'MultiPolygon')), hallH: 9, domeR: 3.3, portal: 8, front: [49.835517, 40.365187],

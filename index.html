@@ -508,7 +508,7 @@
 		import { podiumTop } from './src/flamePodium.mjs?v=11'
 		import { buildFunicular } from './src/funicular.mjs?v=12'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=10'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=113'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=114'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=10'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=12'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=20'
@@ -519,7 +519,7 @@
 		import { oldLandmarks } from './src/oldLandmarks.mjs?v=9'
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=3'
 		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=9'
-		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=49'
+		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=50'
 		import { createWeather } from './src/weather.mjs?v=7'
 		import { createNightSky } from './src/nightSky.mjs?v=1'
 		import { uLit, setWindowHour } from './src/windowHours.mjs?v=1'
@@ -870,7 +870,7 @@
 		// the bus lane worker (laneWorker.mjs), started now so it has loaded by the time it gets the roads: a
 		// worker's script loads through this thread, which is then busy building the city for seconds
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
-		const ROADS_URL = './data/roads.json?v=15', DETAIL_URL = './data/city_detail.json?v=48'
+		const ROADS_URL = './data/roads.json?v=15', DETAIL_URL = './data/city_detail.json?v=49'
 		let streetWorker = null
 		const streetsReq = new Promise(res => {
 			try {
@@ -893,7 +893,7 @@
 			fetch('./data/metro.json').then(r => r.json()),
 			must(ROADS_URL),
 			must('./data/green.json?v=6'),
-			fetch('./data/landmarks.json?v=27').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=26').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
+			fetch('./data/landmarks.json?v=28').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=26').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
 			must('./data/rail.json?v=2'),
 			fetch('./data/piers.json?v=2').then(r => r.ok ? r.json() : { areas: [], lines: [] }).catch(() => ({ areas: [], lines: [] })),
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),

@@ -1,7 +1,5 @@
-// Two of Baku's mosques (the Old City's Juma Mosque: jumaMosque.mjs), from Wikimedia Commons photos and Esri aerial imagery (reference only), built on
-// the Heydar Mosque's parts (ribbed dome on a drum, minaret, arched portal):
-// - Təzəpir (1905-1914): OSM's outline (w174900792) is the square domed hall; a broad ribbed sandstone dome
-//   on a drum ringed by small turrets, two minarets on the front corners, the portal facing the courtyard.
+// The Bibi-Heybat Mosque (the Old City's Juma Mosque: jumaMosque.mjs, Taza Pir: statelyHalls.mjs), from Wikimedia Commons photos and Esri
+// aerial imagery (reference only), built on the Heydar Mosque's parts (ribbed dome on a drum, minaret, arched portal):
 // - Bibi-Heybat (rebuilt 1998-2008): not mapped as a building; the hall traced on the aerial imagery, three
 //   fluted domes in a row along it, two minarets at the ends of the facade facing the plaza, a tall portal.
 import * as THREE from 'three'
@@ -31,30 +29,6 @@ function hall(m, P, H, { merlons = true, col = STONE } = {}) {
 		}
 	}
 }
-// a small turret with an onion cap
-function turret(m, C, y, h, r) {
-	lathe(m, C, [[r, y], [r, y + h], [r * 1.25, y + h], [r * 1.25, y + h + 0.4], [r, y + h + 0.4], [r * 1.1, y + h + r * 0.8], [r * 0.15, y + h + r * 2.1], [0.03, y + h + r * 2.6]], STONE, { seg: 10 })
-}
-
-export function tazaPir(spec, proj, uNight) {
-	const m = new Mesher(), P = ring(spec.ring, proj), box = orientedBox(P), C = [box.cx, box.cz]
-	hall(m, P, spec.hallH)
-	dome(m, C, spec.domeR, spec.hallH, spec.drum, spec.h - spec.drum - 0.9 - spec.domeR * 0.34, { ribs: 24 })
-	// turrets round the drum's foot, on the hall's corners and edge middles
-	for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
-		const x = C[0] + (box.ux * a * (box.hl - 1.2) + box.vx * b * (box.hs - 1.2)), z = C[1] + (box.uz * a * (box.hl - 1.2) + box.vz * b * (box.hs - 1.2))
-		turret(m, [x, z], spec.hallH + 0.6, 2.5, a && b ? 1.1 : 0.8)
-	}
-	// portal and minarets on the side facing the courtyard
-	const F = proj(...spec.front), d = [F[0] - C[0], F[1] - C[1]]
-	const axes = [[box.ux, box.uz, box.hl, box.vx, box.vz, box.hs], [-box.ux, -box.uz, box.hl, box.vx, box.vz, box.hs], [box.vx, box.vz, box.hs, box.ux, box.uz, box.hl], [-box.vx, -box.vz, box.hs, box.ux, box.uz, box.hl]]
-	const [nx, nz, reach, tx, tz, half] = axes.reduce((b, a) => (a[0] * d[0] + a[1] * d[1] > b[0] * d[0] + b[1] * d[1] ? a : b))
-	portal(m, C, P, box, F, spec.portal, { W: 7, Dp: 3, aw: 4.5, steps: 4 })
-	const ang = Math.atan2(box.uz, box.ux)
-	for (const s of [-1, 1]) minaret(m, [C[0] + nx * (reach + 1.5) + tx * s * (half + 1.5), C[1] + nz * (reach + 1.5) + tz * s * (half + 1.5)], ang, spec.minaret, spec.hallH)
-	return m.mesh(material(uNight))
-}
-
 export function bibiHeybat(spec, proj, uNight) {
 	const m = new Mesher(), P = ring(spec.ring, proj), box = orientedBox(P), C = [box.cx, box.cz]
 	hall(m, P, spec.hallH)

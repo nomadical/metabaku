@@ -3,6 +3,7 @@
 // them, to a metre or two; the backs, which few photos show, are kept simple.
 import { statelyKit, facing, bays, COURSED, PLAIN, BRICK, TILE, LOZENGE, SCALE } from './statelyKit.mjs?v=2'
 import { olympicStadium, historyMuseum } from './statelyMore.mjs?v=1'
+import { tazaPir, ismailiyya, academy, nationalLibrary, dramaTheatre } from './statelyHalls.mjs?v=1'
 
 // ---------- the Nizami Museum of Literature ----------
 // cream walls behind white pilasters, blue tiles, and in the front to the poet's garden six tall ogee arches with six
@@ -358,4 +359,4 @@ export function palaceOfHappiness(_, all) {
 }
 
 // by the ids of data/city_detail.json's sights; P: the outline in scene metres, all: every outline of the sight
-export const STATELY = { 'nizami-museum': nizamiMuseum, opera: operaTheatre, 'house-of-government': houseOfGovernment, philharmonic, 'palace-of-happiness': palaceOfHappiness, 'olympic-stadium': olympicStadium, 'history-museum': historyMuseum }
+export const STATELY = { 'taza-pir': tazaPir, ismailiyya, academy, 'akhundov-library': nationalLibrary, 'drama-theatre': dramaTheatre, 'nizami-museum': nizamiMuseum, opera: operaTheatre, 'house-of-government': houseOfGovernment, philharmonic, 'palace-of-happiness': palaceOfHappiness, 'olympic-stadium': olympicStadium, 'history-museum': historyMuseum }

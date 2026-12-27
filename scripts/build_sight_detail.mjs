@@ -133,6 +133,7 @@ add('caravanserais', 'stone', near([49.8370, 40.3668], 28, 12).filter(b => !isMo
 add('eternal-flame', 'pavilion', inside(outline(feat('way', 249230198))))
 // Baku Olympic Stadium: the facade ring and its roof, pitch and stands inside
 add('history-museum', 'classic', under([49.84007, 40.36935]), { col: 0xcbb68c, fh: 6, h: 13 })
+add('taza-pir', 'classic', under([49.82868, 40.3721]), { col: 0xc6a871, fh: 6, h: 13.4 })
 add('olympic-stadium', 'stadium', inside(outline(feat('way', 357033239))), { ring: outline(feat('way', 357033239)).map(p => p.map(r6)) })
 // Fountains Square: fountains spread over the open square (not a building)
 S.push({ id: 'fountains-square', style: 'fountains', b: [], ring: outline(feat('way', 273101274)).map(p => p.map(r6)) })

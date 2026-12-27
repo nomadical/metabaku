@@ -3,7 +3,7 @@
 // Positions and outlines are OSM (data/city_detail.json); the forms are generic, hand-modelled.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { buildSightDetail, sightBuildingKeys, sightKey } from './sightDetail.mjs?v=29'
+import { buildSightDetail, sightBuildingKeys, sightKey } from './sightDetail.mjs?v=30'
 import { palaceSolids } from './shirvanshahsCore.mjs?v=2'
 import { landmarkSolids } from './oldLandmarksCore.mjs?v=4'
 import { yanarDagSolids } from './yanarDagCore.mjs?v=3'
@@ -593,8 +593,8 @@ export function buildCityDetail(doc, buildings, proj, uNight, loops) {
 	const group = new THREE.Group()
 	const walls = buildWalls(cityWalls(doc), doc.gates, proj, uNight, doc.sights)
 	if (walls) group.add(walls)
-	const palace = palaceBuildings(doc) // its mosque is part of its own model
-	const mosques = buildMosques((doc.mosques || []).filter(p => !palace.some(b => pointInRing(p, b.r))), buildings, proj, uNight)
+	const own = [...palaceBuildings(doc), ...(doc.sights || []).filter(s => s.id === 'taza-pir').flatMap(s => s.b)] // mosques with a model of their own
+	const mosques = buildMosques((doc.mosques || []).filter(p => !own.some(b => pointInRing(p, b.r))), buildings, proj, uNight)
 	if (mosques) group.add(mosques)
 	const carpet = buildCarpetMuseum(carpetFootprint(doc.carpet, buildings), proj, uNight)
 	if (carpet) group.add(carpet)
