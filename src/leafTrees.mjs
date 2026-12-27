@@ -5,7 +5,7 @@
 import * as THREE from 'three'
 import { swaying } from './toon.mjs?v=2'
 
-const FILE = new URL('../data/models/leaf_trees.bin?v=1', import.meta.url)
+const FILE = new URL('../data/models/leaf_trees.bin?v=2', import.meta.url)
 // the stretch: the boulevard south of the Government House, [lon, lat] corners; both kinds stand there in numbers
 export const STRETCH = [49.8465, 40.3690, 49.8535, 40.3728]
 const KIND = { pinus: 'pine', platanus: 'plane' }
@@ -61,21 +61,18 @@ function paintLeaves() {
 	let s = 7
 	const R = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296 }, grey = (l, warm = 0) => `rgb(${l + warm},${l},${l - 22 - warm})`
 	c.lineCap = 'round'
-	// a branch end: a bare twig that forks, and at every tip a tuft of long needles, spread like a brush
-	const tuft = (x, y, a, n) => {
+	// a branch end: straight shoots fanning out from the foot, each a narrow brush of needles that ends in a point, so
+	// that small and far away the edge still is a row of points
+	const shoot = (a, len) => {
+		const sa = Math.sin(a), ca = Math.cos(a), n = Math.round(len * 1.25)
 		for (let i = 0; i < n; i++) {
-			const b = a + (R() - 0.5) * 3.4, L = (15 + 17 * R()) * (1.25 - 0.3 * Math.abs(b - a)), dx = Math.sin(a) * 14 * R(), dy = Math.cos(a) * 14 * R()
-			c.strokeStyle = grey(130 + 115 * R(), 6); c.lineWidth = 1 + 0.6 * R()
-			c.beginPath(); c.moveTo(x - dx, y + dy); c.lineTo(x - dx + Math.sin(b) * L, y + dy - Math.cos(b) * L); c.stroke()
+			const t = 0.12 + 0.88 * i / n, b = a + (i % 2 ? 1 : -1) * (0.35 + 0.55 * R()) * (1.15 - 0.65 * t), L = (30 + 16 * R()) * (1 - 0.3 * t), x = 128 + sa * len * t, y = 256 - ca * len * t
+			c.strokeStyle = grey(95 + 60 * t + 95 * R(), 5); c.lineWidth = 1.1 + 0.7 * R()
+			c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.sin(b) * L, y - Math.cos(b) * L); c.stroke()
 		}
 	}
 	c.save(); c.beginPath(); c.rect(0, 0, CELL, CELL); c.clip()
-	c.strokeStyle = 'rgb(120,96,72)'
-	const tips = []
-	for (let i = 0; i < 34; i++) { const t = i / 33, a = (i % 2 ? 1 : -1) * (0.25 + 0.95 * R()) * (1.1 - 0.5 * t), l = (30 + 72 * R()) * (1.05 - 0.45 * t), y = 236 - 176 * t; tips.push([128 + Math.sin(a) * l, y - Math.cos(a) * l * 0.55, a, y]) }
-	c.lineWidth = 3; c.beginPath(); c.moveTo(128, 254); c.lineTo(128, 60); c.stroke()
-	c.lineWidth = 1.6; for (const [x, y, , y0] of tips) { c.beginPath(); c.moveTo(128, y0); c.lineTo(x, y); c.stroke() }
-	for (const [x, y, a] of tips) tuft(x, y, a, 30)
+	for (const [a, l] of [[-0.98, 104], [0.92, 116], [-0.72, 152], [0.66, 138], [-0.46, 160], [0.42, 184], [-0.22, 206], [0.2, 176], [-0.02, 214]]) shoot(a, l)
 	c.restore()
 	// a plane's leaf: five pointed lobes, the middle one longest
 	const leaf = (x, y, a, r) => {
@@ -89,8 +86,8 @@ function paintLeaves() {
 	c.save(); c.beginPath(); c.rect(CELL, 0, CELL, CELL); c.clip()
 	c.strokeStyle = 'rgb(128,112,84)'; c.lineWidth = 4
 	for (const [x0, y0, x1, y1] of [[384, 252, 384, 90], [384, 200, 322, 140], [384, 185, 448, 128]]) { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke() }
-	for (let i = 0; i < 17; i++) {
-		const t = i / 16, a = (i * 2.4) % (Math.PI * 2), d = 22 + 74 * Math.sqrt(R())
+	for (let i = 0; i < 34; i++) {
+		const t = i / 33, a = (i * 2.4) % (Math.PI * 2), d = 98 * Math.sqrt((i + 0.5) / 34)
 		leaf(384 + Math.cos(a) * d, 128 + Math.sin(a) * d * 0.95, (R() - 0.5) * 1.6 + Math.cos(a) * 0.7, 27 + 12 * R() - 4 * t)
 	}
 	c.restore()
@@ -149,6 +146,7 @@ export function buildLeafTrees(trees, ground, { full = 90, reach = 250, load = 7
 	const group = new THREE.Group(); group.name = 'leaf trees'
 	const box = trees.reduce((b, t) => [Math.min(b[0], t.x), Math.min(b[1], t.z), Math.max(b[2], t.x), Math.max(b[3], t.z)], [Infinity, Infinity, -Infinity, -Infinity])
 	const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), last = new THREE.Vector3(Infinity, 0, 0)
+	const near = [] // the trees with leaves, nearest first: what stands behind them is hidden before it is painted
 	let sets = null, asked = false, stale = true, on = true
 	async function fetchThem() {
 		const r = await fetch(FILE)
@@ -178,10 +176,11 @@ export function buildLeafTrees(trees, ground, { full = 90, reach = 250, load = 7
 		for (const x of all) x.count = 0
 		const dy = cam.y - ground(cam.x, cam.z), R = on ? Math.sqrt(Math.max(reach * reach - dy * dy, 0)) : 0, F = Math.sqrt(Math.max(full * full - dy * dy, 0))
 		uLeaf.value.set(cam.x, cam.z, R)
-		if (R) for (const t of trees) {
-			const d = Math.hypot(t.x - cam.x, t.z - cam.z)
-			if (t.hidden || d >= R) continue
-			const k = hash(t.x + t.z * 1.7), G = sets[t.leaf][d < F ? 'full' : 'light'], mesh = G[Math.floor(hash(k * 57) * G.length)], i = mesh.count++
+		near.length = 0
+		if (R) for (const t of trees) { t.d = Math.hypot(t.x - cam.x, t.z - cam.z); if (!t.hidden && t.d < R) near.push(t) }
+		near.sort((a, b) => a.d - b.d)
+		for (const t of near) {
+			const k = hash(t.x + t.z * 1.7), G = sets[t.leaf][t.d < F ? 'full' : 'light'], mesh = G[Math.floor(hash(k * 57) * G.length)], i = mesh.count++
 			mesh.setMatrixAt(i, m.compose(v.set(t.x, 0, t.z), q.setFromAxisAngle(up, k * Math.PI * 2), s.set(t.r, t.h, t.r)))
 			mesh.setColorAt(i, t.tint)
 		}
