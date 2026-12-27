@@ -171,6 +171,13 @@ const out = {
 	// Hilton Baku: 25 floors (press releases); podium, slab and crown band from the photos against the floor
 	// count; the drum's radius from the aerial imagery
 	hilton: { ring: outer(pick('way', 152192792, 'MultiPolygon')), podium: 12, h: 84, crown: 90, drum: 92, drumR: 10 },
+	// JW Marriott Absheron: podium outline, 84 m and 20 floors from OSM; the shops, hall, canopy and block before the
+	// tower measured from two Street View panoramas (reference only), good to a couple of metres (src/marriott.mjs)
+	marriott: { ring: outer(pick('way', 153128834, 'MultiPolygon')), podium: 18, plinth: 8, hall: 20.5, floors: 18, h: 84, tip: 41,
+		shops: [[49.85635, 40.373978], [49.855894, 40.374104], [49.855769, 40.374328], [49.855722, 40.374545], [49.85591, 40.374599], [49.856193, 40.374545], [49.856335, 40.374255]],
+		glass: [[49.856217, 40.374083], [49.856123, 40.374083], [49.855993, 40.374255], [49.855899, 40.374418], [49.855851, 40.374527], [49.85617, 40.37449], [49.8563, 40.374255]],
+		canopy: [[49.856252, 40.374054], [49.856099, 40.374038], [49.855981, 40.374183], [49.855881, 40.374364], [49.855803, 40.374528], [49.85617, 40.3745], [49.856311, 40.374246]],
+		block: [[49.85635, 40.373978], [49.856217, 40.374015], [49.856297, 40.374101], [49.856335, 40.374183], [49.856429, 40.374129]] },
 	// Park Bulvar: Teymur H.'s 3D Warehouse model (data/warehouse.json) replaced the drawn vault
 	// Little Venice: OSM's water outline; the planted islands [lon, lat, width, length] (along the canals) and
 	// the two footbridges traced on Esri aerial imagery (reference only)

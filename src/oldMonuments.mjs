@@ -2,7 +2,7 @@
 // its arcade and carved gravestones, the Haji Gayib bath-house, the footings of St Bartholomew's chapel.
 // Layout: oldMonumentsCore.mjs. One mesh at absolute heights (terrainMode 'off'), each on the ground at its `on`.
 import * as THREE from 'three'
-import { Mesher } from './stadiumMall.mjs?v=16'
+import { Mesher } from './stadiumMall.mjs?v=17'
 import { terrainMode } from './terrain.mjs?v=16'
 import * as K from './oldMonumentsCore.mjs?v=3'
 import { stoneKit, stone, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, WATER, RUBBLE, ASHLAR, LATTICE, SLABS, CARVED, MASONRY, PLAIN, UNLIT } from './stoneKit.mjs?v=3'
