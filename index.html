@@ -264,7 +264,6 @@
 				<li>Azerbaijan Railways headquarters: <a href="https://3dwarehouse.sketchup.com/model/6d3bdec6085a02d72a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Baku City Executive Power: <a href="https://3dwarehouse.sketchup.com/model/2f17cf65347c740c2a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Altes Plaza: <a href="https://3dwarehouse.sketchup.com/model/90e58a8b45003f1dce9383f68b37e018" target="_blank" rel="noopener">Tural C.</a> (3D Warehouse)</li>
-				<li>Park Bulvar (English: Park Boulevard): <a href="https://3dwarehouse.sketchup.com/model/2838f1b8-5975-47bc-8569-c72e2c46ed61" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Museum Center: <a href="https://3dwarehouse.sketchup.com/model/419dc42cd9c2a1d128d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>RESPUBLIKA Hotel: <a href="https://3dwarehouse.sketchup.com/model/44cb4fdc6ae41ef42a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>225 school: <a href="https://3dwarehouse.sketchup.com/model/f39c75c0a49eda76b5b21fc4e69ab2b4" target="_blank" rel="noopener">Huseyn</a> (3D Warehouse)</li>
@@ -448,14 +447,14 @@
 		import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
 		import { buildMetro, trainsAt } from './src/metroSim.mjs?v=6'
 		import { createMetroCars } from './src/metroCars.mjs?v=22'
-		import { createCinematic } from './src/cinematic.mjs?v=15'
+		import { createCinematic } from './src/cinematic.mjs?v=17'
 		import { createMetroInterior } from './src/metroInterior.mjs?v=29'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=15'
-		import { createWalk } from './src/walk.mjs?v=12'
+		import { createWalk } from './src/walk.mjs?v=13'
 		import { createTouchPad } from './src/touchPad.mjs?v=2'
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=2'
 		import { createNav } from './src/nav.mjs?v=1'
-		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=13'
+		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=14'
 		import { tileMesh, adoptTiles, tileInstances, distanceLod } from './src/tiles.mjs?v=9'
 		import { batchTiles, batching } from './src/batch.mjs?v=4'
 		const BATCH = !new URLSearchParams(location.search).has('nobatch') // ?nobatch: one draw per tile, for comparison
@@ -465,16 +464,16 @@
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
 		import { buildTerrainLod } from './src/terrainLod.mjs?v=7'
 		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=31'
-		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=20'
-		import { buildTraffic } from './src/traffic.mjs?v=24'
-		import { buildPedestrians } from './src/pedestrians.mjs?v=26'
+		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=21'
+		import { buildTraffic } from './src/traffic.mjs?v=25'
+		import { buildPedestrians } from './src/pedestrians.mjs?v=27'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
 		import { buildSlip } from './src/slip.mjs?v=7'
 		import { buildCats } from './src/cats.mjs?v=7'
 		import { buildMehelle } from './src/mehelle.mjs?v=8'
 		import { buildTirtir } from './src/tirtir.mjs?v=7'
-		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=15'
+		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=16'
 		import { buildScenes } from './src/streetScenes.mjs?v=8'
 		import { buildGhostTram } from './src/ghostTram.mjs?v=6'
 		import { buildPumpjacks } from './src/pumpjacks.mjs?v=6'
@@ -487,8 +486,8 @@
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
 		import { fitTrees, fitTreesToHouses } from './src/treeFit.mjs?v=6'
-		import { toonU, grade, paintSky } from './src/toon.mjs?v=4'
-		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=20'
+		import { toonU, grade, paintSky } from './src/toon.mjs?v=5'
+		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=21'
 		import { buildFountains } from './src/fountains.mjs?v=6'
 		import { buildMonuments } from './src/monuments.mjs?v=22'
 		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=17'
@@ -510,7 +509,7 @@
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=3'
 		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=10'
 		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=48'
-		import { createWeather } from './src/weather.mjs?v=7'
+		import { createWeather } from './src/weather.mjs?v=8'
 		import { createNightSky } from './src/nightSky.mjs?v=1'
 		import { uLit, setWindowHour } from './src/windowHours.mjs?v=1'
 		import { createNotes } from './src/notes.mjs?v=1'
@@ -531,7 +530,7 @@
 		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=21'
 		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=14'
 		import { standOn } from './src/stand.mjs?v=1'
-		import { buildBalconies } from './src/balconies.mjs?v=4'
+		import { buildBalconies } from './src/balconies.mjs?v=5'
 		import { inside as insideRing, parapetSteps } from './src/oldHousesCore.mjs?v=4'
 		import { buildOldHouses } from './src/oldHouses.mjs?v=13'
 		import { layLife, lifeLines, keptOff, SCENES } from './src/oldLifeCore.mjs?v=3'
@@ -870,7 +869,7 @@
 			fetch('./data/metro.json').then(r => r.json()),
 			must(ROADS_URL),
 			must('./data/green.json?v=6'),
-			fetch('./data/landmarks.json?v=31').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=31').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
+			fetch('./data/landmarks.json?v=32').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=32').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
 			must('./data/rail.json?v=2'),
 			fetch('./data/piers.json?v=2').then(r => r.ok ? r.json() : { areas: [], lines: [] }).catch(() => ({ areas: [], lines: [] })),
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),

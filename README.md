@@ -77,7 +77,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
   - Azerbaijan Railways headquarters: [model](https://3dwarehouse.sketchup.com/model/6d3bdec6085a02d72a3a2d6c0c07d411) by Teymur H.
   - Baku City Executive Power: [model](https://3dwarehouse.sketchup.com/model/2f17cf65347c740c2a3a2d6c0c07d411) by Teymur H.
   - Altes Plaza: [model](https://3dwarehouse.sketchup.com/model/90e58a8b45003f1dce9383f68b37e018) by Tural C.
-  - Park Bulvar (English: Park Boulevard): [model](https://3dwarehouse.sketchup.com/model/2838f1b8-5975-47bc-8569-c72e2c46ed61) by Teymur H.
   - Museum Center: [model](https://3dwarehouse.sketchup.com/model/419dc42cd9c2a1d128d9312cf8e19ede) by Teymur H.
   - RESPUBLIKA Hotel: [model](https://3dwarehouse.sketchup.com/model/44cb4fdc6ae41ef42a3a2d6c0c07d411) by Teymur H.
   - 225 school: [model](https://3dwarehouse.sketchup.com/model/f39c75c0a49eda76b5b21fc4e69ab2b4) by Huseyn
