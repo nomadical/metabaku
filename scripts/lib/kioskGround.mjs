@@ -1,7 +1,8 @@
 // What a kiosk must keep clear of, for scripts/build_kiosks.mjs and its test.
 import fs from 'node:fs'
 import { ground } from './walker.mjs'
-export const W = 2.8, D = 2 // as KIOSK in src/kiosks.mjs (which needs a browser)
+import { KIOSK } from '../../src/kiosksCore.mjs'
+export const { w: W, d: D } = KIOSK
 const WALK = [4, 4.5, 3.5, 2.5], CELL = 40 // the pavements' widths: SIDEWALK_W
 const segDist = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) }
 const inside = (x, z, P) => { let s = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) s = !s; return s }

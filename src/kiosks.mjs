@@ -4,8 +4,8 @@
 // The goods and the lettering are ours and no brand's. The light they throw on the pavement is lampLight.mjs's.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { KIOSK, kioskSolid } from './kiosksCore.mjs?v=1'
 
-export const KIOSK = { w: 2.8, d: 2, h: 2.62 } // m: its box; the counter and the awning stand out in front
 const TILE = 600, FAR = 1100, SHADOW = 300
 const { w: W, d: D, h: H } = KIOSK
 // sign, what lies in the window (goods 0, papers 1, bread 2, flowers and ice cream 3), the sign's ground and letters
@@ -112,7 +112,7 @@ export function buildKiosks(doc, proj, ground, uNight) {
 		const [x, z] = proj(lon, lat), y = ground(x, z), f = [Math.sin(turn), Math.cos(turn)], k = Math.floor(x / TILE) + ',' + Math.floor(z / TILE)
 		if (!tiles.has(k)) tiles.set(k, [])
 		tiles.get(k).push({ x, y, z, turn, sort })
-		solids.push({ P: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + f[1] * a * W / 2 + f[0] * b * D / 2, z - f[0] * a * W / 2 + f[1] * b * D / 2]), on: [x, z], bottom: -1, top: H, holes: [] })
+		solids.push(kioskSolid(x, z, turn))
 		lamps.push([x + f[0] * (D / 2 + 1.1), y, z + f[1] * (D / 2 + 1.1), 2.6, 0.75, 0.25])
 	}
 	for (const [k, K] of tiles) {
