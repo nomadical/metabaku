@@ -49,13 +49,20 @@
 		#past button { font: inherit; font-weight: 700; color: inherit; background: none; border: 0; padding: 6px 2px; cursor: pointer; }
 		#past input { width: 100%; accent-color: #f0b34a; }
 		#past p { grid-column: 1 / -1; margin: 0; font-size: 11px; color: #cdb58c; text-align: center; }
-		#photo98 { position: absolute; max-width: none; pointer-events: none; z-index: 4; box-shadow: 0 0 0 5px #f1e6cf, 0 6px 30px rgba(0, 0, 0, .5); }
+		#photo98 { position: absolute; max-width: none; pointer-events: none; z-index: 3; box-shadow: 0 0 0 5px #f1e6cf, 0 6px 30px rgba(0, 0, 0, .5); }
 		#past.busy { opacity: .6; } #past.busy #past98::after { content: ' …'; }
 		#photoBar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 12px; justify-content: center; align-items: center; }
 		#photoBar label { display: flex; gap: 8px; align-items: center; flex: 1 1 100%; }
 		#photoBar button { text-decoration: underline; text-underline-offset: 3px; }
 		#photoBar small { flex: 1 1 100%; text-align: center; color: #cdb58c; } #photoBar a { color: inherit; }
 		#photo98[hidden], #photoBar [hidden] { display: none; }
+		/* phones: beside the column of buttons (above their row, when lying down) and above the scale bar, not over them */
+		@media (max-width: 640px) { #past { left: 10px; right: 62px; bottom: 36px; width: auto; transform: none; } }
+		@media (max-height: 500px) { #past { left: 50%; right: auto; bottom: 92px; width: min(440px, calc(100vw - 32px)); transform: translateX(-50%); } }
+		/* walking or flying by thumb: the slider alone, at the top, clear of the stick and the jump button */
+		.padded #past { top: 64px; bottom: auto; left: 10px; right: 78px; width: auto; max-width: 440px; transform: none; padding: 4px 12px; }
+		.padded :is(#pastNote, #photoBar) { display: none; }
+		@media (max-height: 500px) { .padded #past { top: 10px; left: 220px; } }
 		#pastLine { position: absolute; top: 0; bottom: 0; width: 28px; margin-left: -14px; cursor: ew-resize; touch-action: none; z-index: 5; background: linear-gradient(90deg, transparent 13px, #f6e8c8 13px, #f6e8c8 15px, transparent 15px); }
 		#pastLine i { position: absolute; top: 50%; left: -4px; width: 36px; height: 36px; line-height: 36px; text-align: center; font-style: normal; border-radius: 50%; background: #f6e8c8; color: #24170d; }
 		#scrub { width: 100%; margin-top: 6px; accent-color: #f0b34a; }
@@ -145,6 +152,7 @@
 		.legend-open #nav, .legend-open #scale { right: 358px; }
 		@media (max-width: 640px), (max-height: 690px) { #radar { display: none; } } /* no room under the panel */
 		@media (max-width: 640px), (max-height: 560px) { .title { right: 66px; font-size: 26px; -webkit-text-stroke-width: 4px; } #area { bottom: 60px; } #vehicle { bottom: 94px; font-size: 19px; } }
+		@media (max-width: 640px) { body:has(#past:not([hidden])):not(.padded) #area { bottom: 200px; } }
 		/* legend: controls and what's on the map */
 		#legend { position: absolute; top: 12px; right: 12px; bottom: 12px; z-index: 5; width: 300px; overflow: auto; background: rgba(44, 28, 16, 0.86); backdrop-filter: blur(8px); border: 1px solid #6a4c2e; border-radius: 10px; padding: 12px 16px 16px; font-size: 12px; line-height: 1.55; }
 		#legend[hidden] { display: none; }
@@ -296,7 +304,6 @@
 				<li>225 school: <a href="https://3dwarehouse.sketchup.com/model/f39c75c0a49eda76b5b21fc4e69ab2b4" target="_blank" rel="noopener">Huseyn</a> (3D Warehouse)</li>
 				<li>B.Nuriyev 16a: <a href="https://3dwarehouse.sketchup.com/model/915278828ade16cc23df0e0c2781f4d6" target="_blank" rel="noopener">Nanit</a> (3D Warehouse)</li>
 				<li>Neftqaztikinti tresti: <a href="https://3dwarehouse.sketchup.com/model/4494a651-434e-4635-a906-f597b93fc244" target="_blank" rel="noopener">Qorkhmaz Jav</a> (3D Warehouse)</li>
-				<li>School #6, Baku: <a href="https://3dwarehouse.sketchup.com/model/6485e67ac39d87dff93fac323458d3d5" target="_blank" rel="noopener">Murad A.</a> (3D Warehouse)</li>
 				<li>House 2: <a href="https://3dwarehouse.sketchup.com/model/a0d99ec9f63b0fdcf4f80fe701a4967c" target="_blank" rel="noopener">Alili Ramiz</a> (3D Warehouse)</li>
 				<li>DEDRX: <a href="https://3dwarehouse.sketchup.com/model/accec840b35dd7e3c8bfb224ac35a952" target="_blank" rel="noopener">Rustam Kazim</a> (3D Warehouse)</li>
 				<li>Residential complex: <a href="https://3dwarehouse.sketchup.com/model/17f17a81ccc532ee28d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
@@ -311,7 +318,6 @@
 				<li>Nəsirəddin Tusi adına Klinika: <a href="https://3dwarehouse.sketchup.com/model/348b72130b106dfb17161c5721dfa78f" target="_blank" rel="noopener">N.TUSI KLINI</a> (3D Warehouse)</li>
 				<li>H.Cavid pr.54: <a href="https://3dwarehouse.sketchup.com/model/599b63cd86b2d9ac49f171d4bc6dd66" target="_blank" rel="noopener">mlgroup.az</a> (3D Warehouse)</li>
 				<li>Respublika Perinatal Mərkəzi: <a href="https://3dwarehouse.sketchup.com/model/592b4f636c880fa428d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
-				<li>Дом Гаджинского: <a href="https://3dwarehouse.sketchup.com/model/9da1253366f5697928d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Дом около гостиницы &quot;Бакы&quot;: <a href="https://3dwarehouse.sketchup.com/model/aea02f8a9c32800f2a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Жилой комплекс Azinko Holdinq (дом1): <a href="https://3dwarehouse.sketchup.com/model/b8001f987534482c2a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Kindergarden at Yasamal: <a href="https://3dwarehouse.sketchup.com/model/e6ac346e8d93abe642dbb1ff8e17ac2" target="_blank" rel="noopener">Huseyn</a> (3D Warehouse)</li>
@@ -550,7 +556,7 @@
 		import { podiumTop } from './src/flamePodium.mjs?v=12'
 		import { buildFunicular } from './src/funicular.mjs?v=12'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=10'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=120'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=123'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=11'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=13'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=23'
@@ -559,6 +565,7 @@
 		import { teaGarden } from './src/teaGarden.mjs?v=4'
 		import { oldMonuments } from './src/oldMonuments.mjs?v=9'
 		import { oldLandmarks } from './src/oldLandmarks.mjs?v=10'
+		import { buildFarCity } from './src/farCity.mjs?v=1'
 		import { nearChoice, nearTest, nearRoads, nearBuildings, nearGreen, nearTrees } from './src/nearCity.mjs?v=1'
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=3'
 		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=10'
@@ -956,7 +963,7 @@
 			fetch('./data/metro.json').then(r => r.json()),
 			must(ROADS_URL),
 			must('./data/green.json?v=6'),
-			fetch('./data/landmarks.json?v=42').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=40').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
+			fetch('./data/landmarks.json?v=44').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=42').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
 			must('./data/rail.json?v=2'),
 			fetch('./data/piers.json?v=2').then(r => r.ok ? r.json() : { areas: [], lines: [] }).catch(() => ({ areas: [], lines: [] })),
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),
@@ -966,7 +973,8 @@
 			// the species of the crowns that have one; light mode draws them all alike
 			REGISTER || LITE ? null : fetch('./data/crown_species.json?v=1').then(r => r.ok ? r.json() : null).catch(() => null)
 		])
-		if (isFinite(CITY_R)) { const inside = nearTest(proj, CITY_AT, CITY_R); nearRoads(roadsDoc, inside); nearBuildings(buildingsDoc, inside); nearGreen(greenDoc, inside) }
+		let farCity = null // what a phone leaves out, drawn as boxes and strips (farCity.mjs)
+		if (isFinite(CITY_R)) { const inside = nearTest(proj, CITY_AT, CITY_R), out = p => !p.some(([lon, lat]) => inside(lon, lat)); farCity = { roads: roadsDoc.roads.filter(r => r.k <= 2 && r.p.length > 1 && out(r.p)), buildings: buildingsDoc.buildings.filter(b => !b.mh && out(b.r)) }; nearRoads(roadsDoc, inside); nearBuildings(buildingsDoc, inside); nearGreen(greenDoc, inside) }
 		let gbaHouses = null // decoded footprints, once built
 		let gbaLod = null; const GBA_FAR = 3500 // houses: roofs standing in for them beyond this (m, + half the camera height)
 		// topography: heights go on in the vertex shader (terrain.mjs); ground(x, z) is the same lookup on the CPU
@@ -1019,6 +1027,11 @@
 		let bi = 0
 		const GLASS_K = 6 // facade class of the glass towers (isGlass, palette.mjs)
 		const isLandmark = makeLandmarkFilter(landmarksDoc), isDetail = makeDetailFilter(detailDoc)
+		if (farCity) {
+			const ring = b => { const P = b.r.map(([lon, lat]) => proj(lon, lat)); P.pop(); return P }
+			const far = buildFarCity({ roads: farCity.roads, buildings: farCity.buildings.filter(b => !isFlameTower(b) && !isLandmark(b) && !isDetail(b)).map(b => ({ P: ring(b), h: b.h })).filter(b => b.P.length > 2), proj, ground, hwOf, uNight })
+			scene.add(far); farCity = null
+		}
 		const standIns = {} // per downloaded model, the plain buildings standing in for it (below)
 		for (const b of buildingsDoc.buildings) {
 			if (isFlameTower(b)) { flameTowers.push(b); continue } // replaced by lofted flames below
@@ -2873,7 +2886,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { dpr, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { prof, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>
