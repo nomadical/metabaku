@@ -239,8 +239,8 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 	const laid = []
 	for (const house of houses) {
 		house.r = K.seedOf(house.P)
-		const lay = K.layHouse(house, ground, index), i = Math.floor(house.P[0][0] / TILE), j = Math.floor(house.P[0][1] / TILE), key = i + ',' + j
-		if (!tiles.has(key)) tiles.set(key, { o: [(i + 0.5) * TILE, (j + 0.5) * TILE], m: new Shell(), fits: {} })
+		const lay = K.layHouse(house, ground, index), i = Math.floor(house.P[0][0] / TILE), j = Math.floor(house.P[0][1] / TILE), oc = !!house.id?.oc, key = i + ',' + j + (oc ? '' : ',new') // the Old City's apart from the rest: only they are shown in 1898 (baku1898.mjs)
+		if (!tiles.has(key)) tiles.set(key, { o: [(i + 0.5) * TILE, (j + 0.5) * TILE], m: new Shell(), fits: {}, oc })
 		const tl = tiles.get(key)
 		shell(tl.m, house, lay)
 		const wood = lay.style.wood ? rgb(lay.style.wood) : TIMBERS[Math.floor(house.r * 331) % TIMBERS.length]
@@ -253,7 +253,7 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 	for (const tl of tiles.values()) {
 		const mesh = new THREE.Mesh(tl.m.geometry(tl.o), mat)
 		mesh.position.set(tl.o[0], 0, tl.o[1]); mesh.castShadow = mesh.receiveShadow = true
-		mesh.name = 'old-houses-walls'; group.add(mesh)
+		mesh.name = 'old-houses-walls'; mesh.userData.past = tl.oc; group.add(mesh)
 		const parts = []
 		for (const [part, F] of Object.entries(tl.fits)) {
 			if (small && (part === 'pot' || part === 'dish')) continue
@@ -266,7 +266,7 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 				im.setMatrixAt(k, M)
 				im.setColorAt(k, kin(part) === 'box' ? c.setRGB(...f.wood) : c.setScalar(part === 'ac' || part === 'pot' ? 0.8 + 0.3 * ((k * 0.618) % 1) : 1))
 			})
-			im.position.set(tl.o[0], 0, tl.o[1]); im.receiveShadow = true; im.name = 'old-houses-' + part
+			im.position.set(tl.o[0], 0, tl.o[1]); im.receiveShadow = true; im.name = 'old-houses-' + part; im.userData.past = tl.oc && part !== 'ac' && part !== 'dish'
 			im.computeBoundingSphere(); group.add(im); parts.push([part, im])
 			count[part] = (count[part] || 0) + F.length
 		}
