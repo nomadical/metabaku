@@ -92,6 +92,7 @@ export function buildElevation(doc, proj) {
 	const g = new THREE.BufferGeometry()
 	g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
 	g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3))
+	pos.length = nrm.length = 0 // copied; tri() would keep them
 	const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x8e8a82, roughness: 0.9, envMapIntensity: 0.3 }))
 	mesh.castShadow = true; mesh.receiveShadow = true
 

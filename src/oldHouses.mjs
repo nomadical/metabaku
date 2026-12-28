@@ -252,6 +252,7 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 	const kin = p => p.replace(/w$/, ''), geos = {}, list = [], M = new THREE.Matrix4(), c = new THREE.Color(), count = {}
 	for (const tl of tiles.values()) {
 		const mesh = new THREE.Mesh(tl.m.geometry(tl.o), mat)
+		tl.m = null // the lists it was put together in, ~35 MB over all tiles
 		mesh.position.set(tl.o[0], 0, tl.o[1]); mesh.castShadow = mesh.receiveShadow = true
 		mesh.name = 'old-houses-walls'; group.add(mesh)
 		const parts = []

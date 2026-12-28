@@ -6,7 +6,7 @@
 // Any measurement may be null. A missing one is estimated for the drawing only: the info card shows it as unknown.
 import * as THREE from 'three'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
-import { tileInstances } from './tiles.mjs?v=9'
+import { tileInstances } from './tiles.mjs?v=10'
 import { batchTiles } from './batch.mjs?v=4'
 import { lump, tinted, crownLight, swaying } from './toon.mjs?v=5'
 import { spreadTwins } from './treeFit.mjs?v=6'
