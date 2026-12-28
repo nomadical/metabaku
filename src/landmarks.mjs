@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { terrainMode } from './terrain.mjs?v=17'
 import { bahramovStadium, ganjlikMall } from './stadiumMall.mjs?v=18'
-import { flamePodium, podiumTop } from './flamePodium.mjs?v=14'
+import { flamePodium, podiumTop } from './flamePodium.mjs?v=15'
 import { denizMall } from './denizMall.mjs?v=14'
 import { conventionCenter } from './conventionCenter.mjs?v=15'
 import { marriott } from './marriott.mjs?v=2'
@@ -22,7 +22,8 @@ import { heydarMosque } from './heydarMosque.mjs?v=14'
 import { cityExecutive } from './cityExecutive.mjs?v=2'
 import { hajinskiHouse } from './hajinskiHouse.mjs?v=2'
 import { school6 } from './school6.mjs?v=2'
-import { supremeCourt } from './supremeCourt.mjs?v=1'
+import { aliyevPalace } from './aliyevPalace.mjs?v=1'
+import { supremeCourt } from './supremeCourt.mjs?v=2'
 import { railwaysHq } from './railwaysHq.mjs?v=2'
 import { kapitalBank } from './kapitalBank.mjs?v=2'
 import { museumCenter } from './museumCenter.mjs?v=2'
@@ -56,7 +57,7 @@ const ringCentroid = r => {
 
 // buildings whose generic extrusion is replaced by a landmark model
 export function makeLandmarkFilter(doc) {
-	const rings = [doc.supremeCourt, doc.railwaysHq, doc.kapitalBank, doc.museumCenter, doc.centralBank, doc.isrPlaza, doc.school6, doc.hajinskiHouse, doc.cityExecutive, doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.marriott, doc.carpetMuseum, doc.mughamCenter, doc.dalgaPlaza, doc.puppetTheatre, doc.circus, doc.busTerminal, doc.martyrsMosque, doc.siniqqala, doc.lutheranChurch, doc.parkBulvar, doc.tazaPir, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
+	const rings = [doc.aliyevPalace, doc.supremeCourt, doc.railwaysHq, doc.kapitalBank, doc.museumCenter, doc.centralBank, doc.isrPlaza, doc.school6, doc.hajinskiHouse, doc.cityExecutive, doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.marriott, doc.carpetMuseum, doc.mughamCenter, doc.dalgaPlaza, doc.puppetTheatre, doc.circus, doc.busTerminal, doc.martyrsMosque, doc.siniqqala, doc.lutheranChurch, doc.parkBulvar, doc.tazaPir, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
 	// the residence comb is matched by its exact outline: the mall interlocking with it has its centroid inside
 	const res = doc.portBakuResidence && doc.portBakuResidence.ring
 	const isRes = b => res && b.r.length === res.length && b.r[0][0] === res[0][0] && b.r[0][1] === res[0][1]
@@ -910,6 +911,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	if (doc.cityExecutive) group.add(cityExecutive(doc.cityExecutive, proj, uNight, ground))
 	if (doc.hajinskiHouse) group.add(hajinskiHouse(doc.hajinskiHouse, proj, uNight, ground))
 	if (doc.school6) group.add(school6(doc.school6, proj, uNight, ground))
+	if (doc.aliyevPalace) group.add(aliyevPalace(doc.aliyevPalace, proj, uNight, ground, { small }))
 	if (doc.supremeCourt) group.add(supremeCourt(doc.supremeCourt, proj, uNight, ground, { small }))
 	if (doc.railwaysHq) group.add(railwaysHq(doc.railwaysHq, proj, uNight, ground))
 	if (doc.kapitalBank) group.add(kapitalBank(doc.kapitalBank, proj, uNight, ground))
@@ -982,8 +984,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 		m.traverse(o => { o.matrixAutoUpdate = false })
 		m.matrixWorldAutoUpdate = false
 	}
-	// a model that brought its own piece of ground along (the Heydar Aliyev Palace stands on a slab of "relief" 10 m
-	// thick, which showed as a second base under its marble steps): the parts named in w.drop go, and the model is
+	// a model that brought its own piece of ground along: the parts named in w.drop go, and the model is
 	// lowered by w.dy to stand on the city's ground instead
 	const unbase = (m, w) => {
 		if (w.drop) { const out = []; m.traverse(o => { if (o.isMesh && w.drop.includes(o.material.name)) out.push(o) }); for (const o of out) { o.removeFromParent(); o.geometry.dispose() } }
