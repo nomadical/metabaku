@@ -475,9 +475,9 @@
 		import { buildGbaTiles, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=14'
 		import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
 		import { buildMetro, trainsAt } from './src/metroSim.mjs?v=6'
-		import { createMetroCars } from './src/metroCars.mjs?v=23'
+		import { createMetroCars } from './src/metroCars.mjs?v=24'
 		import { createCinematic } from './src/cinematic.mjs?v=16'
-		import { createMetroInterior } from './src/metroInterior.mjs?v=30'
+		import { createMetroInterior } from './src/metroInterior.mjs?v=31'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=15'
 		import { createWalkStart } from './src/walkStart.mjs?v=1'
 		import { createWalk } from './src/walk.mjs?v=14'
@@ -496,7 +496,7 @@
 		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=33'
 		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=23'
 		import { buildTraffic } from './src/traffic.mjs?v=27'
-		import { buildPedestrians } from './src/pedestrians.mjs?v=28'
+		import { buildPedestrians } from './src/pedestrians.mjs?v=29'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
 		import { buildSlip } from './src/slip.mjs?v=7'
@@ -520,7 +520,7 @@
 		import { LOOK, installCelShading, inkLines } from './src/look.mjs?v=1'
 		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=23'
 		import { buildFountains } from './src/fountains.mjs?v=6'
-		import { buildMonuments } from './src/monuments.mjs?v=23'
+		import { buildMonuments } from './src/monuments.mjs?v=24'
 		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=19'
 		import { buildBusModel, ikarusGeometry } from './src/busModel.mjs?v=2'
 		import { antennaSpots, buildAntennas } from './src/antennas.mjs?v=1'
@@ -535,10 +535,10 @@
 		import { podiumTop } from './src/flamePodium.mjs?v=13'
 		import { buildFunicular } from './src/funicular.mjs?v=12'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=10'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=118'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=120'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=10'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=14'
-		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=20'
+		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=23'
 		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=17'
 		import { jumaMosque } from './src/jumaMosque.mjs?v=5'
 		import { teaGarden } from './src/teaGarden.mjs?v=5'
@@ -2635,7 +2635,7 @@
 			landmarks.update(camera.position)
 			shaderQueue.update()
 			landmarkTiny.update(camera, renderer.domElement.clientHeight)
-			nizami.update(uNight.value, (virtual / 3.6e6 + 4) % 24); square.update(virtual / 1000 % 3600, uNight.value); fountains.update(uNight.value); monuments.update(uNight.value)
+			nizami.far(camera); square.far(camera); nizami.update(uNight.value, (virtual / 3.6e6 + 4) % 24); square.update(virtual / 1000 % 3600, uNight.value); fountains.update(uNight.value); monuments.update(uNight.value)
 			if (oilTanks) oilTanks.userData.night(uNight.value)
 			prof.mark('landmarks, fountains')
 			if (groundLod) groundLod.update(camera.position)

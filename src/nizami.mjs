@@ -356,7 +356,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const headMat = new THREE.MeshStandardMaterial({ color: 0xf6eedc, emissive: 0xffd9a0, emissiveIntensity: 0.3 }), signMat = new THREE.MeshStandardMaterial({ map: type.t, alphaTest: 0.45, emissive: 0xffffff, emissiveMap: type.t, emissiveIntensity: 0, roughness: 0.6 })
 	const glass = new THREE.MeshStandardMaterial({ color: 0xdfe8ea, transparent: true, opacity: 0.16, roughness: 0.05, envMapIntensity: 1, depthWrite: false, side: THREE.DoubleSide }), wire = new THREE.LineBasicMaterial({ color: 0xc9c4b4 })
 	surfaceKind(glass, 'off'); surfaceKind(lit, 'off')
-	merge(parts, stone); merge(inner, lit); merge(panes, glassMaterial(uGlow, uUp), false); merge(signs, signMat, false); merge(heads.map(plain), headMat, false); merge(clear.map(plain), glass, false)
+	const stones = merge(parts, stone), room = merge(inner, lit), windows = merge(panes, glassMaterial(uGlow, uUp), false); merge(signs, signMat, false); merge(heads.map(plain), headMat, false); merge(clear.map(plain), glass, false)
 	const sprayMat = new THREE.MeshStandardMaterial({ color: 0xf2f8fc, emissive: 0xffd9a0, emissiveIntensity: 0, transparent: true, opacity: 0.55, roughness: 0.2, depthWrite: false }); surfaceKind(sprayMat, 'off')
 	{ const m = new THREE.MeshStandardMaterial({ color: 0x5fa3a6, roughness: 0.08, metalness: 0.15, envMapIntensity: 0.9 }); surfaceKind(m, 'off'); merge(pools.map(plain), m, false); merge(spray.map(plain), sprayMat, false) }
 	// the stone is floodlit at night, as the storeys above it are (oldHouses.mjs)
@@ -365,11 +365,19 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	terrainMode(level, 'off'); group.add(level)
 	for (const s of N.solids()) { const Q = s.P.map(at), y = ground(...(s.on ? at(s.on) : Q[0])) + UP; solids.push({ P: Q, holes: [], bottom: y + s.bottom, top: y + s.top }) }
 	const O0 = at([0, 0]), [ax] = at([1, 0]), [, bz] = at([0, 1]), toLocalXZ = (x, z) => [(x - O0[0]) / (ax - O0[0]), (z - O0[1]) / (bz - O0[1])], mallY = frame(N.MALL.walls[0].a, N.MALL.walls[0].b).y
+	const mid = at([125, 155]), midY = ground(...mid)
 	const day = new THREE.Color(0xc9c4b4), gold = new THREE.Color(3, 2.1, 0.9)
 	return {
 		group, flat, solids, lamps,
 		// how far above the ground one stands at x, z on the mall's terrace and steps; 0 elsewhere
 		lift: (x, z) => { const [ox, oz] = O0; if (Math.abs(x - ox - 65) > 90 || Math.abs(z - oz + 95) > 60) return 0; const p = toLocalXZ(x, z), t = N.terraceTop(p); return t === null ? 0 : Math.max(0, mallY + t - ground(x, z)) },
+		// what is too far off to be made out is not drawn: the rooms' furniture and all shadows first, then everything but
+		// the paving and the dark glass, which gives the mall its look from afar; metres as a 50° lens sees them, so a long lens counts as nearer
+		far(camera) {
+			const p = camera.position, d = Math.hypot(p.x - mid[0], p.y - midY, p.z - mid[1]) * Math.tan(camera.fov * Math.PI / 360) / 0.466
+			for (const m of level.children) m.visible = d < 1400 || m === windows
+			stones.castShadow = d < 700; room.visible = d < 700
+		},
 		update(night, hour) { // shops shut at 22 and open at 9: a few lamps stay on
 			const open = hour >= 9 && hour < 22 ? 1 : 0.18
 			uGlow.value = (0.5 + 0.55 * night) * open; uUp.value = 0.12 + 0.2 * night; uIn.value = 0.36 + 0.2 * night; headMat.emissiveIntensity = 0.4 + 2 * night; signMat.emissiveIntensity = 0.75 * night; wire.color.copy(day).lerp(gold, night); uFl.value = 0.2 * night; sprayMat.emissiveIntensity = 0.5 * night

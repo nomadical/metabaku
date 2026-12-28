@@ -19,7 +19,7 @@ import * as THREE from 'three'
 import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { lampLit } from './lampLight.mjs?v=3'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { loadGLB, solidify } from './glb.mjs?v=20'
+import { loadGLB, solidify } from './glb.mjs?v=23'
 import { toonU, rim } from './toon.mjs?v=4'
 import { cityPaths, walking } from './cityWalkCore.mjs?v=6'
 

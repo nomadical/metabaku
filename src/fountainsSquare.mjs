@@ -266,6 +266,8 @@ export function buildFountainsSquare(proj, ground, { small = false } = {}) {
 	group.add(level)
 	return {
 		group, flat, solids, lamps: lamps.map(([x, z]) => [x, ground(x, z) + PAVE_Y, z, 3.6, 0.7, 1]),
+		// everything but the paving is left out where it is too far off to be made out (as in nizami.mjs)
+		far(camera) { const p = camera.position; level.visible = Math.hypot(p.x - mx, p.y - my, p.z - mz) * Math.tan(camera.fov * Math.PI / 360) / 0.466 < 1400 },
 		update(t, night) { uT.value = t; turn.rotation.y = -t * 0.35; jetMat.emissiveIntensity = 0.7 * night; headMat.emissiveIntensity = 2.2 * night },
 	}
 }
