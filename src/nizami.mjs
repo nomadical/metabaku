@@ -15,6 +15,8 @@ import { buildEast } from './nizamiEast.mjs?v=1'
 import { buildGogol } from './nizamiGogol.mjs?v=1'
 import { buildShopPeople } from './shopPeople.mjs?v=1'
 import { MALL, MINISO, URFA } from './shopPeopleCore.mjs?v=1'
+import { bend, MID } from './nizami50Core.mjs?v=1'
+import { buildNizami50, grain } from './nizami50.mjs?v=1'
 
 const STONE = 0xc9b48c, STONE2 = 0xd3c09a, TRIM = 0xdccba6, PLINTH = 0x9b8b70, IRON = 0x1d1d1e, WOOD = 0x5a3a22, UP = 0.2
 const LOOKS = { ink: [null, '#2b2a28'], dark: ['#1c1c1f', '#f4f1e8'], grey: ['#4b4d52', '#ffffff'], white: ['#f3f0e8', '#22201d'], green: ['#1f6b43', '#ffffff'], red: ['#a5231f', '#ffffff'], wood: ['#4a2d1a', '#f0d9a6'], urfa: ['#2a1d17', '#ff3a2a'], rozel: ['#a3174f', '#ffffff'], mini: ['#c8202f', '#ffffff'], blue: ['#f3f0e8', '#1b4f9c'], bare: [null, '#ffffff'] } // bare: letters straight on the wall
@@ -128,6 +130,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const names = new Map(); for (const H of N.HOUSES) for (const w of H.walls) for (const b of w.bays) if (b.name) { const look = b.look || 'dark'; names.set(b.name + look, [b.name, look]) }
 	for (const t of N.TERRACES) if (t.name) names.set(t.name + 'white', [t.name, 'white'])
 	for (const w of N.MALL.walls) for (const b of w.bays) for (const [n, l] of [[b.name, b.look], [b.up, 'bare'], [b.top, 'red']]) if (n) names.set(n + l, [n, l])
+	for (const H of N.HOUSES) if (H.relief) for (const b of H.walls[0].bays) if (b.name && b.t === 'shop') names.set(b.name + 'bare', [b.name, 'bare'])
 	for (const H of N.HOUSES) if (H.roofSign) names.set(H.roofSign + 'wood', [H.roofSign, 'wood'])
 	names.set('COSTA COFFEEbare', ['COSTA COFFEE', 'bare']); names.set('Bershkabare', ['Bershka', 'bare']); names.set('McCafédark', ['McCafé', 'dark']); names.set('Çörək · Qəhvəwood', ['Çörək · Qəhvə', 'wood']); names.set('Fast fudred', ['Fast fud', 'red'])
 	for (const [, n] of N.LONG.shops) if (n) names.set(n + 'dark', [n, 'dark'])
@@ -162,6 +165,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const cornice = (F, x0, x1, h, z) => { block(F, x0, x1, h - 0.3, h - 0.12, 0, z + 0.08, TRIM); block(F, x0, x1, h - 0.12, h, 0, z + 0.2, TRIM) }
 
 	for (const H of N.HOUSES) for (const w of H.walls) {
+		if (H.relief && !small) continue // nizami50.mjs
 		const F = frame(w.a, w.b), D = F.L / w.bays.length, h = N.GH
 		w.bays.forEach((b, i) => {
 			const x0 = i * D, x1 = x0 + D, c = (x0 + x1) / 2
@@ -330,6 +334,9 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	}
 	buildEast({ at, frame, block, arched, pier, pane, bars, sign, archfront, put, parts, inner, heads, clear, lamps, colors: { STONE, STONE2, TRIM, PLINTH, IRON, UP } })
 	buildGogol({ frame, block, arched, pier, bars, sign, cornice, put, parts, inner, heads, clear, colors: { STONE, STONE2, TRIM, PLINTH, IRON, WOOD } })
+	const house = small ? null : N.HOUSES.find(H => H.relief), F50 = house && frame(house.walls[0].a, house.walls[0].b)
+	const n50 = house && buildNizami50({ at, y: F50.y, bays: house.walls[0].bays, shop: (x0, x1, y0, y1, kind) => pane(F50, x0, x1, y0, y1, 0.06, kind, 5), sign: (x0, x1, y0, y1, z, b) => { if (b.name) sign(F50, x0, x1, y0, y1, z, b.name, 'bare') } })
+	if (n50) { const G = frame(bend(MID - 1).p, bend(MID + 1).p); sign(G, G.L / 2 - 0.85, G.L / 2 + 0.85, 2.42, 2.88, 0.3, 'Falez Optik', 'bare') }
 	// ---- the street ----
 	const stand = (s, list, gs) => { const [x, z] = at(s.p), y = ground(x, z) + UP; for (const g of gs) list.push(g.rotateY(s.yaw).translate(x, y, z)) }
 	for (const s of N.street()) {
@@ -359,7 +366,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	{
 		const R = N.PAVED.map(at), I = earcut(R.flat()), pos = []; for (let i = 0; i < I.length; i += 3) { let [a, b, c] = [R[I[i]], R[I[i + 1]], R[I[i + 2]]]; if ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0) [b, c] = [c, b]; for (const q of [a, b, c]) pos.push(q[0], UP, q[1]) }
 		const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals()
-		const m = new THREE.Mesh(g, paving(proj(...ORIGIN))); m.receiveShadow = true; surfaceKind(m.material, 'pave'); flat.add(m); group.add(flat)
+		const m = new THREE.Mesh(g, paving(proj(...ORIGIN), true)); m.receiveShadow = true; surfaceKind(m.material, 'pave'); flat.add(m); group.add(flat)
 	}
 	const merge = (list, mat, shade = true) => { const m = new THREE.Mesh(mergeGeometries(list), mat); m.castShadow = shade; m.receiveShadow = shade; level.add(m); return m }
 	const plain = g => { g = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); return g }
@@ -374,8 +381,13 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const sprayMat = new THREE.MeshStandardMaterial({ color: 0xf2f8fc, emissive: 0xffd9a0, emissiveIntensity: 0, transparent: true, opacity: 0.55, roughness: 0.2, depthWrite: false }); surfaceKind(sprayMat, 'off')
 	{ const m = new THREE.MeshStandardMaterial({ color: 0x5fa3a6, roughness: 0.08, metalness: 0.15, envMapIntensity: 0.9 }); surfaceKind(m, 'off'); merge(pools.map(plain), m, false); merge(spray.map(plain), sprayMat, false) }
 	// the stone is floodlit at night, as the storeys above it are (oldHouses.mjs)
-	const uFl = { value: 0 }; stone.onBeforeCompile = sh => { sh.uniforms.uFl = uFl; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFl;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.7, 0.36) * uFl;') }; stone.customProgramCacheKey = () => 'nizami-stone'
+	const uFl = { value: 0 }; stone.onBeforeCompile = sh => { sh.uniforms.uFl = uFl; sh.uniforms.nzGrain = { value: grain() }; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 nzP, nzN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nnzP = position; nzN = normal;'); sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+		{ // the grain of the stone, on what is pale enough to be stone
+			vec3 N = abs(nzN); vec2 q = N.y > 0.6 ? nzP.xz : N.x > N.z ? nzP.zy : nzP.xy; vec4 g = texture2D(nzGrain, q / 1.6); float pale = smoothstep(0.16, 0.3, vColor.g);
+			diffuseColor.rgb *= mix(vec3(1.0), vec3(1.08, 0.97, 0.88) * (0.86 + 0.28 * g.b) * (1.0 - 0.2 * g.a) * (0.9 + 0.2 * texture2D(nzGrain, q / 9.0).b), pale);
+		}`).replace('#include <common>', '#include <common>\nuniform float uFl; uniform sampler2D nzGrain; varying vec3 nzP, nzN;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.7, 0.36) * uFl;') }; stone.customProgramCacheKey = () => 'nizami-stone'
 	{ const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3)); level.add(new THREE.LineSegments(g, wire)) }
+	if (n50) { for (const m of n50.materials) surfaceKind(m, 'off'); level.add(n50.group) }
 	terrainMode(level, 'off'); group.add(level)
 	for (const s of N.solids()) { const Q = s.P.map(at), y = ground(...(s.on ? at(s.on) : Q[0])) + UP; solids.push({ P: Q, holes: [], bottom: y + s.bottom, top: y + s.top }) }
 	const O0 = at([0, 0]), [ax] = at([1, 0]), [, bz] = at([0, 1]), toLocalXZ = (x, z) => [(x - O0[0]) / (ax - O0[0]), (z - O0[1]) / (bz - O0[1])], mallY = frame(N.MALL.walls[0].a, N.MALL.walls[0].b).y
@@ -392,10 +404,11 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 		far(camera) {
 			const p = camera.position, d = Math.hypot(p.x - mid[0], p.y - midY, p.z - mid[1]) * Math.tan(camera.fov * Math.PI / 360) / 0.466
 			for (const m of level.children) m.visible = d < 1400 || m === windows
-			stones.castShadow = d < 700; room.visible = d < 700
+			if (n50) n50.far(d); stones.castShadow = d < 700; room.visible = d < 700
 		},
 		update(night, hour) { // shops shut at 22 and open at 9: a few lamps stay on
 			const open = hour >= 9 && hour < 22 ? 1 : 0.18
+			if (n50) n50.update(night, hour)
 			uGlow.value = (0.5 + 0.55 * night) * open; uUp.value = 0.12 + 0.2 * night; uIn.value = 0.36 + 0.2 * night; headMat.emissiveIntensity = 0.4 + 2 * night; signMat.emissiveIntensity = 0.75 * night; wire.color.copy(day).lerp(gold, night); uFl.value = 0.2 * night; sprayMat.emissiveIntensity = 0.5 * night
 		},
 	}

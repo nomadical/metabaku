@@ -40,7 +40,9 @@ function hippo() { // 0.8 m long, mouth wide open towards +z
 		...[[-1, -0.36], [1, -0.36], [-1, 0.06], [1, 0.06]].map(([s, z]) => ball(0.1, s * 0.15, 0.08, z, 1, 0.8, 1.2))].map(g => paint(g, HIPPO, 0.1))).scale(0.72, 0.72, 0.72)
 }
 
-export function paving(O) { // zones and pattern by place; v is in metres east and north of the square's origin
+export function paving(O, dark = false) { // dark: Nizami's, near black and worn smooth, the pale bands narrow and wider apart
+	const [R, BAND, SETT] = dark ? ['2.1', '0.15', 0x51463a] : ['1.5', '0.24', 0x625e58]
+	// zones and pattern by place; v is in metres east and north of the square's origin
 	const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, envMapIntensity: 0.35 })
 	const c = h => { const k = new THREE.Color(h); return `vec3(${k.r.toFixed(4)}, ${k.g.toFixed(4)}, ${k.b.toFixed(4)})` }
 	const tri = S.NE_ZONE.map(p => `vec2(${p.map(v => v.toFixed(1))})`)
@@ -74,18 +76,19 @@ export function paving(O) { // zones and pattern by place; v is in metres east a
 					t = fsBrick(p, vec2(0.22, 0.11), px); float d = length(p - vec2(${S.PALM_DRUM.at.map(v => v.toFixed(1))})), e = length(p - vec2(61.5, 70.5));
 					c = e < 9.0 ? ${c(0xa892a6)} : d < 5.6 ? ${c(0x8f9468)} : ${c(0xd6c6ab)};
 				} else { // scales 3 m wide in offset rows: dark granite setts in arcs, a pale band round each
-					const float R = 1.5; float j = floor(p.y / R); vec2 q;
+					const float R = ${R}; float j = floor(p.y / R); vec2 q;
 					for (int i = 0; i < 2; i++) { float o = mod(j, 2.0) * R; q = vec2(mod(p.x + o, 2.0 * R) - R, p.y - j * R); if (length(q) < R) break; j += 1.0; }
-					float r = length(q), band = smoothstep(R - 0.24 - px * 0.5, R - 0.24 + px * 0.5, r);
-					t = band > 0.5 ? vec2(0.5, fsJoint(min(abs(r - R + 0.24), abs(fract(atan(q.y, q.x) * 4.6) - 0.5) / 4.6 * R), px)) : fsRings(q, 0.21, 0.3, px);
-					band = mix(band, 0.27, smoothstep(0.5, 2.0, px)); // too far to tell them apart: their average
-					c = mix(${c(0x625e58)}, ${c(0xd3cab6)}, band);
+					float r = length(q), band = smoothstep(R - ${BAND} - px * 0.5, R - ${BAND} + px * 0.5, r);
+					t = band > 0.5 ? vec2(0.5, fsJoint(min(abs(r - R + ${BAND}), abs(fract(atan(q.y, q.x) * 4.6) - 0.5) / 4.6 * R), px)) : fsRings(q, 0.21, 0.3, px);
+					band = mix(band, ${dark ? '0.14' : '0.27'}, smoothstep(0.5, 2.0, px)); // too far to tell them apart: their average
+					c = mix(${c(SETT)}, ${c(0xd3cab6)}, band);
 				}
 				c *= mix(0.84 + 0.3 * t.x, 1.0, smoothstep(0.1, 0.6, px)) * (1.0 - 0.5 * t.y) * mix(0.88, 1.08, sdFbm(p / 5.0));
 				diffuseColor.rgb = c;
 			}`)
 	}
-	m.customProgramCacheKey = () => 'fountains-square'
+	if (dark) { m.roughness = 0.6; m.envMapIntensity = 0.2 }
+	m.customProgramCacheKey = () => 'fountains-square' + dark
 	return m
 }
 

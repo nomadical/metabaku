@@ -1036,7 +1036,7 @@
 		// every footprint's base (its floor: the lowest ground under it, lifted on a slope so the roof clears
 		// the hill, with a plinth below; stand.mjs), indexed so models and detail meshes on a footprint
 		// stand on the same level as the building; parts above another building take its base
-		prepareNizami(buildingsDoc.buildings, detailDoc.fronts ||= []); clearPaving(roadsDoc) // the crossing of Nizami and Rəsul Rza: five houses, shop by shop (nizami.mjs)
+		prepareNizami(buildingsDoc.buildings, detailDoc.fronts ||= [], { relief: !SMALL }); clearPaving(roadsDoc) // the crossing of Nizami and Rəsul Rza: five houses, shop by shop (nizami.mjs)
 		const fpIndex = new FootprintIndex()
 		{
 			const ringOf = b => { const R = b.r.map(([lon, lat]) => proj(lon, lat)); R.pop(); return R }

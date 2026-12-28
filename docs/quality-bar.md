@@ -1,0 +1,48 @@
+# The quality bar
+
+Decided by Alex on 2026-12-28, after seeing Nizami 50 (`src/nizami50.mjs`) in the game: everything goes in this direction, outside and inside, things, places and people. The aim is a street that convinces at eye level, in the spirit of Assassin's Creed's cities.
+
+What follows is how to get there, learnt from that house. It is a working method: change it when something better is found.
+
+## For everything
+
+1. **Start from the real thing.** Look at photos of that very building, room, lamp or bench first. Note what is seen, what is guessed and the photo's year, in the file's header. Photos are reference: they stay out of the repo.
+2. **Shape before paint.** What stands out or lies back by more than about 2 cm near the eye is geometry: frames, sills, mouldings, handles, folds. Not a line drawn on a flat wall.
+3. **Light must touch it.** Shadows under ledges, darker hollows, reflections in glass. The city's sun shadows are about 1.8 m a pixel, so small things need their own: Nizami 50 finds them from a relief map of its front.
+4. **Materials differ.** Stone, plaster, painted wood, iron, glass, cloth and skin each have their own grain, shine and wear. No bare flat colour near the eye.
+5. **Signs of use.** Streaks under sills, dirt at the foot of walls, cables, AC units, plants, worn edges. Where they really are, not sprinkled evenly.
+6. **Night too.** Everything is looked at by day, in low sun and at night.
+7. **Judge beside the photo.** Same angle, eye height 1.7 m: photo, before, now. Say what still falls short.
+
+## By kind
+
+| What | The bar | Now |
+|---|---|---|
+| Fronts | Nizami 50 | One house. Its neighbours are flat |
+| Ground, kerbs, furniture | Setts, joints, wear; benches and lamps with real joints and castings | Nizami's paving recoloured only |
+| Shop windows | Real goods and displays with depth, lit as shops are | Drawn in the shader, dummies like cut-outs |
+| Interiors | Skirting, door frames, fittings, lamps that light the room, things on the tables | Plain boxes |
+| People | Natural proportions, faces, clothes with folds, varied age and build, natural walk and idling | Cartoon figures: the weakest thing in the picture |
+| Cars, buses, trains | Panel gaps, glass, wheels, lights, interiors seen through the windows | To be reviewed |
+| Trees and plants | Bark, branches, leaves with light through them | Rounded low-poly lumps |
+
+## What it may cost
+
+The game is a web page with about 200,000 buildings, so this cannot be everywhere at once.
+
+- **By distance:** full detail near the eye, simpler further off, the present look far away.
+- **As kits:** a bracket, a window, a balcony or a coat is made once and used many times. Build the kit before the third copy.
+- **In order of what is seen:** the walkable centre first, then by share of the view (`scripts/list_buildings.mjs`).
+- **Measured:** frame time and load time before and after each piece, several runs each. Nizami 50 cost 2 to 7 ms a frame close up, in runs that varied a lot, and 385,000 triangles: too much to repeat house by house as it is.
+- **Phones and light mode** keep a lighter version, and are checked.
+
+## Order of work (proposed)
+
+1. Turn Nizami 50's parts into a kit and make it cheaper.
+2. The arcade house opposite and the two neighbours.
+3. People.
+4. Shop windows and the rooms one can walk into.
+5. Street furniture, paving, trees, vehicles.
+6. The rest of the centre with the kit.
+
+`docs/realism-plan.md` says which building gets which style; this says how good each should look.

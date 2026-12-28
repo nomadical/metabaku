@@ -30,8 +30,8 @@ export const HOUSES = [
 		faces: [{ at: [200, 162], rows: ['....', 'rffr', 'rffr', 'rrrr'], hang: [['balcony', 1, 1, 3], ['balcony', 2, 1, 2]] }],
 		walls: [{ a: [195.7, 169.8], b: [204.6, 153.8], bays: [shop('clothes', 'Romantic', 1, 'white'), shop('flowers', 'Gül', 0, 'green'), shop('books', 'Kitab', 1), shop('books', 'libraff', 0, 'red')] }],
 	},
-	{ // Nizami 50, the round corner of the photos
-		at: [215, 194], col: '#d6c8a8', win: [1.3, 2.1],
+	{ // Nizami 50, the round corner of the photos; relief: drawn by nizami50.mjs but on phones and in light mode
+		at: [215, 194], relief: 1, col: '#d6c8a8', win: [1.3, 2.1],
 		faces: [
 			{ at: [216, 198.5], alone: 1, rows: ['.............', 'rrrfrrfrrrrfr', 'rrrfrrfrrrrfr', 'rrrrrrrrrrrrr'], hang: [['balcony', 1, 3, 4], ['balcony', 1, 6, 7], ['balcony', 1, 11, 12], ['balcony', 2, 3, 4], ['balcony', 2, 6, 7], ['balcony', 2, 11, 12]] },
 			{ at: [188.6, 189.2], alone: 1, rows: ['.', 'p', 'p', 'p'], hang: [['balcony', 1, 0, 1]] },
@@ -328,7 +328,7 @@ export const PAVED = [[97.4, 178], [98.6, 188.6], [115.1, 194.1], [119.7, 191.8]
 // Changes the city's documents before anything is built from them: the five houses' upper storeys are laid out like the
 // other houses copied from photos (b.ph, fronts), and the arcade house is cut in two, its ground floor without the
 // arcade and the bakery. -> how many of the five were found
-export function prepare(buildings, fronts) {
+export function prepare(buildings, fronts, { relief = false } = {}) { // relief: Nizami 50's fronts are left blank, nizami50.mjs stands before them
 	let n = 0; const cut = []
 	for (const H of HOUSES) {
 		const b = buildings.find(b => !b.mh && Math.abs(b.r[0][0] - 49.8395) < 0.003 && Math.abs(b.r[0][1] - 40.3726) < 0.002 && inside(H.at, b.r.slice(0, -1).map(toLocal)))
@@ -337,7 +337,7 @@ export function prepare(buildings, fronts) {
 		if (H.keep) continue
 		if (H.h) b.h = H.h
 		b.ph = 1
-		fronts.push({ name: 'Nizami', at: toLonLat(H.at), kind: 'ashlar', col: H.col, frame: 'white', even: 1, bay: 4, win: H.win, arched: false, faces: H.faces.map(f => ({ ...f, at: toLonLat(f.at) })) })
+		fronts.push({ name: 'Nizami', at: toLonLat(H.at), kind: 'ashlar', col: H.col, frame: 'white', even: 1, bay: 4, win: H.win, arched: false, faces: H.faces.map(f => ({ ...f, ...(relief && H.relief && { rows: f.rows.map(r => r.replace(/./g, '.')), hang: [] }), at: toLonLat(f.at) })) })
 		if (H.long || H.walls.some(w => w.bays.some(b => b.t === 'real'))) cut.push([b, H])
 		if (!H.arcade) continue
 		const ring = b.r.slice(0, -1).map(toLocal), near = q => ring.findIndex(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.6)
