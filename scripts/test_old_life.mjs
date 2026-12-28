@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Checks what stands in the Old City's lanes (src/oldLifeCore.mjs) on the city's own data:
 //   node scripts/test_old_life.mjs
+import { crownsOf } from './lib/crowns.mjs'
 import fs from 'node:fs'
 import * as K from '../src/oldHousesCore.mjs'
 import { layLife, lifeLines, keptOff, SCENES, LAMP_H } from '../src/oldLifeCore.mjs'
@@ -21,7 +22,7 @@ for (const b of all) { Object.assign(b, standOn(ground, b.P, b.h)); b.top = b.ba
 for (const f of detail.facades) { const b = all.find(b => b.oc && K.inside(...pt(f.at), b.P)); if (b) b.front = { ...f, p: pt(f.at), faces: f.faces.map(e => ({ ...e, p: pt(e.at) })) } }
 const roofs = K.roofIndex(all), houses = all.filter(b => b.oc).map(b => ({ ...b, lay: K.layHouse(b, ground, roofs) })), old = detail.oldCity.map(pt), lines = lifeLines(roads, pt, old, hwOf)
 const solids = [...palaceSolids(), ...monumentSolids(), ...landmarkSolids()], keepOff = keptOff(solids.map(c => c.P), detail.walls.map(w => w.p.map(pt)))
-const points = [...SCENES.map(pt), ...read('data/tree_inventory.json').trees.filter(t => Number.isFinite(t[1])).map(t => pt([t[1], t[2]])).filter(p => K.inside(...p, old))]
+const points = [...SCENES.map(pt), ...crownsOf().map(t => [t.x, t.z]).filter(p => K.inside(...p, old))]
 const args = { venues: detail.venues.map(([k, n, ...p]) => [k, n, ...pt(p)]), houses, roofs, ground, lines, ring: old, keepOff, points }
 const t0 = performance.now(), L = layLife(args), count = {}
 for (const i of L.items) count[i.part] = (count[i.part] || 0) + 1

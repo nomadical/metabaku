@@ -55,6 +55,22 @@ export function loudest(cars, buses, x, y, z, ground, heard, n) {
 	return out
 }
 
+// 1898 (embankment1898.mjs): the carriages in earshot, nearest first: [{ who, level, dx, dz, d, v, beats }]. A pair
+// at a trot sets down hooves every HOOF metres, the two horses a little out of step; beats: how far into the step just
+// past, 0..1, each fell. went0: who -> metres gone when last asked (kept here)
+const HOOF = 1.16
+export function carriages(list, x, y, z, ground, went0, n = 4) {
+	const out = []
+	for (const who of list) {
+		const dx = who.x - x, dz = who.z - z, d = Math.hypot(dx, dz, ground(who.x, who.z) + 0.8 - y), a = went0.get(who) ?? who.went, b = who.went, beats = []
+		went0.set(who, b)
+		if (d > 90) continue
+		for (const lag of [0, 0.31]) for (let k = Math.floor(a / HOOF - lag) + 1; k <= b / HOOF - lag; k++) beats.push(((k + lag) * HOOF - a) / (b - a))
+		out.push({ who, level: 1 / (1 + (d / 7) ** 1.6), dx, dz, d, v: who.v, beats })
+	}
+	return out.sort((p, q) => p.d - q.d).slice(0, n)
+}
+
 // distance from a point to the nearest of the coast's rings ([[x, z], ...])
 export function shoreDistance(rings, x, z) {
 	let best = Infinity

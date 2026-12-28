@@ -4,7 +4,7 @@
 // result to bench/<date>-<commit>.json and prints a summary: frame times, draw calls and triangles (main view and
 // shadow pass), and the systems that draw most.
 //
-//   node scripts/bench.mjs [--url http://localhost:8765/index.html] [--compare bench/<earlier>.json] [--headed] [--phone]
+//   node scripts/bench.mjs [--url http://localhost:8765/index.html] [--compare bench/<earlier>.json] [--headed] [--phone] [--lite]
 //
 // Needs the site served (any static server) and Chrome; no packages: Chrome is driven over its DevTools protocol
 // with Node's own fetch and WebSocket. CHROME=<path> picks another browser binary. Counts (draws, triangles)
@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d }
-const url = arg('url', 'http://localhost:8765/index.html') + '?bench'
+const url = arg('url', 'http://localhost:8765/index.html') + '?bench' + (process.argv.includes('--lite') ? '&lite' : '&lite=0') // --lite: light mode (src/lite.mjs)
 const compare = arg('compare', null)
 const headed = process.argv.includes('--headed'), phone = process.argv.includes('--phone') // --phone: a phone's screen and touch, so the page's phone settings; the counts are a phone's, the times this machine's
 const chrome = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
@@ -100,7 +100,7 @@ if (result.small !== phone) console.log(`\nwarning: asked for a ${phone ? 'phone
 result.date = new Date().toISOString()
 result.loadAvg = [+loadBefore.toFixed(2), +loadavg()[0].toFixed(2)] // 1-minute load average before and after
 mkdirSync(join(root, 'bench'), { recursive: true })
-const file = join('bench', `${result.date.slice(0, 10)}-${result.commit}${result.dirty ? '-dirty' : ''}${phone ? '-phone' : ''}.json`)
+const file = join('bench', `${result.date.slice(0, 10)}-${result.commit}${result.dirty ? '-dirty' : ''}${phone ? '-phone' : ''}${process.argv.includes('--lite') ? '-lite' : ''}.json`)
 writeFileSync(join(root, file), JSON.stringify(result, null, 1))
 
 // summary

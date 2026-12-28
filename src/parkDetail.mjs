@@ -417,6 +417,7 @@ export function buildParkDetail(doc, { paths, roads, proj, hwOf, ground, green =
 		terrainMode(kitMesh, 'base')
 		group.add(kitMesh)
 	}
+	for (const G of [block, parkGrid, areaGrid, mapped, mappedB, paved, lawns]) G.m.clear() // only for placing things: ~40 MB that the functions below would keep
 	return {
 		group, surfaces,
 		// lantern spots for the night layer's lamp heads: [x, z, 1 on the seaside promenade]

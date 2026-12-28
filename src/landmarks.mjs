@@ -1,7 +1,7 @@
 // Landmarks: hand-made models placed on real OSM positions/footprints (data/landmarks.json):
 // TV Tower, National Flag Square flagpole + flag, Baku Eye, Crystal Hall LED facade,
 // Heydar Aliyev Center shell, and blinking aviation lights on tall buildings.
-import { isFlameTower, flameTips, flameShowOnModel } from './nightLayers.mjs?v=18'
+import { isFlameTower, flameTips } from './nightLayers.mjs?v=17'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { terrainMode } from './terrain.mjs?v=16'
@@ -9,12 +9,26 @@ import { bahramovStadium, ganjlikMall } from './stadiumMall.mjs?v=18'
 import { flamePodium, podiumTop } from './flamePodium.mjs?v=13'
 import { denizMall } from './denizMall.mjs?v=14'
 import { conventionCenter } from './conventionCenter.mjs?v=15'
+import { marriott } from './marriott.mjs?v=2'
+import { carpetMuseum } from './carpetMuseum.mjs?v=2'
+import { oldCityStation } from './oldCityStation.mjs?v=2'
+import { mughamCenter } from './mughamCenter.mjs?v=2'
+import { parkBulvar } from './parkBulvar.mjs?v=2'
+import { busTerminal } from './busTerminal.mjs?v=2'
+import { circus } from './circus.mjs?v=2'
+import { puppetTheatre } from './puppetTheatre.mjs?v=2'
+import { dalgaPlaza } from './dalgaPlaza.mjs?v=2'
 import { heydarMosque } from './heydarMosque.mjs?v=14'
-import { tazaPir, bibiHeybat } from './mosques.mjs?v=15'
+import { cityExecutive } from './cityExecutive.mjs?v=2'
+import { oldStation } from './oldStation.mjs?v=2'
+import { heydarAliyevCenter } from './heydarAliyevCenter.mjs?v=2'
+import { lutheranChurch } from './lutheranChurch.mjs?v=2'
+import { martyrsMosque, siniqqala, bibiHeybat } from './cityMosques.mjs?v=3'
+import { tazaPir } from './mosques.mjs?v=15'
 import { gymnasticsArena } from './arenas.mjs?v=13'
-import { loadGLB, solidify, cityLike, placeModel, mergeByMaterial, atlasModel, atlasPending, joinAtlases, singlePass } from './glb.mjs?v=23'
+import { loadGLB, solidify, cityLike, mergeByMaterial, atlasModel, atlasPending, joinAtlases, singlePass } from './glb.mjs?v=23'
 import { flagSquare, FLAG_BASE } from './flagSquare.mjs?v=16'
-import { hilton, parkBulvar } from './boulevard.mjs?v=17'
+import { hilton } from './boulevard.mjs?v=17'
 import { buildMaidenInside, uRave, RAVE_GLSL } from './maidenInside.mjs?v=1'
 
 const DEG = Math.PI / 180
@@ -34,7 +48,7 @@ const ringCentroid = r => {
 
 // buildings whose generic extrusion is replaced by a landmark model
 export function makeLandmarkFilter(doc) {
-	const rings = [doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.parkBulvar, doc.tazaPir, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
+	const rings = [doc.cityExecutive, doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.marriott, doc.carpetMuseum, doc.mughamCenter, doc.dalgaPlaza, doc.puppetTheatre, doc.circus, doc.busTerminal, doc.martyrsMosque, doc.siniqqala, doc.lutheranChurch, doc.parkBulvar, doc.tazaPir, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
 	// the residence comb is matched by its exact outline: the mall interlocking with it has its centroid inside
 	const res = doc.portBakuResidence && doc.portBakuResidence.ring
 	const isRes = b => res && b.r.length === res.length && b.r[0][0] === res[0][0] && b.r[0][1] === res[0][1]
@@ -523,36 +537,7 @@ function crystalHall(spec, proj, uNight, uTime) {
 	return group
 }
 
-// ---------- Heydar Aliyev Center: one flowing shell over the footprint ----------
-// downloaded models of buildings floodlit at night: their own colour glows with the night, brightest low down
-const FLOODLIT = new Set(['heydar_aliyev_center'])
-function floodlit(model, uNight) {
-	model.updateMatrixWorld(true)
-	const top = new THREE.Box3().setFromObject(model).max.y || 1, seen = new Set()
-	model.traverse(o => {
-		if (!o.isMesh) return
-		for (const m of [].concat(o.material)) {
-			if (seen.has(m)) continue // materials are shared between meshes: patch each once
-			seen.add(m)
-			const prev = m.onBeforeCompile
-			m.onBeforeCompile = (sh, r) => {
-				prev?.call(m, sh, r)
-				sh.uniforms.uNight = uNight
-				sh.uniforms.uTop = { value: top }
-				sh.vertexShader = sh.vertexShader
-					.replace('#include <common>', '#include <common>\nvarying float vFloodY;')
-					.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFloodY = (modelMatrix * vec4(position, 1.0)).y;')
-				sh.fragmentShader = sh.fragmentShader
-					.replace('#include <common>', '#include <common>\nuniform float uNight; uniform float uTop; varying float vFloodY;')
-					.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-					totalEmissiveRadiance += diffuseColor.rgb * uNight * mix(0.22, 0.07, clamp(vFloodY / uTop, 0.0, 1.0));`)
-			}
-			m.customProgramCacheKey = () => 'floodlit'
-			m.needsUpdate = true
-		}
-	})
-}
-
+// ---------- downloaded models ----------
 // downloaded models of ordinary blocks (entries with `win`, the storey height in metres): at night a share
 // of window cells on their walls light up warm, like the city's own blocks around them
 function litWindows(model, uNight, fh) {
@@ -593,165 +578,6 @@ function litWindows(model, uNight, fh) {
 			m.needsUpdate = true
 		}
 	})
-}
-
-function hacShell(spec, proj, uNight) {
-	// Heydar Aliyev Center (Zaha Hadid). OSM has only the outline; the roof is modelled from photos and
-	// aerial imagery: the sharp peak (spec.h, 74 m) stands at the north corner, a ridge runs from it to
-	// the crest of the big glazed arch in the south notch, a lower hump covers the west lobe and a long
-	// low wing runs east. The shell lifts off the ground over glazing in the notch, under the east wing
-	// and on the west lobe's front; on the north sides it rolls down into the landscape. Approximation.
-	const P0 = spec.ring.slice(0, -1).map(([lon, lat]) => proj(lon, lat)) // ground-floor outline (glazing)
-	const C = P0.reduce((s, p) => [s[0] + p[0] / P0.length, s[1] + p[1] / P0.length], [0, 0])
-	const pick = f => P0.reduce((m, p) => (f(p) > f(m) ? p : m), P0[0])
-	const Nc = pick(p => -p[1]), Ec = pick(p => p[0]), Wc = pick(p => -p[0]) // corners of the outline
-	// the notch in the south front: the vertex there that reaches furthest north, and the two
-	// southernmost vertices either side of it, which mark its mouth
-	let ia = -1
-	P0.forEach((p, i) => { if (p[0] > Wc[0] + 70 && p[0] < Ec[0] - 80 && p[1] > C[1] - 10 && (ia < 0 || p[1] < P0[ia][1])) ia = i })
-	const at = i => P0[(i + P0.length) % P0.length]
-	let iL = ia, iR = ia
-	for (let k = 1; k <= 10; k++) { if (at(ia - k)[1] > at(iL)[1]) iL = ia - k; if (at(ia + k)[1] > at(iR)[1]) iR = ia + k }
-	// the shell overhangs the notch: its outline skips the notch and spans the mouth
-	const P = ia < 0 ? P0 : P0.filter((_, i) => { const k = ((i - iL) % P0.length + P0.length) % P0.length; return k === 0 || k >= iR - iL })
-	const A = ia < 0 ? C : P0[ia], ML = at(iL), MR = at(iR)
-	const closest = (x, z) => { // nearest point on the shell outline and its distance
-		let m = Infinity, cx = x, cz = z
-		for (let i = 0; i < P.length; i++) {
-			const [x1, z1] = P[i], [x2, z2] = P[(i + 1) % P.length]
-			const dx = x2 - x1, dz = z2 - z1, L2 = dx * dx + dz * dz || 1
-			const t = Math.max(0, Math.min(1, ((x - x1) * dx + (z - z1) * dz) / L2))
-			const px = x1 + dx * t, pz = z1 + dz * t, d = Math.hypot(x - px, z - pz)
-			if (d < m) { m = d; cx = px; cz = pz }
-		}
-		return [cx, cz, m]
-	}
-	const toward = (p, q, d) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [p[0] + (q[0] - p[0]) * d / L, p[1] + (q[1] - p[1]) * d / L] }
-	const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1])
-	const segT = (p, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1]; return Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz))) }
-	const Hp = toward(Nc, A, 16) // horn
-	const ax = (() => { const L = dist(Wc, Ec); return [(Ec[0] - Wc[0]) / L, (Ec[1] - Wc[1]) / L] })() // seam direction
-	const Cp = toward(A, Nc, 26) // crest over the arch
-	const Wh = toward(Wc, Ec, 55), Eh = toward(Ec, Wc, 60)
-	const g2 = (d, w) => Math.exp(-((d / w) ** 2))
-	const smax = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.max(a, b) + h * h * k * 0.25 }
-	const smooth = (e0, e1, x) => { const t = Math.min(Math.max((x - e0) / (e1 - e0), 0), 1); return t * t * (3 - 2 * t) }
-	const roof = (x, z) => {
-		const p = [x, z]
-		const horn = spec.h * Math.exp(-((dist(p, Hp) / 30) ** 1.15))
-		const t = segT(p, Hp, Cp), q = [Hp[0] + (Cp[0] - Hp[0]) * t, Hp[1] + (Cp[1] - Hp[1]) * t]
-		const ridge = 0.66 * spec.h * g2(dist(p, q), 26) * (t > 0 ? 1 : 0)
-		const west = 26 * g2(dist(p, Wh), 42)
-		const east = 19 * g2(dist(p, Eh), 75)
-		return [horn, ridge, west, east, 12].reduce((m, v) => smax(m, v, 10))
-	}
-	// is an outline point on the south front (below the line from the west to the east corner, plus 12 m)?
-	const southness = (x, z) => {
-		const t = segT([x, z], Wc, Ec), y = Wc[1] + (Ec[1] - Wc[1]) * t
-		return smooth(-14, -4, z - y)
-	}
-	// height of the shell's edge: 0 where it meets the ground, raised over the glazed fronts
-	const lift = (x, z) => {
-		const p = [x, z], s = southness(x, z)
-		// the arch: the shell edge rises over the notch mouth and comes down to the ground either side
-		const x0 = ML[0] - 28, x1 = MR[0] + 10, u = Math.min(Math.max((x - x0) / (x1 - x0), 0), 1)
-		const arch = 0.62 * spec.h * Math.pow(Math.sin(Math.PI * u), 0.85) * (1 - 0.25 * u)
-		const wing = 10 * smooth(MR[0] + 5, MR[0] + 30, x) * (1 - smooth(Ec[0] - 40, Ec[0] - 8, x))
-		return s * Math.max(arch, wing)
-	}
-	const heightAt = (x, z, d) => {
-		const e = lift(x, z), H = Math.max(roof(x, z), e + 2)
-		const w = 9 + 13 * smooth(20, 70, dist([x, z], Hp)) // steep at the horn, rolling elsewhere
-		const r = Math.min(d / w, 1)
-		return e + (H - e) * Math.sqrt(1 - (1 - r) * (1 - r))
-	}
-	let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity
-	for (const [x, z] of P) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z) }
-	// grid height field; vertices outside the outline are pulled onto it, so the edge follows OSM exactly
-	const step = 2
-	const nx = Math.ceil((maxX - minX) / step) + 2, nz = Math.ceil((maxZ - minZ) / step) + 2
-	const pos = new Float32Array(nx * nz * 3), ins = new Uint8Array(nx * nz), near = new Uint8Array(nx * nz)
-	for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-		let x = minX - step / 2 + i * step, z = minZ - step / 2 + j * step
-		const k = j * nx + i
-		const inside = pointInRing([x, z], P)
-		ins[k] = inside ? 1 : 0
-		const [cx, cz, d] = closest(x, z)
-		if (!inside) { x = cx; z = cz }
-		pos[k * 3] = x; pos[k * 3 + 1] = inside ? heightAt(x, z, d) : lift(x, z); pos[k * 3 + 2] = z
-	}
-	const tris = []
-	for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) {
-		const k = j * nx + i, q = [k, k + 1, k + nx, k + nx + 1]
-		if (!q.some(v => ins[v])) continue
-		tris.push(k, k + nx, k + 1, k + 1, k + nx, k + nx + 1)
-	}
-	const g = new THREE.BufferGeometry()
-	g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
-	g.setIndex(tris)
-	g.computeVertexNormals()
-	const mat = new THREE.MeshStandardMaterial({ color: 0xf2f2ef, roughness: 0.22, metalness: 0.0, envMapIntensity: 0.9, side: THREE.DoubleSide })
-	mat.onBeforeCompile = sh => {
-		sh.uniforms.uNight = uNight
-		sh.vertexShader = sh.vertexShader
-			.replace('#include <common>', '#include <common>\nvarying vec3 vW;')
-			.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = position;')
-		sh.fragmentShader = sh.fragmentShader
-			.replace('#include <common>', '#include <common>\nuniform float uNight; varying vec3 vW;')
-			.replace('#include <color_fragment>', `#include <color_fragment>
-				// GFRC panel seams running along the building, a finer cross joint
-				float along = dot(vW.xz, vec2(${ax[0].toFixed(4)}, ${ax[1].toFixed(4)}));
-				float seam = max(step(0.93, fract(vW.y / 2.2 + along * 0.004)), step(0.97, fract(along / 6.0)));
-				diffuseColor.rgb *= 1.0 - 0.12 * seam;`)
-			.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-				// floodlit white at night, brighter up the waves
-				totalEmissiveRadiance += vec3(0.75, 0.8, 0.9) * (0.22 + 0.35 * smoothstep(0.0, ${spec.h.toFixed(1)}, vW.y)) * uNight;`)
-	}
-	const shell = new THREE.Mesh(g, mat)
-	shell.castShadow = true; shell.receiveShadow = true
-
-	// glazed facade under the lifted edge: a wall along the outline from the ground to the shell edge,
-	// set 3 m inside so the shell overhangs it
-	const gp = [], gv = []
-	const wind = Math.sign(P0.reduce((s, p, k) => { const q = P0[(k + 1) % P0.length]; return s + p[0] * q[1] - q[0] * p[1] }, 0)) || 1
-	// glass top: just under the shell above that point (the notch walls sit under the overhang)
-	const shellAt = (x, z) => pointInRing([x, z], P) ? heightAt(x, z, closest(x, z)[2]) - 0.6 : lift(x, z)
-	for (let i = 0; i < P0.length; i++) {
-		const p0 = P0[i], p1 = P0[(i + 1) % P0.length]
-		const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), n = Math.max(1, Math.ceil(L / 3))
-		const inN = [-(p1[1] - p0[1]) / L * wind, (p1[0] - p0[0]) / L * wind] // inward normal of this edge
-		for (let s = 0; s < n; s++) {
-			const A = [p0[0] + (p1[0] - p0[0]) * s / n, p0[1] + (p1[1] - p0[1]) * s / n]
-			const B = [p0[0] + (p1[0] - p0[0]) * (s + 1) / n, p0[1] + (p1[1] - p0[1]) * (s + 1) / n]
-			const hA = shellAt(A[0], A[1]), hB = shellAt(B[0], B[1])
-			if (hA < 1.5 && hB < 1.5) continue
-			const inA = [A[0] + inN[0] * 3, A[1] + inN[1] * 3], inB = [B[0] + inN[0] * 3, B[1] + inN[1] * 3]
-			gp.push(inA[0], 0, inA[1], inB[0], 0, inB[1], inA[0], hA, inA[1], inB[0], 0, inB[1], inB[0], hB, inB[1], inA[0], hA, inA[1])
-			const ua = (s / n) * L, ub = ((s + 1) / n) * L
-			gv.push(ua, 0, ub, 0, ua, hA, ub, 0, ub, hB, ua, hA)
-		}
-	}
-	const gg = new THREE.BufferGeometry()
-	gg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3))
-	gg.setAttribute('uv', new THREE.Float32BufferAttribute(gv, 2))
-	gg.computeVertexNormals()
-	const glassMat = new THREE.MeshStandardMaterial({ color: 0x1c2733, roughness: 0.08, metalness: 0.6, envMapIntensity: 1.2, side: THREE.DoubleSide })
-	glassMat.onBeforeCompile = sh => {
-		sh.uniforms.uNight = uNight
-		sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vG;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvG = uv;')
-		sh.fragmentShader = sh.fragmentShader
-			.replace('#include <common>', '#include <common>\nuniform float uNight; varying vec2 vG;')
-			.replace('#include <color_fragment>', `#include <color_fragment>
-				float frame = max(step(0.9, fract(vG.x / 2.0)), step(0.97, fract(vG.y / 6.0)));
-				diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.6, 0.64, 0.68), frame * 0.45);`)
-			.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-				// lit foyer behind the glass at night
-				totalEmissiveRadiance += vec3(1.0, 0.86, 0.62) * 0.55 * uNight * (1.0 - 0.5 * step(0.92, fract(vG.x / 3.0)));`)
-	}
-	const glass = new THREE.Mesh(gg, glassMat)
-	const grp = new THREE.Group()
-	grp.add(shell, glass)
-	return grp
 }
 
 // ---------- Crescent Hotel: a glass crescent standing on a banded podium ----------
@@ -1044,7 +870,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	if (para) group.add(para.group)
 	group.add(eye.group)
 	group.add(crystalHall(doc.crystalHall, proj, uNight, uTime))
-	// the Heydar Aliyev Center is a 3D Warehouse model (data/warehouse.json); hacShell stays for reference
+	if (doc.heydarAliyevCenter?.edge) group.add(heydarAliyevCenter(doc.heydarAliyevCenter, proj, uNight, ground))
 	// tolerate a stale cached landmarks.json without this entry
 	const cres = doc.crescent ? crescentTower(doc.crescent, proj, uNight) : { tips: [] }
 	if (cres.mesh) group.add(cres.mesh)
@@ -1058,34 +884,39 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	if (doc.heydarMosque) group.add(heydarMosque(doc.heydarMosque, proj, uNight))
 	if (doc.conventionCenter) group.add(conventionCenter(doc.conventionCenter, proj, uNight))
 	if (doc.hilton) group.add(hilton(doc.hilton, proj, uNight))
+	if (doc.marriott) group.add(marriott(doc.marriott, proj, uNight))
+	if (doc.carpetMuseum) group.add(carpetMuseum(doc.carpetMuseum, proj, uNight))
+	if (doc.oldCityStation) group.add(oldCityStation(doc.oldCityStation, proj, uNight, ground))
+	if (doc.mughamCenter) group.add(mughamCenter(doc.mughamCenter, proj, uNight))
 	if (doc.parkBulvar) group.add(parkBulvar(doc.parkBulvar, proj, uNight))
+	if (doc.busTerminal) group.add(busTerminal(doc.busTerminal, proj, uNight))
+	if (doc.circus) group.add(circus(doc.circus, proj, uNight))
+	if (doc.puppetTheatre) group.add(puppetTheatre(doc.puppetTheatre, proj, uNight, ground))
+	if (doc.dalgaPlaza) group.add(dalgaPlaza(doc.dalgaPlaza, proj, uNight, ground))
 	if (doc.tazaPir) group.add(tazaPir(doc.tazaPir, proj, uNight))
-	if (doc.bibiHeybat) group.add(bibiHeybat(doc.bibiHeybat, proj, uNight))
+	if (doc.lutheranChurch) group.add(lutheranChurch(doc.lutheranChurch, proj, uNight, ground))
+	if (doc.martyrsMosque) group.add(martyrsMosque(doc.martyrsMosque, proj, uNight, ground))
+	if (doc.siniqqala) group.add(siniqqala(doc.siniqqala, proj, uNight, ground))
+	if (doc.bibiHeybat) group.add(bibiHeybat(doc.bibiHeybat, proj, uNight, ground))
 	if (doc.gymnasticsArena) group.add(gymnasticsArena(doc.gymnasticsArena, proj, uNight))
-	if (doc.oldStation) {
-		// a holder with no geometry yet: the grounding pass lifts it, the model drops in when it has loaded
-		const s = doc.oldStation, holder = new THREE.Group(), [x, z] = proj(...s.at)
-		holder.position.set(x, 0, z)
-		loadGLB(new URL('../data/models/old_station.glb?v=1', import.meta.url)).then(m => { if (m) { placeModel(holder, mergeByMaterial(solidify(m)), s); terrainMode(holder, 'off') } })
-		group.add(holder)
-	}
+	if (doc.cityExecutive) group.add(cityExecutive(doc.cityExecutive, proj, uNight, ground))
+	if (doc.oldStation?.middle) group.add(oldStation(doc.oldStation, proj, uNight, ground))
+
 	// 3D Warehouse models: georeferenced (origin at their lon/lat, north -Z, metres), base already at y = 0
 	// 3D Warehouse models stream in nearest the camera first, three at a time, so the page does not wait on
 	// their ~20 MB (the page stands the plain building in for each until it is in: makeLandmarkFilter's modelOf,
 	// api.onModel).
 	// And only those within sight: a model further than WH_NEAR + WH_RISE x the camera's height is left in the
 	// queue until the view comes that near (a visit to the centre need not fetch the airport road's blocks). A
-	// model's distance is to the nearest of its site and its copies' (copyBlocks). The Flame Towers always load:
-	// the skyline's mark from anywhere, and the page hides its own towers for them. ?bench and ?allmodels load all
+	// model's distance is to the nearest of its site and its copies' (copyBlocks). ?bench and ?allmodels load all
 	// (the benchmark's numbers must not depend on what happened to be in).
 	const WH_NEAR = 3500, WH_RISE = 2.5, WH_ALL = /[?&](bench|allmodels)\b/.test(location.search)
 	const whQueue = []
 	for (const w of doc.warehouse || []) {
 		const holder = new THREE.Group(), [x, z] = proj(...w.at)
 		holder.position.set(x, 0, z)
-		if (w.sy) holder.scale.y = w.sy // a model drawn too low (the Heydar Aliyev Center's is 62 m of the real 74)
 		group.add(holder)
-		whQueue.push({ w, holder, sites: [[x, z]], always: w.name === 'flame_towers' })
+		whQueue.push({ w, holder, sites: [[x, z]] })
 	}
 	// copies of the ordinary block models on their twins (scripts/reuse_blocks.mjs): one InstancedMesh per
 	// part of the model, each copy level on the lowest ground under its outline. Outside `group`, which the
@@ -1149,7 +980,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 		const list = objects.flat()
 		for (const o of list) o.visible = false
 		whHidden++
-		try { await api.prepare?.(...list) } finally { whHidden--; for (const o of list) o.visible = true; if (name === 'flame_towers') api.onFlameModel?.(); api.onModel?.(name) }
+		try { await api.prepare?.(...list) } finally { whHidden--; for (const o of list) o.visible = true; api.onModel?.(name) }
 	}
 	const NO_ATLAS = /[?&]noatlas\b/.test(location.search) // for comparing: the models merged by material only
 	// once the models within sight are in, their texture arrays are joined (glb.mjs joinAtlases); ?nojoin for comparing
@@ -1167,7 +998,6 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 		for (const q of whQueue) {
 			q.d = Infinity
 			for (const [x, z] of q.sites) q.d = Math.min(q.d, (x - cam.x) ** 2 + (z - cam.z) ** 2)
-			if (q.always) q.d = Math.min(q.d, R2 - 1)
 		}
 		whWanted = 0
 		for (const q of whQueue) if (q.d < R2) whWanted++
@@ -1177,7 +1007,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 			const { w, holder } = whQueue.splice(best, 1)[0]
 			whWanted--
 			whBusy++
-			loadGLB(new URL(`../${w.file}?v=6`, import.meta.url)).then(m => { if (m) { unbase(m, w); holder.add(solidify(m)); if (w.style) cityLike(m, w.win ? null : uNight); if (w.name === 'flame_towers') flameModel(m); if (FLOODLIT.has(w.name)) floodlit(m, uNight); if (w.win) litWindows(m, uNight, w.win); if (w.glass) glassy(m, w.glass); mergeByMaterial(m); terrainMode(holder, 'off'); m.visible = false; const done = () => { terrainMode(holder, 'off'); const n = reuse.children.length; copyBlocks(w, m); settle(m); show(w.name, m, reuse.children.slice(n)) }; if (w.name === 'flame_towers' || NO_ATLAS) done(); else atlasModel(m).then(done, e => { console.warn('atlas', w.name, e); done() }) } }).finally(() => whBusy--)
+			loadGLB(new URL(`../${w.file}?v=6`, import.meta.url)).then(m => { if (m) { unbase(m, w); holder.add(solidify(m)); if (w.style) cityLike(m, w.win ? null : uNight); if (w.win) litWindows(m, uNight, w.win); if (w.glass) glassy(m, w.glass); mergeByMaterial(m); terrainMode(holder, 'off'); m.visible = false; const done = () => { terrainMode(holder, 'off'); const n = reuse.children.length; copyBlocks(w, m); settle(m); show(w.name, m, reuse.children.slice(n)) }; if (NO_ATLAS) done(); else atlasModel(m).then(done, e => { console.warn('atlas', w.name, e); done() }) } }).finally(() => whBusy--)
 		}
 	}
 	if (doc.flamePodium && ground) group.add(flamePodium(doc.flamePodium, proj, uNight, ground))
@@ -1196,21 +1026,9 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	for (const t of tops) t.y += baseAt(t.x, t.z)
 	// the Flame Towers stand on their podium's plaza (index.html)
 	const flameBase = doc.flamePodium && ground ? podiumTop(doc.flamePodium, proj, ground) : null
-	const flameB = buildings.filter(isFlameTower), flameAt = tops.length
-	for (const t of flameTips(flameB, proj)) { t.y += flameBase ?? baseAt(t.x, t.z); tops.push(t) }
+	for (const t of flameTips(buildings.filter(isFlameTower), proj)) { t.y += flameBase ?? baseAt(t.x, t.z); tops.push(t) }
 	const av = aviationLights(tops, uNight)
 	group.add(av.obj)
-	// the downloaded Flame Towers model (data/warehouse.json) replaces the lofted towers once it loads: the
-	// LED show moves onto its surfaces and the towers' aviation lights onto its tips; the page then hides
-	// its own towers (api.onFlameModel)
-	const flameModel = m => {
-		group.updateMatrixWorld(true)
-		const tips = flameShowOnModel(m, flameB, proj, uNight, uTime), P = av.obj.geometry.attributes.position
-		tips.forEach((t, i) => P.setXYZ(flameAt + i, t.x, t.y, t.z))
-		P.needsUpdate = true
-		av.obj.geometry.computeBoundingSphere()
-	}
-
-	const api = { group, reuse, maiden, lights: av.obj, setWind: fp.setWind, onFlameModel: null, onModel: null, prepare: null, waiting: () => whQueue.length, busy: () => whWanted + whBusy + whHidden + atlasPending() + (join === 'done' ? 0 : 1), update(cam) { fp.update(); eye.update(); av.update(uTime.value); if (cam && whQueue.length) whPump(cam); joinWhenIn() } }
+	const api = { group, reuse, maiden, lights: av.obj, setWind: fp.setWind, onModel: null, prepare: null, waiting: () => whQueue.length, busy: () => whWanted + whBusy + whHidden + atlasPending() + (join === 'done' ? 0 : 1), update(cam) { fp.update(); eye.update(); av.update(uTime.value); if (cam && whQueue.length) whPump(cam); joinWhenIn() } }
 	return api
 }

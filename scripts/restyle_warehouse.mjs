@@ -20,7 +20,6 @@ import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer'
 import sharp from 'sharp'
 
 const [repo, ...only] = process.argv.slice(2)
-const SKIP = new Set(['flame_towers']) // its own LED shader works on its textures
 const WIN_A = 204, SIZE = 128, MAX_K = 6, MERGE = 9, APART = 22
 await MeshoptDecoder.ready; await MeshoptEncoder.ready
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder })
@@ -127,7 +126,7 @@ const GLASSY = /glass|translucent|reflect|mirror|стекл|şüş|sky/i
 const wh = JSON.parse(fs.readFileSync(`${repo}/data/warehouse.json`, 'utf8'))
 const tally = { posterized: 0, plain: 0, glass: 0, tiled: 0, cutout: 0, blend: 0 }
 for (const w of wh.models) {
-	if (w.style || SKIP.has(w.name) || (only.length && !only.includes(w.name))) continue
+	if (w.style || (only.length && !only.includes(w.name))) continue
 	const file = `${repo}/${w.file}`, before = fs.statSync(file).size
 	const doc = await io.read(file), root = doc.getRoot(), info = survey(root)
 	const glass = new Set(w.glass || []), done = new Map() // a texture shared by materials is redrawn once
