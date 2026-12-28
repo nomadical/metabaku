@@ -49,13 +49,20 @@
 		#past button { font: inherit; font-weight: 700; color: inherit; background: none; border: 0; padding: 6px 2px; cursor: pointer; }
 		#past input { width: 100%; accent-color: #f0b34a; }
 		#past p { grid-column: 1 / -1; margin: 0; font-size: 11px; color: #cdb58c; text-align: center; }
-		#photo98 { position: absolute; max-width: none; pointer-events: none; z-index: 4; box-shadow: 0 0 0 5px #f1e6cf, 0 6px 30px rgba(0, 0, 0, .5); }
+		#photo98 { position: absolute; max-width: none; pointer-events: none; z-index: 3; box-shadow: 0 0 0 5px #f1e6cf, 0 6px 30px rgba(0, 0, 0, .5); }
 		#past.busy { opacity: .6; } #past.busy #past98::after { content: ' …'; }
 		#photoBar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 12px; justify-content: center; align-items: center; }
 		#photoBar label { display: flex; gap: 8px; align-items: center; flex: 1 1 100%; }
 		#photoBar button { text-decoration: underline; text-underline-offset: 3px; }
 		#photoBar small { flex: 1 1 100%; text-align: center; color: #cdb58c; } #photoBar a { color: inherit; }
 		#photo98[hidden], #photoBar [hidden] { display: none; }
+		/* phones: beside the column of buttons (above their row, when lying down) and above the scale bar, not over them */
+		@media (max-width: 640px) { #past { left: 10px; right: 62px; bottom: 36px; width: auto; transform: none; } }
+		@media (max-height: 500px) { #past { left: 50%; right: auto; bottom: 92px; width: min(440px, calc(100vw - 32px)); transform: translateX(-50%); } }
+		/* walking or flying by thumb: the slider alone, at the top, clear of the stick and the jump button */
+		.padded #past { top: 64px; bottom: auto; left: 10px; right: 78px; width: auto; max-width: 440px; transform: none; padding: 4px 12px; }
+		.padded :is(#pastNote, #photoBar) { display: none; }
+		@media (max-height: 500px) { .padded #past { top: 10px; left: 220px; } }
 		#pastLine { position: absolute; top: 0; bottom: 0; width: 28px; margin-left: -14px; cursor: ew-resize; touch-action: none; z-index: 5; background: linear-gradient(90deg, transparent 13px, #f6e8c8 13px, #f6e8c8 15px, transparent 15px); }
 		#pastLine i { position: absolute; top: 50%; left: -4px; width: 36px; height: 36px; line-height: 36px; text-align: center; font-style: normal; border-radius: 50%; background: #f6e8c8; color: #24170d; }
 		#scrub { width: 100%; margin-top: 6px; accent-color: #f0b34a; }
@@ -145,6 +152,7 @@
 		.legend-open #nav, .legend-open #scale { right: 358px; }
 		@media (max-width: 640px), (max-height: 690px) { #radar { display: none; } } /* no room under the panel */
 		@media (max-width: 640px), (max-height: 560px) { .title { right: 66px; font-size: 26px; -webkit-text-stroke-width: 4px; } #area { bottom: 60px; } #vehicle { bottom: 94px; font-size: 19px; } }
+		@media (max-width: 640px) { body:has(#past:not([hidden])):not(.padded) #area { bottom: 200px; } }
 		/* legend: controls and what's on the map */
 		#legend { position: absolute; top: 12px; right: 12px; bottom: 12px; z-index: 5; width: 300px; overflow: auto; background: rgba(44, 28, 16, 0.86); backdrop-filter: blur(8px); border: 1px solid #6a4c2e; border-radius: 10px; padding: 12px 16px 16px; font-size: 12px; line-height: 1.55; }
 		#legend[hidden] { display: none; }
@@ -203,6 +211,14 @@
 			#noteEdit textarea { font-size: 16px; } /* under 16 px iOS zooms the page in */
 			.acts button { padding: 9px 4px; }
 		}
+		/* no graphics card: a picture of the city, how to turn it on, and the city anyway */
+		#noCard { position: fixed; inset: 0; z-index: 8; background: #24170d url(still.jpg) 28% 50% / cover; display: flex; align-items: flex-end; justify-content: flex-end; overflow: auto; }
+		#noCard > div { box-sizing: border-box; width: min(420px, 100% - 32px); margin: auto 48px 48px auto; padding: 20px 22px; background: rgba(44, 28, 16, .88); border: 1px solid #6a4c2e; border-radius: 12px; font-size: 14px; line-height: 1.5; }
+		#noCard h1 { font-size: 17px; margin: 0 0 8px; color: #fff4dc; } #noCard p { margin: 0 0 10px; } #noCard b { color: #f0b34a; font-weight: 600; }
+		#noCard button { font: inherit; color: #e2cda8; background: #3b2818; border: 1px solid #6a4c2e; border-radius: 6px; padding: 9px 14px; margin-top: 4px; cursor: pointer; }
+		#noCard button:hover { background: #4a3320; } #noCard button:focus-visible { outline: 2px solid #f0b34a; outline-offset: 2px; }
+		#noCard small { display: block; margin-top: 8px; font-size: 12px; color: #cdb58c; }
+		@media (max-width: 640px) { #noCard > div { margin: auto 16px 16px; } }
 		#loading { position: absolute; inset: 0; display: grid; place-items: center; z-index: 3; color: #bda581; }
 	</style>
 </head>
@@ -210,8 +226,10 @@
 	<div id="app"></div>
 	<div id="loading">building Baku…</div>
 	<script>
-		// no WebGL (switched off, blocklisted, or turned off by the browser after GPU crashes): the renderer
-		// can't start, so say so instead of leaving the loading screen up forever
+		// No WebGL (switched off, blocklisted, or turned off by the browser after GPU crashes): the renderer can't start.
+		// Or a browser drawing on the processor: it takes a minute to show the city and then draws a frame every second or
+		// two. Either way a picture of the city and how to turn the graphics card on, instead of a page that hangs. In the second case the
+		// city can be opened all the same: __mayStart holds the city's script back until then.
 		{
 			const show = (...lines) => {
 				const el = document.getElementById('loading')
@@ -220,10 +238,30 @@
 				el.style.cssText = 'text-align: center; padding: 0 24px; line-height: 1.5'
 				el.replaceChildren(...lines.flatMap((l, i) => i ? [document.createElement('br'), l] : [l]))
 			}
-			const c = document.createElement('canvas')
-			if (!(c.getContext('webgl2') || c.getContext('webgl')))
-				show('MetaBaku needs WebGL, which is off in this browser.',
-					'Turn on hardware/graphics acceleration in its settings, or restart the browser if its graphics crashed.')
+			const c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl')
+			const ext = gl?.getExtension('WEBGL_debug_renderer_info'), gpu = gl ? String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '') : ''
+			gl?.getExtension('WEBGL_lose_context')?.loseContext()
+			const software = /swiftshader|basic render|llvmpipe|softpipe|software/i.test(gpu) // lite.mjs isSoftware
+			const KEY = 'metabaku.anyway' // for the visit: the page loads again when light mode is switched
+			let anyway = /[?&](bench|scan)\b/.test(location.search)
+			try { anyway ||= sessionStorage.getItem(KEY) === '1' } catch {}
+			if (!gl || (software && !anyway)) {
+				const ua = navigator.userAgent, where = /Edg\//.test(ua) ? ['Settings → System and performance', 'Use graphics acceleration when available'] : /Firefox\//.test(ua) ? ['Settings → General → Performance', 'Use hardware acceleration when available']
+					: /Chrome\//.test(ua) ? ['Settings → System', 'Use graphics acceleration when available'] : null
+				const el = (tag, ...kids) => { const e = document.createElement(tag); e.append(...kids); return e }
+				const card = el('div', el('h1', 'Your browser isn’t using the graphics card'),
+					where ? el('p', 'To see Baku in 3D, open ', el('b', where[0]), ', turn on ', el('b', where[1]), ' and restart the browser.')
+						: el('p', 'To see Baku in 3D, turn on hardware acceleration in the browser’s settings and restart it, or try another browser.'),
+					el('p', 'Already on? Updating the graphics driver usually helps.'))
+				const screen = el('main', card)
+				screen.id = 'noCard'
+				if (gl) {
+					const open = el('button', 'Open anyway')
+					card.append(open, el('small', 'It will be very slow: a minute or more to load, then a frame every second or two.'))
+					window.__mayStart = new Promise(go => { open.onclick = () => { try { sessionStorage.setItem(KEY, '1') } catch {} screen.remove(); go() } })
+				} else window.__mayStart = new Promise(() => {})
+				document.body.append(screen)
+			}
 			// anything else that stops the load (a failed download, a bug): say what, instead of "building Baku…"
 			// forever. Only while the loading screen is up; the city's own code removes it once it shows
 			const fail = what => show('Baku didn’t load: ' + (what || 'unknown error') + '.', 'Reload the page to try again.')
@@ -279,24 +317,18 @@
 				<li>Courtyard blocks on Hazi Aslanov: sendercorp (3D Warehouse: <a href="https://3dwarehouse.sketchup.com/model/42e8f113f45f791e709162b0ce6fb796" target="_blank" rel="noopener">1</a>, <a href="https://3dwarehouse.sketchup.com/model/50aacb26539e10eb709162b0ce6fb796" target="_blank" rel="noopener">2</a>, <a href="https://3dwarehouse.sketchup.com/model/60d2ce173a155c9c709162b0ce6fb796" target="_blank" rel="noopener">3</a>, <a href="https://3dwarehouse.sketchup.com/model/9a6cbd3dabc55606709162b0ce6fb796" target="_blank" rel="noopener">4</a>)</li>
 				<li>University of Economics, second teaching building: <a href="https://3dwarehouse.sketchup.com/model/394801d2e590bcb757743d8980cc36ed" target="_blank" rel="noopener">Tural C.</a> (3D Warehouse)</li>
 				<li>Baku Business Centre: <a href="https://3dwarehouse.sketchup.com/model/d79a1d0f7fad628c3b57208c4baa6192" target="_blank" rel="noopener">Tural C.</a> (3D Warehouse)</li>
-				<li>ISR Plaza: <a href="https://3dwarehouse.sketchup.com/model/10be70c04927ec5f678d1c31d6fc8b20" target="_blank" rel="noopener">Tural C.</a> (3D Warehouse)</li>
-				<li>Kapital Bank: <a href="https://3dwarehouse.sketchup.com/model/e5897266b193c0a7678d1c31d6fc8b20" target="_blank" rel="noopener">Tural C.</a> (3D Warehouse)</li>
 				<li>28 May metro station: <a href="https://3dwarehouse.sketchup.com/model/b345e901084a729d02961446ff0cd83" target="_blank" rel="noopener">Tural C.</a> (3D Warehouse)</li>
 				<li>Hajibeyov Baku Music Academy: <a href="https://3dwarehouse.sketchup.com/model/6dee648e05bcb68d2a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>State Property Committee: <a href="https://3dwarehouse.sketchup.com/model/3d257bb40f9c684c28d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Supreme Court: <a href="https://3dwarehouse.sketchup.com/model/6e99f3cadab3c3f82a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>State Russian Drama Theatre: <a href="https://3dwarehouse.sketchup.com/model/2c2c8c33375a462c2a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
-				<li>Central Bank of Azerbaijan: <a href="https://3dwarehouse.sketchup.com/model/22c8812f37b5689354bb66a999543af2" target="_blank" rel="noopener">Alili Ramiz</a> (3D Warehouse)</li>
 				<li>Chirag Plaza: <a href="https://3dwarehouse.sketchup.com/model/46e7dd92804c082a2a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Baku City Police Department: <a href="https://3dwarehouse.sketchup.com/model/b27e1a4df26a0b6728d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
-				<li>Azerbaijan Railways headquarters: <a href="https://3dwarehouse.sketchup.com/model/6d3bdec6085a02d72a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Altes Plaza: <a href="https://3dwarehouse.sketchup.com/model/90e58a8b45003f1dce9383f68b37e018" target="_blank" rel="noopener">Tural C.</a> (3D Warehouse)</li>
-				<li>Museum Center: <a href="https://3dwarehouse.sketchup.com/model/419dc42cd9c2a1d128d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>RESPUBLIKA Hotel: <a href="https://3dwarehouse.sketchup.com/model/44cb4fdc6ae41ef42a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>225 school: <a href="https://3dwarehouse.sketchup.com/model/f39c75c0a49eda76b5b21fc4e69ab2b4" target="_blank" rel="noopener">Huseyn</a> (3D Warehouse)</li>
 				<li>B.Nuriyev 16a: <a href="https://3dwarehouse.sketchup.com/model/915278828ade16cc23df0e0c2781f4d6" target="_blank" rel="noopener">Nanit</a> (3D Warehouse)</li>
 				<li>Neftqaztikinti tresti: <a href="https://3dwarehouse.sketchup.com/model/4494a651-434e-4635-a906-f597b93fc244" target="_blank" rel="noopener">Qorkhmaz Jav</a> (3D Warehouse)</li>
-				<li>School #6, Baku: <a href="https://3dwarehouse.sketchup.com/model/6485e67ac39d87dff93fac323458d3d5" target="_blank" rel="noopener">Murad A.</a> (3D Warehouse)</li>
 				<li>House 2: <a href="https://3dwarehouse.sketchup.com/model/a0d99ec9f63b0fdcf4f80fe701a4967c" target="_blank" rel="noopener">Alili Ramiz</a> (3D Warehouse)</li>
 				<li>DEDRX: <a href="https://3dwarehouse.sketchup.com/model/accec840b35dd7e3c8bfb224ac35a952" target="_blank" rel="noopener">Rustam Kazim</a> (3D Warehouse)</li>
 				<li>Residential complex: <a href="https://3dwarehouse.sketchup.com/model/17f17a81ccc532ee28d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
@@ -496,7 +528,7 @@
 		import { createTouchPad } from './src/touchPad.mjs?v=3'
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=2'
 		import { createNav } from './src/nav.mjs?v=1'
-		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=14'
+		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=15'
 		import { houseStream } from './src/houseStream.mjs?v=1'
 		import { tileMesh, adoptTiles, tileInstances } from './src/tiles.mjs?v=11'
 		import { batchTiles, batching } from './src/batch.mjs?v=4'
@@ -543,14 +575,14 @@
 		import { createRadar } from './src/radar.mjs?v=1'
 		import { createAreas } from './src/areas.mjs?v=1'
 		import { SIGHTS } from './src/sights.mjs?v=7'
-		import { gpuName, isSoftware, liteChoice, readSaved, switchLite } from './src/lite.mjs?v=2'
+		import { gpuName, isSoftware, liteChoice, mayAuto, readSaved, switchLite } from './src/lite.mjs?v=3'
 		import { buildKiosks } from './src/kiosks.mjs?v=2'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
 		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=17'
 		import { podiumTop } from './src/flamePodium.mjs?v=12'
 		import { buildFunicular } from './src/funicular.mjs?v=12'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=10'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=121'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=128'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=11'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=13'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=23'
@@ -559,7 +591,10 @@
 		import { teaGarden } from './src/teaGarden.mjs?v=4'
 		import { oldMonuments } from './src/oldMonuments.mjs?v=9'
 		import { oldLandmarks } from './src/oldLandmarks.mjs?v=10'
-		import { nearChoice, nearTest, nearRoads, nearBuildings, nearGreen, nearTrees } from './src/nearCity.mjs?v=1'
+		import { buildFarCity } from './src/farCity.mjs?v=2'
+		import { letGoOnLeave } from './src/letGo.mjs?v=1'
+		import { framePace } from './src/framePace.mjs?v=1'
+		import { nearChoice, nearTest, nearRoads, nearBuildings, nearGreen, nearTrees } from './src/nearCity.mjs?v=2'
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=3'
 		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=10'
 		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=48'
@@ -598,11 +633,12 @@
 		import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 		import { createShaderQueue } from './src/shaderQueue.mjs?v=3'
 		import { GlowPass, addGlow } from './src/glow.mjs?v=1'
-		import { adaptiveResolution } from './src/adaptiveRes.mjs?v=5'
+		import { adaptiveResolution } from './src/adaptiveRes.mjs?v=6'
 		import { fetchJSON, fetchGba } from './src/packed.mjs?v=4'
 		import { buildBaku1898, createTimeSplit } from './src/baku1898.mjs?v=4'
 		import { PHOTOS, fitPhoto } from './src/photo1898.mjs?v=1'
 		import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+		await window.__mayStart // no graphics card: once the visitor says so (the script after #loading)
 
 		const LON0 = 49.85, LAT0 = 40.375
 		const KX = Math.cos(LAT0 * Math.PI / 180) * 111320, KY = 110540
@@ -685,7 +721,7 @@
 		// phones and tablets: fewer pixels and a smaller shadow map (a DPR-3 screen at full resolution is 9x the fill)
 		const TOUCH = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600
 		// light mode (lite.mjs): ?lite, the panel's button, or a browser that draws without a graphics card
-		const GPU = gpuName(renderer.getContext()), lite = liteChoice({ search: location.search, saved: readSaved(), gpu: GPU, phone: TOUCH }), LITE = lite.on
+		const GPU = gpuName(renderer.getContext()), lite = liteChoice({ search: location.search, saved: readSaved(), gpu: GPU, phone: TOUCH }), LITE = lite.on, NO_GPU = isSoftware(GPU)
 		const SMALL = TOUCH || LITE
 		renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1 : SMALL ? 1.5 : 2))
 		renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -724,7 +760,17 @@
 		// fewer pixels while frames run long, back up when they don't (adaptiveRes.mjs): at most half the
 		// screen's ratio, never under 0.75
 		const baseDpr = renderer.getPixelRatio()
-		const dpr = adaptiveResolution(renderer, composer, { max: baseDpr, min: Math.max(LITE ? 0.6 : 0.75, baseDpr / 2), ...(LITE && { slowMs: 40, verySlowMs: 45, fastMs: 36 }) }) // light mode's frames are 33 ms by choice
+		const dpr = adaptiveResolution(renderer, composer, { max: baseDpr, min: NO_GPU ? 0.5 : Math.max(LITE ? 0.6 : 0.75, baseDpr / 2), low: NO_GPU,
+			reaches: LITE ? [Infinity, 4000, 1500] : [Infinity, 6000, 2500], reachMs: LITE ? 65 : 50,
+			...(LITE && { slowMs: 40, verySlowMs: 45, fastMs: 36 }), // light mode's frames are 33 ms by choice
+			onHopeless: () => { if (!LITE && mayAuto({ search: location.search, saved: readSaved() })) switchLite(true, true) } })
+		// the view cut short on a slow computer (dpr.reach): farther from higher up, and haze where it ends
+		const FAR = camera.far
+		function cutView(fog) {
+			const far = Math.min(FAR, dpr.reach + 3 * Math.max(camera.position.y, 0))
+			if (far < FAR) fog.density = Math.max(fog.density, 2.3 / far)
+			if (Math.abs(far - camera.far) > camera.far * 0.03 || (far === FAR && camera.far !== FAR)) { camera.far = far; camera.updateProjectionMatrix() }
+		}
 		const labelRenderer = new CSS2DRenderer()
 		const labelView = new Float64Array(34) // the view the labels were last laid out for (labelsStale)
 		// the labels' camera: the view's, with an ordinary projection. With a reversed depth buffer the view camera's
@@ -915,7 +961,7 @@
 		const monumentsReq = fetch('./data/monuments.json?v=7').then(r => r.ok ? r.json() : {}).catch(() => ({}))
 		const terrainReq = loadTerrain(new URLSearchParams(location.search).has('flat') ? null : './data/terrain') // ?flat: the old flat city, for comparison
 		// the GBA houses: downloaded, parsed and built into tiles by a worker (gbaWorker.mjs), started now
-		const GBA_URL = new URL('./data/buildings_gba.json?v=24', location.href).href
+		const GBA_URL = new URL('./data/buildings_gba.json?v=25', location.href).href
 		let gbaWorker = null
 		if (!LITE) try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=23', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
 		// the bus lane worker (laneWorker.mjs), started now so it has loaded by the time it gets the roads: a
@@ -923,11 +969,11 @@
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
 		const ROADS_URL = './data/roads.json?v=15', DETAIL_URL = './data/city_detail.json?v=44'
 		let streetWorker = null
-		// phones: the city within a few km of the centre only (nearCity.mjs)
-		const CITY_R = nearChoice({ search: location.search, phone: TOUCH }), CITY_AT = proj(49.8367, 40.3708)
+		// phones and light mode: the city within a few km of the centre only (nearCity.mjs)
+		const CITY_R = nearChoice({ search: location.search, small: SMALL }), CITY_AT = proj(49.8367, 40.3708)
 		const streetsReq = new Promise(res => {
 			try {
-				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=14', location.href), { type: 'module' })
+				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=15', location.href), { type: 'module' })
 				const done = d => { clearTimeout(late); res(d); w.terminate() }, late = setTimeout(() => done({ error: 'no answer in 30 s' }), 30000)
 				w.onmessage = e => done(e.data)
 				w.onerror = e => { e.preventDefault(); done({ error: e.message || 'worker error' }) }
@@ -946,7 +992,7 @@
 			fetch('./data/metro.json').then(r => r.json()),
 			must(ROADS_URL),
 			must('./data/green.json?v=6'),
-			fetch('./data/landmarks.json?v=43').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=41').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
+			fetch('./data/landmarks.json?v=49').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=47').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
 			must('./data/rail.json?v=2'),
 			fetch('./data/piers.json?v=2').then(r => r.ok ? r.json() : { areas: [], lines: [] }).catch(() => ({ areas: [], lines: [] })),
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),
@@ -956,7 +1002,8 @@
 			// the species of the crowns that have one; light mode draws them all alike
 			REGISTER || LITE ? null : fetch('./data/crown_species.json?v=1').then(r => r.ok ? r.json() : null).catch(() => null)
 		])
-		if (isFinite(CITY_R)) { const inside = nearTest(proj, CITY_AT, CITY_R); nearRoads(roadsDoc, inside); nearBuildings(buildingsDoc, inside); nearGreen(greenDoc, inside) }
+		let farCity = null // what a phone or light mode leaves out, drawn as boxes and strips (farCity.mjs)
+		if (isFinite(CITY_R)) { const inside = nearTest(proj, CITY_AT, CITY_R), out = p => !p.some(([lon, lat]) => inside(lon, lat)); farCity = { roads: roadsDoc.roads.filter(r => r.k <= 2 && r.p.length > 1 && out(r.p)), buildings: buildingsDoc.buildings.filter(b => !b.mh && out(b.r)) }; nearRoads(roadsDoc, inside); nearBuildings(buildingsDoc, inside); nearGreen(greenDoc, inside) }
 		let gbaHouses = null // decoded footprints, once built
 		let gbaLod = null; const GBA_FAR = 3500 // houses: roofs standing in for them beyond this (m, + half the camera height)
 		// topography: heights go on in the vertex shader (terrain.mjs); ground(x, z) is the same lookup on the CPU
@@ -1020,6 +1067,11 @@
 		let bi = 0
 		const GLASS_K = 6 // facade class of the glass towers (isGlass, palette.mjs)
 		const isLandmark = makeLandmarkFilter(landmarksDoc), isDetail = makeDetailFilter(detailDoc)
+		if (farCity) {
+			const ring = b => { const P = b.r.map(([lon, lat]) => proj(lon, lat)); P.pop(); return P }
+			const far = buildFarCity({ roads: farCity.roads, buildings: farCity.buildings.filter(b => !isFlameTower(b) && !isLandmark(b) && !isDetail(b)).map(b => ({ P: ring(b), h: b.h })).filter(b => b.P.length > 2), proj, ground, hwOf, uNight })
+			scene.add(far); farCity = null
+		}
 		const standIns = {} // per downloaded model, the plain buildings standing in for it (below)
 		for (const b of buildingsDoc.buildings) {
 			if (isFlameTower(b)) { flameTowers.push(b); continue } // replaced by lofted flames below
@@ -2383,10 +2435,8 @@
 		const elLite = document.getElementById('lite')
 		elLite.setAttribute('aria-pressed', String(LITE))
 		elLite.addEventListener('click', () => switchLite(!LITE))
-		if (isSoftware(GPU)) {
-			console.warn(`no graphics card in use: ${GPU}`)
-			toast(`This browser draws without the graphics card${LITE ? ' · light mode is on' : ''}. Turn on graphics acceleration in its settings`)
-		}
+		if (lite.why === 'auto') toast('Light mode is on: the full city was too slow here. The light button turns it off')
+		if (NO_GPU) console.warn(`no graphics card in use: ${GPU}`)
 		if (TOUCH) {
 			document.getElementById('hint').textContent = 'tap a bus or train to follow it · ? legend'
 			// touch gestures in place of the mouse rows of the legend (OrbitControls: one finger rotates, two pan and pinch)
@@ -2579,8 +2629,10 @@
 		}
 		const roadBuses = [], nearBuses = [], followBuses = createBusFollow(proj) // near the camera they keep behind one another
 		const soundFwd = new THREE.Vector3()
+		const pace = framePace(), left = TOUCH ? letGoOnLeave(() => ({ scene, renderer, workers: [streetWorker, laneWorker, gbaWorker] })) : null
 		function tick(now) {
-			if (LITE && now - last < 30) return requestAnimationFrame(tick) // every other frame of a 60 Hz screen
+			if (left?.gone) return
+			if (LITE && !pace.draw(now, dpr.stats.workMs)) return requestAnimationFrame(tick) // 30 a second (framePace.mjs)
 			prof.frameBegin()
 			dpr.update(now)
 			const dtSec = (now - last) / 1000
@@ -2589,6 +2641,7 @@
 			const date = new Date(virtual)
 			const s = s0 = updateSun(date)
 			weather.update({ sun, hemi, fog: scene.fog, night: s.night, dark: uNight.value })
+			cutView(scene.fog)
 			nightSky.update({ date, dark: s.dark, sun: s.dir, moonDir, moonAlt: s.moonAlt, fraction: s.moonLit, px: renderer.getPixelRatio() })
 			if (now - lastEnv > (speed > 1 ? 400 : 15000)) { refreshEnv(); lastEnv = now } // sky changes fast in time-lapse
 			prof.mark('sun, weather')
@@ -2878,7 +2931,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), houseTiles: () => gbaLod && gbaLod.stats(), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { prof, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), houseTiles: () => gbaLod && gbaLod.stats(), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>
