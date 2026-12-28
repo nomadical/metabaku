@@ -4,6 +4,7 @@
 //   node scripts/test_film.mjs
 import fs from 'node:fs'
 import { ground } from './lib/walker.mjs'
+import { crownsOf } from './lib/crowns.mjs'
 import { createDirector, crownTest } from '../src/director.mjs'
 import { createAreas } from '../src/areas.mjs'
 import { SIGHTS } from '../src/sights.mjs'
@@ -23,8 +24,8 @@ let time = 0
 const buses = () => lines.map((P, i) => { let len = 0; for (let j = 1; j < P.length; j++) len += Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]); let d = (time * 8 + i * 37) % len; for (let j = 1; j < P.length; j++) { const l = Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]); if (d <= l || j === P.length - 1) { const dx = (P[j][0] - P[j - 1][0]) / l, dz = (P[j][1] - P[j - 1][1]) / l; return { id: 'b' + i, x: P[j - 1][0] + dx * d, z: P[j - 1][1] + dz * d, h: 0, dx, dz, route: String(i), ikarus: i % 3 === 0 } } d -= l } })
 const kiosks = read('data/kiosks.json').kiosks.map(([lon, lat, a]) => { const [x, z] = pt([lon, lat]); return { x, z, fx: Math.sin(a), fz: Math.cos(a) } })
 const sights = SIGHTS.map(s => { const [x, z] = pt(s.at); return { ...s, x, z } })
-// the trees of the city's register
-const T = read('data/tree_inventory.json').trees.filter(t => Number.isFinite(t[1])).map(t => [...pt([t[1], t[2]]), t[4] || 6]), wood = crownTest(T, ground)
+// the trees as drawn: the canopy map's
+const T = crownsOf().map(t => [t.x, t.z, t.h]), wood = crownTest(T, ground)
 const run = (o, seconds) => {
 	const D = createDirector({ ground, clear, leaves: wood, buses, kiosks, sights, random }), out = []; D.start()
 	let none = 0, wall = 0, leafy = 0, low = 0, jump = 0, last = null

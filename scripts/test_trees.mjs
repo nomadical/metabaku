@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // Checks how trees registered at one point are spread out (src/treeFit.mjs):  node scripts/test_trees.mjs
+import fs from 'node:fs'
 import { spreadTwins } from '../src/treeFit.mjs'
+import { crownTrees, speciesFits } from '../src/crownSpecies.mjs'
+import { crownsOf } from './lib/crowns.mjs'
 
 let bad = 0
 const check = (what, ok, show = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', what, show) }
@@ -21,4 +24,15 @@ spreadTwins(half, { free: x => x > 1, crown: (x, z, r) => Math.min(r, 1.2) })
 check('they only move to free ground, crowns trimmed there', half.filter(t => t.x || t.z).every(t => t.x > 1 && t.r === 1.2))
 const gone = [tree(0, 0), { ...tree(0, 0), hidden: true }], g = spreadTwins(gone, open)
 check('a tree already left out is not brought back', g.spread === 0 && gone[1].hidden)
+
+// the crowns on satellite photos and the species they borrow (src/crownSpecies.mjs, data/crown_species.json)
+const T = { n: 4, x: [0, 10, 20, 30], z: [0, 0, 0, 0], h: [5, 6, 7, 8], r: [1, 2, 3, 4] }, D = { crowns: 4, species: [{ latin: 'Pinus' }, { latin: 'Olea' }], at: [1, 2], s: [1, 0] }
+const got = crownTrees(T, D, (x, z) => [x, z])
+check('crowns with a species keep their place, height and width', JSON.stringify(got.doc.trees) === '[[null,10,0,1,6,null,null,0,2],[null,30,0,0,8,null,null,0,4]]')
+check('the others stay plain trees, none lost', got.rest.n === 2 && got.rest.x.join() === '0,20')
+check('a file made for other crowns is not used', crownTrees({ ...T, n: 5 }, D, (x, z) => [x, z]) === null)
+check('a cypress is not five metres wide, a rose not ten tall', !speciesFits({ latin: 'Cupressus' }, 10, 5) && !speciesFits({ latin: 'Rosa', kind: 'Shrub' }, 10, 2) && speciesFits({ latin: 'Platanus' }, 15, 5))
+const C = crownsOf(), S = JSON.parse(fs.readFileSync('data/crown_species.json'))
+let i = 0, wrong = 0; S.at.forEach((d, j) => { i += d; if (!C[i] || !speciesFits(S.species[S.s[j]], C[i].h, C[i].r)) wrong++ })
+check('crown_species.json belongs to this trees.bin (else: node scripts/build_crown_species.mjs)', S.crowns === C.length && !wrong, wrong || '')
 process.exit(bad ? 1 : 0)

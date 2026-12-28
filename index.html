@@ -510,7 +510,8 @@
 		import { fitTrees, fitTreesToHouses } from './src/treeFit.mjs?v=6'
 		import { toonU, grade, paintSky } from './src/toon.mjs?v=5'
 		import { LOOK, installCelShading, inkLines } from './src/look.mjs?v=1'
-		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=21'
+		import { crownTrees } from './src/crownSpecies.mjs?v=1'
+		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=22'
 		import { buildFountains } from './src/fountains.mjs?v=6'
 		import { buildMonuments } from './src/monuments.mjs?v=22'
 		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=17'
@@ -882,6 +883,9 @@
 		// the big coordinate files come packed for the wire (packed.mjs; scripts/pack_data.mjs), decoded here
 		const must = url => fetchJSON(url).then(d => d || Promise.reject(new Error(`${url} failed to load`)))
 		// GlobalBuildingAtlas houses OSM lacks (optional): fetched alongside, built after the city is on screen
+		// The register's points are off by tens of metres, on roofs and roads: only 39% have a crown within 3 m on the
+		// canopy map, and 34% still do when all are moved 25 m aside
+		const REGISTER = /[?&]register\b/.test(location.search) && !LITE
 		const parkDetailReq = fetchJSON('./data/park_detail.json?v=5')
 		const monumentsReq = fetch('./data/monuments.json?v=7').then(r => r.ok ? r.json() : {}).catch(() => ({}))
 		const terrainReq = loadTerrain(new URLSearchParams(location.search).has('flat') ? null : './data/terrain') // ?flat: the old flat city, for comparison
@@ -905,7 +909,7 @@
 		})
 		let laneWorker = null
 		try { laneWorker = new Worker(new URL('./src/laneWorker.mjs?v=8', location.href), { type: 'module' }); laneWorker.onerror = e => { laneWorker.failed = e.message || 'worker error' } } catch (e) { laneWorker = null }
-		const [buildingsDoc, routesDoc, waterDoc, metroDoc, roadsDoc, greenDoc, landmarksDoc, railDoc, piersDoc, detailDoc, treesBuf, inventoryDoc] = await Promise.all([
+		const [buildingsDoc, routesDoc, waterDoc, metroDoc, roadsDoc, greenDoc, landmarksDoc, railDoc, piersDoc, detailDoc, treesBuf, registerDoc, crownDoc] = await Promise.all([
 			must('./data/buildings.json?v=52'),
 			// a local data/bus_routes.json (not shipped) wins; otherwise the published OSM routes
 			fetch('./data/bus_routes.json').then(r => r.ok ? r.json() : Promise.reject())
@@ -919,9 +923,11 @@
 			must('./data/rail.json?v=2'),
 			fetch('./data/piers.json?v=2').then(r => r.ok ? r.json() : { areas: [], lines: [] }).catch(() => ({ areas: [], lines: [] })),
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),
-			// the city's tree register (inventoryTrees.mjs), plus the canopy map's trees in the woods it skips
-			// (scripts/build_forest_trees.mjs); without it, all the canopy map's
-			...(inv => [inv.then(d => d ? fetch('./data/forest_trees.bin?v=2').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null) : fetch('./data/trees.bin?v=9').then(r => r.arrayBuffer())), inv])(LITE ? Promise.resolve(null) : fetchJSON('./data/tree_inventory.json?v=3'))
+			// the trees satellite photos show (the canopy map, scripts/build_trees.mjs). ?register, to compare: the city's
+			// tree register (inventoryTrees.mjs), plus the canopy map's trees in the woods it skips (build_forest_trees.mjs)
+			...(inv => [inv.then(d => d ? fetch('./data/forest_trees.bin?v=2').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null) : fetch('./data/trees.bin?v=9').then(r => r.arrayBuffer())), inv])(REGISTER ? fetchJSON('./data/tree_inventory.json?v=3') : Promise.resolve(null)),
+			// the species of the crowns that have one; light mode draws them all alike
+			REGISTER || LITE ? null : fetch('./data/crown_species.json?v=1').then(r => r.ok ? r.json() : null).catch(() => null)
 		])
 		let gbaHouses = null // decoded footprints, once built
 		let gbaLod = null; const GBA_FAR = 3500 // houses: roofs standing in for them beyond this (m, + half the camera height)
@@ -1163,6 +1169,7 @@
 		terrainMode(antennas.group, 'off')
 		scene.add(antennas.group)
 		// the Old City's houses: their walls with real windows and doors, balconies, pipes, lamps (oldHouses.mjs)
+		let treeDoc = treesBuf ? decodeTrees(treesBuf) : { n: 0, x: [], z: [], h: [], r: [] }
 		const copied = buildingsDoc.buildings.filter(b => b.ph), byFront = b => copied.some(c => Math.abs(b.r[0][0] - c.r[0][0]) < 0.0025 && Math.abs(b.r[0][1] - c.r[0][1]) < 0.002) // and the neighbours of those outside it
 		const oldTown = buildOldHouses(oldHouses, buildingsDoc.buildings.filter(b => b.base != null && (b.k === 9 || byFront(b))).map(b => { const P = b.r.map(([lon, lat]) => proj(lon, lat)); P.pop(); return { id: b, P, top: b.base + b.h } }), ground, {
 			uNight, uLit, small: SMALL,
@@ -1170,7 +1177,7 @@
 			more: detailDoc.venues && !LITE ? ({ houses, roofs }) => {
 				const O = proj(49.85, 40.375), pt = p => proj(...p), ring = detailDoc.oldCity.map(pt)
 				const built = [...palaceSolids(), ...monumentSolids(), ...landmarkSolids()].map(c => c.P.map(([x, z]) => [x + O[0], z + O[1]]))
-				const trees = (inventoryDoc?.trees || []).filter(t => Number.isFinite(t[1])).map(t => proj(t[1], t[2])).filter(p => insideRing(...p, ring))
+				const trees = (registerDoc ? registerDoc.trees.filter(t => Number.isFinite(t[1])).map(t => proj(t[1], t[2])) : Array.from({ length: treeDoc.n }, (_, i) => [treeDoc.x[i], treeDoc.z[i]])).filter(p => insideRing(...p, ring))
 				return layLife({ venues: detailDoc.venues.map(([k, n, ...p]) => [k, n, ...pt(p)]), houses, roofs, ground, ring, lines: lifeLines(roadsDoc, pt, ring, hwOf), keepOff: keptOff(built, detailDoc.walls.map(w => w.p.map(pt))), points: [...SCENES.map(pt), ...trees] })
 			} : null,
 		})
@@ -1337,8 +1344,12 @@
 		// crowns moved off the carriageways and trimmed at the walls and kerbs (src/treeFit.mjs)
 		// a landmark's `clear`: the space before its doors, which trees are moved out of as they are out of walls
 		const doorways = Object.values(landmarksDoc || {}).filter(d => d?.clear).map(d => ({ P: d.clear.map(([lon, lat]) => proj(lon, lat)) }))
+		// crowns with a known species are drawn in its shape, the rest as plain trees
+		const crowned = crownTrees(treeDoc, crownDoc, (x, z) => [LON0 + x / KX, LAT0 - z / KY], (x, z, r) => !nearMonument(x, z) && !onPitch(x, z, r))
+		if (crowned) treeDoc = crowned.rest
+		const inventoryDoc = registerDoc || crowned?.doc
 		const inventory = inventoryDoc && buildInventoryTrees(inventoryDoc, proj, ground, { fit: t => fitTrees(t, roadsDoc, [...walkColliders(detailDoc, buildingsDoc.buildings, proj), ...doorways], proj, hwOf, { slack: 1 }), light: SMALL })
-		const treeDoc = treesBuf ? decodeTrees(treesBuf) : { n: 0, x: [], z: [], h: [], r: [] }, treeFit = fitTrees(treeDoc, roadsDoc, walkColliders(detailDoc, buildingsDoc.buildings, proj), proj, hwOf), isTree = canopyTest(treeDoc)
+		const treeFit = fitTrees(treeDoc, roadsDoc, walkColliders(detailDoc, buildingsDoc.buildings, proj), proj, hwOf), isTree = canopyTest(treeDoc)
 		// tree rows along the avenues (phones: trunk and primary roads only), only where the canopy map
 		// has trees: they stand in for the crowns along the kerb, in a tidy row
 		const rowSpots = inventory ? [] : streetTreeSpots(roadsDoc, walkColliders(detailDoc, buildingsDoc.buildings, proj),
@@ -2031,7 +2042,7 @@
 			if (notes.armed) return // placed on the click below
 			const hit = pick(e.clientX, e.clientY)
 			if (hit) followVehicle(hit)
-			showTree(!hit && inventory ? inventory.at(camera, renderer.domElement.getBoundingClientRect(), e.clientX, e.clientY) : null)
+			showTree(!hit && registerDoc && inventory ? inventory.at(camera, renderer.domElement.getBoundingClientRect(), e.clientX, e.clientY) : null)
 		})
 		// a note is placed on click, the last event of a tap: on pointerup, the mouse events a touch screen sends after it
 		// took the focus back from the note's text
