@@ -84,5 +84,3 @@ def stand(J, out=7, bend=14):
         R['foot.' + s] = R['thigh.' + s].T
         U2 = f @ U; R['fing.' + s] = np.eye(3)
     return R
-MAN = {'height': 1.77, 'targets': {'macrodetails/caucasian-male-young': 0.75, 'macrodetails/caucasian-male-old': 0.25, 'macrodetails/universal-male-young-averagemuscle-averageweight': 0.7, 'macrodetails/universal-male-young-averagemuscle-maxweight': 0.2}}
-WOMAN = {'height': 1.65, 'targets': {'macrodetails/caucasian-female-young': 1.0, 'macrodetails/universal-female-young-averagemuscle-averageweight': 1.0}}

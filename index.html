@@ -578,11 +578,11 @@
 		import { gpuName, isSoftware, liteChoice, mayAuto, readSaved, switchLite } from './src/lite.mjs?v=4'
 		import { buildKiosks } from './src/kiosks.mjs?v=2'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
-		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=17'
-		import { podiumTop } from './src/flamePodium.mjs?v=14'
+		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=19'
+		import { podiumTop } from './src/flamePodium.mjs?v=15'
 		import { buildFunicular } from './src/funicular.mjs?v=12'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=10'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=130'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=131'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=11'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=14'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=23'
@@ -1498,7 +1498,7 @@
 		const traffic = buildTraffic(roadsDoc, proj, { elev, signalNodes: signals.nodes, ground, capacity: LITE ? 300 : SMALL ? 700 : 2600, radius: LITE ? 500 : SMALL ? 800 : 1400 })
 		scene.add(traffic.group)
 		// people strolling on the Seaside Boulevard, and on the pavements and paths of the city around the camera (pedestrians.mjs)
-		const pedestrians = buildPedestrians({ paths: roadsDoc.paths, parks: greenDoc.parks, rail: landmarksDoc.boulevardRail?.lines || [], sea: waterDoc.sea, proj, small: SMALL, people: [['man', [0.74, 0.55, 0.44], [0.1, 0.07, 0.055]], ['woman', [0.8, 0.62, 0.52], [0.17, 0.1, 0.07]]].map(([n, skin, hair], i) => ({ mesh: new URL(`./data/models/people/${n}.bin?v=1`, location.href), face: new URL(`./data/models/people/${n}.webp?v=1`, location.href), dress: i === 1, skin, hair })), regularUrl: new URL('./data/models/eyyub.glb?v=5', location.href), crowdUrl: new URL('./data/models/crowd.glb?v=1', location.href),
+		const pedestrians = buildPedestrians({ paths: roadsDoc.paths, parks: greenDoc.parks, rail: landmarksDoc.boulevardRail?.lines || [], sea: waterDoc.sea, proj, small: SMALL, people: ['man', 'woman', 'student', 'boss', 'elder', 'beard', 'girlfriend', 'mother', 'matron', 'scarf', 'boy', 'girl'].map(n => ({ mesh: new URL(`./data/models/people/${n}.bin?v=2`, location.href), face: new URL(`./data/models/people/${n}.webp?v=2`, location.href) })), regularUrl: new URL('./data/models/eyyub.glb?v=5', location.href), crowdUrl: new URL('./data/models/crowd.glb?v=1', location.href),
 			lift: nizami.lift,
 			city: { doc: roadsDoc, busy: [nizami.busy], hwOf, skip: r => !!elev?.of(r), skipPath: p => !!(p.b || elev?.ofPath(p)), walls: walkColliders(detailDoc, buildingsDoc.buildings, proj), centre: CENTRE, crossings: traffic.sim.crossings } })
 		scene.add(pedestrians.group)

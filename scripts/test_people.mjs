@@ -4,7 +4,10 @@ import assert from 'node:assert/strict'
 import { parsePerson, clips, sample, apply, pose, curve, CLIPS, LEVELS } from '../src/peopleCore.mjs'
 
 assert.ok(Math.abs(curve([1, 2, 3, 4], 0.25) - 2) < 1e-9 && Math.abs(curve([1, 2, 3, 4], 1.25) - 2) < 1e-9, 'a curve goes through its points and is closed')
-for (const [name, tall, soft] of [['man', 1.77, 1], ['woman', 1.65, 0.78]]) {
+const cast = [...fs.readFileSync(new URL('./people/cast.py', import.meta.url), 'utf8').matchAll(/^ {4}(\w+)=dict\(.*?height=([\d.]+).*?low='(\w+)'/gm)].map(m => [m[1], +m[2], { skirt: 0.78, longskirt: 0.62 }[m[3]] ?? 1])
+const page = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8').match(/people: \[([^\]]*)\]/)[1].match(/\w+/g)
+assert.ok(cast.length >= 12); assert.deepEqual(cast.map(c => c[0]), page, 'the page loads the whole cast')
+for (const [name, tall, soft] of cast) {
 	const b = fs.readFileSync(new URL(`../data/models/people/${name}.bin`, import.meta.url)), p = parsePerson(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), nb = p.bones.length
 	assert.ok(Math.abs(p.height - tall) < 0.01, name + ' is as tall as made')
 	assert.equal(p.levels.length, LEVELS)
@@ -15,10 +18,10 @@ for (const [name, tall, soft] of [['man', 1.77, 1], ['woman', 1.65, 0.78]]) {
 		const n = l.position.array.length / 4
 		assert.ok(l.index.array.every(i => i < n)); assert.ok(l.bone.array.every(i => i < nb))
 		for (let i = 0; i < n; i++) assert.equal(l.weight.array[i * 4] + l.weight.array[i * 4 + 1] + l.weight.array[i * 4 + 2] + l.weight.array[i * 4 + 3], 255, 'weights add up')
-		const slots = new Set(l.color.array.filter((_, i) => i % 4 === 3)); for (const s of [0, 1, 2, 3, 4, 5]) assert.ok(slots.has(s), `${name}: slot ${s}`)
+		const slots = new Set(l.color.array.filter((_, i) => i % 4 === 3)); for (const s of [0, 1, 2, 3, name === 'scarf' ? 8 : 4, 5]) assert.ok(slots.has(s), `${name}: slot ${s}`)
 	}
 	const c = clips(p, soft)
-	assert.ok(c.stride > 0.8 && c.stride < 1.6, name + ' stride ' + c.stride)
+	assert.ok(c.stride > 0.42 * tall * soft && c.stride < 1.6, name + ' stride ' + c.stride)
 	const M = new Float32Array(nb * 12), at = (b, q) => apply(M.subarray(p.bones.indexOf(b) * 12), q), J = b => p.joints[p.bones.indexOf(b)]
 	let low = 9, high = -9, hips = []
 	for (let i = 0; i < 64; i++) {

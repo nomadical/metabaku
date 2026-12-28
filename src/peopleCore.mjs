@@ -61,12 +61,18 @@ function talk(t) { // one hand, then both, make the point; nodding
 	T.head = [3 + 3.5 * S(t, 4) * a, 6 * S(t, 2, 0.1), 2 * S(t, 1, 0.3)]; T.neck = [2, 3 * S(t, 2, 0.1), 0]
 	return T
 }
-export const CLIPS = { walk: [32, null], idle: [64, 9], talk: [96, 8] } // moments, seconds a round (walking: by the distance)
+function phone(t) { // looking at the phone in the right hand, the thumb going; now and then a glance up
+	const T = idle(t), up = Math.max(0, S(t, 1, 0.1) * 3 - 2)
+	T['arm.r'] = [-24 + 0.6 * S(t, 4), 0, 5]; T['fore.r'] = [-82 + 1.2 * S(t, 3), 14, 0]; T['hand.r'] = [6, 0, 0]
+	T.neck = [10 - 8 * up, 0, 0]; T.head = [16 - 15 * up, -5 + 20 * up, 0]
+	return T
+}
+export const CLIPS = { walk: [32, null], idle: [64, 9], talk: [96, 8], phone: [64, 10] } // moments, seconds a round (walking: by the distance)
 // -> { walk: { n, data }, ..., stride: metres one walking cycle covers, at the size the person was made }
 export function clips(person, soft = 1) {
 	const out = {}, nb = person.bones.length
 	for (const [name, [n]] of Object.entries(CLIPS)) {
-		const data = new Float32Array(n * nb * 12), F = { walk: t => walk(t, soft), idle, talk }[name]
+		const data = new Float32Array(n * nb * 12), F = { walk: t => walk(t, soft), idle, talk, phone }[name]
 		for (let i = 0; i < n; i++) pose(person, F(i / n)).forEach((m, b) => data.set(m, (i * nb + b) * 12))
 		if (name === 'walk') { // the body rides smoothly over what the soles do
 			let y = Array.from({ length: n }, (_, i) => data[i * nb * 12 + 7])

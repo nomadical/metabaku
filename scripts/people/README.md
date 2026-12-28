@@ -11,10 +11,11 @@ blender -b -P scripts/people/drape.py -- man   # body, clothes draped: $PEOPLE/m
 blender -b -P scripts/people/pack.py -- man    # $PEOPLE/man.person, man.png (the face)
 ```
 
-Then `man.person` goes to `data/models/people/man.bin`, and `man.png`, turned upside down (texture rows from the bottom), to `man.webp`. Raise their `?v=` in `index.html`.
+Then `man.person` goes to `data/models/people/man.bin`, and `man.png`, turned upside down (texture rows from the bottom), to `man.webp`. Raise their `?v=` in `index.html`; a new person's name goes in the `people` list there too.
 
 | File | What it does |
 |---|---|
+| `cast.py` | who there is: build, age, height, clothes, hair, what they carry |
 | `body.py` | shapes a person, 25 bones, stands them up |
 | `dress.py`, `drape.py` | cuts and drapes the clothes |
 | `head.py`, `hairs.py` | face colours, hairline, hair |

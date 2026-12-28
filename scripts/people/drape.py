@@ -1,9 +1,10 @@
-# blender -b -P drape.py -- man|woman : body, shoes and draped clothes in the standing pose -> <who>.npz
+# blender -b -P drape.py -- <a name in cast.py> : body, shoes and draped clothes in the standing pose -> <who>.npz
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dress import *
 OUT = os.environ['PEOPLE']; who = sys.argv[-1]; scene()
-V, F, UV, FT, G, w, J = B.person({'man': B.MAN, 'woman': B.WOMAN}[who]); k = V[:, 1].max() / 1.77
-STAND = B.stand(J); STEPS = 7; hip, neck = J['hips'][1], J['neck'][1]
+from cast import CAST
+P_ = CAST[who]; V, F, UV, FT, G, w, J = B.person(dict(targets=P_['targets'], height=P_.get('tall', P_['height']))); k = V[:, 1].max() / 1.77
+STAND = B.stand(J, P_.get('out', 7)); STEPS = 7; hip, neck = J['hips'][1], J['neck'][1]
 def at(t):
     R = {}
     for b, r in STAND.items():
@@ -29,7 +30,7 @@ def cut(src, keep, hem=None):
     f = [a for a in src if keep(V[a].mean(0), a)]; u, ff, ww = compact(V, f, w)
     if hem is not None:
         for i in rim(ff):
-            if u[i, 1] < hem + 0.06 and ww[i][[B.BONES.index(f'{b}.{q}') for q in 'lr' for b in ('fore', 'hand')]].sum() < 0.3: u[i, 1] = hem
+            if u[i, 1] < hem + 0.11 and ww[i][[B.BONES.index(f'{b}.{q}') for q in 'lr' for b in ('fore', 'hand')]].sum() < 0.3: u[i, 1] = hem
     return u, ff, ww
 def finish_cut(u, ff, ww, ease, sub=1, smooth=3):
     R = np.isin(np.arange(len(u)), list(rim(ff))); u = relax(u, ff, smooth, 0.5, R)
@@ -43,28 +44,38 @@ def round_neck(rx, back, front, drop, high): # metres from the edge of an oval h
     def f(u):
         x, z = u[:, 0], u[:, 2] - J['neck'][2] - 0.012; q = np.hypot(x / rx, z / np.where(z > 0, front, back)); return np.minimum(np.maximum((q - 1) * rx, neck - np.where(z > 0, drop, drop * 0.2) - u[:, 1]), neck + high - 0.5 * z - u[:, 1])
     return f
+cuff = lambda u: np.array([abs(p[0]) > J['fore.l'][0] and armpart(p) > 0.94 for p in u]) # cuffs stay on the wrist
 garments = {}
-ankle = J['foot.l'][1]
-if who == 'man':
-    hem = hip - 0.02; u, f, ww = cut(tf, lambda c, a: (isarm(a) or c[1] > hem) and c[1] < neck + 0.09, hem)
-    u, f, ww = extrude(u, f, ww, low(hem), lambda p, r: p + [0, -0.028 * r, 0], 3); u, f, ww = extrude(u, f, ww, lambda p: armpart(p) > 0.9, sleeve_out, 2); collar = round_neck(0.068, 0.062, 0.075, 0.045, 0.02)
-    g = finish_cut(u, f, ww, lambda u: 0.012 + 0.014 * np.clip((neck - 0.1 - u[:, 1]) / 0.3, 0, 1), smooth=9); garments['shirt'] = (*clip(*g, collar), lambda u: collar(u) < 0.03, dict(bend=0.25, mass=0.2, shrink=-0.03, stiff=15))
+ankle = J['foot.l'][1]; top, lower = P_['top'], P_['low']; man = P_['sex'] == 'man'
+body_v = V[np.unique(np.concatenate(faces('body')))]; ring = body_v[np.abs(body_v[:, 1] - neck - 0.035 * k) < 0.012 * k]; nk = max(1.0, np.abs(ring[np.abs(ring[:, 0]) < 0.11 * k, 0]).max() / (0.060 if man else 0.052)); print('neck', round(nk, 2))
+def legs(): # trousers
     u, f, ww = cut(tf, lambda c, a: not isarm(a) and hip + 0.075 > c[1] > ankle)
     u, f, ww = extrude(u, f, ww, lambda p: p[1] < ankle + 0.05, lambda p, r: p + [0, -0.03 * r, -0.006 * r], 1)
-    garments['trousers'] = (*finish_cut(u, f, ww, lambda u: 0.006 + 0.018 * np.clip((hip - 0.12 - u[:, 1]) / 0.3, 0, 1)), lambda u: u[:, 1] > hip + 0.03, dict(bend=1.2, mass=0.35, shrink=-0.04, stiff=25))
+    garments['trousers'] = (*finish_cut(u, f, ww, lambda u: 0.006 + (0.018 if man else 0.010) * np.clip((hip - 0.12 - u[:, 1]) / 0.3, 0, 1)), lambda u: u[:, 1] > hip + 0.03, dict(bend=1.2, mass=0.35, shrink=-0.04, stiff=25))
+if top == 'shirt':
+    hem = hip - 0.02; u, f, ww = cut(tf, lambda c, a: (isarm(a) or c[1] > hem) and c[1] < neck + 0.09, hem)
+    u, f, ww = extrude(u, f, ww, low(hem), lambda p, r: p + [0, -0.028 * r, 0], 3); u, f, ww = extrude(u, f, ww, lambda p: armpart(p) > 0.9, sleeve_out, 2); collar = round_neck(0.068 * nk, 0.062 * nk, 0.075 * nk, 0.045, 0.02)
+    g = finish_cut(u, f, ww, lambda u: 0.012 + 0.014 * np.clip((neck - 0.1 - u[:, 1]) / 0.3, 0, 1), smooth=9); garments['shirt'] = (*clip(*g, collar), lambda u: (collar(u) < 0.03) | cuff(u), dict(bend=0.25, mass=0.2, shrink=-0.03, stiff=15))
+else: # tee: over the trousers, sleeves to the middle of the upper arm; long: the same with sleeves to the wrist; blouse: into the skirt
+    tuck = lower != 'trousers'; hem = hip + 0.04 if tuck else hip - 0.01; long = top == 'long'
+    u, f, ww = cut(tf, lambda c, a: ((isarm(a) and (long or upper(c) < 0.95)) or (not isarm(a) and c[1] > hem)) and c[1] < neck + 0.09, hem); collar = round_neck(0.09 * nk, 0.07 * nk, 0.115 * nk, 0.07, 0.0) if top == 'blouse' else round_neck(0.076 * nk, 0.066 * nk, 0.085 * nk, 0.035, 0.0); sl = 0.56 if top == 'blouse' else 0.66
+    cap = lambda u: np.array([sl - upper(p) if abs(p[0]) > J['arm.l'][0] * 0.9 else 1.0 for p in u])
+    u, f, ww = extrude(u, f, ww, low(hem), lambda p, r: p + [0, -0.03 * r, 0], 2 if tuck else 3)
+    if long: u, f, ww = extrude(u, f, ww, lambda p: armpart(p) > 0.9, sleeve_out, 1)
+    ease = (lambda u: 0.004 + 0.016 * np.clip((neck - 0.22 - u[:, 1]) / 0.2, 0, 1) * np.clip((u[:, 1] - hip - 0.08) / 0.1, 0, 1)) if tuck else (lambda u: (0.010 if man else 0.006) + (0.014 if man else 0.010) * np.clip((neck - 0.1 - u[:, 1]) / 0.3, 0, 1))
+    g = clip(*finish_cut(u, f, ww, ease, smooth=3 if tuck else 7), collar); g = g if long else clip(*g, cap)
+    garments['blouse'] = (*g, (lambda u: (collar(u) < 0.03) | ((u[:, 1] < hip + 0.12) & (np.abs(u[:, 0]) < 0.3)) | cuff(u)) if tuck else (lambda u: (collar(u) < 0.03) | cuff(u)), dict(bend=0.12, mass=0.15, shrink=-0.04 if tuck else -0.03, stiff=10))
+if lower == 'trousers': legs()
 else:
-    hem = hip + 0.04; u, f, ww = cut(tf, lambda c, a: ((isarm(a) and upper(c) < 0.85) or (not isarm(a) and c[1] > hem)) and c[1] < neck + 0.09, hem); collar = round_neck(0.09, 0.07, 0.115, 0.07, 0.0); cap = lambda u: np.array([0.56 - upper(p) if abs(p[0]) > J['arm.l'][0] * 0.9 else 1.0 for p in u])
-    u, f, ww = extrude(u, f, ww, low(hem), lambda p, r: p + [0, -0.03 * r, 0], 2)
-    g = finish_cut(u, f, ww, lambda u: 0.004 + 0.016 * np.clip((neck - 0.22 - u[:, 1]) / 0.2, 0, 1) * np.clip((u[:, 1] - hip - 0.08) / 0.1, 0, 1)); garments['blouse'] = (*clip(*clip(*g, collar), cap), lambda u: (collar(u) < 0.03) | (u[:, 1] < hip + 0.12), dict(bend=0.12, mass=0.15, shrink=-0.04, stiff=10))
-    sf = faces('helper-skirt'); knee = J['shin.l'][1]; hem = knee - 0.14
-    u, f, ww = cut(sf, lambda c, a: c[1] > hem); y0 = hip + 0.09
+    sf = faces('helper-skirt'); knee = J['shin.l'][1]; hem = knee - 0.14 * k if lower == 'skirt' else ankle + 0.09
+    u, f, ww = cut(sf, lambda c, a: c[1] > hem)
     # hangs with the hips above, half with each thigh below
-    a = np.clip((hip - u[:, 1]) / 0.35, 0, 1)[:, None] * 0.75; L = 1 / (1 + np.exp(-u[:, :1] / 0.035)); ww = np.zeros_like(ww); ix = B.BONES.index; ww[:, ix('hips')] = 1 - a[:, 0]; ww[:, ix('thigh.l')] = (a * L)[:, 0]; ww[:, ix('thigh.r')] = (a * (1 - L))[:, 0]
-    g = finish_cut(u, f, ww, lambda u: 0.017 + 0 * u[:, 0], 2, 1); top = hip + 0.135; garments['skirt'] = (*clip(*clip(*g, lambda u: top - u[:, 1]), lambda u: u[:, 1] - hem - 0.012), lambda u: u[:, 1] > top - 0.035, dict(bend=0.35, mass=0.25, shrink=0.0, stiff=14))
+    a = np.clip((hip - u[:, 1]) / 0.35, 0, 1)[:, None] * 0.75; a = np.where(u[:, 1:2] < knee, a * (1 - 0.35 * np.clip((knee - u[:, 1:2]) / (knee - ankle), 0, 1)), a); L = 1 / (1 + np.exp(-u[:, :1] / 0.035)); ww = np.zeros_like(ww); ix = B.BONES.index; ww[:, ix('hips')] = 1 - a[:, 0]; ww[:, ix('thigh.l')] = (a * L)[:, 0]; ww[:, ix('thigh.r')] = (a * (1 - L))[:, 0]
+    g = finish_cut(u, f, ww, lambda u: 0.017 + 0 * u[:, 0], 2, 1); wt = min(hip + 0.135, g[0][:, 1].max() - 0.003); garments['skirt'] = (*clip(*clip(*g, lambda u: wt - u[:, 1]), lambda u: u[:, 1] - hem - 0.012), lambda u: u[:, 1] > wt - 0.035, dict(bend=0.35, mass=0.25, shrink=0.0, stiff=14))
 print({n: len(g[0]) for n, g in garments.items()})
 cu, cff, cw = compact(V, tf, w); cu = relax(cu, cff, 1, 0.3) - normals(cu, cff) * 0.002; c = mesh('collider', cu, cff); keyed(c, [B.skin(cu, cw, M) for M in KEYS], 3); collider(c); c.hide_render = True
 N = 21 + 15; O = {}
-order = ['trousers', 'shirt'] if who == 'man' else ['blouse', 'skirt']
+order = ['trousers', *[n for n in garments if n != 'trousers']] if 'trousers' in garments else ['blouse', 'skirt']
 for n in order:
     u, f, ww, pin, kw = garments[n]; o = mesh(n, u, f, rough=0.85); g = o.vertex_groups.new(name='pin')
     for i in np.where(pin(u))[0]: g.add([int(i)], 1.0, 'REPLACE')

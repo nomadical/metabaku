@@ -22,7 +22,7 @@ What follows is how to get there, learnt from that house. It is a working method
 | Ground, kerbs, furniture | Setts, joints, wear; benches and lamps with real joints and castings | Nizami's paving recoloured only |
 | Shop windows | Real goods and displays with depth, lit as shops are | Drawn in the shader, dummies like cut-outs |
 | Interiors | Skirting, door frames, fittings, lamps that light the room, things on the tables | The arcade's vaults (`src/arcadeInside.mjs`) are there; rooms are plain boxes |
-| People | Natural proportions, faces, clothes with folds, varied age and build, natural walk and idling | A first man and woman within 150 m, walking, standing, talking (`src/people.mjs`). Still to come: a dozen different people, children, phones and bags in hand; cartoon figures remain in shops, on phones and further off |
+| People | Natural proportions, faces, clothes with folds, varied age and build, natural walk and idling | Twelve people within 150 m, young and old, slim and heavy, a boy and a girl, some with bags or phones, walking, standing, talking (`src/people.mjs`). Still to come: sitting, more faces; cartoon figures remain in shops, on phones and further off |
 | Cars, buses, trains | Panel gaps, glass, wheels, lights, interiors seen through the windows | To be reviewed |
 | Trees and plants | Bark, branches, leaves with light through them | Rounded low-poly lumps |
 

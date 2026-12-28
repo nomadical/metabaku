@@ -536,12 +536,16 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 					} else if (mx * mx + mz * mz > 1e-6) th = Math.atan2(mx, mz)
 					if (th !== null) { const dh = mod(th - m.h + Math.PI, 2 * Math.PI) - Math.PI; m.h += dh * Math.min(1, dt * (still || w.next ? 1.5 : 6)) }
 				}
-				const d = Math.sqrt((m.x - cx) ** 2 + (m.z - cz) ** 2), who = real && !faces && m.kind < 2 && d < REACH ? m.kind : -1
-				const size = 0.93 + (m.scale * 7.3 % 1) * 0.11 // grown-ups all: the children's builds are still to come
+				const d = Math.sqrt((m.x - cx) ** 2 + (m.z - cz) ** 2), child = m.face > 4, own = m.tone * 97.31 % 1
+				let who = -1
+				if (real && !faces && m.kind < 2 && d < REACH) who = m.who ??= real.pick(m.kind ? 'woman' : 'man', child, m.tone * 613.7 % 1)
+				const size = child ? 0.86 + (m.scale - 0.55) * 1.6 : 0.95 + (m.scale * 7.3 % 1) * 0.09
 				const stride = who < 0 ? STRIDE * m.scale : real.who[who].clips.stride * size
 				m.ph += w.v * dt / stride * 2 * Math.PI
-				const own = m.tone * 97.31 % 1, worn = k => { const L = WORN[who * 2 + k]; return L[Math.floor((own * (k ? 31.7 : 1)) % 1 * L.length)] }
-				if (who >= 0 && real.add(who, { x: m.x, y: (E.y ?? y) + (lift ? lift(m.x, m.z) : 0), z: m.z, h: m.h, size, wide: 0.97 + (m.wide - 0.86) * 0.12, top: worn(0), low: worn(1), tone: m.tone, ph: m.ph, go: Math.min(1, w.v / 0.7), talks: still && w.n > 1 && i % 2 === 0, own }, d)) return
+				if (who >= 0) {
+					const worn = k => { const L = WORN[k ? real.who[who].low === 'trousers' ? 1 : 3 : m.kind ? 2 : 0]; return L[Math.floor((own * (k ? 31.7 : 1)) % 1 * L.length)] }
+					if (real.add(who, { x: m.x, y: (E.y ?? y) + (lift ? lift(m.x, m.z) : 0), z: m.z, h: m.h, size, wide: 0.97 + (m.wide - 0.86) * 0.12, top: child ? m.top : worn(0), low: worn(1), tone: m.tone, ph: m.ph, go: Math.min(1, w.v / 0.7), talks: still && w.n > 1 && i % 2 === 0, own }, d)) return
+				}
 				m.near = d2 < (m.near ? FACE2 * 1.1 : FACE2 * 0.9) // a margin, so no one flickers between the two at FACE
 				let kind = faces && m.face > 2 && m.near ? m.face : m.kind
 				if (n[kind] >= caps[kind]) kind = m.kind // the face builds full: a box figure
