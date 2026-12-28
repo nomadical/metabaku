@@ -37,7 +37,8 @@ function ringDist(x, z, P) {
 }
 
 // ground(x, z): terrain height (terrain.mjs); collider bottoms/tops are in the same world heights
-export function createWalk({ camera, canvas, colliders: getColliders, onHelp, onMode, ground = () => 0 }) {
+// starts(x, z, reach): spots on the streets to start at, nearest first (walkStart.mjs)
+export function createWalk({ camera, canvas, colliders: getColliders, onHelp, onMode, ground = () => 0, starts = () => [] }) {
 	// spatial grid of collider indices, built the first time walk or fly starts: getColliders() may be
 	// expensive (every building in the city) and most visits never leave the map
 	let colliders = null, grid = null
@@ -116,9 +117,12 @@ export function createWalk({ camera, canvas, colliders: getColliders, onHelp, on
 			onHelp?.(!engaged())
 			return
 		}
-		// start on the ground under where the camera was looking, at the nearest free spot
+		// start on the street by where the camera was looking, else at the nearest free spot. How far off the street
+		// may be goes by how far the camera was: from close by, one means the very spot
 		let x = lookTo.x, z = lookTo.z
-		outer: for (let r = 0; r < 200; r += 2)
+		const street = starts(x, z, Math.min(60, from.distanceTo(lookTo) / 4)).find(p => !blocked(p.x, p.z, ground(p.x, p.z), HL.hull))
+		if (street) { x = street.x; z = street.z }
+		else outer: for (let r = 0; r < 200; r += 2)
 			for (let a = 0; a < Math.PI * 2; a += r ? 2 / r : 7) {
 				const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r
 				if (!blocked(px, pz, ground(px, pz), HL.hull)) { x = px; z = pz; break outer }
@@ -348,5 +352,8 @@ export function createWalk({ camera, canvas, colliders: getColliders, onHelp, on
 
 	// colliders changed (houses that load late): rebuild the grid now if walking, else on the next enter
 	function resetColliders() { grid = null; if (active) ensureGrid() }
-	return { enter, exit, update, setTouch, stick, look, press, ahead, resetColliders, setFlying, slip, get fallen() { return fallT > 0 }, get flying() { return flying }, get altitude() { return pos.y - ground(pos.x, pos.z) }, get flySpeed() { return flySpeed }, get active() { return active }, get locked() { return engaged() }, get noclip() { return noclip }, get grounded() { return onGround && !flying && !noclip }, get speed() { return flying ? vel.length() : Math.hypot(vel.x, vel.z) } }
+	// could a camera be at x, y, z: no wall there? (film mode, director.mjs)
+	function clear(x, y, z) { ensureGrid(); for (const i of near(x, z)) { const c = colliders[i]; if (c.top > y - 0.3 && c.bottom < y + 0.3 && overlaps(c, x, z, 0.35)) return false } return true }
+
+	return { clear, enter, exit, update, setTouch, stick, look, press, ahead, resetColliders, setFlying, slip, get fallen() { return fallT > 0 }, get flying() { return flying }, get altitude() { return pos.y - ground(pos.x, pos.z) }, get flySpeed() { return flySpeed }, get active() { return active }, get locked() { return engaged() }, get noclip() { return noclip }, get grounded() { return onGround && !flying && !noclip }, get speed() { return flying ? vel.length() : Math.hypot(vel.x, vel.z) } }
 }
