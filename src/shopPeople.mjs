@@ -1,7 +1,7 @@
 // Staff and customers of the mall's shops (shopPeopleCore.mjs says who and where), as the figures of the streets
 // (pedestrians.mjs), with one more that sits. Indoors they are lit by the room's lamps, as its furniture is.
 import * as THREE from 'three'
-import { figure, material, SUNK } from './pedestrians.mjs?v=30'
+import { figure, material, SUNK } from './pedestrians.mjs?v=31'
 import { onRound, share, open } from './shopPeopleCore.mjs?v=1'
 
 const TOPS = [0x2f6f8f, 0x8a1c1c, 0xc9b79c, 0x3f6b4a, 0xd4883a, 0x7c3f7a, 0x9fb8d0, 0x2c3e66, 0xe0c341, 0xb34d6b], LOWS = [0x1f2a44, 0x23262b, 0x6b5b45, 0x2e3a59, 0x8b6f47], DRESS = [0x8a1c1c, 0x2c3e66, 0xc9b79c, 0x3f6b4a, 0xc46a3a, 0xb34d6b]

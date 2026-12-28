@@ -8,7 +8,7 @@
 // Heights are from the panoramas, give or take two metres. The back, towards the sea, is a guess: plain glass.
 import * as THREE from 'three'
 import { Mesher, material } from './stadiumMall.mjs?v=18'
-import { baseOf } from './terrain.mjs?v=16'
+import { baseOf } from './terrain.mjs?v=17'
 
 const GLASS = 0x3a4d50, STONE = 0xd3cdbf, WHITE = 0xdedace, SHAFT = 0xcdc8bd, ROOF = 0xb5b1a8, RED = 0x74333a, WINDOW = 0x232c35, GREEN = 0x2f5a34, DOOR = 0x3a4247
 const FOOT = -4, GLOW = [0.05, 0.045, 0.035]

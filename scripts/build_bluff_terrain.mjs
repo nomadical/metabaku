@@ -5,11 +5,13 @@
 // are blurred apart, never across the line. SRTM itself mixes both sides within some EXCLUDE metres of it, so those
 // samples are left out: the plateau runs on level to its edge, and from there the slope falls straight to the first
 // height below that can be trusted. Toward the line's ends and the piece's own edge it all eases back to the 30 m ground.
+// SRTM is from 2000: where the Flame Towers stand it saw what stood there before, up to 18 m over the ground and on no map
+// to take it off by. Round there (GONE) it stays the 30 m ground, whose opening had taken the block away.
 // The retaining walls are not in it: nothing here measures them.
 // Run after scripts/build_terrain.mjs.
 import { STEP, read, proj, base, inRing, edge, gridRound, bareGround, writePiece } from './lib/terrain_piece.mjs'
 
-const SIGMA = 14, EXCLUDE = 20, BLEND = 75, ENDS = 60, NEAR = 15
+const SIGMA = 14, EXCLUDE = 20, BLEND = 75, ENDS = 60, NEAR = 15, GONE = { x: -2030, z: 1750, r: 100, fade: 50 }
 const doc = read('scripts/bluff_edge.json'), line = doc.edge.map(proj), plateau = [...line, ...doc.behind.map(proj)]
 const levels = read('scripts/highland_park.json').level.map(r => r.map(proj))
 const grid = gridRound(line, BLEND + 35), { x0, z0, w, h } = grid
@@ -48,7 +50,8 @@ for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
 	const lo = foot(x, z), hi = top(x, z)
 	const sharp = high[k] ? hi + (lipAt(s) - hi) * (1 - smooth(d / (2 * EXCLUDE))) : d > 2 * EXCLUDE ? lo : lipAt(s) + (lo - lipAt(s)) * d / (2 * EXCLUDE)
 	const rim = Math.min(i, j, w - 1 - i, h - 1 - j) * STEP
-	V[j * w + i] = b + (plain[k] + (sharp - plain[k]) * smooth(end / ENDS) - b) * smooth(rim / BLEND)
+	const gone = smooth((Math.hypot(x - GONE.x, z - GONE.z) - GONE.r) / GONE.fade)
+	V[j * w + i] = b + (plain[k] + (sharp - plain[k]) * smooth(end / ENDS) - b) * smooth(rim / BLEND) * gone
 }
 // the overlook terraces are level to their rims; back over NEAR metres on the plateau, the slope below is left as it is
 for (const P of levels) {

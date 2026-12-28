@@ -1,7 +1,7 @@
 // Meshes for the sketch of the city beyond what a phone builds in full (farCityCore.mjs, nearCity.mjs).
 import * as THREE from 'three'
 import { boxOf, strips } from './farCityCore.mjs?v=1'
-import { terrainMode } from './terrain.mjs?v=16'
+import { terrainMode } from './terrain.mjs?v=17'
 
 const WALLS = [0xd9c79c, 0xcdb98e, 0xe2d3ae, 0xc4b08a, 0xd2c3a3] // the limestone of the city in full, in the mean
 

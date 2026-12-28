@@ -8,8 +8,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import earcut from 'https://esm.sh/earcut@2.2.4'
 import { BuildingWriter } from './buildingGeo.mjs?v=14'
 import { standOn } from './stand.mjs?v=1'
-import { buildEmbankment } from './embankment1898.mjs?v=1'
-import { terrainMode } from './terrain.mjs?v=16'
+import { buildEmbankment } from './embankment1898.mjs?v=2'
+import { terrainMode } from './terrain.mjs?v=17'
 
 const OLD_STONE = 8 // the facade class of the centre's old stone houses (surfaceDetail.mjs)
 const NO_WINDOWS = 5
@@ -155,7 +155,7 @@ export function patchGround(mat, map, box) {
 }
 
 export async function buildBaku1898({ proj, ground, buildingMat, seaMat, groundMat, onTram, url = './data/' }) {
-	const [doc, map] = await Promise.all([fetch(url + 'baku1898.json?v=3').then(r => { if (!r.ok) throw new Error('baku1898.json ' + r.status); return r.json() }), new THREE.TextureLoader().loadAsync(url + 'baku1898_ground.png?v=3')])
+	const [doc, map] = await Promise.all([fetch(url + 'baku1898.json?v=4').then(r => { if (!r.ok) throw new Error('baku1898.json ' + r.status); return r.json() }), new THREE.TextureLoader().loadAsync(url + 'baku1898_ground.png?v=4')])
 	map.flipY = false; map.generateMipmaps = false; map.minFilter = map.magFilter = THREE.LinearFilter; map.needsUpdate = true
 	const group = new THREE.Group(); group.name = 'baku1898'
 	const solids = [] // what a walker bumps into (walk.mjs)
@@ -190,12 +190,13 @@ export async function buildBaku1898({ proj, ground, buildingMat, seaMat, groundM
 
 // Two years through one camera: the scene pass runs once for each side of the line, each time with the other year's
 // things hidden. What both years share (sky, lights, ground, sea, the Old City) has userData.past.
-export function createTimeSplit({ scene, pass, composer, renderer, past }) {
+// enter, leave: what else to change for the time the past is drawn, and to put back
+export function createTimeSplit({ scene, pass, composer, renderer, past, enter: also, leave: undo }) {
 	const hidden = [], draw = pass.render
 	let split = 0 // the share of the screen, from the right, that is 1898
 	const hideIn = parent => { for (const o of parent.children) { if (o === past.group || o.isLight || o.userData.past === true || !o.visible) continue; if (o.userData.past === 'some') hideIn(o); else { o.visible = false; hidden.push(o) } } }
-	const enter = () => { hideIn(scene); past.group.visible = true; past.uPast.value = 1 }
-	const leave = () => { for (const o of hidden) o.visible = true; hidden.length = 0; past.group.visible = false; past.uPast.value = 0 }
+	const enter = () => { hideIn(scene); past.group.visible = true; past.uPast.value = 1; also?.() }
+	const leave = () => { for (const o of hidden) o.visible = true; hidden.length = 0; past.group.visible = false; past.uPast.value = 0; undo?.() }
 	const inPast = f => { enter(); try { f() } finally { leave() } }
 	pass.render = function (...a) {
 		if (split <= 0) return draw.apply(this, a)

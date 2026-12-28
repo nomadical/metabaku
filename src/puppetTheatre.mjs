@@ -10,7 +10,7 @@
 // second flight of the seaward stairs (one is seen), the roof behind the balustrade in detail.
 import * as THREE from 'three'
 import { Mesher, material } from './stadiumMall.mjs?v=18'
-import { baseOf } from './terrain.mjs?v=16'
+import { baseOf } from './terrain.mjs?v=17'
 
 const WALL = 0xd9c594, WHITE = 0xe9e6dc, STONE = 0xbfa477, GLASS = 0x2b2f33, FRAME = 0x5b3526, DOOR = 0x7a3a22, ZINC = 0x76858a, ROOF = 0xa9a79f, RELIEF = 0xbdb298
 const FOOT = -3, BASE = 1.9, TOP = 7.7, CORNICE = 9.8, RAIL = 10.9

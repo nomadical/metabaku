@@ -7,8 +7,8 @@
 // yard behind. The plan here is the roof's, moved back to where the walls meet the ground, good to two or three metres.
 // Heights are scaled from a photo square to the front: 45.5 m for the glass (OSM says 46.3), 51 m for the towers, good to
 // about three metres. Guesses: the low building in the yard, the yard's wall, the lighting. The lettering is left out.
-import { plan } from './cityMosques.mjs?v=3'
-import { frontKit, PANE, DIM, LIT } from './frontKit.mjs?v=2'
+import { plan } from './cityMosques.mjs?v=4'
+import { frontKit, PANE, DIM, LIT } from './frontKit.mjs?v=3'
 import { stone, PAVE, ASHLAR, PLAIN, UNLIT, IRON } from './stoneKit.mjs?v=3'
 
 const GOLD = [0xb67a30, 0xb97d33, 0xb1742d, 0xbb8037, 0xb37731], PALE = 0xc79a50, FRAME = 0x7d5a30, BLACK = 0x3d3a37, SEAM = 0x2a2826, STEP = 0x54514d, ROOF = 0x8d8b86, SAND = 0xc2b8a4, DOOR = 0xc9a04c
