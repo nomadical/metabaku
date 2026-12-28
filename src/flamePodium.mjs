@@ -5,7 +5,7 @@
 // at the foot of each step, as the imagery shows. The two pools, the glass skylight and the atrium roof
 // between the towers are traced from the imagery.
 import * as THREE from 'three'
-import earcut from 'https://esm.sh/earcut@2.2.4'
+import earcut from '../lib/earcut-2.2.4.mjs'
 import { baseOf } from './terrain.mjs?v=17'
 import { Mesher, material } from './stadiumMall.mjs?v=18'
 

@@ -3,9 +3,9 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { registerHooks } from 'node:module'
-// a fan stands in for earcut, which comes from the network: the same triangles both ways is what counts here
+// a fan stands in for earcut, the same triangles both ways is what counts here
 const FAN = 'data:text/javascript,' + encodeURIComponent('export default f => { const o = []; for (let i = 2; i < f.length / 2; i++) o.push(0, i - 1, i); return o }')
-registerHooks({ resolve: (s, c, next) => (s.includes('esm.sh/earcut') ? { url: FAN, shortCircuit: true } : next(s, c)) })
+registerHooks({ resolve: (s, c, next) => (s.includes('lib/earcut') ? { url: FAN, shortCircuit: true } : next(s, c)) })
 const { gbaTiler, buildGbaArrays, GBA_TILE } = await import('../src/gbaCore.mjs')
 const { splitTiles } = await import('../src/tileSplit.mjs')
 const { gbaFromBin } = await import('../src/packed.mjs')

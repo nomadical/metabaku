@@ -5,8 +5,8 @@
 // and the ships, which photographs show in numbers but not in these places. The Old City is today's.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import earcut from 'https://esm.sh/earcut@2.2.4'
-import { BuildingWriter } from './buildingGeo.mjs?v=14'
+import earcut from '../lib/earcut-2.2.4.mjs'
+import { BuildingWriter } from './buildingGeo.mjs?v=15'
 import { standOn } from './stand.mjs?v=1'
 import { buildEmbankment } from './embankment1898.mjs?v=2'
 import { terrainMode } from './terrain.mjs?v=17'

@@ -8,8 +8,8 @@
 // ribbons, the structure (deck edges, parapets, piers, retaining walls along the ramps), and a lookup
 // that lifts vehicles following a polyline onto the decks they drive along.
 import * as THREE from 'three'
-import { hwOf, key } from './streets.mjs?v=37'
-import { DECK, GRADE, FOOT_H, FOOT_RAMP, SIDEWALK_W, elevate } from './elevationCore.mjs?v=7'
+import { hwOf, key } from './streets.mjs?v=38'
+import { DECK, GRADE, FOOT_H, FOOT_RAMP, SIDEWALK_W, elevate } from './elevationCore.mjs?v=8'
 
 export function buildElevation(doc, proj) {
 	const roads = doc.roads.filter(r => r.p.length > 1)

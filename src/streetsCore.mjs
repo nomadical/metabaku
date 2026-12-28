@@ -1,6 +1,6 @@
 // The streets' geometry as typed arrays, with no three.js, so a worker can build it (workers don't get the
 // page's import map); streets.mjs has the materials and meshes. See streets.mjs for what is drawn.
-import earcut from 'https://esm.sh/earcut@2.2.4'
+import earcut from '../lib/earcut-2.2.4.mjs'
 import { forkGores, sweptWidening, junctionAsphalt } from './gores.mjs?v=4'
 
 // Widths by rank (motorway/trunk, primary, secondary/tertiary, residential), checked against Esri
