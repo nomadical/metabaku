@@ -16,7 +16,8 @@ import { buildGogol } from './nizamiGogol.mjs?v=1'
 import { buildShopPeople } from './shopPeople.mjs?v=1'
 import { MALL, MINISO, URFA } from './shopPeopleCore.mjs?v=1'
 import { bend, MID } from './nizami50Core.mjs?v=1'
-import { buildNizami50, grain } from './nizami50.mjs?v=1'
+import { buildNizami50 } from './nizami50.mjs?v=1'
+import { grain } from './reliefKit.mjs?v=1'
 
 const STONE = 0xc9b48c, STONE2 = 0xd3c09a, TRIM = 0xdccba6, PLINTH = 0x9b8b70, IRON = 0x1d1d1e, WOOD = 0x5a3a22, UP = 0.2
 const LOOKS = { ink: [null, '#2b2a28'], dark: ['#1c1c1f', '#f4f1e8'], grey: ['#4b4d52', '#ffffff'], white: ['#f3f0e8', '#22201d'], green: ['#1f6b43', '#ffffff'], red: ['#a5231f', '#ffffff'], wood: ['#4a2d1a', '#f0d9a6'], urfa: ['#2a1d17', '#ff3a2a'], rozel: ['#a3174f', '#ffffff'], mini: ['#c8202f', '#ffffff'], blue: ['#f3f0e8', '#1b4f9c'], bare: [null, '#ffffff'] } // bare: letters straight on the wall
