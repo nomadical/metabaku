@@ -314,8 +314,9 @@ export function planters({ a, b, from, to, depth }) {
 	return [at(from, depth), at(to, depth), at(to, depth + 0.6), at(from, depth + 0.6)]
 }
 // what stands in the street: lamps in planter boxes, back-to-back benches, the poster column, the fingerpost
+// The row along the arcade stands a third of the way over from it (photo of 2017)
 export function street() {
-	const on = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], out = [], E = [[186.7, 193.3], [240.7, 211.9]], E2 = [[246, 213.6], [298, 231.5]], E3 = [[328, 247], [400, 270.3]], S = [[180.1, 179.9], [197.6, 152.3]], W = [[164, 190.5], [146, 181.6]], N = [[166.5, 206.5], [156.5, 223]]
+	const on = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], out = [], E = [[185.5, 196.6], [239.7, 215.8]], E2 = [[244.4, 217.5], [296.2, 235.9]], E3 = [[328, 247], [400, 270.3]], S = [[180.1, 179.9], [197.6, 152.3]], W = [[164, 190.5], [146, 181.6]], N = [[166.5, 206.5], [156.5, 223]]
 	for (const [[a, b], n] of [[E, 4], [E2, 4], [E3, 5], [S, 2], [W, 2], [N, 1]]) for (let i = 0; i < n; i++) {
 		const yaw = Math.atan2(b[1] - a[1], b[0] - a[0])
 		out.push({ k: 'lamp', p: on(a, b, (i + 0.25) / n), yaw, r: 0.32, h: 4.4 }); if (n > 1) out.push({ k: 'bench', p: on(a, b, (i + 0.7) / n), yaw, r: 0.7, h: 0.8 })
