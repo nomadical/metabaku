@@ -592,10 +592,10 @@
 		import { teaGarden } from './src/teaGarden.mjs?v=4'
 		import { oldMonuments } from './src/oldMonuments.mjs?v=9'
 		import { oldLandmarks } from './src/oldLandmarks.mjs?v=10'
-		import { buildFarCity } from './src/farCity.mjs?v=1'
+		import { buildFarCity } from './src/farCity.mjs?v=2'
 		import { letGoOnLeave } from './src/letGo.mjs?v=1'
 		import { framePace } from './src/framePace.mjs?v=1'
-		import { nearChoice, nearTest, nearRoads, nearBuildings, nearGreen, nearTrees } from './src/nearCity.mjs?v=1'
+		import { nearChoice, nearTest, nearRoads, nearBuildings, nearGreen, nearTrees } from './src/nearCity.mjs?v=2'
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=3'
 		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=10'
 		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=48'
@@ -970,11 +970,11 @@
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
 		const ROADS_URL = './data/roads.json?v=15', DETAIL_URL = './data/city_detail.json?v=44'
 		let streetWorker = null
-		// phones: the city within a few km of the centre only (nearCity.mjs)
-		const CITY_R = nearChoice({ search: location.search, phone: TOUCH }), CITY_AT = proj(49.8367, 40.3708)
+		// phones and light mode: the city within a few km of the centre only (nearCity.mjs)
+		const CITY_R = nearChoice({ search: location.search, small: SMALL }), CITY_AT = proj(49.8367, 40.3708)
 		const streetsReq = new Promise(res => {
 			try {
-				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=14', location.href), { type: 'module' })
+				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=15', location.href), { type: 'module' })
 				const done = d => { clearTimeout(late); res(d); w.terminate() }, late = setTimeout(() => done({ error: 'no answer in 30 s' }), 30000)
 				w.onmessage = e => done(e.data)
 				w.onerror = e => { e.preventDefault(); done({ error: e.message || 'worker error' }) }
@@ -1003,7 +1003,7 @@
 			// the species of the crowns that have one; light mode draws them all alike
 			REGISTER || LITE ? null : fetch('./data/crown_species.json?v=1').then(r => r.ok ? r.json() : null).catch(() => null)
 		])
-		let farCity = null // what a phone leaves out, drawn as boxes and strips (farCity.mjs)
+		let farCity = null // what a phone or light mode leaves out, drawn as boxes and strips (farCity.mjs)
 		if (isFinite(CITY_R)) { const inside = nearTest(proj, CITY_AT, CITY_R), out = p => !p.some(([lon, lat]) => inside(lon, lat)); farCity = { roads: roadsDoc.roads.filter(r => r.k <= 2 && r.p.length > 1 && out(r.p)), buildings: buildingsDoc.buildings.filter(b => !b.mh && out(b.r)) }; nearRoads(roadsDoc, inside); nearBuildings(buildingsDoc, inside); nearGreen(greenDoc, inside) }
 		let gbaHouses = null // decoded footprints, once built
 		let gbaLod = null; const GBA_FAR = 3500 // houses: roofs standing in for them beyond this (m, + half the camera height)

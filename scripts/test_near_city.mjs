@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { NEAR, nearChoice, nearTest, nearRoads, nearBuildings, nearGreen, nearTrees } from '../src/nearCity.mjs'
 assert.equal(nearChoice({}), Infinity, 'computers: the whole city')
-assert.equal(nearChoice({ phone: true }), NEAR)
-assert.equal(nearChoice({ phone: true, search: '?near=0' }), Infinity)
+assert.equal(nearChoice({ small: true }), NEAR)
+assert.equal(nearChoice({ small: true, search: '?near=0' }), Infinity)
 assert.equal(nearChoice({ search: '?near=4' }), 4000)
-assert.equal(nearChoice({ phone: true, search: '?near=abc' }), NEAR)
+assert.equal(nearChoice({ small: true, search: '?near=abc' }), NEAR)
 const KX = Math.cos(40.375 * Math.PI / 180) * 111320, KY = 110540, proj = (lon, lat) => [(lon - 49.85) * KX, -(lat - 40.375) * KY]
 const at = proj(49.8367, 40.3708), inside = nearTest(proj, at, NEAR), read = n => JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))
 const all = read('roads'), roads = nearRoads(read('roads'), inside)
