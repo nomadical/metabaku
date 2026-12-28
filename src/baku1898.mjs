@@ -8,6 +8,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import earcut from 'https://esm.sh/earcut@2.2.4'
 import { BuildingWriter } from './buildingGeo.mjs?v=14'
 import { standOn } from './stand.mjs?v=1'
+import { buildEmbankment } from './embankment1898.mjs?v=1'
 import { terrainMode } from './terrain.mjs?v=16'
 
 const OLD_STONE = 8 // the facade class of the centre's old stone houses (surfaceDetail.mjs)
@@ -153,7 +154,7 @@ export function patchGround(mat, map, box) {
 	return uPast
 }
 
-export async function buildBaku1898({ proj, ground, buildingMat, seaMat, groundMat, url = './data/' }) {
+export async function buildBaku1898({ proj, ground, buildingMat, seaMat, groundMat, onTram, url = './data/' }) {
 	const [doc, map] = await Promise.all([fetch(url + 'baku1898.json?v=3').then(r => { if (!r.ok) throw new Error('baku1898.json ' + r.status); return r.json() }), new THREE.TextureLoader().loadAsync(url + 'baku1898_ground.png?v=3')])
 	map.flipY = false; map.generateMipmaps = false; map.minFilter = map.magFilter = THREE.LinearFilter; map.needsUpdate = true
 	const group = new THREE.Group(); group.name = 'baku1898'
@@ -179,8 +180,12 @@ export async function buildBaku1898({ proj, ground, buildingMat, seaMat, groundM
 	// off the quay one stands in the shallows, not on the land that has since been made there
 	const S = pairs(P), box = S.reduce((b, [x, z]) => [Math.min(b[0], x), Math.min(b[1], z), Math.max(b[2], x), Math.max(b[3], z)], [1e9, 1e9, -1e9, -1e9])
 	const atSea = (x, z) => { if (x < box[0] || z < box[1] || x > box[2] || z > box[3]) return false; let c = false; for (let i = 0, j = S.length - 1; i < S.length; j = i++) if ((S[i][1] > z) !== (S[j][1] > z) && x < (S[j][0] - S[i][0]) * (z - S[i][1]) / (S[j][1] - S[i][1]) + S[i][0]) c = !c; return c }
+	const boxed = solids.map(c => ({ P: c.P, x0: Math.min(...c.P.map(p => p[0])), x1: Math.max(...c.P.map(p => p[0])), z0: Math.min(...c.P.map(p => p[1])), z1: Math.max(...c.P.map(p => p[1])) })).filter(b => b.x1 > -1350 && b.x0 < -950 && b.z1 > 880 && b.z0 < 1380 && b.x1 - b.x0 > 2)
+	const inRing = (x, z, R) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) if ((R[i][1] > z) !== (R[j][1] > z) && x < (R[j][0] - R[i][0]) * (z - R[i][1]) / (R[j][1] - R[i][1]) + R[i][0]) c = !c; return c }
+	const embankment = buildEmbankment({ ground, solids, onTram, sea: atSea, built: (x, z) => boxed.some(b => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && inRing(x, z, b.P)) })
+	group.add(embankment.group)
 	group.visible = false
-	return { solids, ground: (x, z) => atSea(x, z) ? -1.1 : ground(x, z), group, church, uPast: patchGround(groundMat, map, doc.box), houses: doc.houses.length }
+	return { embankment, solids, ground: (x, z) => atSea(x, z) ? -1.1 : ground(x, z), group, church, uPast: patchGround(groundMat, map, doc.box), houses: doc.houses.length }
 }
 
 // Two years through one camera: the scene pass runs once for each side of the line, each time with the other year's

@@ -604,7 +604,7 @@
 		import { GlowPass, addGlow } from './src/glow.mjs?v=1'
 		import { adaptiveResolution } from './src/adaptiveRes.mjs?v=5'
 		import { fetchJSON, fetchGba } from './src/packed.mjs?v=4'
-		import { buildBaku1898, createTimeSplit } from './src/baku1898.mjs?v=3'
+		import { buildBaku1898, createTimeSplit } from './src/baku1898.mjs?v=4'
 		import { PHOTOS, fitPhoto } from './src/photo1898.mjs?v=1'
 		import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 
@@ -2645,6 +2645,7 @@
 			else if (cine.mode === 'walk') elRide.textContent = walk.noclip ? 'noclip' : walk.locked ? `on foot · ${(walk.speed * 3.6).toFixed(0)} km/h` : ''
 			else if (cine.mode === 'fly') elRide.textContent = walk.locked ? `flying · ${(walk.speed * 3.6).toFixed(0)} km/h · ${walk.altitude.toFixed(0)} m up` : ''
 			nav.update(dtSec); photoTick?.(now)
+			if (timeSplit?.value > 0) then98.embankment.update(dtSec, { hour: virtual / 3600000 + 4, night: uNight.value, cam: longAgo() && (cine.mode === 'walk' || cine.mode === 'note') ? camera.position : null })
 			stage.update(now, dtSec)
 			glass.update({ sunDir: s.dir, cloud: weather.state.ok ? weather.state.cloud : 0, wide: stage.wide, time: now / 1000 })
 			const cur = cine.current
@@ -2726,7 +2727,7 @@
 		requestAnimationFrame(tick)
 
 		// Baku in 1898 (baku1898.mjs), right of a line that is dragged across the screen; loaded once the city is up
-		buildBaku1898({ proj, ground, buildingMat, seaMat, groundMat }).then(past => {
+		buildBaku1898({ proj, ground, buildingMat, seaMat, groundMat, onTram: () => { sound.bell(); toast('Konka · the horse tram of the 1890s') } }).then(past => {
 			liftBounds(past.group, ground)
 			freeze(past.group)
 			scene.add(past.group)
@@ -2766,7 +2767,7 @@
 			const openPhoto = async p => {
 				pic.src = p.img; pic.alt = p.title
 				try { await pic.decode() } catch (e) { return toast('the photograph did not load') }
-				run++; show(1); setHud(false); photo = p; place(); setFade(0)
+				run++; show(1); setHud(false); photo = p; place(); setFade(0); past.embankment.street.makeRoom(camera.position.x, camera.position.z)
 				el('photoBy').innerHTML = `${p.title} · ${p.by}, public domain · <a href="${p.source}" target="_blank" rel="noopener">Wikimedia Commons</a> · where he stood is estimated`
 				for (const o of parts) o.hidden = false
 				el('photoOpen').hidden = el('pastNote').hidden = true
