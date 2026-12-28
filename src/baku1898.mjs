@@ -11,21 +11,34 @@ import { standOn } from './stand.mjs?v=1'
 import { terrainMode } from './terrain.mjs?v=16'
 
 const OLD_STONE = 8 // the facade class of the centre's old stone houses (surfaceDetail.mjs)
-const STOREYS = [0, 4.7, 9.2, 13.4]
+const NO_WINDOWS = 5
+const STOREYS = [2.7, 4.7, 9.2, 13.4]
 const pairs = q => { const o = []; for (let i = 0; i < q.length; i += 2) o.push([q[i], q[i + 1]]); return o }
 const rnd = i => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x) }
 const paint = (g, c) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const k = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g }
 
-function housesMesh(doc, ground, material, [cx, cz]) { // cx, cz: the cathedral, whose own outline is a built plot too
+function housesMesh(doc, ground, material, solids, [cx, cz]) { // cx, cz: the cathedral, whose own outline is a built plot too
 	const w = new BuildingWriter(), wall = new THREE.Color(), roof = new THREE.Color()
 	doc.houses.forEach(([st, q], i) => {
 		const P = pairs(q); if (P.some(([x, z]) => Math.hypot(x - cx, z - cz) < 30)) return
-		const h = STOREYS[st] + rnd(i + 0.3) * 0.9, s = standOn(ground, P, h)
+		const h = STOREYS[st] + rnd(i + 0.3) * (st ? 0.9 : 0.4), s = standOn(ground, P, h)
 		if (s.foot < -9) return // a cliff under it: the plan and today's ground disagree there
 		w.base = s.base; w.foot = s.foot
 		wall.setHSL(0.09 + rnd(i) * 0.025, 0.2 + rnd(i + 0.5) * 0.18, 0.52 + rnd(i + 0.7) * 0.2) // Absheron limestone, bare or limewashed
 		roof.setHSL(0.085, 0.14, 0.2 + rnd(i + 0.9) * 0.14) // flat, coated in kir (asphalt and earth)
-		w.building(P, [], h, 0, OLD_STONE, rnd(i + 0.1), wall, { kind: 'flat', colour: roof })
+		w.building(P, [], h, 0, st ? OLD_STONE : NO_WINDOWS, rnd(i + 0.1), wall, { kind: 'flat', colour: roof })
+		solids.push({ P, holes: [], bottom: s.base + s.foot, top: s.base + h })
+	})
+	const kir = new THREE.Color(0x8f8063)
+	doc.walls.forEach(([ax, az, bx, bz], i) => { // between the yards; cut in lengths so that they go down a slope in steps
+		const l = Math.hypot(bx - ax, bz - az), n = Math.ceil(l / 9), nx = -(bz - az) / l * 0.2, nz = (bx - ax) / l * 0.2
+		for (let k = 0; k < n; k++) {
+			const p = t => [ax + (bx - ax) * t, az + (bz - az) * t], a = p(k / n), b = p((k + 1) / n), P = [[a[0] + nx, a[1] + nz], [b[0] + nx, b[1] + nz], [b[0] - nx, b[1] - nz], [a[0] - nx, a[1] - nz]], g = [ground(...a), ground(...b)], h = 2.2 + rnd(i) * 0.5
+			w.base = Math.max(...g); w.foot = Math.min(...g) - w.base - 0.2
+			wall.setHSL(0.095, 0.24, 0.5 + rnd(i + 0.2) * 0.14)
+			w.building(P, [], h, 0, NO_WINDOWS, rnd(i), wall, { kind: 'flat', colour: kir })
+			solids.push({ P, holes: [], bottom: w.base + w.foot, top: w.base + h })
+		}
 	})
 	const m = new THREE.Mesh(w.geometry(), material)
 	m.castShadow = m.receiveShadow = true
@@ -141,10 +154,11 @@ export function patchGround(mat, map, box) {
 }
 
 export async function buildBaku1898({ proj, ground, buildingMat, seaMat, groundMat, url = './data/' }) {
-	const [doc, map] = await Promise.all([fetch(url + 'baku1898.json?v=2').then(r => { if (!r.ok) throw new Error('baku1898.json ' + r.status); return r.json() }), new THREE.TextureLoader().loadAsync(url + 'baku1898_ground.png?v=2')])
+	const [doc, map] = await Promise.all([fetch(url + 'baku1898.json?v=3').then(r => { if (!r.ok) throw new Error('baku1898.json ' + r.status); return r.json() }), new THREE.TextureLoader().loadAsync(url + 'baku1898_ground.png?v=3')])
 	map.flipY = false; map.generateMipmaps = false; map.minFilter = map.magFilter = THREE.LinearFilter; map.needsUpdate = true
 	const group = new THREE.Group(); group.name = 'baku1898'
-	group.add(housesMesh(doc, ground, buildingMat, proj(...CATHEDRAL)))
+	const solids = [] // what a walker bumps into (walk.mjs)
+	group.add(housesMesh(doc, ground, buildingMat, solids, proj(...CATHEDRAL)))
 	const P = doc.coast, tris = earcut(P), n = P.length / 2, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3)
 	for (let i = 0; i < n; i++) { pos[i * 3] = P[i * 2]; pos[i * 3 + 2] = P[i * 2 + 1]; nor[i * 3 + 1] = 1 }
 	const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setIndex(tris)
@@ -157,8 +171,16 @@ export async function buildBaku1898({ proj, ground, buildingMat, seaMat, groundM
 	church.position.set(cx, Math.min(...[[-22, -22], [22, -22], [22, 22], [-22, 22]].map(([a, b]) => ground(cx + a, cz + b))), cz); church.rotation.y = 0.28 // square to its place's streets
 	terrainMode(church, 'off')
 	group.add(water, edge, decks, ships(P), church)
+	{
+		const c = Math.cos(church.rotation.y), s = Math.sin(church.rotation.y), y = church.position.y
+		for (const [a, b] of [[22, 15], [15, 22]]) solids.push({ P: [[-a, -b], [a, -b], [a, b], [-a, b]].map(([x, z]) => [cx + x * c + z * s, cz - x * s + z * c]), holes: [], bottom: y - 2, top: y + 60 })
+	}
+	for (const q of doc.jetties) solids.push({ P: pairs(q), holes: [], bottom: 0.5, top: 1.5 })
+	// off the quay one stands in the shallows, not on the land that has since been made there
+	const S = pairs(P), box = S.reduce((b, [x, z]) => [Math.min(b[0], x), Math.min(b[1], z), Math.max(b[2], x), Math.max(b[3], z)], [1e9, 1e9, -1e9, -1e9])
+	const atSea = (x, z) => { if (x < box[0] || z < box[1] || x > box[2] || z > box[3]) return false; let c = false; for (let i = 0, j = S.length - 1; i < S.length; j = i++) if ((S[i][1] > z) !== (S[j][1] > z) && x < (S[j][0] - S[i][0]) * (z - S[i][1]) / (S[j][1] - S[i][1]) + S[i][0]) c = !c; return c }
 	group.visible = false
-	return { group, church, uPast: patchGround(groundMat, map, doc.box), houses: doc.houses.length }
+	return { solids, ground: (x, z) => atSea(x, z) ? -1.1 : ground(x, z), group, church, uPast: patchGround(groundMat, map, doc.box), houses: doc.houses.length }
 }
 
 // Two years through one camera: the scene pass runs once for each side of the line, each time with the other year's

@@ -49,6 +49,12 @@
 		#past button { font: inherit; font-weight: 700; color: inherit; background: none; border: 0; padding: 6px 2px; cursor: pointer; }
 		#past input { width: 100%; accent-color: #f0b34a; }
 		#past p { grid-column: 1 / -1; margin: 0; font-size: 11px; color: #cdb58c; text-align: center; }
+		#photo98 { position: absolute; max-width: none; pointer-events: none; z-index: 4; box-shadow: 0 0 0 5px #f1e6cf, 0 6px 30px rgba(0, 0, 0, .5); }
+		#photoBar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 12px; justify-content: center; align-items: center; }
+		#photoBar label { display: flex; gap: 8px; align-items: center; flex: 1 1 100%; }
+		#photoBar button { text-decoration: underline; text-underline-offset: 3px; }
+		#photoBar small { flex: 1 1 100%; text-align: center; color: #cdb58c; } #photoBar a { color: inherit; }
+		#photo98[hidden], #photoBar [hidden] { display: none; }
 		#pastLine { position: absolute; top: 0; bottom: 0; width: 28px; margin-left: -14px; cursor: ew-resize; touch-action: none; z-index: 5; background: linear-gradient(90deg, transparent 13px, #f6e8c8 13px, #f6e8c8 15px, transparent 15px); }
 		#pastLine i { position: absolute; top: 50%; left: -4px; width: 36px; height: 36px; line-height: 36px; text-align: center; font-style: normal; border-radius: 50%; background: #f6e8c8; color: #24170d; }
 		#scrub { width: 100%; margin-top: 6px; accent-color: #f0b34a; }
@@ -451,12 +457,19 @@
 		<div id="hint">click a bus or train to follow it · <kbd>L</kbd> legend</div>
 		</div>
 	</div>
+	<img id="photo98" hidden alt="" />
 	<div id="pastLine" hidden aria-hidden="true"><i>⟷</i></div>
 	<div id="past" hidden>
 		<button id="past98" title="Y: 1898 / today">1898</button>
 		<input id="pastAt" type="range" min="0" max="1000" value="1000" step="1" aria-label="the line between today, on its left, and 1898, on its right" />
 		<button id="past26" title="Y: 1898 / today">today</button>
-		<p id="pastNote" hidden>From the city plan of 1898: built plots, streets, shore, jetties. Guessed: heights and fronts.</p>
+		<p id="pastNote" hidden>From the city plan of 1898: built plots, streets, shore, jetties. Guessed: heights, fronts, yards.</p>
+		<div id="photoBar">
+			<button id="photoOpen">step into a photo of 1898</button>
+			<label hidden>photo <input id="photoFade" type="range" min="0" max="100" value="0" aria-label="from the photograph to the model" /> model</label>
+			<button id="photoWalk" hidden>walk from here</button> <button id="photoClose" hidden>close</button>
+			<small id="photoBy" hidden></small>
+		</div>
 	</div>
 	<aside id="notes" hidden aria-label="map notes"></aside>
 	<div id="noteEdit" role="dialog" aria-label="map note" hidden></div>
@@ -592,7 +605,8 @@
 		import { GlowPass, addGlow } from './src/glow.mjs?v=1'
 		import { adaptiveResolution } from './src/adaptiveRes.mjs?v=5'
 		import { fetchJSON, fetchGba } from './src/packed.mjs?v=4'
-		import { buildBaku1898, createTimeSplit } from './src/baku1898.mjs?v=2'
+		import { buildBaku1898, createTimeSplit } from './src/baku1898.mjs?v=3'
+		import { PHOTOS, fitPhoto } from './src/photo1898.mjs?v=1'
 		import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 
 		const LON0 = 49.85, LAT0 = 40.375
@@ -1830,6 +1844,9 @@
 		const modeButtons = [...document.querySelectorAll('#modes button')]
 		// walk mode: help card until the mouse is captured, then a crosshair
 		const elCross = document.getElementById('cross'), elWalkHelp = document.getElementById('walkHelp')
+		// 1898 (baku1898.mjs), once it is loaded; longAgo: the view is mostly of it
+		let timeSplit = null, then98 = null, photoTick = null
+		const longAgo = () => !!timeSplit && timeSplit.value >= 0.5
 		// the streets, footpaths and squares a walk can start on; put together at the first walk
 		let walkStart = null
 		const walkStarts = (...at) => (walkStart ??= createWalkStart([
@@ -1838,9 +1855,11 @@
 			...roadsDoc.paths.filter(p => !p.b && !elev?.ofPath(p)).map(p => ({ P: p.p.map(q => proj(...q)), hw: 0, off: 0 })),
 		], roadsDoc.plazas.map(p => p.r.map(q => proj(...q)))))(...at)
 		const walk = createWalk({
-			camera, canvas: renderer.domElement, ground, starts: walkStarts,
+			camera, canvas: renderer.domElement, ground: (x, z) => longAgo() ? then98.ground(x, z) : ground(x, z), starts: (...at) => longAgo() ? [] : walkStarts(...at),
 			colliders: () => {
-				const all = [...walkColliders(detailDoc, buildingsDoc.buildings, proj).map(c => { const b = c.base ?? (c.on ? ground(...c.on) : baseOf(ground, c.P)); return { ...c, bottom: c.bottom + b, top: c.top + b } }), ...(oldTown.life ? oldTown.life.solids.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) })) : []), ...(kiosks ? kiosks.solids.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) })) : []), ...(gbaHouses ? gbaColliders(gbaHouses) : [])]
+				const old = longAgo() && detailDoc.oldCity?.map(p => proj(...p))
+				const all = [...walkColliders(detailDoc, buildingsDoc.buildings, proj).map(c => { const b = c.base ?? (c.on ? ground(...c.on) : baseOf(ground, c.P)); return { ...c, bottom: c.bottom + b, top: c.top + b } }), ...(oldTown.life && !old ? oldTown.life.solids.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) })) : []), ...(kiosks && !old ? kiosks.solids.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) })) : []), ...(gbaHouses && !old ? gbaColliders(gbaHouses) : [])].filter(c => !old || c.P.some(p => insideRing(...p, old))) // in 1898, of today's only the Old City
+				if (old) all.push(...then98.solids)
 				// the Maiden Tower can be gone into: its stairs, door and hall in place of its outline (maidenCore.mjs)
 				const m = landmarks.maiden
 				return m?.userData.inside ? withTower(all, m.position.x, m.position.z, m.position.y) : all
@@ -1967,7 +1986,7 @@
 					camera.getWorldDirection(look)
 					// where you are: on foot the spot itself, from above the ground in the middle of the picture
 					const ahead = foot ? 0 : Math.min(high / Math.max(-look.y, 0.15), cine.mode === 'free' ? camera.position.distanceTo(controls.target) : Infinity), p = { x: camera.position.x + look.x * ahead, z: camera.position.z + look.z * ahead }
-					const name = cine.mode === 'film' || high > 900 ? null : areas.enter(p.x, p.z, dt)
+					const name = cine.mode === 'film' || longAgo() || high > 900 ? null : areas.enter(p.x, p.z, dt)
 					if (name) say(elArea, name, 4)
 					if (elRadar.hidden) return
 					radar.draw(now, { x: p.x, z: p.z, yaw: Math.atan2(look.x, -look.z), reach: foot ? 190 + high * 1.5 : Math.min(3200, Math.max(260, high * 1.6)), buses: fleet.bus.filter(b => b.x !== undefined && !b.parked && !b.under && Math.abs(b.x - p.x) < 1600 && Math.abs(b.z - p.z) < 1600).map(b => ({ x: b.x, z: b.z, colour: isIkarus(b) ? '#f0b23a' : '#d2352b' })) })
@@ -2626,7 +2645,7 @@
 			if (cine.mode === 'ride' || cine.mode === 'follow' || cine.mode === 'sight') elRide.textContent = cine.info
 			else if (cine.mode === 'walk') elRide.textContent = walk.noclip ? 'noclip' : walk.locked ? `on foot · ${(walk.speed * 3.6).toFixed(0)} km/h` : ''
 			else if (cine.mode === 'fly') elRide.textContent = walk.locked ? `flying · ${(walk.speed * 3.6).toFixed(0)} km/h · ${walk.altitude.toFixed(0)} m up` : ''
-			nav.update(dtSec)
+			nav.update(dtSec); photoTick?.(now)
 			stage.update(now, dtSec)
 			glass.update({ sunDir: s.dir, cloud: weather.state.ok ? weather.state.cloud : 0, wide: stage.wide, time: now / 1000 })
 			const cur = cine.current
@@ -2665,6 +2684,9 @@
 			prof.mark('traffic')
 			pedestrians.update(dtSec, { cam: camera.position, hour: virtual / 3600000 + 4 })
 			prof.mark('pedestrians')
+			let hall = null
+			if (longAgo()) tirtirHeard = trioHeard = null // none of these was about in 1898
+			else {
 			if (cine.mode === 'walk') rindSlip.update(camera.position, walk)
 			cats.update(camera.position, dtSec, cine.mode === 'walk')
 			mehelle.update(camera.position, cine.mode === 'walk')
@@ -2680,11 +2702,12 @@
 			fishers.update(camera.position, dtSec)
 			kite.update(camera.position, dtSec, weather.state)
 			glasses.update(camera.position, dtSec)
-			const hall = landmarks.maiden?.userData.inside?.update(camera.position) ?? null
+			hall = landmarks.maiden?.userData.inside?.update(camera.position) ?? null
 			if (hall && !!hall.in !== inHall && (inHall = !!hall.in)) toast(sound.on ? 'Qız Qalası, after hours' : 'Qız Qalası, after hours · M for the music')
+			}
 			if (sound.on) sound.update(dtSec, {
 				rave: hall, tirtir: tirtirHeard, trio: trioHeard,
-				cam: camera.position, fwd: camera.getWorldDirection(soundFwd), cars: traffic.sim.cars, buses: traffic.sim.buses, weather: weather.state, rain: rainRate(weather.state.code), night: uNight.value,
+				cam: camera.position, fwd: camera.getWorldDirection(soundFwd), cars: longAgo() ? [] : traffic.sim.cars, buses: longAgo() ? [] : traffic.sim.buses, weather: weather.state, rain: rainRate(weather.state.code), night: uNight.value,
 				inside: interior.active, trainSpeed: interior.speed, walkSpeed: cine.mode === 'walk' && walk.grounded ? walk.speed : 0, airSpeed: cine.mode === 'fly' ? walk.speed : 0,
 			})
 			prof.mark('sound')
@@ -2704,16 +2727,18 @@
 		requestAnimationFrame(tick)
 
 		// Baku in 1898 (baku1898.mjs), right of a line that is dragged across the screen; loaded once the city is up
-		let timeSplit = null
 		buildBaku1898({ proj, ground, buildingMat, seaMat, groundMat }).then(past => {
 			liftBounds(past.group, ground)
 			freeze(past.group)
 			scene.add(past.group)
+			then98 = past
 			timeSplit = createTimeSplit({ scene, pass: scenePass, composer, renderer, past })
 			const el = id => document.getElementById(id), box = el('past'), line = el('pastLine'), range = el('pastAt'), labels = labelRenderer.domElement
 			let run = 0
 			const show = v => {
-				timeSplit.value = v; v = timeSplit.value
+				const was = longAgo()
+				timeSplit.value = v; if (longAgo() !== was) walk.resetColliders()
+				v = timeSplit.value
 				range.value = String(Math.round((1 - v) * 1000)) // the knob and the line move together
 				line.hidden = v <= 0 || v >= 1; line.style.left = (1 - v) * 100 + '%'
 				el('pastNote').hidden = v <= 0; el('radar').style.visibility = v > 0.5 ? 'hidden' : '' // the round map is today's
@@ -2730,11 +2755,40 @@
 			line.addEventListener('pointerdown', e => { run++; line.setPointerCapture(e.pointerId); e.preventDefault() })
 			line.addEventListener('pointermove', e => { if (line.hasPointerCapture(e.pointerId)) show(Math.min(0.995, Math.max(0.005, 1 - e.clientX / innerWidth))) })
 			addEventListener('keydown', e => { if (e.code === 'KeyY' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) sweep(timeSplit.value < 0.5 ? 1 : 0) })
+			// the photograph over the scene (photo1898.mjs): it opens as it is and fades into the model; the slider goes between
+			const pic = el('photo98'), fade = el('photoFade'), parts = [pic, fade.parentElement, el('photoWalk'), el('photoClose'), el('photoBy')]
+			let photo = null, fading = 0
+			const place = () => {
+				const from = proj(...photo.at), fit = fitPhoto(photo, from, proj(...photo.aim), innerWidth, innerHeight), y = ground(...from) + photo.eye
+				cine.hold(new THREE.Vector3(from[0], y, from[1]), new THREE.Vector3(from[0] + fit.dir[0] * 3, y, from[1] + fit.dir[1] * 3), fit.fov)
+				for (const k in fit.box) pic.style[k] = fit.box[k] + 'px'
+			}
+			const setFade = v => { fade.value = String(v); pic.style.opacity = String(1 - v / 100) }
+			const openPhoto = async p => {
+				pic.src = p.img; pic.alt = p.title
+				try { await pic.decode() } catch (e) { return toast('the photograph did not load') }
+				run++; show(1); setHud(false); photo = p; place(); setFade(0)
+				el('photoBy').innerHTML = `${p.title} · ${p.by}, public domain · <a href="${p.source}" target="_blank" rel="noopener">Wikimedia Commons</a> · where he stood is estimated`
+				for (const o of parts) o.hidden = false
+				el('photoOpen').hidden = el('pastNote').hidden = true
+				fading = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : performance.now() + 2200
+			}
+			const closePhoto = () => { photo = null; fading = 0; for (const o of parts) o.hidden = true; el('photoOpen').hidden = false; el('pastNote').hidden = timeSplit.value <= 0 }
+			photoTick = now => {
+				if (!photo) return
+				if (cine.mode !== 'note') return closePhoto() // the view was taken back
+				if (fading && now > fading) { const t = Math.min(1, (now - fading) / 3500); setFade(100 * t * t * (3 - 2 * t)); if (t === 1) fading = 0 }
+			}
+			el('photoOpen').addEventListener('click', () => openPhoto(PHOTOS[0]))
+			fade.addEventListener('input', () => { fading = 0; setFade(+fade.value) })
+			el('photoWalk').addEventListener('click', () => { closePhoto(); cine.setMode('walk') })
+			el('photoClose').addEventListener('click', () => { closePhoto(); cine.setMode('free') })
+			addEventListener('resize', () => { if (photo) place() })
 			box.hidden = false
 			// ?1898: opens in 1898; ?1898=0.5: with the line there
 			const asked = new URLSearchParams(location.search).get('1898')
 			if (asked !== null) show(asked === '' || !Number.isFinite(+asked) ? 1 : +asked)
-			window.__past = { past, split: timeSplit, show }
+			window.__past = { past, split: timeSplit, show, openPhoto, PHOTOS, setFade: v => { fading = 0; setFade(v) } }
 		}).catch(e => console.error('1898:', e))
 
 		addEventListener('resize', () => {

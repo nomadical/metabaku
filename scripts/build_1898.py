@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 from scipy import ndimage as ndi
 from shapely import voronoi_polygons
-from shapely.geometry import MultiPoint, Polygon, shape
+from shapely.geometry import LineString, MultiPoint, Polygon
 from shapely.ops import unary_union
 from shapely.prepared import prep
 from PIL import Image
@@ -44,8 +44,8 @@ STREET, BUILT, EMPTY, SET, GREY, JETTY, GREEN, SEA = range(8)
 cls = np.full(h.shape, -1, np.int8)
 pale = v > 170
 cls[pale & (s < 22)] = STREET
-cls[pale & (s >= 28) & ((h < 9) | (h > 170))] = BUILT
-cls[pale & (s >= 28) & (h >= 11) & (h < 21)] = EMPTY
+cls[pale & (s >= 28) & ((h < 12) | (h > 170))] = BUILT # the south's pink is browner
+cls[pale & (s >= 28) & (h >= 12) & (h < 21)] = EMPTY
 cls[pale & (s >= 170) & (h >= 9) & (h < 21)] = SET
 cls[pale & (s >= 28) & (h >= 22) & (h < 32)] = JETTY
 cls[pale & (s >= 28) & (h >= 34) & (h < 78)] = GREEN
@@ -155,7 +155,7 @@ blocks = [q for m, x0, y0 in masks for p in polys(m, 1.3, 120, x0, y0) for q in 
 rng = np.random.default_rng(1898)
 CENTRE = ((49.8367 - LON0) * KX, -(40.3708 - LAT0) * KY) # the Parapet
 
-houses, yards = [], 0
+houses, walls, yards = [], [], 0
 for B in blocks:
     B = B.buffer(-0.4)
     for P in getattr(B, 'geoms', [B]):
@@ -165,6 +165,24 @@ for B in blocks:
         yard = unary_union([y for y in getattr(yard, 'geoms', [yard]) if y.area > 90]) if not yard.is_empty else yard
         body = P.difference(yard) if not yard.is_empty else P
         yards += not yard.is_empty
+        # photographs show the yards crowded: low sheds along the back walls, and walls between neighbours. Ours, all of it
+        for y in ([] if yard.is_empty else getattr(yard, 'geoms', [yard])):
+            strip, ln, at, pts = y.difference(y.buffer(-4.5, join_style=2)), y.buffer(-2, join_style=2), 0, []
+            if ln.is_empty: continue
+            ln = max(getattr(ln, 'geoms', [ln]), key=lambda q: q.area).exterior
+            while at < ln.length: pts.append(ln.interpolate(at)); at += rng.uniform(8, 15)
+            for c in (voronoi_polygons(MultiPoint(pts), extend_to=y).geoms if len(pts) > 2 else []):
+                if rng.random() < 0.5: continue
+                q = c.intersection(strip)
+                for h_ in getattr(q, 'geoms', [q]):
+                    if h_.geom_type == 'Polygon' and h_.area > 18 and not h_.interiors: houses.append([0, [round(c_, 1) for xy in list(h_.simplify(0.5).exterior.coords)[:-1] for c_ in xy]])
+            box = np.array(y.minimum_rotated_rectangle.exterior.coords)[:4]
+            if np.hypot(*(box[1] - box[0])) < np.hypot(*(box[2] - box[1])): box = np.roll(box, -1, 0)
+            a, b, c, e = box; along = np.hypot(*(b - a)); cuts = [(a + (b - a) * t / along, e + (c - e) * t / along) for t in np.arange(rng.uniform(14, 22), along - 8, rng.uniform(17, 25))]
+            if np.hypot(*(c - b)) > 34: cuts.append(((a + e) / 2, (b + c) / 2))
+            for u, w in cuts:
+                g = LineString([u, w]).intersection(y)
+                walls += [[round(k, 1) for xy in q.coords for k in xy] for q in getattr(g, 'geoms', [g]) if q.geom_type == 'LineString' and q.length > 5]
         # fronts of 11 to 22 m along the street, each house reaching back to the yard
         L, at, pts = P.exterior.length, rng.uniform(0, 8), []
         mid = P.buffer(-4, join_style=2)
@@ -207,10 +225,16 @@ rail = np.clip(take(red) * 3, 0, 1)
 png = np.stack([seaT, take(green), np.maximum(take((cls == STREET) & sheet & town) * .5, rail)], -1)
 Image.fromarray((np.clip(png, 0, 1) * 255).astype(np.uint8), 'RGB').save(ROOT / 'data/baku1898_ground.png', optimize=True)
 
+# on the embankment, Michon's photograph of 1898 (src/photo1898.mjs) shows two storeys, then low houses under the Maiden Tower
+for h_ in houses:
+    if h_[0]:
+        dx, dz = np.mean(h_[1][::2]) + 1222, np.mean(h_[1][1::2]) - 1223
+        along = 0.52 * dx - 0.85 * dz
+        if -30 < along < 190 and -24 < 0.85 * dx + 0.52 * dz < 12: h_[0] = 2 if along < 85 else 1
 json.dump({'source': 'https://commons.wikimedia.org/wiki/File:Map_of_Baku_in_1898.jpg', 'box': [X0, Z0, X1, Z1],
-           'houses': houses, 'coast': flat(coast.exterior), 'jetties': [flat(j.exterior) for j in jetties]},
+           'houses': houses, 'walls': walls, 'coast': flat(coast.exterior), 'jetties': [flat(j.exterior) for j in jetties]},
           open(ROOT / 'data/baku1898.json', 'w'), separators=(',', ':'))
-print(len(blocks), 'built plots', yards, 'with yards', len(houses), 'houses', len(jetties), 'jetties')
+print(len(blocks), 'built plots', yards, 'with yards', len(houses), 'houses and sheds', len(walls), 'yard walls', len(jetties), 'jetties')
 print({p.name: p.stat().st_size // 1024 for p in (ROOT / 'data').glob('baku1898*')}, 'KB')
 if len(sys.argv) > 2: # a picture to check by eye
     pal = np.array([[255] * 3, [240, 130, 130], [250, 215, 150], [250, 130, 0], [130] * 3, [230, 210, 0], [120, 200, 100], [120, 200, 240]], np.uint8)
