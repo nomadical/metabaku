@@ -312,7 +312,6 @@
 				<li>ARAL GROUP  ,ESRA PLAZA,   BAKI  AZERBAY: <a href="https://3dwarehouse.sketchup.com/model/aec702aeb0476f997ea30b45d1e6f8c4" target="_blank" rel="noopener">Tural C.</a> (3D Warehouse)</li>
 				<li>Residential block: <a href="https://3dwarehouse.sketchup.com/model/10ed808d6b2ebd962a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Boulevard carousel: <a href="https://3dwarehouse.sketchup.com/model/a24b5f02dfb59d092a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
-				<li>Heydar Aliyev Center: <a href="https://3dwarehouse.sketchup.com/model/09448072-d32f-4e94-8401-20454470de9c" target="_blank" rel="noopener">R&rsquo;chitectural D&rsquo;</a> (3D Warehouse)</li>
 				<li>AFEN Plaza: <a href="https://3dwarehouse.sketchup.com/model/11ef962d202dba0030929c39ef04fbc5" target="_blank" rel="noopener">SH M.</a> (3D Warehouse)</li>
 				<li>Crystal Plaza: <a href="https://3dwarehouse.sketchup.com/model/d8d5584613efe65428d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Azinko residential complex, tower 2: <a href="https://3dwarehouse.sketchup.com/model/ef27eef7d01b1e612a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
@@ -917,7 +916,7 @@
 			fetch('./data/metro.json').then(r => r.json()),
 			must(ROADS_URL),
 			must('./data/green.json?v=6'),
-			fetch('./data/landmarks.json?v=39').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=38').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
+			fetch('./data/landmarks.json?v=40').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=39').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
 			must('./data/rail.json?v=2'),
 			fetch('./data/piers.json?v=2').then(r => r.ok ? r.json() : { areas: [], lines: [] }).catch(() => ({ areas: [], lines: [] })),
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),
