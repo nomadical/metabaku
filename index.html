@@ -304,7 +304,6 @@
 				<li>225 school: <a href="https://3dwarehouse.sketchup.com/model/f39c75c0a49eda76b5b21fc4e69ab2b4" target="_blank" rel="noopener">Huseyn</a> (3D Warehouse)</li>
 				<li>B.Nuriyev 16a: <a href="https://3dwarehouse.sketchup.com/model/915278828ade16cc23df0e0c2781f4d6" target="_blank" rel="noopener">Nanit</a> (3D Warehouse)</li>
 				<li>Neftqaztikinti tresti: <a href="https://3dwarehouse.sketchup.com/model/4494a651-434e-4635-a906-f597b93fc244" target="_blank" rel="noopener">Qorkhmaz Jav</a> (3D Warehouse)</li>
-				<li>School #6, Baku: <a href="https://3dwarehouse.sketchup.com/model/6485e67ac39d87dff93fac323458d3d5" target="_blank" rel="noopener">Murad A.</a> (3D Warehouse)</li>
 				<li>House 2: <a href="https://3dwarehouse.sketchup.com/model/a0d99ec9f63b0fdcf4f80fe701a4967c" target="_blank" rel="noopener">Alili Ramiz</a> (3D Warehouse)</li>
 				<li>DEDRX: <a href="https://3dwarehouse.sketchup.com/model/accec840b35dd7e3c8bfb224ac35a952" target="_blank" rel="noopener">Rustam Kazim</a> (3D Warehouse)</li>
 				<li>Residential complex: <a href="https://3dwarehouse.sketchup.com/model/17f17a81ccc532ee28d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
@@ -557,7 +556,7 @@
 		import { podiumTop } from './src/flamePodium.mjs?v=12'
 		import { buildFunicular } from './src/funicular.mjs?v=12'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=10'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=121'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=122'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=11'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=13'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=23'
@@ -953,7 +952,7 @@
 			fetch('./data/metro.json').then(r => r.json()),
 			must(ROADS_URL),
 			must('./data/green.json?v=6'),
-			fetch('./data/landmarks.json?v=43').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=41').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
+			fetch('./data/landmarks.json?v=44').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=42').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
 			must('./data/rail.json?v=2'),
 			fetch('./data/piers.json?v=2').then(r => r.ok ? r.json() : { areas: [], lines: [] }).catch(() => ({ areas: [], lines: [] })),
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),
