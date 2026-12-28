@@ -325,7 +325,6 @@
 				<li>Karabakh horses: <a href="https://sketchfab.com/3d-models/the-horse-ecfe459c6baa4377b487f89c57569d5c" target="_blank" rel="noopener">aaadragon</a> (CC BY 4.0)</li>
 				<li>Eyyub Yaqubov (head scan): <a href="https://sketchfab.com/3d-models/eyyub-yaqubovs-head-0bcd15da9900446aa42b52e5712b4c8d" target="_blank" rel="noopener">Murad Nabiyev</a> (Sketchfab), simplified; also, for those who know the word, every face in the boulevard crowd</li>
 				<li>Metro car interior: <a href="https://sketchfab.com/3d-models/baku-metro-wagon-blender-cycles-47f31fe192d74c9fa48dc8cc7cdb9d26" target="_blank" rel="noopener">ruzgvr96</a> (CC BY 4.0)</li>
-				<li>Heydar Aliyev Palace: <a href="https://3dwarehouse.sketchup.com/model/1bc968a34ab04ce28d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Ministry of Labour and Social Protection: <a href="https://3dwarehouse.sketchup.com/model/b4de3e41343f1c162a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>AZURE Yeni Həyat: <a href="https://3dwarehouse.sketchup.com/model/89b1b5d0c346f36aafbf15b2d31b847d" target="_blank" rel="noopener">MikeIvy</a> (3D Warehouse)</li>
 				<li>Five-storey blocks on Həsən Seyidzadə street and school 247: Shaig Agayev (3D Warehouse: <a href="https://3dwarehouse.sketchup.com/model/10ecef5a22b9495df916c17a8d98e70f" target="_blank" rel="noopener">1</a>, <a href="https://3dwarehouse.sketchup.com/model/463288910530620072ee4c4f3ac8b65c" target="_blank" rel="noopener">2</a>, <a href="https://3dwarehouse.sketchup.com/model/5f7ff21a0ea99b3436077ce90075654" target="_blank" rel="noopener">3</a>, <a href="https://3dwarehouse.sketchup.com/model/619ae682fd418a95fbf820c512881b2f" target="_blank" rel="noopener">4</a>, <a href="https://3dwarehouse.sketchup.com/model/68c71ae1c3513ab372ee4c4f3ac8b65c" target="_blank" rel="noopener">5</a>, <a href="https://3dwarehouse.sketchup.com/model/7cea962541bfa8e372ee4c4f3ac8b65c" target="_blank" rel="noopener">6</a>, <a href="https://3dwarehouse.sketchup.com/model/b1c11c3415a970ff9ce0540938cd2c0c" target="_blank" rel="noopener">7</a>, <a href="https://3dwarehouse.sketchup.com/model/bfdacb29b5dd7f8636077ce90075654" target="_blank" rel="noopener">8</a>, <a href="https://3dwarehouse.sketchup.com/model/c85696aed60a1d9e72ee4c4f3ac8b65c" target="_blank" rel="noopener">9</a>, <a href="https://3dwarehouse.sketchup.com/model/e4ba5c904aec0a67fe73d96ae7421cd5" target="_blank" rel="noopener">10</a>, <a href="https://3dwarehouse.sketchup.com/model/e8cd4464438f0aaf20adeb7cc3d0a86e" target="_blank" rel="noopener">11</a>, <a href="https://3dwarehouse.sketchup.com/model/f11d04bd025a614cfe73d96ae7421cd5" target="_blank" rel="noopener">12</a>, <a href="https://3dwarehouse.sketchup.com/model/u4dcd9cbf-8d97-4659-99b3-7f97e80e2712" target="_blank" rel="noopener">13</a>)</li>
@@ -593,10 +592,10 @@
 		import { buildKiosks } from './src/kiosks.mjs?v=2'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
 		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=19'
-		import { podiumTop } from './src/flamePodium.mjs?v=16'
+		import { podiumTop } from './src/flamePodium.mjs?v=17'
 		import { buildFunicular } from './src/funicular.mjs?v=13'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=11'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=132'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=133'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=12'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=15'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=23'
@@ -1010,7 +1009,7 @@
 			fetch('./data/metro.json').then(r => r.json()),
 			must(ROADS_URL),
 			must('./data/green.json?v=6'),
-			fetch('./data/landmarks.json?v=49').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=47').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
+			fetch('./data/landmarks.json?v=50').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=48').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
 			must('./data/rail.json?v=2'),
 			fetch('./data/piers.json?v=2').then(r => r.ok ? r.json() : { areas: [], lines: [] }).catch(() => ({ areas: [], lines: [] })),
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),

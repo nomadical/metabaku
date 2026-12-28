@@ -102,7 +102,7 @@ export function builder(fine = true, root = null) {
 			return { at, n, W, H }
 		},
 		// a pane of glass, its corners from the lower left round; o: at, size: its place in the window and the window's size; seed;
-		// veil: 0..1 how often curtained; water: a pool instead, lit from inside at night; clear: glass one sees through (a balustrade, a canopy)
+		// veil: 0..1 how often curtained; light: how much daylight the room has, 1 for a common one; water: a pool instead, lit from inside at night; clear: glass one sees through (a balustrade, a canopy)
 		pane(a, b, d, e, o = {}) { const q = p => { v.set(...p); if (m) v.applyMatrix4(m); if (root) v.applyMatrix4(root); return [v.x, v.y, v.z] }; panes.push([[a, b, d, e].map(q), o]) },
 	}
 	return G
@@ -221,7 +221,7 @@ function glassMaterial(uNight, shade, { tint = 0x0c1114, warm = 0.5 } = {}) {
 			uniform float uNight, bgWarm; varying vec4 bgW, bgS; varying vec3 bgV, bgT, csN; varying float bkSkyV;
 			${shade ? CLOSE_SUN : ''} vec3 bgRoom = vec3(0.0);`)
 			.replace('#include <color_fragment>', `#include <color_fragment>
-			{ // bgW: place in the window and its size, metres; bgS: seed, how curtained. A curtain hangs close behind, the room's walls and ceiling further in
+			{ // bgW: place in the window and its size, metres; bgS: seed, how curtained, water, how light the room is by day. A curtain hangs close behind, the room's walls and ceiling further in
 				vec3 N = normalize(csN), X = normalize(bgT), Y = cross(N, X), V = normalize(bgV), v = vec3(dot(V, X), dot(V, Y), -dot(V, N)); v.z = max(v.z, 0.06); v.xy += step(abs(v.xy), vec2(1e-3)) * 2e-3;
 				vec2 p = bgW.xy, s = bgW.zw; float r = fract(bgS.x * 7.548), r2 = fract(bgS.x * 31.7), deep = 4.5;
 				vec2 wall = (mix(vec2(-1.4, -0.4), s + vec2(1.4, 0.7), step(0.0, v.xy)) - p) / v.xy; float t = min(deep / v.z, min(wall.x, wall.y)); vec3 h = vec3(p, 0.0) + v * t; bool flat_ = wall.y <= min(wall.x, deep / v.z), back = deep / v.z < min(wall.x, wall.y);
@@ -230,7 +230,7 @@ function glassMaterial(uNight, shade, { tint = 0x0c1114, warm = 0.5 } = {}) {
 				room *= 1.15 - 0.09 * h.z; float lamp = flat_ && v.y > 0.0 ? 1.0 - smoothstep(0.1, 0.16, length(vec2(h.x - s.x * 0.5, mod(h.z, 1.8) - 0.9)) - 0.12) : 0.0;
 				vec2 c = p + v.xy / v.z * 0.16; float cloth = step(r, bgS.y) * (r2 < 0.55 ? 1.0 : smoothstep(0.0, 0.04, abs(c.x / s.x - 0.5) - 0.14 - 0.2 * r)), fold = 0.74 + 0.26 * sin(c.x * 40.0 + 3.0 * sin(c.x * 6.0 + bgS.x * 40.0));
 				float on = step(fract(bgS.x * 53.1), bgWarm) * uNight; vec3 warmth = mix(vec3(1.0), vec3(1.0, 0.82, 0.6), on);
-				bgRoom = mix(room * (0.05 + 0.75 * on) + lamp * on * 2.0, vec3(0.7, 0.67, 0.6) * fold * (0.16 + 0.5 * on), cloth * 0.86) * warmth * mix(0.25 + 0.75 * bkSky, 1.0, on) * mix(1.0, 0.12 + 0.88 * on, uNight);
+				bgRoom = mix(room * (0.05 * bgS.w + (0.8 - 0.05 * bgS.w) * on) + lamp * on * 2.0, vec3(0.7, 0.67, 0.6) * fold * (0.16 + 0.5 * on), cloth * 0.86) * warmth * mix(0.25 + 0.75 * bkSky, 1.0, on) * mix(1.0, 0.12 + 0.88 * on, uNight);
 				if (bgS.z > 0.5) bgRoom = mix(vec3(0.03, 0.17, 0.19), vec3(0.04, 0.42, 0.55), uNight) * (0.8 + 0.2 * sin(bgW.x * 5.0 + 2.0 * sin(bgW.y * 3.1)) * sin(bgW.y * 6.0));
 			}`)
 			.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -259,7 +259,7 @@ function meshes(G) {
 		const P = [], N = [], W = [], S = [], X = [], a = new THREE.Vector3(), b = new THREE.Vector3(), n = new THREE.Vector3()
 		panes.forEach(([Q, o], i) => {
 			a.set(...Q[1]).sub(b.set(...Q[0])); const w = a.length(); a.normalize(); b.set(...Q[3]).sub(n.set(...Q[0])); const h = b.length(); n.crossVectors(a, b).normalize(); const u = [[0, 0], [w, 0], [w, h], [0, h]], at = o.at || [0, 0], size = o.size || [w, h], seed = o.seed ?? (i * 0.6180339) % 1
-			for (const j of [0, 1, 2, 0, 2, 3]) { P.push(...Q[j]); N.push(n.x, n.y, n.z); W.push(u[j][0] + at[0], u[j][1] + at[1], ...size); S.push(seed, o.veil ?? 0.5, o.water ? 1 : 0, 1); X.push(a.x, a.y, a.z) }
+			for (const j of [0, 1, 2, 0, 2, 3]) { P.push(...Q[j]); N.push(n.x, n.y, n.z); W.push(u[j][0] + at[0], u[j][1] + at[1], ...size); S.push(seed, o.veil ?? 0.5, o.water ? 1 : 0, o.light ?? 1); X.push(a.x, a.y, a.z) }
 		})
 		const p = new THREE.BufferGeometry(); for (const [k, A, s] of [['position', P, 3], ['normal', N, 3], ['aW', W, 4], ['aS', S, 4], ['aT', X, 3]]) p.setAttribute(k, new THREE.Float32BufferAttribute(A, s))
 		const m = new THREE.Mesh(p); m.userData.k = k; out.push(m)
