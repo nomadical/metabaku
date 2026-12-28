@@ -19,7 +19,8 @@ import { circus } from './circus.mjs?v=1'
 import { puppetTheatre } from './puppetTheatre.mjs?v=1'
 import { dalgaPlaza } from './dalgaPlaza.mjs?v=1'
 import { heydarMosque } from './heydarMosque.mjs?v=13'
-import { tazaPir, bibiHeybat } from './mosques.mjs?v=13'
+import { martyrsMosque, siniqqala, bibiHeybat } from './cityMosques.mjs?v=1'
+import { tazaPir } from './mosques.mjs?v=14'
 import { gymnasticsArena } from './arenas.mjs?v=12'
 import { loadGLB, solidify, cityLike, placeModel, mergeByMaterial, atlasModel, atlasPending, joinAtlases, singlePass } from './glb.mjs?v=21'
 import { flagSquare, FLAG_BASE } from './flagSquare.mjs?v=15'
@@ -43,7 +44,7 @@ const ringCentroid = r => {
 
 // buildings whose generic extrusion is replaced by a landmark model
 export function makeLandmarkFilter(doc) {
-	const rings = [doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.marriott, doc.carpetMuseum, doc.mughamCenter, doc.dalgaPlaza, doc.puppetTheatre, doc.circus, doc.busTerminal, doc.parkBulvar, doc.tazaPir, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
+	const rings = [doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.marriott, doc.carpetMuseum, doc.mughamCenter, doc.dalgaPlaza, doc.puppetTheatre, doc.circus, doc.busTerminal, doc.martyrsMosque, doc.siniqqala, doc.parkBulvar, doc.tazaPir, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
 	// the residence comb is matched by its exact outline: the mall interlocking with it has its centroid inside
 	const res = doc.portBakuResidence && doc.portBakuResidence.ring
 	const isRes = b => res && b.r.length === res.length && b.r[0][0] === res[0][0] && b.r[0][1] === res[0][1]
@@ -1077,7 +1078,9 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	if (doc.puppetTheatre) group.add(puppetTheatre(doc.puppetTheatre, proj, uNight, ground))
 	if (doc.dalgaPlaza) group.add(dalgaPlaza(doc.dalgaPlaza, proj, uNight, ground))
 	if (doc.tazaPir) group.add(tazaPir(doc.tazaPir, proj, uNight))
-	if (doc.bibiHeybat) group.add(bibiHeybat(doc.bibiHeybat, proj, uNight))
+	if (doc.martyrsMosque) group.add(martyrsMosque(doc.martyrsMosque, proj, uNight, ground))
+	if (doc.siniqqala) group.add(siniqqala(doc.siniqqala, proj, uNight, ground))
+	if (doc.bibiHeybat) group.add(bibiHeybat(doc.bibiHeybat, proj, uNight, ground))
 	if (doc.gymnasticsArena) group.add(gymnasticsArena(doc.gymnasticsArena, proj, uNight))
 	if (doc.oldStation) {
 		// a holder with no geometry yet: the grounding pass lifts it, the model drops in when it has loaded

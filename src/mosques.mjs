@@ -1,9 +1,7 @@
-// Two of Baku's mosques (the Old City's Juma Mosque: jumaMosque.mjs), from Wikimedia Commons photos and Esri aerial imagery (reference only), built on
+// The Təzəpir Mosque (the Old City's Juma Mosque: jumaMosque.mjs; three more: cityMosques.mjs), from Wikimedia Commons photos and Esri aerial imagery (reference only), built on
 // the Heydar Mosque's parts (ribbed dome on a drum, minaret, arched portal):
 // - Təzəpir (1905-1914): OSM's outline (w174900792) is the square domed hall; a broad ribbed sandstone dome
 //   on a drum ringed by small turrets, two minarets on the front corners, the portal facing the courtyard.
-// - Bibi-Heybat (rebuilt 1998-2008): not mapped as a building; the hall traced on the aerial imagery, three
-//   fluted domes in a row along it, two minarets at the ends of the facade facing the plaza, a tall portal.
 import * as THREE from 'three'
 import { Mesher, material } from './stadiumMall.mjs?v=17'
 import { orientedBox } from './footprint.mjs?v=1'
@@ -52,18 +50,5 @@ export function tazaPir(spec, proj, uNight) {
 	portal(m, C, P, box, F, spec.portal, { W: 7, Dp: 3, aw: 4.5, steps: 4 })
 	const ang = Math.atan2(box.uz, box.ux)
 	for (const s of [-1, 1]) minaret(m, [C[0] + nx * (reach + 1.5) + tx * s * (half + 1.5), C[1] + nz * (reach + 1.5) + tz * s * (half + 1.5)], ang, spec.minaret, spec.hallH)
-	return m.mesh(material(uNight))
-}
-
-export function bibiHeybat(spec, proj, uNight) {
-	const m = new Mesher(), P = ring(spec.ring, proj), box = orientedBox(P), C = [box.cx, box.cz]
-	hall(m, P, spec.hallH)
-	for (const [lon, lat, r, top] of spec.domes) {
-		const D = proj(lon, lat)
-		dome(m, D, r, spec.hallH, spec.hallH + r * 0.7, top - spec.hallH - r * 0.7 - 0.9 - r * 0.34, { ribs: 28 })
-	}
-	const ang = Math.atan2(box.uz, box.ux)
-	for (const [lon, lat, h] of spec.minarets) minaret(m, proj(lon, lat), ang, h, spec.hallH)
-	portal(m, C, P, box, proj(...spec.front), spec.portal, { W: 6, Dp: 2.5, aw: 3.8, steps: 4 })
 	return m.mesh(material(uNight))
 }
