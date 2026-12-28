@@ -18,10 +18,10 @@ What follows is how to get there, learnt from that house. It is a working method
 
 | What | The bar | Now |
 |---|---|---|
-| Fronts | Nizami 50 | One house. Its neighbours are flat |
+| Fronts | Nizami 50 | It and the two arcade houses opposite. The neighbours are flat |
 | Ground, kerbs, furniture | Setts, joints, wear; benches and lamps with real joints and castings | Nizami's paving recoloured only |
 | Shop windows | Real goods and displays with depth, lit as shops are | Drawn in the shader, dummies like cut-outs |
-| Interiors | Skirting, door frames, fittings, lamps that light the room, things on the tables | Plain boxes |
+| Interiors | Skirting, door frames, fittings, lamps that light the room, things on the tables | The arcade's vaults (`src/arcadeInside.mjs`) are there; rooms are plain boxes |
 | People | Natural proportions, faces, clothes with folds, varied age and build, natural walk and idling | Cartoon figures: the weakest thing in the picture |
 | Cars, buses, trains | Panel gaps, glass, wheels, lights, interiors seen through the windows | To be reviewed |
 | Trees and plants | Bark, branches, leaves with light through them | Rounded low-poly lumps |
@@ -39,7 +39,7 @@ The game is a web page with about 200,000 buildings, so this cannot be everywher
 ## Order of work (proposed)
 
 1. Turn Nizami 50's parts into a kit and make it cheaper. *Done 2026-12-28.*
-2. The arcade house opposite and the two neighbours.
+2. The arcade houses opposite, front and vaults. *Done 2026-12-28.* Then the two neighbours of Nizami 50.
 3. People.
 4. Shop windows and the rooms one can walk into.
 5. Street furniture, paving, trees, vehicles.

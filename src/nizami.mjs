@@ -17,10 +17,12 @@ import { buildShopPeople } from './shopPeople.mjs?v=1'
 import { MALL, MINISO, URFA } from './shopPeopleCore.mjs?v=1'
 import { bend, MID } from './nizami50Core.mjs?v=1'
 import { buildNizami50 } from './nizami50.mjs?v=1'
+import { buildArcadeHouses } from './arcadeHouses.mjs?v=1'
+import { buildArcadeInside } from './arcadeInside.mjs?v=1'
 import { grain } from './reliefKit.mjs?v=1'
 
 const STONE = 0xc9b48c, STONE2 = 0xd3c09a, TRIM = 0xdccba6, PLINTH = 0x9b8b70, IRON = 0x1d1d1e, WOOD = 0x5a3a22, UP = 0.2
-const LOOKS = { ink: [null, '#2b2a28'], dark: ['#1c1c1f', '#f4f1e8'], grey: ['#4b4d52', '#ffffff'], white: ['#f3f0e8', '#22201d'], green: ['#1f6b43', '#ffffff'], red: ['#a5231f', '#ffffff'], wood: ['#4a2d1a', '#f0d9a6'], urfa: ['#2a1d17', '#ff3a2a'], rozel: ['#a3174f', '#ffffff'], mini: ['#c8202f', '#ffffff'], blue: ['#f3f0e8', '#1b4f9c'], bare: [null, '#ffffff'] } // bare: letters straight on the wall
+const LOOKS = { ink: [null, '#2b2a28'], dark: ['#1c1c1f', '#f4f1e8'], grey: ['#4b4d52', '#ffffff'], white: ['#f3f0e8', '#22201d'], green: ['#1f6b43', '#ffffff'], red: ['#a5231f', '#ffffff'], wood: ['#4a2d1a', '#f0d9a6'], urfa: ['#2a1d17', '#ff3a2a'], rozel: ['#a3174f', '#ffffff'], mini: ['#c8202f', '#ffffff'], blue: ['#f3f0e8', '#1b4f9c'], street: ['#1d3a66', '#ffffff'], bare: [null, '#ffffff'] } // bare: letters straight on the wall
 
 function lettering(list) { // every sign once, in one picture: cells of 512 x 96
 	const c = document.createElement('canvas'); c.width = 1024; c.height = 2 ** Math.ceil(Math.log2(Math.ceil(list.length / 2) * 96))
@@ -131,9 +133,9 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const names = new Map(); for (const H of N.HOUSES) for (const w of H.walls) for (const b of w.bays) if (b.name) { const look = b.look || 'dark'; names.set(b.name + look, [b.name, look]) }
 	for (const t of N.TERRACES) if (t.name) names.set(t.name + 'white', [t.name, 'white'])
 	for (const w of N.MALL.walls) for (const b of w.bays) for (const [n, l] of [[b.name, b.look], [b.up, 'bare'], [b.top, 'red']]) if (n) names.set(n + l, [n, l])
-	for (const H of N.HOUSES) if (H.relief) for (const b of H.walls[0].bays) if (b.name && b.t === 'shop') names.set(b.name + 'bare', [b.name, 'bare'])
+	for (const H of N.HOUSES) if (H.relief) for (const b of H.walls[0]?.bays || []) if (b.name && b.t === 'shop') names.set(b.name + 'bare', [b.name, 'bare'])
 	for (const H of N.HOUSES) if (H.roofSign) names.set(H.roofSign + 'wood', [H.roofSign, 'wood'])
-	names.set('COSTA COFFEEbare', ['COSTA COFFEE', 'bare']); names.set('Bershkabare', ['Bershka', 'bare']); names.set('McCafédark', ['McCafé', 'dark']); names.set('Çörək · Qəhvəwood', ['Çörək · Qəhvə', 'wood']); names.set('Fast fudred', ['Fast fud', 'red'])
+	names.set('Rəsul Rza küçəsistreet', ['Rəsul Rza küçəsi', 'street']); names.set('COSTA COFFEEbare', ['COSTA COFFEE', 'bare']); names.set('Bershkabare', ['Bershka', 'bare']); names.set('McCafédark', ['McCafé', 'dark']); names.set('Çörək · Qəhvəwood', ['Çörək · Qəhvə', 'wood']); names.set('Fast fudred', ['Fast fud', 'red'])
 	for (const [, n] of N.LONG.shops) if (n) names.set(n + 'dark', [n, 'dark'])
 	const type = lettering([...names.values()])
 	const sign = (F, x0, x1, y0, y1, z, name, look) => { // lettering keeps its shape: 512 x 96
@@ -158,18 +160,19 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 		if (dw) { block(F, m, c, -0.6, 0.06, 0, z, PLINTH); pane(F, m, c, 0.06, top, 0.05, b.kind, depth); bars(F, m, c, 0.06, 2.45, 0.05); bars(F, m, c, 2.4, top, 0.05); block(F, m + 0.14, m + 0.18, 0.95, 1.45, 0.12, 0.18, 0xb8b8b8, 0) }
 		sign(F, a, c, top, 3.8, z + 0.05, b.name, b.look)
 	}
-	const archfront = (F, x0, x1, b, h, z, i) => { // glass under an arch, the name across its head
-		const o = x1 - x0 - 1.3, c = (x0 + x1) / 2; arched(F, x0, x1, h, o, 3.75, 0, z, i % 2 ? STONE2 : STONE); if (!b.door) block(F, c - o / 2, c + o / 2, -0.6, 0.5, 0, Math.min(0.2, z), PLINTH)
+	const archfront = (F, x0, x1, b, h, z, i, bare = false) => { // glass under an arch, the name across its head; bare: the wall is arcadeInside.mjs'
+		const o = x1 - x0 - 1.3, c = (x0 + x1) / 2; if (!bare) arched(F, x0, x1, h, o, 3.75, 0, z, i % 2 ? STONE2 : STONE); if (!b.door) block(F, c - o / 2, c + o / 2, -0.6, 0.5, 0, Math.min(0.2, z), PLINTH)
 		pane(F, c - o / 2, c + o / 2, b.door ? 0.06 : 0.5, 3.75, 0.05, b.kind, 5); for (const x of [c - o / 6, c + o / 6]) block(F, x - 0.03, x + 0.03, 0, 3.7, 0.05, 0.12, IRON, 0); block(F, c - o / 2, c + o / 2, 2.52, 2.6, 0.05, 0.12, IRON, 0)
 		if (b.name) sign(F, c - o / 2 + 0.25, c + o / 2 - 0.25, 2.62, 3.12, 0.16, b.name, b.look)
 	}
 	const cornice = (F, x0, x1, h, z) => { block(F, x0, x1, h - 0.3, h - 0.12, 0, z + 0.08, TRIM); block(F, x0, x1, h - 0.12, h, 0, z + 0.2, TRIM) }
 
 	for (const H of N.HOUSES) for (const w of H.walls) {
-		if (H.relief && !small) continue // nizami50.mjs
+		if (H.relief === 'n50' && !small) continue // nizami50.mjs
 		const F = frame(w.a, w.b), D = F.L / w.bays.length, h = N.GH
 		w.bays.forEach((b, i) => {
 			const x0 = i * D, x1 = x0 + D, c = (x0 + x1) / 2
+			if (H.relief && !small && b.t !== 'void') return // arcadeHouses.mjs
 			if (b.t === 'shop') shopfront(F, x0, x1, b, h - 0.3, 0.28)
 			else if (b.t === 'real') return // Miniso and Urfa Sofrası (nizamiEast.mjs, nizamiGogol.mjs)
 			else if (b.t === 'gate') return // nizamiGogol.mjs
@@ -188,7 +191,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 			}
 			if (b.rail) { for (const z of [1.25]) { for (const y of [0.12, 0.95]) block(F, x0 + 0.3, x1 - 0.3, y, y + 0.05, z, z + 0.05, IRON, 0); for (let x = x0 + 0.3; x <= x1 - 0.28; x += 0.16) block(F, x, x + 0.025, 0, 0.98, z + 0.01, z + 0.035, IRON, 0) } for (const x of [x0 + 0.3, x1 - 0.35]) block(F, x, x + 0.05, 0.9, 0.95, 0.3, 1.25, IRON, 0) }
 		})
-		cornice(F, 0, F.L, h, 0.28)
+		if (!H.relief || small) cornice(F, 0, F.L, h, 0.28)
 	}
 	// a glazed storey on a roof: set in a little, black mullions, a flat top
 	for (const H of N.HOUSES) if (H.roof) for (const [k, w] of H.walls.entries()) {
@@ -294,18 +297,21 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 		drawRooms(F, { block, put, sign, parts, inner, clear, heads })
 		const m = new THREE.Mesh(mergeGeometries(tops), paving(proj(...ORIGIN))); m.receiveShadow = true; surfaceKind(m.material, 'pave'); level.add(m)
 	}
+	let inside = null
 	{ // the arcade: arches, a lit vault, shops at its back; the bakery beyond its west end
 		const A = N.ARC, F = frame(A.o, A.to), W = A.end / A.arches, h = N.GH, rA = [F.r[0], F.r[1]]
-		for (let i = 0; i < A.arches; i++) { arched(F, i * W, (i + 1) * W, h - 0.3, W - 1.56, 3.6, -A.wall, 0, i % 2 ? STONE2 : STONE); for (const s of [0, W - 0.6]) for (let y = 0.5; y < 3; y += 0.5) block(F, i * W + s + 0.06, i * W + s + 0.54, y, y + 0.42, 0, 0.09, STONE2) }
+		if (small) { for (let i = 0; i < A.arches; i++) { arched(F, i * W, (i + 1) * W, h - 0.3, W - 1.56, 3.6, -A.wall, 0, i % 2 ? STONE2 : STONE); for (const s of [0, W - 0.6]) for (let y = 0.5; y < 3; y += 0.5) block(F, i * W + s + 0.06, i * W + s + 0.54, y, y + 0.42, 0, 0.09, STONE2) }
 		block(F, A.end, F.L, -0.6, h - 0.3, -A.wall, 0, STONE); cornice(F, 0, F.L, h, 0.05)
-		const K = frame([176, 199.3], [179.5, 198.5]); arched(K, 0, K.L, h - 0.3, 2.1, 3.5, -A.wall, 0, STONE2); cornice(K, 0, K.L, h, 0.05)
+		const K = frame([176, 199.3], [179.5, 198.5]); arched(K, 0, K.L, h - 0.3, 2.1, 3.5, -A.wall, 0, STONE2); cornice(K, 0, K.L, h, 0.05) }
 		// floor, ceiling and back wall; the floor covers the bakery too
 		const ring = (P, y, up, hex, list) => { const R = P.map(at), I = earcut(R.flat()), pos = []; for (let i = 0; i < I.length; i += 3) { let [a, b, c] = [R[I[i]], R[I[i + 1]], R[I[i + 2]]]; if (((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0) === up) [b, c] = [c, b]; for (const q of [a, b, c]) pos.push(q[0], F.y + y, q[1]) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); list.push(paint(g, hex)) }
 		const p = A.depth, e1 = A.room[1], hall = [[176, 199.3], N.uv(0, 0), N.uv(A.end, 0), N.uv(A.end, p), N.uv(N.west(p), p)], room = [N.uv(N.west(p), p), N.uv(A.room[0], p), N.uv(A.room[0], e1), N.uv(N.west(e1), e1)]
-		ring(hall, 0.02, true, 0x8d6f56, parts); ring(hall, 4.2, false, 0xe0cfa6, inner); ring(room, 0.03, true, 0x6e4a30, inner); ring(room, 4.15, false, 0xefe6d4, inner)
+		if (small) { ring(hall, 0.02, true, 0x8d6f56, parts); ring(hall, 4.2, false, 0xe0cfa6, inner) } ring(room, 0.03, true, 0x6e4a30, inner); ring(room, 4.15, false, 0xefe6d4, inner)
 		const back = { ...F, m: F.m.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, -p)) } // z = 0 at the back wall, out into the arcade
-		const S = [{ t: 'shop', kind: 'food', name: 'Fast fud', door: 1, look: 'red' }, null, { t: 'shop', kind: 'houseware', name: '', door: 1, look: 'dark' }, null, { t: 'shop', kind: 'clothes', name: '', door: 0, look: 'dark' }], sw = (A.end - A.room[0]) / S.length
-		S.forEach((b, i) => { const x0 = A.room[0] + i * sw, x1 = x0 + sw; if (b) shopfront(back, x0, x1, b, 4.2, 0.12, 4); else { block(back, x0, x1, 0, 4.2, 0, 0.1, STONE2); block(back, x0 + 0.4, x1 - 0.4, 0.9, 3.2, 0.1, 0.13, STONE) } })
+		const S = [{ t: 'shop', kind: 'food', name: 'Fast fud', door: 1, look: 'red' }, null, { t: 'shop', kind: 'houseware', name: '', door: 1, look: 'dark' }, null, { t: 'shop', kind: 'clothes', name: '', door: 0, look: 'dark' }], u0 = 2 * W // one to an arch
+		block(back, A.room[0], u0, 0, 4.2, 0, 0.1, STONE2)
+		S.forEach((b, i) => { const x0 = u0 + i * W, x1 = x0 + W; if (b) archfront(back, x0, x1, b, 4.2, 0.12, i, !small); else if (small) block(back, x0, x1, 0, 4.2, 0, 0.12, STONE2) })
+		if (small) for (let i = 2; i <= A.arches; i++) { const K = frame(N.uv(i * W, 0), N.uv(i * W, p)); arched({ ...K, m: K.m.clone().setPosition(K.p[0], F.y, K.p[1]) }, 0, p, 4.25, 3, 3.7, -0.3, 0.3, STONE) } else inside = buildArcadeInside(frame, S)
 		// the bakery's front to the arcade: a wall with a door and a wide window
 		const wx = N.west(p) + 0.1, [d0, d1] = A.door, [w0, w1] = A.window, wall = (x0, x1, y0, y1) => { block(back, x0, x1, y0, y1, -0.08, 0.02, STONE2); block(back, x0, x1, y0, y1, -0.2, -0.08, 0xe9dcc2, 0.02, inner) }
 		wall(wx, d0, 0, 4.2); wall(d0, d1, 2.5, 4.2); wall(d1, w0, 0, 4.2); wall(w0, w1, 0, 0.7); wall(w0, w1, 3, 4.2); wall(w1, A.room[0], 0, 4.2)
@@ -333,10 +339,14 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 		})
 		for (let i = 0; i < A.arches; i++) { put(parts, F, paint(new THREE.CylinderGeometry(0.01, 0.01, 0.6, 5).translate((i + 0.5) * W, 3.9, -2.2), IRON)); put(heads, F, ball(0.13, (i + 0.5) * W, 3.55, -2.2, 1, 1.2, 1, 10)); if (i % 2 === 0) { const q = at(N.uv((i + 0.5) * W, 2.2)); lamps.push([q[0], F.y - UP, q[1], 3.6, 0.75, 1]) } }
 	}
-	buildEast({ at, frame, block, arched, pier, pane, bars, sign, archfront, put, parts, inner, heads, clear, lamps, colors: { STONE, STONE2, TRIM, PLINTH, IRON, UP } })
+	buildEast({ at, frame, block, arched, pier, pane, bars, sign, archfront, put, parts, inner, heads, clear, lamps, small, colors: { STONE, STONE2, TRIM, PLINTH, IRON, UP } })
 	buildGogol({ frame, block, arched, pier, bars, sign, cornice, put, parts, inner, heads, clear, colors: { STONE, STONE2, TRIM, PLINTH, IRON, WOOD } })
-	const house = small ? null : N.HOUSES.find(H => H.relief), F50 = house && frame(house.walls[0].a, house.walls[0].b)
+	const house = small ? null : N.HOUSES.find(H => H.relief === 'n50'), F50 = house && frame(house.walls[0].a, house.walls[0].b)
 	const n50 = house && buildNizami50({ at, y: F50.y, bays: house.walls[0].bays, shop: (x0, x1, y0, y1, kind) => pane(F50, x0, x1, y0, y1, 0.06, kind, 5), sign: (x0, x1, y0, y1, z, b) => { if (b.name) sign(F50, x0, x1, y0, y1, z, b.name, 'bare') } })
+	const shops = small ? null : N.HOUSES.find(H => H.arcade), FW = shops && frame(shops.walls[0].a, shops.walls[0].b)
+	const arc = shops && buildArcadeHouses({ at, y: frame(N.ARC.o, N.ARC.to).y, bays: shops.walls[0].bays, shop: (x0, x1, y0, y1, kind) => pane(FW, x0, x1, y0, y1, 0.06, kind, 5), sign: (x0, x1, y0, y1, z, b) => { if (b.name) sign(FW, x0, x1, y0, y1, z, b.name, 'bare') } })
+	const reliefs = [n50, arc, inside].filter(Boolean) // shown, lit and thinned out alike
+	if (arc) { const G = frame([176, 199.3], N.ARC.o); sign(G, -1.05, -0.3, 2.95, 3.17, 0.36, 'Rəsul Rza küçəsi', 'street') }
 	if (n50) { const G = frame(bend(MID - 1).p, bend(MID + 1).p); sign(G, G.L / 2 - 0.85, G.L / 2 + 0.85, 2.42, 2.88, 0.3, 'Falez Optik', 'bare') }
 	// ---- the street ----
 	const stand = (s, list, gs) => { const [x, z] = at(s.p), y = ground(x, z) + UP; for (const g of gs) list.push(g.rotateY(s.yaw).translate(x, y, z)) }
@@ -388,7 +398,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 			diffuseColor.rgb *= mix(vec3(1.0), vec3(1.08, 0.97, 0.88) * (0.86 + 0.28 * g.b) * (1.0 - 0.2 * g.a) * (0.9 + 0.2 * texture2D(nzGrain, q / 9.0).b), pale);
 		}`).replace('#include <common>', '#include <common>\nuniform float uFl; uniform sampler2D nzGrain; varying vec3 nzP, nzN;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.7, 0.36) * uFl;') }; stone.customProgramCacheKey = () => 'nizami-stone'
 	{ const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3)); level.add(new THREE.LineSegments(g, wire)) }
-	if (n50) { for (const m of n50.materials) surfaceKind(m, 'off'); level.add(n50.group) }
+	for (const r of reliefs) { for (const m of r.materials) surfaceKind(m, 'off'); level.add(r.group) }
 	terrainMode(level, 'off'); group.add(level)
 	for (const s of N.solids()) { const Q = s.P.map(at), y = ground(...(s.on ? at(s.on) : Q[0])) + UP; solids.push({ P: Q, holes: [], bottom: y + s.bottom, top: y + s.top }) }
 	const O0 = at([0, 0]), [ax] = at([1, 0]), [, bz] = at([0, 1]), toLocalXZ = (x, z) => [(x - O0[0]) / (ax - O0[0]), (z - O0[1]) / (bz - O0[1])], mallY = frame(N.MALL.walls[0].a, N.MALL.walls[0].b).y
@@ -405,11 +415,11 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 		far(camera) {
 			const p = camera.position, d = Math.hypot(p.x - mid[0], p.y - midY, p.z - mid[1]) * Math.tan(camera.fov * Math.PI / 360) / 0.466
 			for (const m of level.children) m.visible = d < 1400 || m === windows
-			if (n50) n50.far(p, Math.tan(camera.fov * Math.PI / 360) / 0.466); stones.castShadow = d < 700; room.visible = d < 700
+			for (const r of reliefs) r.far(p, Math.tan(camera.fov * Math.PI / 360) / 0.466); stones.castShadow = d < 700; room.visible = d < 700
 		},
 		update(night, hour) { // shops shut at 22 and open at 9: a few lamps stay on
 			const open = hour >= 9 && hour < 22 ? 1 : 0.18
-			if (n50) n50.update(night, hour)
+			for (const r of reliefs) r.update(night, hour)
 			uGlow.value = (0.5 + 0.55 * night) * open; uUp.value = 0.12 + 0.2 * night; uIn.value = 0.36 + 0.2 * night; headMat.emissiveIntensity = 0.4 + 2 * night; signMat.emissiveIntensity = 0.75 * night; wire.color.copy(day).lerp(gold, night); uFl.value = 0.2 * night; sprayMat.emissiveIntensity = 0.5 * night
 		},
 	}

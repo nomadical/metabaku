@@ -31,7 +31,7 @@ export const HOUSES = [
 		walls: [{ a: [195.7, 169.8], b: [204.6, 153.8], bays: [shop('clothes', 'Romantic', 1, 'white'), shop('flowers', 'Gül', 0, 'green'), shop('books', 'Kitab', 1), shop('books', 'libraff', 0, 'red')] }],
 	},
 	{ // Nizami 50, the round corner of the photos; relief: drawn by nizami50.mjs but on phones and in light mode
-		at: [215, 194], relief: 1, col: '#d6c8a8', win: [1.3, 2.1],
+		at: [215, 194], relief: 'n50', col: '#d6c8a8', win: [1.3, 2.1],
 		faces: [
 			{ at: [216, 198.5], alone: 1, rows: ['.............', 'rrrfrrfrrrrfr', 'rrrfrrfrrrrfr', 'rrrrrrrrrrrrr'], hang: [['balcony', 1, 3, 4], ['balcony', 1, 6, 7], ['balcony', 1, 11, 12], ['balcony', 2, 3, 4], ['balcony', 2, 6, 7], ['balcony', 2, 11, 12]] },
 			{ at: [188.6, 189.2], alone: 1, rows: ['.', 'p', 'p', 'p'], hang: [['balcony', 1, 0, 1]] },
@@ -43,8 +43,8 @@ export const HOUSES = [
 			{ a: [187.1, 188.3], b: [187.1, 184.6], bays: [B] },
 			{ a: [187.1, 184.6], b: [195.7, 169.8], bays: [B, P, { ...B }, B] }],
 	},
-	{ // north-east: two storeys over an arcade
-		at: [186, 215], col: '#d9c7a0', win: [1.3, 2.3], arcade: true,
+	{ // north-east: two storeys over an arcade; its front and the next house's: arcadeHouses.mjs
+		at: [186, 215], relief: 'arcade', h: 10.1, col: '#d9c7a0', win: [1.3, 2.3], arcade: true,
 		faces: [
 			{ at: [194, 203.6], alone: 1, rows: ['.......', 'rffrrfr'], hang: [['balcony', 1, 1, 3], ['balcony', 1, 5, 6]] },
 			{ at: [177.8, 198.9], alone: 1, rows: ['.', 'f'], hang: [['balcony', 1, 0, 1]] },
@@ -109,7 +109,7 @@ export const HOUSES = [
 			{ a: [299.3, 247.2], b: [291.9, 269.6], bays: [shop('clothes', '', 0), shop('clothes', '', 1), P, shop('food', 'Royal Love', 1, 'red'), shop('food', 'Royal Love', 0, 'red')] }],
 	},
 	{ // the long two-storey house over the arcade: nothing at the street's edge but its arches (nizamiEast.mjs)
-		at: [240, 235], col: '#d9c7a0', win: [1.15, 2.2], long: 1,
+		at: [240, 235], relief: 'arcade', h: 10.9, col: '#d9c7a0', win: [1.15, 2.2], long: 1,
 		faces: [
 			{ at: [240.8, 220.2], alone: 1, rows: ['.'.repeat(26), 'rrrffrrrrfffrrrrrffrrrrffr'], hang: [['balcony', 1, 3, 5], ['balcony', 1, 9, 12], ['balcony', 1, 17, 19], ['balcony', 1, 23, 25]] },
 			{ at: [272.1, 234.7], alone: 1, rows: ['..', 'rr'] }],
@@ -290,6 +290,7 @@ const quad = (u0, v0, u1, v1) => [uv(u0, v0), uv(u1, v0), uv(u1, v1), uv(u0, v1)
 export function solids() {
 	const out = [], W = ARC.end / ARC.arches, add = (q, top, bottom = -0.5) => out.push({ P: q, bottom, top }), d = ARC.wall
 	for (let i = 0; i <= ARC.arches; i++) add(quad(Math.max(0, i * W - 0.78), 0, Math.min(ARC.end, i * W + 0.78), d), GH)
+	for (let i = 2; i <= ARC.arches; i++) add(quad(i * W - 0.3, 3.5, i * W + 0.3, ARC.depth), GH) // the feet of the cross-arches
 	add([[176, 199.3], uv(west(ARC.room[1]), ARC.room[1]), uv(west(ARC.room[1]) + 0.4, ARC.room[1]), uv(west(2) + 0.4, 2.2)], GH) // the wall on Rəsul Rza
 	for (const [M, list] of [[MINI, miniSolids()], [URFA, urfaSolids()]]) for (const [a, b, c, d, top, bottom] of list) out.push({ P: [[a, c], [b, c], [b, d], [a, d]].map(p => roomAt(M, ...p)), bottom, top, on: M.a.map((v, i) => (v + M.b[i]) / 2) }) // the height is that of the wall's middle, as it is drawn
 	{ // the long arcade: its piers, and the feet of the cross-arches at the back
@@ -328,7 +329,7 @@ export const PAVED = [[97.4, 178], [98.6, 188.6], [115.1, 194.1], [119.7, 191.8]
 // Changes the city's documents before anything is built from them: the five houses' upper storeys are laid out like the
 // other houses copied from photos (b.ph, fronts), and the arcade house is cut in two, its ground floor without the
 // arcade and the bakery. -> how many of the five were found
-export function prepare(buildings, fronts, { relief = false } = {}) { // relief: Nizami 50's fronts are left blank, nizami50.mjs stands before them
+export function prepare(buildings, fronts, { relief = false } = {}) { // relief: the fronts nizami50.mjs and arcadeHouses.mjs stand before are left blank
 	let n = 0; const cut = []
 	for (const H of HOUSES) {
 		const b = buildings.find(b => !b.mh && Math.abs(b.r[0][0] - 49.8395) < 0.003 && Math.abs(b.r[0][1] - 40.3726) < 0.002 && inside(H.at, b.r.slice(0, -1).map(toLocal)))

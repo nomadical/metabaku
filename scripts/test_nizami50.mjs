@@ -6,7 +6,7 @@ import * as N from '../src/nizamiCore.mjs'
 let bad = 0
 const ok = (what, pass, got = '') => { if (!pass) bad++; console.log(pass ? 'ok  ' : 'FAIL', what, pass ? '' : JSON.stringify(got)) }
 const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
-const doc = JSON.parse(fs.readFileSync(new URL('../data/buildings.json', import.meta.url))), H = N.HOUSES.find(h => h.relief)
+const doc = JSON.parse(fs.readFileSync(new URL('../data/buildings.json', import.meta.url))), H = N.HOUSES.find(h => h.relief === 'n50')
 const ring = doc.buildings.map(b => b.r.slice(0, -1).map(N.toLocal)).find(P => N.inside(H.at, P))
 ok('the house is on the map', !!ring)
 ok('its walls end where the map has corners', [K.A, K.B, K.C, K.D].every(p => ring.some(q => far(p, q) < 0.2)))

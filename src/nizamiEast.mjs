@@ -7,7 +7,7 @@ import * as N from './nizamiCore.mjs?v=1'
 
 const PLUSH = [0xf0b6c6, 0xf4f1ea, 0xa9c4e6, 0xf2d15c, 0xb79ad6, 0x9a6a45, 0xe88aa5, 0x7fc0b0, 0x3b3f4a], RED = 0xa81f2b, BLUE = 0x3f6f9f, WHITE = 0xf1efea
 
-export function buildEast({ at, frame, block, arched, pier, pane, bars, sign, archfront, put, parts, inner, heads, clear, lamps, colors }) {
+export function buildEast({ at, frame, block, arched, pier, pane, bars, sign, archfront, put, parts, inner, heads, clear, lamps, small, colors }) { // small: phones draw the arcade's front here, others in arcadeHouses.mjs
 	const { STONE, STONE2, TRIM, PLINTH, IRON, UP } = colors, h = N.GH, lift = (F, y, z = 0) => ({ ...F, m: F.m.clone().multiply(new THREE.Matrix4().makeTranslation(0, y, z)) })
 	const see = (F, x0, x1, y0, y1, z) => put(clear, F, new THREE.PlaneGeometry(x1 - x0, y1 - y0).translate((x0 + x1) / 2, (y0 + y1) / 2, z))
 
@@ -34,19 +34,19 @@ export function buildEast({ at, frame, block, arched, pier, pane, bars, sign, ar
 		const A = N.LONG, F = frame(A.o, A.to), W = F.L / A.arches, t = N.ARC.wall, p = A.depth, E = frame(A.to, A.end), back = lift(F, 0, -p)
 		for (let i = 0; i < A.arches; i++) {
 			const x0 = i * W, x1 = x0 + W, [kind, name, door] = A.shops[i]
-			arched(F, x0, x1, h - 0.3, W - 1.56, 3.6, -t, 0, i % 2 ? STONE2 : STONE)
-			archfront(back, x0, x1, { kind, name, door, look: 'dark' }, 4.2, 0.12, i)
+			if (small) arched(F, x0, x1, h - 0.3, W - 1.56, 3.6, -t, 0, i % 2 ? STONE2 : STONE)
+			archfront(back, x0, x1, { kind, name, door, look: 'dark' }, 4.2, 0.12, i, !small)
 			put(parts, F, paint(new THREE.CylinderGeometry(0.01, 0.01, 0.5, 5).translate(x0 + W / 2, 3.95, -2), IRON)); put(heads, F, ball(0.13, x0 + W / 2, 3.6, -2, 1, 1.2, 1, 8))
 			if (i % 3 === 1) { const q = at(A.o.map((v, k) => v + (A.to[k] - v) * (i + 0.5) / A.arches + (A.end[k] - A.to[k]) * 2 / 6.26)); lamps.push([q[0], F.y - UP, q[1], 3.6, 0.75, 1]) }
 		}
 		for (let i = 0; i <= A.arches; i++) { // a flat rusticated pilaster on each pier with a light over it, a cross-arch behind
-			const c = Math.min(F.L - 0.33, Math.max(0.33, i * W)); for (let y = 0.5; y < 3.4; y += 0.34) block(F, c - 0.3, c + 0.3, y, y + 0.27, 0, 0.12, STONE2)
-			block(F, c - 0.36, c + 0.36, -0.6, 0.44, 0, 0.16, PLINTH); block(F, c - 0.38, c + 0.38, 3.45, 3.6, 0, 0.24, TRIM); put(heads, F, box(0.42, 0.1, 0.14, c, 3.62, 0.16))
-			if (i && i < A.arches) { const K = frame(N.longUV(i * W, 0), N.longUV(i * W, p)); arched({ ...K, m: K.m.clone().setPosition(K.p[0], F.y, K.p[1]) }, t - 0.5, p, 4.25, 3.5 - t, 3.7, -0.3, 0.3, STONE) }
+			const c = Math.min(F.L - 0.33, Math.max(0.33, i * W)); if (small) for (let y = 0.5; y < 3.4; y += 0.34) block(F, c - 0.3, c + 0.3, y, y + 0.27, 0, 0.12, STONE2)
+			if (small) { block(F, c - 0.36, c + 0.36, -0.6, 0.44, 0, 0.16, PLINTH); block(F, c - 0.38, c + 0.38, 3.45, 3.6, 0, 0.24, TRIM) } if (small) put(heads, F, box(0.42, 0.1, 0.14, c, 3.62, 0.16))
+			if (small && i && i < A.arches) { const K = frame(N.longUV(i * W, 0), N.longUV(i * W, p)); arched({ ...K, m: K.m.clone().setPosition(K.p[0], F.y, K.p[1]) }, t - 0.5, p, 4.25, 3.5 - t, 3.7, -0.3, 0.3, STONE) }
 		}
-		block(F, 0, F.L, -0.5, 0.02, -p, 0, 0xcdb994, 0.03); block(F, 0, F.L, 3.95, 4.05, -p, -t, 0xe0cfa6, 0.02, inner)
-		block(F, 0, F.L, h - 0.3, h - 0.12, 0, 0.13, TRIM); block(F, 0, F.L, h - 0.12, h, 0, 0.25, TRIM)
-		{ const G = { ...E, m: E.m.clone().setPosition(E.p[0], F.y, E.p[1]) }; arched(G, t - 0.5, p, h - 0.3, 3.5 - t, 3.6, -t, 0, STONE2); block(G, p, E.L, -0.6, h - 0.3, 0, 0.06, STONE); block(G, 0, E.L, h - 0.3, h, 0, 0.2, TRIM) } // its end on the open corner
+		block(F, 0, F.L, -0.5, small ? 0.02 : -0.03, -p, 0, 0xcdb994, 0.03); if (small) block(F, 0, F.L, 3.95, 4.05, -p, -t, 0xe0cfa6, 0.02, inner)
+		if (small) block(F, 0, F.L, h - 0.3, h - 0.12, 0, 0.13, TRIM); if (small) block(F, 0, F.L, h - 0.12, h, 0, 0.25, TRIM)
+		{ const G = { ...E, m: E.m.clone().setPosition(E.p[0], F.y, E.p[1]) }; if (small) arched(G, t - 0.5, p, h - 0.3, 3.5 - t, 3.6, -t, 0, STONE2); if (small) block(G, p, E.L, -0.6, h - 0.3, 0, 0.06, STONE); if (small) block(G, 0, E.L, h - 0.3, h, 0, 0.2, TRIM) } // its end on the open corner
 	}
 
 	// ---- Miniso ----
