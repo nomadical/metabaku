@@ -11,6 +11,7 @@ import { paint, lathe, ball, box, tube, paving } from './fountainsSquare.mjs?v=1
 import { ORIGIN } from './fountainsSquareCore.mjs?v=1'
 import * as N from './nizamiCore.mjs?v=1'
 import { drawRooms } from './mallRooms.mjs?v=1'
+import { buildShopPeople } from './shopPeople.mjs?v=1'
 
 const STONE = 0xc9b48c, STONE2 = 0xd3c09a, TRIM = 0xdccba6, PLINTH = 0x9b8b70, IRON = 0x1d1d1e, WOOD = 0x5a3a22, UP = 0.2
 const LOOKS = { ink: [null, '#2b2a28'], dark: ['#1c1c1f', '#f4f1e8'], grey: ['#4b4d52', '#ffffff'], white: ['#f3f0e8', '#22201d'], green: ['#1f6b43', '#ffffff'], red: ['#a5231f', '#ffffff'], wood: ['#4a2d1a', '#f0d9a6'], bare: [null, '#ffffff'] } // bare: letters straight on the wall
@@ -365,10 +366,12 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	terrainMode(level, 'off'); group.add(level)
 	for (const s of N.solids()) { const Q = s.P.map(at), y = ground(...(s.on ? at(s.on) : Q[0])) + UP; solids.push({ P: Q, holes: [], bottom: y + s.bottom, top: y + s.top }) }
 	const O0 = at([0, 0]), [ax] = at([1, 0]), [, bz] = at([0, 1]), toLocalXZ = (x, z) => [(x - O0[0]) / (ax - O0[0]), (z - O0[1]) / (bz - O0[1])], mallY = frame(N.MALL.walls[0].a, N.MALL.walls[0].b).y
+	const people = buildShopPeople(frame(N.MALL.walls[0].a, N.MALL.walls[0].b), uIn); terrainMode(people.group, 'off'); group.add(people.group)
 	const mid = at([125, 155]), midY = ground(...mid)
 	const day = new THREE.Color(0xc9c4b4), gold = new THREE.Color(3, 2.1, 0.9)
 	return {
 		group, flat, solids, lamps,
+		people: (t, hour, camera) => people.update(t, hour, camera), // t in seconds
 		// how far above the ground one stands at x, z on the mall's terrace and steps; 0 elsewhere
 		lift: (x, z) => { const [ox, oz] = O0; if (Math.abs(x - ox - 65) > 90 || Math.abs(z - oz + 95) > 60) return 0; const p = toLocalXZ(x, z), t = N.terraceTop(p); return t === null ? 0 : Math.max(0, mallY + t - ground(x, z)) },
 		// what is too far off to be made out is not drawn: the rooms' furniture and all shadows first, then everything but

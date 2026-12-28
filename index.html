@@ -557,7 +557,7 @@
 		import { podiumTop } from './src/flamePodium.mjs?v=13'
 		import { buildFunicular } from './src/funicular.mjs?v=12'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=10'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=122'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=123'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=11'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=14'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=23'
@@ -2748,7 +2748,7 @@
 			landmarks.update(camera.position)
 			shaderQueue.update()
 			landmarkTiny.update(camera, renderer.domElement.clientHeight)
-			nizami.far(camera); square.far(camera); nizami.update(uNight.value, (virtual / 3.6e6 + 4) % 24); square.update(virtual / 1000 % 3600, uNight.value); fountains.update(uNight.value); monuments.update(uNight.value)
+			nizami.far(camera); square.far(camera); nizami.people(now / 1000, (virtual / 3.6e6 + 4) % 24, camera); nizami.update(uNight.value, (virtual / 3.6e6 + 4) % 24); square.update(virtual / 1000 % 3600, uNight.value); fountains.update(uNight.value); monuments.update(uNight.value)
 			if (oilTanks) oilTanks.userData.night(uNight.value)
 			prof.mark('landmarks, fountains')
 			if (groundLod) groundLod.update(camera.position)

@@ -75,10 +75,17 @@ function part(g, part, slot) {
 const turned = (P, seg = 9) => new THREE.LatheGeometry(P.map(p => new THREE.Vector2(...p)), seg)
 const HIP = 0.62, SHOULDER = 1.1 // m: where the box figures' legs and arms turn (the scanned builds': 0.88 and 1.39)
 // A cartoon person, as tall as a real one (1.7 m) but a quarter of it head: big round head with eyes, plump body,
-// short legs in big shoes. kind: 0 trousers, 1 dress, 2 the regular's stand-in until his own mesh loads
-function figure(kind) {
+// short legs in big shoes. kind: 0 trousers, 1 dress, 2 the regular's stand-in until his own mesh loads, 3 sitting
+// (in trousers, on a seat SEAT high once the whole figure is lowered by SUNK)
+export const SEAT = 0.48, SUNK = 0.07
+export function figure(kind) {
 	const dress = kind === 1, P = []
-	for (const [s, p] of [[-1, 1], [1, 2]]) {
+	if (kind === 3) for (const s of [-1, 1]) {
+		P.push(part(new THREE.CylinderGeometry(0.09, 0.08, 0.36, 7, 1, true).rotateX(-Math.PI / 2).translate(0.1 * s, SEAT + SUNK + 0.08, 0.18), 0, 2))
+		P.push(part(new THREE.SphereGeometry(0.082, 7, 5).translate(0.1 * s, SEAT + SUNK + 0.08, 0.36), 0, 2))
+		P.push(part(new THREE.CylinderGeometry(0.08, 0.07, 0.45, 7, 1, true).translate(0.1 * s, SUNK + 0.33, 0.36), 0, 2))
+		P.push(part(new THREE.SphereGeometry(1, 8, 5).scale(0.088, 0.075, 0.155).translate(0.1 * s, SUNK + 0.075, 0.405), 0, 3))
+	} else for (const [s, p] of [[-1, 1], [1, 2]]) {
 		P.push(part(new THREE.CylinderGeometry(dress ? 0.06 : 0.09, dress ? 0.05 : 0.075, 0.56, 7, 1, true).translate(0.095 * s, 0.36, 0), p, dress ? 5 : 2))
 		P.push(part(new THREE.SphereGeometry(1, 8, 5).scale(0.088, 0.075, 0.155).translate(0.095 * s, 0.07, 0.045), p, 3))
 	}
