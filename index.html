@@ -320,7 +320,6 @@
 				<li>28 May metro station: <a href="https://3dwarehouse.sketchup.com/model/b345e901084a729d02961446ff0cd83" target="_blank" rel="noopener">Tural C.</a> (3D Warehouse)</li>
 				<li>Hajibeyov Baku Music Academy: <a href="https://3dwarehouse.sketchup.com/model/6dee648e05bcb68d2a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>State Property Committee: <a href="https://3dwarehouse.sketchup.com/model/3d257bb40f9c684c28d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
-				<li>Supreme Court: <a href="https://3dwarehouse.sketchup.com/model/6e99f3cadab3c3f82a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>State Russian Drama Theatre: <a href="https://3dwarehouse.sketchup.com/model/2c2c8c33375a462c2a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Chirag Plaza: <a href="https://3dwarehouse.sketchup.com/model/46e7dd92804c082a2a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Baku City Police Department: <a href="https://3dwarehouse.sketchup.com/model/b27e1a4df26a0b6728d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
@@ -582,7 +581,7 @@
 		import { podiumTop } from './src/flamePodium.mjs?v=13'
 		import { buildFunicular } from './src/funicular.mjs?v=13'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=11'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=129'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=130'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=11'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=14'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=23'
@@ -1288,7 +1287,7 @@
 		scene.add(flames.group)
 
 		// TV Tower, flagpole, Baku Eye, Crystal Hall, Heydar Aliyev Center, aviation lights
-		const landmarks = buildLandmarks(landmarksDoc, buildingsDoc.buildings, proj, uNight, uTime, (x, z) => fpIndex.at(x, z, 3) ?? ground(x, z), ground)
+		const landmarks = buildLandmarks(landmarksDoc, buildingsDoc.buildings, proj, uNight, uTime, (x, z) => fpIndex.at(x, z, 3) ?? ground(x, z), ground, SMALL)
 		{
 			// each model stands level on the lowest ground under its own outline (or around its mast)
 			const lm = new FootprintIndex(200)
@@ -2778,7 +2777,7 @@
 			toonU.uToon.value = uTime.value; toonU.uSway.value = weather.state.ok ? Math.min(0.25 + weather.state.windSpeed / 9, 1.6) : 0.5
 			// lights follow the virtual clock the buses obey; in time-lapse they run at real speed instead of flickering
 			uSig.value = speed === 1 ? (virtual / 1000) % SIG_CYCLE : (uSig.value + dtSec) % SIG_CYCLE
-			landmarks.update(camera.position)
+			landmarks.update(camera.position, Math.tan(camera.fov * Math.PI / 360) / Math.tan(Math.PI / 6))
 			shaderQueue.update()
 			landmarkTiny.update(camera, renderer.domElement.clientHeight)
 			fountains.update(uNight.value); monuments.update(uNight.value)
