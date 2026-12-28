@@ -8,23 +8,23 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { terrainMode } from './terrain.mjs?v=17'
 import { TRACKS, KERB, LEN, at, round, busy, layOut, createStreet } from './embankment1898Core.mjs?v=1'
 
-const LEG = 1, WHEEL = 2, HOOF = 3 // how a part moves; its joint: the height and depth it turns about
+export const LEG = 1, WHEEL = 2, HOOF = 3 // how a part moves; its joint: the height and depth it turns about
 // one coloured part. joint: [y, z, how, offset]; tint: takes the instance's own colour
-function part(g, c, joint = [0, 0, 0, 0], tint = 0) {
+export function part(g, c, joint = [0, 0, 0, 0], tint = 0) {
 	g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv')
 	const k = new THREE.Color(c), n = g.attributes.position.count, col = new Float32Array(n * 3), j = new Float32Array(n * 4), t = new Float32Array(n).fill(tint)
 	for (let i = 0; i < n; i++) { col.set([k.r, k.g, k.b], i * 3); j.set(joint, i * 4) }
 	g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aJoint', new THREE.BufferAttribute(j, 4)); g.setAttribute('aTint', new THREE.BufferAttribute(t, 1))
 	return g
 }
-const box = (w, h, d, x, y, z, c, joint, tint) => part(new THREE.BoxGeometry(w, h, d).translate(x, y, z), c, joint, tint) // about its middle
-const rod = (r0, r1, h, x, y, z, c, joint, tint, seg = 7) => part(new THREE.CylinderGeometry(r1, r0, h, seg).translate(x, y + h / 2, z), c, joint, tint) // standing on y
-const ball = (r, x, y, z, c, tint = 0, sx = 1, sy = 1, sz = 1) => part(new THREE.SphereGeometry(r, 9, 6).scale(sx, sy, sz).translate(x, y, z), c, undefined, tint)
-const beam = (a, b, r, c) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), g = new THREE.CylinderGeometry(r, r, d.length(), 5); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); return part(g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), c) }
+export const box = (w, h, d, x, y, z, c, joint, tint) => part(new THREE.BoxGeometry(w, h, d).translate(x, y, z), c, joint, tint) // about its middle
+export const rod = (r0, r1, h, x, y, z, c, joint, tint, seg = 7) => part(new THREE.CylinderGeometry(r1, r0, h, seg).translate(x, y + h / 2, z), c, joint, tint) // standing on y
+export const ball = (r, x, y, z, c, tint = 0, sx = 1, sy = 1, sz = 1) => part(new THREE.SphereGeometry(r, 9, 6).scale(sx, sy, sz).translate(x, y, z), c, undefined, tint)
+export const beam = (a, b, r, c) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), g = new THREE.CylinderGeometry(r, r, d.length(), 5); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); return part(g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), c) }
 
-const SKIN = 0xb98463, DARK = 0x1d1a1a, HAIR = 0x241a14, WHITE = 0xffffff
+export const SKIN = 0xb98463, DARK = 0x1d1a1a, HAIR = 0x241a14, WHITE = 0xffffff
 // people, facing +z, 1.7 m: 0 coat and cap, 1 frock coat and bowler, 2 chokha and papakha, 3 long dress and hat, 4 chadra
-function person(kind) {
+export function person(kind) {
 	const P = [], legs = c => { for (const s of [-1, 1]) P.push(rod(0.075, 0.09, 0.78, 0.095 * s, 0.05, 0, c, [0.85, 0, LEG, s > 0 ? 0 : Math.PI]), box(0.12, 0.09, 0.27, 0.095 * s, 0.045, 0.05, DARK, [0.85, 0, LEG, s > 0 ? 0 : Math.PI])) }
 	const arms = () => { for (const s of [-1, 1]) P.push(rod(0.055, 0.065, 0.58, 0.25 * s, 0.82, 0, WHITE, [1.38, 0, LEG, s > 0 ? Math.PI : 0], 1), ball(0.055, 0.25 * s, 0.8, 0, SKIN)) }
 	const head = () => P.push(ball(0.115, 0, 1.56, 0, SKIN, 0, 1, 1.2, 1.05), rod(0.05, 0.05, 0.1, 0, 1.4, 0, SKIN))
@@ -42,7 +42,7 @@ function person(kind) {
 	return mergeGeometries(P)
 }
 // a horse, its hooves on y = 0, its chest at z; 1.5 m at the withers
-function horse(x, z, c) {
+export function horse(x, z, c) {
 	const P = [ball(0.31, x, 1.12, z - 0.75, c, 0, 0.92, 1, 2.6), ball(0.33, x, 1.17, z - 1.35, c, 0, 0.95, 1, 1.05), ball(0.3, x, 1.17, z - 0.2, c, 0, 0.9, 1.1, 1)]
 	const tube = (a, b, r0, r1, col) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), g = new THREE.CylinderGeometry(r1, r0, d.length(), 7); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); P.push(part(g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), col)) }
 	tube([x, 1.2, z - 0.15], [x, 1.78, z + 0.32], 0.22, 0.12, c); tube([x, 1.84, z + 0.26], [x, 1.6, z + 0.72], 0.125, 0.075, c) // neck, head
@@ -52,14 +52,14 @@ function horse(x, z, c) {
 	P.push(part(new THREE.TorusGeometry(0.29, 0.035, 5, 10).scale(0.95, 1.1, 1).translate(x, 1.16, z - 0.02), 0x3a2417)) // collar
 	return P
 }
-function wheel(x, r, z, c) {
+export function wheel(x, r, z, c) {
 	const j = [r, z, WHEEL, r], P = [part(new THREE.TorusGeometry(r - 0.03, 0.035, 5, 18).rotateY(Math.PI / 2).translate(x, r, z), 0x2b2320, j), part(new THREE.CylinderGeometry(0.07, 0.07, 0.16, 7).rotateZ(Math.PI / 2).translate(x, r, z), c, j)]
 	for (let k = 0; k < 5; k++) P.push(part(new THREE.BoxGeometry(0.03, 2 * r - 0.08, 0.04).rotateX(k * Math.PI / 5).translate(x, r, z), c, j))
 	return P
 }
-const sitting = (x, y, z, coat, hat) => [rod(0.19, 0.2, 0.55, x, y, z, coat), box(0.34, 0.16, 0.5, x, y + 0.08, z + 0.24, coat), rod(0.07, 0.08, 0.45, x - 0.1, y - 0.42, z + 0.46, 0x2d2b2e), rod(0.07, 0.08, 0.45, x + 0.1, y - 0.42, z + 0.46, 0x2d2b2e), ball(0.115, x, y + 0.7, z, SKIN, 0, 1, 1.2, 1), rod(0.14, 0.15, 0.13, x, y + 0.78, z, hat)]
+export const sitting = (x, y, z, coat, hat) => [rod(0.19, 0.2, 0.55, x, y, z, coat), box(0.34, 0.16, 0.5, x, y + 0.08, z + 0.24, coat), rod(0.07, 0.08, 0.45, x - 0.1, y - 0.42, z + 0.46, 0x2d2b2e), rod(0.07, 0.08, 0.45, x + 0.1, y - 0.42, z + 0.46, 0x2d2b2e), ball(0.115, x, y + 0.7, z, SKIN, 0, 1, 1.2, 1), rod(0.14, 0.15, 0.13, x, y + 0.78, z, hat)]
 // a phaeton and pair, the coachman up, the hood folded: from the axle in the middle, 6 m long
-function phaeton(riders) {
+export function phaeton(riders) {
 	const RED = 0x6b241c, P = []
 	for (const s of [-1, 1]) P.push(...wheel(0.68 * s, 0.5, -1.75, RED), ...wheel(0.6 * s, 0.38, -0.1, RED))
 	P.push(box(1.05, 0.12, 2.3, 0, 0.72, -0.95, DARK), box(1.2, 0.5, 0.75, 0, 1.0, -1.6, WHITE, undefined, 1), box(1.2, 0.55, 0.12, 0, 1.45, -1.98, WHITE, undefined, 1), box(1.0, 0.1, 0.62, 0, 1.28, -1.55, 0x5a2a22), box(0.95, 0.5, 0.5, 0, 1.0, -0.15, WHITE, undefined, 1), box(1.0, 0.45, 0.08, 0, 0.98, 0.2, DARK))
@@ -104,7 +104,7 @@ function tree() { // a dusty acacia; its fence round the foot
 	return mergeGeometries(P)
 }
 
-function moving() {
+export function moving() {
 	const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 })
 	m.onBeforeCompile = sh => {
 		sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>

@@ -4,7 +4,7 @@
 // shelves on its walls and goods in the window. Signs are the places' names in plain lettering, no one's logo.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import earcut from 'https://esm.sh/earcut@2.2.4'
+import earcut from '../lib/earcut-2.2.4.mjs'
 import { terrainMode } from './terrain.mjs?v=17'
 import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { paint, lathe, ball, box, tube, paving } from './fountainsSquare.mjs?v=1'

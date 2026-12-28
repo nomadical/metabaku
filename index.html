@@ -264,10 +264,25 @@
 			}
 			// anything else that stops the load (a failed download, a bug): say what, instead of "building Baku…"
 			// forever. Only while the loading screen is up; the city's own code removes it once it shows
+			// a script that didn't come: a browser asks for it again only on a new load of the page. Once a minute at most
+			const again = () => {
+				try { if (Date.now() - (sessionStorage.getItem('retried') || 0) < 60000) return false; sessionStorage.setItem('retried', Date.now()) } catch { return false }
+				setTimeout(() => location.reload(), 1200)
+				return true
+			}
+			// a data file that didn't come (no connection, or the server's own fault) is asked for once more
+			const ask = window.fetch
+			window.fetch = (what, how) => {
+				const once = () => ask.call(window, what, how)
+				if (typeof what !== 'string' || !what.startsWith('./data/')) return once()
+				const later = () => new Promise(r => setTimeout(r, 800)).then(once)
+				return once().then(r => r.status >= 500 ? later() : r, later)
+			}
 			const fail = what => show('Baku didn’t load: ' + (what || 'unknown error') + '.', 'Reload the page to try again.')
 			addEventListener('error', e => {
 				if (/^(chrome|moz|safari)-extension:/.test(e.filename || '')) return // a browser extension's, not ours
 				if (e.message) fail(e.message.replace(/^Uncaught (Error: )?/, ''))
+				else if (e.target instanceof HTMLScriptElement && again()) show('Baku didn’t load. Trying once more…')
 				else if (e.target instanceof HTMLScriptElement) fail('a script failed to load (' + (e.target.src || 'inline module: one of its imports') + ')') // other files' errors (images) don't stop the city
 			}, true)
 			addEventListener('unhandledrejection', e => fail(e.reason?.message || String(e.reason)))
@@ -320,7 +335,6 @@
 				<li>28 May metro station: <a href="https://3dwarehouse.sketchup.com/model/b345e901084a729d02961446ff0cd83" target="_blank" rel="noopener">Tural C.</a> (3D Warehouse)</li>
 				<li>Hajibeyov Baku Music Academy: <a href="https://3dwarehouse.sketchup.com/model/6dee648e05bcb68d2a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>State Property Committee: <a href="https://3dwarehouse.sketchup.com/model/3d257bb40f9c684c28d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
-				<li>Supreme Court: <a href="https://3dwarehouse.sketchup.com/model/6e99f3cadab3c3f82a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>State Russian Drama Theatre: <a href="https://3dwarehouse.sketchup.com/model/2c2c8c33375a462c2a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Chirag Plaza: <a href="https://3dwarehouse.sketchup.com/model/46e7dd92804c082a2a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Baku City Police Department: <a href="https://3dwarehouse.sketchup.com/model/b27e1a4df26a0b6728d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
@@ -486,7 +500,7 @@
 		<button id="past98" title="Y: 1898 / today">1898</button>
 		<input id="pastAt" type="range" min="0" max="1000" value="1000" step="1" aria-label="the line between today, on its left, and 1898, on its right" />
 		<button id="past26" title="Y: 1898 / today">today</button>
-		<p id="pastNote" hidden>From the city plan of 1898: built plots, streets, shore, jetties. Guessed: heights, fronts, yards.</p>
+		<p id="pastNote" hidden>From the city plan of 1898: built plots, streets, shore, jetties. Guessed: heights, fronts, yards, street life.</p>
 		<div id="photoBar">
 			<button id="photoOpen">step into a photo of 1898</button>
 			<label hidden>photo <input id="photoFade" type="range" min="0" max="100" value="0" aria-label="from the photograph to the model" /> model</label>
@@ -500,8 +514,8 @@
 
 	<script type="importmap">
 	{ "imports": {
-		"three": "https://unpkg.com/three@0.187.0/build/three.module.js",
-		"three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/"
+		"three": "./lib/three-0.187.0/build/three.module.js",
+		"three/addons/": "./lib/three-0.187.0/examples/jsm/"
 	} }
 	</script>
 
@@ -510,12 +524,12 @@
 		import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 		import { Sky } from './src/sky160.mjs?v=2'
 		import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
-		import SunCalc from 'https://esm.sh/suncalc@1.9.0'
+		import SunCalc from './lib/suncalc-1.9.0.mjs'
 		import { createBusFollow } from './src/busFollow.mjs?v=6'
 		import { headwayOf, keepTrip } from './src/busService.mjs?v=1'
 		import { buildNetwork, busesAt, attachSignals, attachLanes } from './src/busSim.mjs?v=24'
-		import earcut from 'https://esm.sh/earcut@2.2.4'
-		import { gbaTiler, GBA_TILE, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=16'
+		import earcut from './lib/earcut-2.2.4.mjs'
+		import { gbaTiler, GBA_TILE, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=17'
 		import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
 		import { buildMetro, trainsAt } from './src/metroSim.mjs?v=6'
 		import { createMetroCars } from './src/metroCars.mjs?v=25'
@@ -528,7 +542,7 @@
 		import { createTouchPad } from './src/touchPad.mjs?v=3'
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=2'
 		import { createNav } from './src/nav.mjs?v=1'
-		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=15'
+		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=16'
 		import { houseStream } from './src/houseStream.mjs?v=1'
 		import { tileMesh, adoptTiles, tileInstances } from './src/tiles.mjs?v=11'
 		import { batchTiles, batching } from './src/batch.mjs?v=4'
@@ -538,9 +552,9 @@
 		import { buildRailPlatforms } from './src/railPlatforms.mjs?v=1'
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
 		import { buildTerrainLod } from './src/terrainLod.mjs?v=7'
-		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=33'
-		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=24'
-		import { buildTraffic } from './src/traffic.mjs?v=28'
+		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=34'
+		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=25'
+		import { buildTraffic } from './src/traffic.mjs?v=29'
 		import { buildPedestrians } from './src/pedestrians.mjs?v=31'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
@@ -548,7 +562,7 @@
 		import { buildCats } from './src/cats.mjs?v=8'
 		import { buildMehelle } from './src/mehelle.mjs?v=9'
 		import { buildTirtir } from './src/tirtir.mjs?v=8'
-		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=20'
+		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=21'
 		import { buildScenes } from './src/streetScenes.mjs?v=9'
 		import { buildGhostTram } from './src/ghostTram.mjs?v=7'
 		import { buildPumpjacks } from './src/pumpjacks.mjs?v=7'
@@ -565,9 +579,9 @@
 		import { LOOK, installCelShading, inkLines } from './src/look.mjs?v=2'
 		import { crownTrees } from './src/crownSpecies.mjs?v=1'
 		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=25'
-		import { buildFountains } from './src/fountains.mjs?v=6'
+		import { buildFountains } from './src/fountains.mjs?v=7'
 		import { buildMonuments } from './src/monuments.mjs?v=25'
-		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=19'
+		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=20'
 		import { buildBusModel, ikarusGeometry } from './src/busModel.mjs?v=3'
 		import { antennaSpots, buildAntennas } from './src/antennas.mjs?v=1'
 		import { lens } from './src/lens.mjs?v=2'
@@ -579,19 +593,19 @@
 		import { buildKiosks } from './src/kiosks.mjs?v=2'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
 		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=19'
-		import { podiumTop } from './src/flamePodium.mjs?v=15'
-		import { buildFunicular } from './src/funicular.mjs?v=12'
-		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=10'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=131'
-		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=11'
-		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=14'
+		import { podiumTop } from './src/flamePodium.mjs?v=16'
+		import { buildFunicular } from './src/funicular.mjs?v=13'
+		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=11'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=132'
+		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=12'
+		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=15'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=23'
 		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=17'
 		import { jumaMosque } from './src/jumaMosque.mjs?v=6'
 		import { teaGarden } from './src/teaGarden.mjs?v=6'
 		import { oldMonuments } from './src/oldMonuments.mjs?v=11'
 		import { oldLandmarks } from './src/oldLandmarks.mjs?v=12'
-		import { buildFarCity } from './src/farCity.mjs?v=2'
+		import { buildFarCity } from './src/farCity.mjs?v=3'
 		import { letGoOnLeave } from './src/letGo.mjs?v=1'
 		import { framePace } from './src/framePace.mjs?v=1'
 		import { nearChoice, nearTest, nearRoads, nearBuildings, nearGreen, nearTrees } from './src/nearCity.mjs?v=2'
@@ -611,19 +625,19 @@
 		import { installLampLight, lampDimmed, lampRoad, lampFlat, createLampLight } from './src/lampLight.mjs?v=5'
 		import { createTrails } from './src/trails.mjs?v=12'
 		import { createTinyCull } from './src/tinyCull.mjs?v=2'
-		import { detailGround, detailGrass, detailSea, FACADE_DAY, NOISE, AA_STEP } from './src/surfaceDetail.mjs?v=26'
-		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=37'
-		import { buildTunnelPortals } from './src/tunnels.mjs?v=24'
+		import { detailGround, detailGrass, detailSea, FACADE_DAY, NOISE, AA_STEP } from './src/surfaceDetail.mjs?v=27'
+		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=38'
+		import { buildTunnelPortals } from './src/tunnels.mjs?v=25'
 		import { junctionAsphalt } from './src/gores.mjs?v=4'
 		import { buildElevation } from './src/elevation.mjs?v=27'
-		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=21'
-		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=14'
+		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=22'
+		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=15'
 		import { standOn } from './src/stand.mjs?v=1'
 		import { buildBalconies } from './src/balconies.mjs?v=6'
 		import { inside as insideRing, parapetSteps } from './src/oldHousesCore.mjs?v=5'
-		import { buildOldHouses } from './src/oldHouses.mjs?v=17'
+		import { buildOldHouses } from './src/oldHouses.mjs?v=18'
 		import { layLife, lifeLines, keptOff, SCENES } from './src/oldLifeCore.mjs?v=4'
-		import { buildOldLife } from './src/oldLife.mjs?v=16'
+		import { buildOldLife } from './src/oldLife.mjs?v=17'
 		import { palaceSolids } from './src/shirvanshahsCore.mjs?v=2'
 		import { monumentSolids, offMonuments } from './src/oldMonumentsCore.mjs?v=3'
 		import { landmarkSolids } from './src/oldLandmarksCore.mjs?v=4'
@@ -631,7 +645,7 @@
 		import { buildNizami } from './src/nizami.mjs?v=1'
 		import { prepare as prepareNizami, clearPaving, LIONS, offSteps } from './src/nizamiCore.mjs?v=1'
 		import { inSquare, plant, toLocal, toLonLat } from './src/fountainsSquareCore.mjs?v=1'
-		import { oldCitySteps } from './src/oldCitySteps.mjs?v=6'
+		import { oldCitySteps } from './src/oldCitySteps.mjs?v=7'
 		import { loadTerrain, installTerrain, terrainMode, baseOf, FootprintIndex, baseFromFootprints, baseConstant, drapeFine, liftBounds } from './src/terrain.mjs?v=17'
 		import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 		import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
@@ -639,7 +653,7 @@
 		import { GlowPass, addGlow } from './src/glow.mjs?v=1'
 		import { adaptiveResolution } from './src/adaptiveRes.mjs?v=7'
 		import { fetchJSON, fetchGba } from './src/packed.mjs?v=4'
-		import { buildBaku1898, createTimeSplit } from './src/baku1898.mjs?v=5'
+		import { buildBaku1898, createTimeSplit } from './src/baku1898.mjs?v=6'
 		import { PHOTOS, fitPhoto } from './src/photo1898.mjs?v=1'
 		import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 		await window.__mayStart // no graphics card: once the visitor says so (the script after #loading)
@@ -967,7 +981,7 @@
 		// the GBA houses: downloaded, parsed and built into tiles by a worker (gbaWorker.mjs), started now
 		const GBA_URL = new URL('./data/buildings_gba.json?v=25', location.href).href
 		let gbaWorker = null
-		if (!LITE) try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=23', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
+		if (!LITE) try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=24', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
 		// the bus lane worker (laneWorker.mjs), started now so it has loaded by the time it gets the roads: a
 		// worker's script loads through this thread, which is then busy building the city for seconds
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
@@ -977,7 +991,7 @@
 		const CITY_R = nearChoice({ search: location.search, small: SMALL }), CITY_AT = proj(49.8367, 40.3708)
 		const streetsReq = new Promise(res => {
 			try {
-				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=16', location.href), { type: 'module' })
+				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=17', location.href), { type: 'module' })
 				const done = d => { clearTimeout(late); res(d); w.terminate() }, late = setTimeout(() => done({ error: 'no answer in 30 s' }), 30000)
 				w.onmessage = e => done(e.data)
 				w.onerror = e => { e.preventDefault(); done({ error: e.message || 'worker error' }) }
@@ -1293,7 +1307,7 @@
 		scene.add(flames.group)
 
 		// TV Tower, flagpole, Baku Eye, Crystal Hall, Heydar Aliyev Center, aviation lights
-		const landmarks = buildLandmarks(landmarksDoc, buildingsDoc.buildings, proj, uNight, uTime, (x, z) => fpIndex.at(x, z, 3) ?? ground(x, z), ground)
+		const landmarks = buildLandmarks(landmarksDoc, buildingsDoc.buildings, proj, uNight, uTime, (x, z) => fpIndex.at(x, z, 3) ?? ground(x, z), ground, SMALL)
 		{
 			// each model stands level on the lowest ground under its own outline (or around its mast)
 			const lm = new FootprintIndex(200)
@@ -2794,6 +2808,7 @@
 			else if (cine.mode === 'walk') elRide.textContent = walk.noclip ? 'noclip' : walk.locked ? `on foot · ${(walk.speed * 3.6).toFixed(0)} km/h` : ''
 			else if (cine.mode === 'fly') elRide.textContent = walk.locked ? `flying · ${(walk.speed * 3.6).toFixed(0)} km/h · ${walk.altitude.toFixed(0)} m up` : ''
 			nav.update(dtSec); photoTick?.(now)
+			if (timeSplit?.value > 0) then98.town.update(now / 1000, { cam: camera.position, hour: virtual / 3600000 + 4, night: uNight.value })
 			if (timeSplit?.value > 0) then98.embankment.update(dtSec, { hour: virtual / 3600000 + 4, night: uNight.value, cam: longAgo() && (cine.mode === 'walk' || cine.mode === 'note') ? camera.position : null })
 			stage.update(now, dtSec)
 			glass.update({ sunDir: s.dir, cloud: weather.state.ok ? weather.state.cloud : 0, wide: stage.wide, time: now / 1000 })
@@ -2808,7 +2823,7 @@
 			toonU.uToon.value = uTime.value; toonU.uSway.value = weather.state.ok ? Math.min(0.25 + weather.state.windSpeed / 9, 1.6) : 0.5
 			// lights follow the virtual clock the buses obey; in time-lapse they run at real speed instead of flickering
 			uSig.value = speed === 1 ? (virtual / 1000) % SIG_CYCLE : (uSig.value + dtSec) % SIG_CYCLE
-			landmarks.update(camera.position)
+			landmarks.update(camera.position, Math.tan(camera.fov * Math.PI / 360) / Math.tan(Math.PI / 6))
 			shaderQueue.update()
 			landmarkTiny.update(camera, renderer.domElement.clientHeight)
 			nizami.far(camera); square.far(camera); nizami.people(now / 1000, (virtual / 3.6e6 + 4) % 24, camera, pedestrians.real); nizami.update(uNight.value, (virtual / 3.6e6 + 4) % 24); square.update(virtual / 1000 % 3600, uNight.value); fountains.update(uNight.value); monuments.update(uNight.value)
@@ -2878,7 +2893,7 @@
 
 		// Baku in 1898 (baku1898.mjs), right of a line that is dragged across the screen; loaded when first asked for
 		let loading98 = null
-		const load98 = () => loading98 ??= buildBaku1898({ proj, ground, buildingMat, seaMat, groundMat, onTram: () => { sound.bell(); toast('Konka · the horse tram of the 1890s') } }).then(past => {
+		const load98 = () => loading98 ??= buildBaku1898({ phone: TOUCH, proj, ground, buildingMat, seaMat, groundMat, onTram: () => { sound.bell(); toast('Konka · the horse tram of the 1890s') } }).then(past => {
 			liftBounds(past.group, ground)
 			freeze(past.group)
 			scene.add(past.group)

@@ -3,10 +3,10 @@
 // the carousel, hooped lamps and iron benches. The scale paving is drawn in the shader, in real metres.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import earcut from 'https://esm.sh/earcut@2.2.4'
+import earcut from '../lib/earcut-2.2.4.mjs'
 import { terrainMode } from './terrain.mjs?v=17'
 import { surfaceKind } from './surfaceWeather.mjs?v=1'
-import { NOISE, detailGrass } from './surfaceDetail.mjs?v=26'
+import { NOISE, detailGrass } from './surfaceDetail.mjs?v=27'
 import * as S from './fountainsSquareCore.mjs?v=1'
 
 const PAVE_Y = 0.2, WALL_H = 0.55
