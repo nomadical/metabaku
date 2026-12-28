@@ -2,29 +2,35 @@
 // aerial imagery (looked at 2026-12-27, not copied or traced) on OSM's outline.
 //
 // A dark glass block on a stone base with arches. Before it a row of seven white columns, three, one and three, under
-// a long cornice; the bay behind the middle one is the way in. Above the cornice the glass steps back twice, the top
+// a long cornice. The way in is a deep bay either side of the middle one: steps, a glass canopy and lit doors. Above the cornice the glass steps back twice, the top
 // floor behind red posts under a flat white roof that rises to an arch in the middle. A stone shaft with small windows
 // runs up both ends and over the roof; the south one has balconies.
 // Heights are from the panoramas, give or take two metres. The back, towards the sea, is a guess: plain glass.
 import * as THREE from 'three'
 import { Mesher, material } from './stadiumMall.mjs?v=17'
+import { baseOf } from './terrain.mjs?v=16'
 
 const GLASS = 0x3a4d50, STONE = 0xd3cdbf, WHITE = 0xdedace, SHAFT = 0xcdc8bd, ROOF = 0xb5b1a8, RED = 0x74333a, WINDOW = 0x232c35, GREEN = 0x2f5a34, DOOR = 0x3a4247
 const FOOT = -4, GLOW = [0.05, 0.045, 0.035]
 
-export function dalgaPlaza(spec, proj, uNight) {
+// ground(x, z): the terrain. The page stands the model on the lowest ground under its ring, which is behind it, 1.2 m
+// below the avenue: it is lifted to the ground before its doors. spec.clear: the space before them, kept free of trees.
+export function dalgaPlaza(spec, proj, uNight, ground = null) {
 	const [A, B, C] = spec.ring.slice(0, 3).map(([lon, lat]) => proj(lon, lat)), m = new Mesher(), { base, cornice, shoulder, tier, roof, crown, shaft } = spec
 	// s along the avenue front from its north end, n in from it
 	const L = Math.hypot(B[0] - A[0], B[1] - A[1]), D = Math.hypot(C[0] - B[0], C[1] - B[1]), a = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], b = [(C[0] - B[0]) / D, (C[1] - B[1]) / D]
-	const at = (s, n, y) => [A[0] + a[0] * s + b[0] * n, y, A[1] + a[1] * s + b[1] * n], xz = (s, n) => { const q = at(s, n, 0); return [q[0], q[2]] }
-	const box = (s0, s1, n0, n1, y0, y1, col, o = {}, top = col) => m.prism([[s0, n0], [s1, n0], [s1, n1], [s0, n1]].map(p => xz(...p)), y0, y1, col, o, top)
+	const door = [A[0] + a[0] * L / 2 - b[0], A[1] + a[1] * L / 2 - b[1]], lift = ground ? Math.max(0, ground(...door) - baseOf(ground, [A, B, C, proj(...spec.ring[3])])) : 0
+	const at = (s, n, y) => [A[0] + a[0] * s + b[0] * n, y + lift, A[1] + a[1] * s + b[1] * n], xz = (s, n) => { const q = at(s, n, 0); return [q[0], q[2]] }
+	const box = (s0, s1, n0, n1, y0, y1, col, o = {}, top = col) => m.prism([[s0, n0], [s1, n0], [s1, n1], [s0, n1]].map(p => xz(...p)), y0 + lift, y1 + lift, col, o, top)
 	// an upright panel on the avenue side, a flat one across an end
 	const front = (s0, s1, y0, y1, n, col, o = {}) => m.quad(at(s0, n, y0), at(s1, n, y0), at(s1, n, y1), at(s0, n, y1), col, { uv: [[s0, y0], [s1, y0], [s1, y1], [s0, y1]], ...o })
 	const end = (s, n0, n1, y0, y1, col, o = {}) => m.quad(at(s, n0, y0), at(s, n1, y0), at(s, n1, y1), at(s, n0, y1), col, { uv: [[n0, y0], [n1, y0], [n1, y1], [n0, y1]], ...o })
 	const mid = L / 2, col = Array.from({ length: 7 }, (_, i) => mid + (i - 3) * spec.pitch), G = { k: 8 }
 
 	// base, glass block, the cornice round its shoulders
-	box(0, L, 0, D, FOOT, base, STONE, { em: GLOW }); box(0.6, L - 0.6, 1.4, D - 0.4, base, shoulder - 0.6, GLASS, G, ROOF)
+	const e0 = col[2] + 1.2, e1 = col[4] - 1.2, deep = 3.4, step = 0.6
+	box(0, e0, 0, D, FOOT, base, STONE, { em: GLOW }); box(e1, L, 0, D, FOOT, base, STONE, { em: GLOW }); box(e0, e1, deep, D, FOOT, base, STONE, { em: GLOW })
+	box(0.6, L - 0.6, 1.4, D - 0.4, base, shoulder - 0.6, GLASS, G, ROOF)
 	box(0.2, L - 0.2, 1, D - 0.1, shoulder - 0.6, shoulder, WHITE, { em: GLOW }, ROOF)
 
 	// arches in the base, two each side; the way in between them, under a glass canopy
@@ -33,8 +39,27 @@ export function dalgaPlaza(spec, proj, uNight) {
 		front(c - r, c + r, 0.2, y, -0.95, WINDOW, { em: [0.3, 0.24, 0.15] })
 		for (let i = 0; i < N; i++) { const p = j => at(c + Math.cos(j / N * Math.PI) * r, -0.95, y + Math.sin(j / N * Math.PI) * r); m.tri(at(c, -0.95, y), p(i), p(i + 1), WINDOW, { em: [0.3, 0.24, 0.15] }) }
 	}
-	front(col[2] + 1.2, col[4] - 1.2, 0, base, -0.03, DOOR, { k: 8 }); front(col[3] - 4, col[3] - 1.4, 0, 2.7, -0.08, WINDOW, { em: [0.55, 0.45, 0.3] }); front(col[3] + 1.4, col[3] + 4, 0, 2.7, -0.08, WINDOW, { em: [0.55, 0.45, 0.3] })
-	for (const [s0, s1] of [[col[2] + 1.3, col[3] - 1.1], [col[3] + 1.1, col[4] - 1.3]]) box(s0, s1, -4, -0.1, 3.1, 3.25, 0x9fb0ae)
+	// the bay: a raised floor, a lit ceiling, glass at the back with a pair of white-framed doors each side of the column
+	const LAMP = [0.75, 0.62, 0.42], LOBBY = [0.5, 0.42, 0.28]
+	box(e0, e1, 0, deep, FOOT, step, STONE)
+	m.quad(at(e0, 0, base - 0.02), at(e1, 0, base - 0.02), at(e1, deep, base - 0.02), at(e0, deep, base - 0.02), WHITE, { face: -1, em: LAMP })
+	box(e0, e1, 0, 1.4, base - 0.5, base, WHITE, { em: GLOW })
+	front(e0, e1, step, base, deep - 0.04, 0x5d7476, { em: LOBBY })
+	for (let u = e0; u <= e1 + 0.01; u += (e1 - e0) / 8) box(u - 0.05, u + 0.05, deep - 0.14, deep, step, base, WHITE)
+	box(e0, e1, deep - 0.14, deep, step + 2.7, step + 2.85, WHITE)
+	for (const side of [-1, 1]) {
+		const c = mid + side * (1.2 + (e1 - mid)) / 2, w = 1.5
+		for (const u of [c - w, c - 0.09, c + w - 0.18]) box(u, u + 0.18, deep - 0.35, deep, step, step + 2.7, WHITE)
+		box(c - w, c + w, deep - 0.35, deep, step + 2.4, step + 2.7, WHITE); for (const u of [c - 0.3, c + 0.24]) box(u, u + 0.06, deep - 0.42, deep - 0.34, step + 0.8, step + 1.7, DOOR)
+		front(c - w + 0.18, c + w - 0.18, step, step + 2.4, deep - 0.2, 0x7f9496, { em: LAMP })
+		// steps down to the pavement; the canopy on two thin posts, a pale edge round its glass
+		const u0 = c - (e1 - mid - 1.2) / 2 + 0.1, u1 = c + (e1 - mid - 1.2) / 2 - 0.1
+		for (let k = 0; k < 4; k++) box(u0, u1, -0.45 * (k + 1), 0, FOOT, step - 0.15 * (k + 1), STONE)
+		box(u0 - 0.1, u1 + 0.1, -4, 0.2, step + 2.95, step + 3.05, 0x9fb8b4, { em: GLOW })
+		box(u0 - 0.15, u1 + 0.15, -4.15, -4, step + 2.85, step + 3.15, WHITE); for (const u of [u0 - 0.15, u1]) { box(u, u + 0.15, -4.1, 0.2, step + 2.85, step + 3.15, WHITE); box(u, u + 0.12, -3.9, -3.78, FOOT, step + 2.85, WHITE) }
+	}
+	// over it, a white beam across the glass at the second floor
+	box(e0 - 0.4, e1 + 0.4, 0.95, 1.4, base + 4.6, base + 5, WHITE)
 
 	// plinths, columns, the entablature with a break over each column, rails between the columns
 	for (const [i, j] of [[0, 2], [3, 3], [4, 6]]) box(col[i] - 1.2, col[j] + 1.2, -0.9, 0.2, FOOT, base + 0.4, STONE, { em: GLOW })

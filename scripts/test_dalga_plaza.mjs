@@ -14,5 +14,7 @@ check('that side faces the avenue, to the west', mid[0] < c[0])
 check('seven columns fit on it with room for a window past the last', S.pitch * 6 + 2 * 5 < L)
 check('it steps up', [S.base, S.cornice, S.shoulder, S.tier, S.roof, S.crown, S.shaft].every((y, i, a) => !i || y > a[i - 1]))
 check('the shafts stand inside the ends', S.shaftAt[0] > 0 && S.shaftAt[1] < D)
+const Q = S.clear.map(([a, b]) => [(a - 49.83458) * 84815, (b - 40.35795) * 110540]), q = [(Q[2][0] + Q[3][0]) / 2, (Q[2][1] + Q[3][1]) / 2]
+check('the space kept clear of trees lies before the middle of the front', d(q, mid) < 0.6 && (Q[0][0] - Q[3][0]) * (c[0] - mid[0]) < 0 && d(Q[2], Q[3]) > S.pitch * 2)
 check('the downloaded building is gone', !read('data/warehouse.json').includes('dal_a_plaza') && !existsSync(here('data/models/wh_dal_a_plaza.glb')))
 process.exit(bad ? 1 : 0)
