@@ -557,7 +557,7 @@
 		import { podiumTop } from './src/flamePodium.mjs?v=12'
 		import { buildFunicular } from './src/funicular.mjs?v=12'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=10'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=121'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=123'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=11'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=13'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=23'
@@ -566,6 +566,7 @@
 		import { teaGarden } from './src/teaGarden.mjs?v=4'
 		import { oldMonuments } from './src/oldMonuments.mjs?v=9'
 		import { oldLandmarks } from './src/oldLandmarks.mjs?v=10'
+		import { buildFarCity } from './src/farCity.mjs?v=1'
 		import { nearChoice, nearTest, nearRoads, nearBuildings, nearGreen, nearTrees } from './src/nearCity.mjs?v=1'
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=3'
 		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=10'
@@ -963,7 +964,8 @@
 			// the species of the crowns that have one; light mode draws them all alike
 			REGISTER || LITE ? null : fetch('./data/crown_species.json?v=1').then(r => r.ok ? r.json() : null).catch(() => null)
 		])
-		if (isFinite(CITY_R)) { const inside = nearTest(proj, CITY_AT, CITY_R); nearRoads(roadsDoc, inside); nearBuildings(buildingsDoc, inside); nearGreen(greenDoc, inside) }
+		let farCity = null // what a phone leaves out, drawn as boxes and strips (farCity.mjs)
+		if (isFinite(CITY_R)) { const inside = nearTest(proj, CITY_AT, CITY_R), out = p => !p.some(([lon, lat]) => inside(lon, lat)); farCity = { roads: roadsDoc.roads.filter(r => r.k <= 2 && r.p.length > 1 && out(r.p)), buildings: buildingsDoc.buildings.filter(b => !b.mh && out(b.r)) }; nearRoads(roadsDoc, inside); nearBuildings(buildingsDoc, inside); nearGreen(greenDoc, inside) }
 		let gbaHouses = null // decoded footprints, once built
 		let gbaLod = null; const GBA_FAR = 3500 // houses: roofs standing in for them beyond this (m, + half the camera height)
 		// topography: heights go on in the vertex shader (terrain.mjs); ground(x, z) is the same lookup on the CPU
@@ -1016,6 +1018,11 @@
 		let bi = 0
 		const GLASS_K = 6 // facade class of the glass towers (isGlass, palette.mjs)
 		const isLandmark = makeLandmarkFilter(landmarksDoc), isDetail = makeDetailFilter(detailDoc)
+		if (farCity) {
+			const ring = b => { const P = b.r.map(([lon, lat]) => proj(lon, lat)); P.pop(); return P }
+			const far = buildFarCity({ roads: farCity.roads, buildings: farCity.buildings.filter(b => !isFlameTower(b) && !isLandmark(b) && !isDetail(b)).map(b => ({ P: ring(b), h: b.h })).filter(b => b.P.length > 2), proj, ground, hwOf, uNight })
+			scene.add(far); farCity = null
+		}
 		const standIns = {} // per downloaded model, the plain buildings standing in for it (below)
 		for (const b of buildingsDoc.buildings) {
 			if (isFlameTower(b)) { flameTowers.push(b); continue } // replaced by lofted flames below
@@ -2868,7 +2875,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { prof, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>
