@@ -192,14 +192,14 @@ export function buildEmbankment({ ground, built, sea, solids, onTram }) {
 	let met = false
 	function update(dt, { hour, night, cam = null }) { // cam: whoever is on foot; the traffic stops for them
 		street.step(dt, cam ? (x, z, dx, dz) => { const ex = cam.x - x, ez = cam.z - z, f = ex * dx + ez * dz; return f > 0 && Math.abs(ex * dz - ez * dx) < 1.7 ? f : Infinity } : undefined)
-		street.cabs.forEach((c, i) => { const f = round(c.u + 1.2), b = round(c.u - 1.2); put(cabs, i, (f[0] + b[0]) / 2, (f[1] + b[1]) / 2, Math.atan2(f[0] - b[0], f[1] - b[1]), c.went, Math.min(0.55, c.v * 0.2), 1, 1.5) }); fresh(cabs)
+		street.cabs.forEach((c, i) => { const f = round(c.u + 1.2), b = round(c.u - 1.2); c.x = (f[0] + b[0]) / 2; c.z = (f[1] + b[1]) / 2; put(cabs, i, c.x, c.z, Math.atan2(f[0] - b[0], f[1] - b[1]), c.went, Math.min(0.55, c.v * 0.2), 1, 1.5) }); fresh(cabs)
 		let near = false
-		street.trams.forEach((t, i) => { const f = at(t.s + t.dir, t.o), b = at(t.s - t.dir, t.o), x = (f[0] + b[0]) / 2, z = (f[1] + b[1]) / 2; put(trams, i, x, z, Math.atan2(f[0] - b[0], f[1] - b[1]), t.went, Math.min(0.5, t.v * 0.17), 1, 1.8); if (cam && Math.hypot(cam.x - x, cam.z - z) < 22) near = true }); fresh(trams)
+		street.trams.forEach((t, i) => { const f = at(t.s + t.dir, t.o), b = at(t.s - t.dir, t.o), x = (f[0] + b[0]) / 2, z = (f[1] + b[1]) / 2; t.x = x; t.z = z; put(trams, i, x, z, Math.atan2(f[0] - b[0], f[1] - b[1]), t.went, Math.min(0.5, t.v * 0.17), 1, 1.8); if (cam && Math.hypot(cam.x - x, cam.z - z) < 22) near = true }); fresh(trams)
 		if (near && !met) { met = true; onTram?.() }
 		const share = busy(hour)
 		for (const { q, list } of crowd) { q.count = Math.ceil(list.length * share); for (let i = 0; i < q.count; i++) { const w = list[i], p = street.walker(w); put(q, i, p.x, p.z, p.a, w.went, w.v ? 0.42 : 0, 0.94 + w.rank * 0.12) } fresh(q) }
 		glow.emissiveIntensity = night * 2.2
 	}
 	update(0, { hour: 12, night: 0 })
-	return { group, update, plan, street }
+	return { group, update, plan, street, carriages: [...street.cabs, ...street.trams] } // each with its x, z, v, went (sound.mjs)
 }

@@ -185,7 +185,7 @@ export async function buildBaku1898({ proj, ground, buildingMat, seaMat, groundM
 	const embankment = buildEmbankment({ ground, solids, onTram, sea: atSea, built: (x, z) => boxed.some(b => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && inRing(x, z, b.P)) })
 	group.add(embankment.group)
 	group.visible = false
-	return { embankment, solids, ground: (x, z) => atSea(x, z) ? -1.1 : ground(x, z), group, church, uPast: patchGround(groundMat, map, doc.box), houses: doc.houses.length }
+	return { embankment, shores: [[...S, S[0]]], solids, ground: (x, z) => atSea(x, z) ? -1.1 : ground(x, z), group, church, uPast: patchGround(groundMat, map, doc.box), houses: doc.houses.length }
 }
 
 // Two years through one camera: the scene pass runs once for each side of the line, each time with the other year's
