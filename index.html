@@ -548,7 +548,7 @@
 		import { createRadar } from './src/radar.mjs?v=1'
 		import { createAreas } from './src/areas.mjs?v=1'
 		import { SIGHTS } from './src/sights.mjs?v=7'
-		import { gpuName, isSoftware, liteChoice, readSaved, switchLite } from './src/lite.mjs?v=2'
+		import { gpuName, isSoftware, liteChoice, mayAuto, readSaved, switchLite } from './src/lite.mjs?v=3'
 		import { buildKiosks } from './src/kiosks.mjs?v=2'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
 		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=17'
@@ -564,6 +564,7 @@
 		import { teaGarden } from './src/teaGarden.mjs?v=4'
 		import { oldMonuments } from './src/oldMonuments.mjs?v=9'
 		import { oldLandmarks } from './src/oldLandmarks.mjs?v=10'
+		import { buildFarCity } from './src/farCity.mjs?v=1'
 		import { nearChoice, nearTest, nearRoads, nearBuildings, nearGreen, nearTrees } from './src/nearCity.mjs?v=1'
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=3'
 		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=10'
@@ -603,7 +604,7 @@
 		import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 		import { createShaderQueue } from './src/shaderQueue.mjs?v=3'
 		import { GlowPass, addGlow } from './src/glow.mjs?v=1'
-		import { adaptiveResolution } from './src/adaptiveRes.mjs?v=5'
+		import { adaptiveResolution } from './src/adaptiveRes.mjs?v=6'
 		import { fetchJSON, fetchGba } from './src/packed.mjs?v=4'
 		import { buildBaku1898, createTimeSplit } from './src/baku1898.mjs?v=4'
 		import { PHOTOS, fitPhoto } from './src/photo1898.mjs?v=1'
@@ -690,7 +691,7 @@
 		// phones and tablets: fewer pixels and a smaller shadow map (a DPR-3 screen at full resolution is 9x the fill)
 		const TOUCH = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600
 		// light mode (lite.mjs): ?lite, the panel's button, or a browser that draws without a graphics card
-		const GPU = gpuName(renderer.getContext()), lite = liteChoice({ search: location.search, saved: readSaved(), gpu: GPU, phone: TOUCH }), LITE = lite.on
+		const GPU = gpuName(renderer.getContext()), lite = liteChoice({ search: location.search, saved: readSaved(), gpu: GPU, phone: TOUCH }), LITE = lite.on, NO_GPU = isSoftware(GPU)
 		const SMALL = TOUCH || LITE
 		renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1 : SMALL ? 1.5 : 2))
 		renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -729,7 +730,17 @@
 		// fewer pixels while frames run long, back up when they don't (adaptiveRes.mjs): at most half the
 		// screen's ratio, never under 0.75
 		const baseDpr = renderer.getPixelRatio()
-		const dpr = adaptiveResolution(renderer, composer, { max: baseDpr, min: Math.max(LITE ? 0.6 : 0.75, baseDpr / 2), ...(LITE && { slowMs: 40, verySlowMs: 45, fastMs: 36 }) }) // light mode's frames are 33 ms by choice
+		const dpr = adaptiveResolution(renderer, composer, { max: baseDpr, min: NO_GPU ? 0.5 : Math.max(LITE ? 0.6 : 0.75, baseDpr / 2), low: NO_GPU,
+			reaches: LITE ? [Infinity, 4000, 1500] : [Infinity, 6000, 2500], reachMs: LITE ? 65 : 50,
+			...(LITE && { slowMs: 40, verySlowMs: 45, fastMs: 36 }), // light mode's frames are 33 ms by choice
+			onHopeless: () => { if (!LITE && mayAuto({ search: location.search, saved: readSaved() })) switchLite(true, true) } })
+		// the view cut short on a slow computer (dpr.reach): farther from higher up, and haze where it ends
+		const FAR = camera.far
+		function cutView(fog) {
+			const far = Math.min(FAR, dpr.reach + 3 * Math.max(camera.position.y, 0))
+			if (far < FAR) fog.density = Math.max(fog.density, 2.3 / far)
+			if (Math.abs(far - camera.far) > camera.far * 0.03 || (far === FAR && camera.far !== FAR)) { camera.far = far; camera.updateProjectionMatrix() }
+		}
 		const labelRenderer = new CSS2DRenderer()
 		const labelView = new Float64Array(34) // the view the labels were last laid out for (labelsStale)
 		// the labels' camera: the view's, with an ordinary projection. With a reversed depth buffer the view camera's
@@ -961,7 +972,8 @@
 			// the species of the crowns that have one; light mode draws them all alike
 			REGISTER || LITE ? null : fetch('./data/crown_species.json?v=1').then(r => r.ok ? r.json() : null).catch(() => null)
 		])
-		if (isFinite(CITY_R)) { const inside = nearTest(proj, CITY_AT, CITY_R); nearRoads(roadsDoc, inside); nearBuildings(buildingsDoc, inside); nearGreen(greenDoc, inside) }
+		let farCity = null // what a phone leaves out, drawn as boxes and strips (farCity.mjs)
+		if (isFinite(CITY_R)) { const inside = nearTest(proj, CITY_AT, CITY_R), out = p => !p.some(([lon, lat]) => inside(lon, lat)); farCity = { roads: roadsDoc.roads.filter(r => r.k <= 2 && r.p.length > 1 && out(r.p)), buildings: buildingsDoc.buildings.filter(b => !b.mh && out(b.r)) }; nearRoads(roadsDoc, inside); nearBuildings(buildingsDoc, inside); nearGreen(greenDoc, inside) }
 		let gbaHouses = null // decoded footprints, once built
 		let gbaLod = null; const GBA_FAR = 3500 // houses: roofs standing in for them beyond this (m, + half the camera height)
 		// topography: heights go on in the vertex shader (terrain.mjs); ground(x, z) is the same lookup on the CPU
@@ -1014,6 +1026,11 @@
 		let bi = 0
 		const GLASS_K = 6 // facade class of the glass towers (isGlass, palette.mjs)
 		const isLandmark = makeLandmarkFilter(landmarksDoc), isDetail = makeDetailFilter(detailDoc)
+		if (farCity) {
+			const ring = b => { const P = b.r.map(([lon, lat]) => proj(lon, lat)); P.pop(); return P }
+			const far = buildFarCity({ roads: farCity.roads, buildings: farCity.buildings.filter(b => !isFlameTower(b) && !isLandmark(b) && !isDetail(b)).map(b => ({ P: ring(b), h: b.h })).filter(b => b.P.length > 2), proj, ground, hwOf, uNight })
+			scene.add(far); farCity = null
+		}
 		const standIns = {} // per downloaded model, the plain buildings standing in for it (below)
 		for (const b of buildingsDoc.buildings) {
 			if (isFlameTower(b)) { flameTowers.push(b); continue } // replaced by lofted flames below
@@ -2377,7 +2394,8 @@
 		const elLite = document.getElementById('lite')
 		elLite.setAttribute('aria-pressed', String(LITE))
 		elLite.addEventListener('click', () => switchLite(!LITE))
-		if (isSoftware(GPU)) {
+		if (lite.why === 'auto') toast('Light mode is on: the full city was too slow here. The light button turns it off')
+		if (NO_GPU) {
 			console.warn(`no graphics card in use: ${GPU}`)
 			toast(`This browser draws without the graphics card${LITE ? ' · light mode is on' : ''}. Turn on graphics acceleration in its settings`)
 		}
@@ -2577,6 +2595,7 @@
 			const date = new Date(virtual)
 			const s = s0 = updateSun(date)
 			weather.update({ sun, hemi, fog: scene.fog, night: s.night, dark: uNight.value })
+			cutView(scene.fog)
 			nightSky.update({ date, dark: s.dark, sun: s.dir, moonDir, moonAlt: s.moonAlt, fraction: s.moonLit, px: renderer.getPixelRatio() })
 			if (now - lastEnv > (speed > 1 ? 400 : 15000)) { refreshEnv(); lastEnv = now } // sky changes fast in time-lapse
 			prof.mark('sun, weather')
@@ -2866,7 +2885,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { prof, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>
