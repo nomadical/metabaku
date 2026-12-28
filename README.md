@@ -27,7 +27,7 @@ MetaBaku is a 3D model of Baku on the real clock and the real weather: sun, sky,
 - **Notes:** `P` (or the ✎ button) pins a remark to a spot, with the view and a picture. They stay in your browser; copy them as text or download them with the pictures. A note's link (`#view=…`) reopens its view at its time of day.
 - **Cameras:** free orbit (`1`), drone (`2`), ride the metro (`3`), walk (`4`, from the nearest street), fly (`5`; on a touch screen the left thumb moves, the right looks), and a sightseeing tour of 30 landmarks. `L` shows all controls.
 - **Light mode:** the *light* button (or `?lite`; `?lite=0` for off) leaves out shadows, glow, street clutter, parked cars and the houses only satellites saw, and draws at most 30 frames a second. For slow computers; on by itself on phones and tablets, and where the browser draws without a graphics card (`src/lite.mjs`).
-- **Phones and tablets** build only the city within 6 km of the centre in full, and the rest as plain boxes and main roads (`src/farCity.mjs`), as their browsers close a page that takes too much memory (`src/nearCity.mjs`; `?near=4` for another distance in km, `?near=0` for all of it).
+- **Phones, tablets and light mode** build only the city within 6 km of the centre in full, and the rest as plain boxes and main roads (`src/farCity.mjs`), as their browsers close a page that takes too much memory (`src/nearCity.mjs`; `?near=4` for another distance in km, `?near=0` for all of it).
 
 ## Run it
 
