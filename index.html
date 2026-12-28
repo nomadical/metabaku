@@ -462,9 +462,9 @@
 		import { buildGbaTiles, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=15'
 		import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
 		import { buildMetro, trainsAt } from './src/metroSim.mjs?v=6'
-		import { createMetroCars } from './src/metroCars.mjs?v=22'
+		import { createMetroCars } from './src/metroCars.mjs?v=23'
 		import { createCinematic } from './src/cinematic.mjs?v=17'
-		import { createMetroInterior } from './src/metroInterior.mjs?v=29'
+		import { createMetroInterior } from './src/metroInterior.mjs?v=30'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=15'
 		import { createWalkStart } from './src/walkStart.mjs?v=1'
 		import { createWalk } from './src/walk.mjs?v=13'
@@ -483,7 +483,7 @@
 		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=32'
 		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=22'
 		import { buildTraffic } from './src/traffic.mjs?v=26'
-		import { buildPedestrians } from './src/pedestrians.mjs?v=27'
+		import { buildPedestrians } from './src/pedestrians.mjs?v=28'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
 		import { buildSlip } from './src/slip.mjs?v=7'
@@ -508,7 +508,7 @@
 		import { crownTrees } from './src/crownSpecies.mjs?v=1'
 		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=22'
 		import { buildFountains } from './src/fountains.mjs?v=6'
-		import { buildMonuments } from './src/monuments.mjs?v=22'
+		import { buildMonuments } from './src/monuments.mjs?v=23'
 		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=18'
 		import { buildBusModel, ikarusGeometry } from './src/busModel.mjs?v=3'
 		import { antennaSpots, buildAntennas } from './src/antennas.mjs?v=1'
@@ -517,22 +517,23 @@
 		import { createRadar } from './src/radar.mjs?v=1'
 		import { createAreas } from './src/areas.mjs?v=1'
 		import { SIGHTS } from './src/sights.mjs?v=7'
-		import { gpuName, isSoftware, liteChoice, readSaved, switchLite } from './src/lite.mjs?v=1'
+		import { gpuName, isSoftware, liteChoice, readSaved, switchLite } from './src/lite.mjs?v=2'
 		import { buildKiosks } from './src/kiosks.mjs?v=2'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
 		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=17'
 		import { podiumTop } from './src/flamePodium.mjs?v=12'
 		import { buildFunicular } from './src/funicular.mjs?v=12'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=10'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=116'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=118'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=11'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=13'
-		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=21'
+		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=22'
 		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=16'
 		import { jumaMosque } from './src/jumaMosque.mjs?v=4'
 		import { teaGarden } from './src/teaGarden.mjs?v=4'
 		import { oldMonuments } from './src/oldMonuments.mjs?v=9'
 		import { oldLandmarks } from './src/oldLandmarks.mjs?v=10'
+		import { nearChoice, nearTest, nearRoads, nearBuildings, nearGreen, nearTrees } from './src/nearCity.mjs?v=1'
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=3'
 		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=10'
 		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=48'
@@ -656,13 +657,13 @@
 		// phones and tablets: fewer pixels and a smaller shadow map (a DPR-3 screen at full resolution is 9x the fill)
 		const TOUCH = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600
 		// light mode (lite.mjs): ?lite, the panel's button, or a browser that draws without a graphics card
-		const GPU = gpuName(renderer.getContext()), lite = liteChoice({ search: location.search, saved: readSaved(), gpu: GPU }), LITE = lite.on
+		const GPU = gpuName(renderer.getContext()), lite = liteChoice({ search: location.search, saved: readSaved(), gpu: GPU, phone: TOUCH }), LITE = lite.on
 		const SMALL = TOUCH || LITE
 		renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1 : SMALL ? 1.5 : 2))
 		renderer.toneMapping = THREE.ACESFilmicToneMapping
 		renderer.toneMappingExposure = 0.9
 		renderer.shadowMap.enabled = true
-		setModelRenderer(renderer) // downloaded models upload their texture arrays as they are built (glb.mjs)
+		setModelRenderer(renderer, { half: TOUCH }) // downloaded models upload their texture arrays as they are built (glb.mjs)
 		renderer.shadowMap.type = THREE.PCFShadowMap // PCFSoft is gone since r180; PCF is soft-filtered now
 		// the sun's shadow map is redrawn only when the casters change, the shadow camera moves (it follows the
 		// view in steps: followShadow) or a few times a second (sun, boats), not every frame (~10M vertices)
@@ -893,13 +894,15 @@
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
 		const ROADS_URL = './data/roads.json?v=15', DETAIL_URL = './data/city_detail.json?v=44'
 		let streetWorker = null
+		// phones: the city within a few km of the centre only (nearCity.mjs)
+		const CITY_R = nearChoice({ search: location.search, phone: TOUCH }), CITY_AT = proj(49.8367, 40.3708)
 		const streetsReq = new Promise(res => {
 			try {
-				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=13', location.href), { type: 'module' })
+				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=14', location.href), { type: 'module' })
 				const done = d => { clearTimeout(late); res(d); w.terminate() }, late = setTimeout(() => done({ error: 'no answer in 30 s' }), 30000)
 				w.onmessage = e => done(e.data)
 				w.onerror = e => { e.preventDefault(); done({ error: e.message || 'worker error' }) }
-				w.postMessage({ roadsUrl: new URL(ROADS_URL, location.href).href, detailUrl: new URL(DETAIL_URL, location.href).href, LON0, LAT0, KX, KY, far: true })
+				w.postMessage({ roadsUrl: new URL(ROADS_URL, location.href).href, detailUrl: new URL(DETAIL_URL, location.href).href, LON0, LAT0, KX, KY, far: true, near: isFinite(CITY_R) ? { at: CITY_AT, r: CITY_R } : null })
 			} catch (e) { res({ error: String(e) }) }
 		})
 		let laneWorker = null
@@ -924,6 +927,7 @@
 			// the species of the crowns that have one; light mode draws them all alike
 			REGISTER || LITE ? null : fetch('./data/crown_species.json?v=1').then(r => r.ok ? r.json() : null).catch(() => null)
 		])
+		if (isFinite(CITY_R)) { const inside = nearTest(proj, CITY_AT, CITY_R); nearRoads(roadsDoc, inside); nearBuildings(buildingsDoc, inside); nearGreen(greenDoc, inside) }
 		let gbaHouses = null // decoded footprints, once built
 		let gbaLod = null; const GBA_FAR = 3500 // houses: roofs standing in for them beyond this (m, + half the camera height)
 		// topography: heights go on in the vertex shader (terrain.mjs); ground(x, z) is the same lookup on the CPU
@@ -1166,6 +1170,7 @@
 		scene.add(antennas.group)
 		// the Old City's houses: their walls with real windows and doors, balconies, pipes, lamps (oldHouses.mjs)
 		let treeDoc = treesBuf ? decodeTrees(treesBuf) : { n: 0, x: [], z: [], h: [], r: [] }
+		if (isFinite(CITY_R)) treeDoc = nearTrees(treeDoc, CITY_AT, CITY_R)
 		const copied = buildingsDoc.buildings.filter(b => b.ph), byFront = b => copied.some(c => Math.abs(b.r[0][0] - c.r[0][0]) < 0.0025 && Math.abs(b.r[0][1] - c.r[0][1]) < 0.002) // and the neighbours of those outside it
 		const oldTown = buildOldHouses(oldHouses, buildingsDoc.buildings.filter(b => b.base != null && (b.k === 9 || byFront(b))).map(b => { const P = b.r.map(([lon, lat]) => proj(lon, lat)); P.pop(); return { id: b, P, top: b.base + b.h } }), ground, {
 			uNight, uLit, small: SMALL,
@@ -1270,8 +1275,9 @@
 		scene.add(elev.mesh)
 		// the buses' kerb lanes: fitted in a worker while the rest builds (laneWorker.mjs, ~2-3 s), collected
 		// where the buses are made; if it fails they are fitted here as before
-		const lanesReq = new Promise(res => {
+		const lanesReq = new Promise(async res => {
 			try {
+				if (isFinite(CITY_R)) await streetsReq // phones: one worker at a time, each holds the roads in memory
 				const w = laneWorker
 				if (!w || w.failed) throw new Error(w ? w.failed : 'no worker')
 				const done = d => { clearTimeout(late); res(d); w.terminate() }, late = setTimeout(() => done({ error: 'no answer in 20 s' }), 20000)
