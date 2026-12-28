@@ -99,7 +99,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
   - Nəsirəddin Tusi adına Klinika: [model](https://3dwarehouse.sketchup.com/model/348b72130b106dfb17161c5721dfa78f) by N.TUSI KLINI
   - H.Cavid pr.54: [model](https://3dwarehouse.sketchup.com/model/599b63cd86b2d9ac49f171d4bc6dd66) by mlgroup.az
   - Respublika Perinatal Mərkəzi: [model](https://3dwarehouse.sketchup.com/model/592b4f636c880fa428d9312cf8e19ede) by Teymur H.
-  - Дом Гаджинского: [model](https://3dwarehouse.sketchup.com/model/9da1253366f5697928d9312cf8e19ede) by Teymur H.
   - Дом около гостиницы "Бакы": [model](https://3dwarehouse.sketchup.com/model/aea02f8a9c32800f2a3a2d6c0c07d411) by Teymur H.
   - Жилой комплекс Azinko Holdinq (дом1): [model](https://3dwarehouse.sketchup.com/model/b8001f987534482c2a3a2d6c0c07d411) by Teymur H.
   - Kindergarden at Yasamal: [model](https://3dwarehouse.sketchup.com/model/e6ac346e8d93abe642dbb1ff8e17ac2) by Huseyn
