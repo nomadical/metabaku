@@ -63,7 +63,7 @@ export const MINISO = {
 }
 // Urfa Sofrası, in the axes of its front: two cooks, a waiter, guests at the tables, and those who come for something to take away
 export const URFA = {
-	STAFF: post([[10.6, -8.85, OUT], [13.3, -8.85, OUT], [8.95, -5.15, RIGHT]], GRILL.floor, 0xf0ede4, 0x23262b),
+	STAFF: post([[10.6, -8.85, OUT], [13.3, -8.85, OUT], [8.95, -5.15, RIGHT]], GRILL.floor, 0xf0ede4, 0x23262b).map((p, i) => ({ ...p, waits: i === 2 })), // the waiter: no counter before them
 	STANDING: [], SITTING: [[0, 1], [0, -1], [1, 1], [2, 1], [2, -1], [3, 1], [3, -1], [5, -1], [6, 1], [6, -1]].map(([i, s]) => seat(GRILL.tables[i], GRILL.turn(i), s, GRILL.floor)),
 	ROUNDS: [{ n: 2, y: GRILL.floor, pts: [[7, 1.6, 6, OUT], [7, -0.9], [7.3, -2], [7.3, -5.5], [8.2, -7], [9.6, -7.15, 16, IN], [8.9, -6.4], [8.1, -5.4], [8.05, -2], [7.7, -0.9], [7.7, 1.2]] }].map(timed),
 	mid: [10, 2, -5],

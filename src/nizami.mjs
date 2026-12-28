@@ -403,12 +403,18 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	for (const s of N.solids()) { const Q = s.P.map(at), y = ground(...(s.on ? at(s.on) : Q[0])) + UP; solids.push({ P: Q, holes: [], bottom: y + s.bottom, top: y + s.top }) }
 	const O0 = at([0, 0]), [ax] = at([1, 0]), [, bz] = at([0, 1]), toLocalXZ = (x, z) => [(x - O0[0]) / (ax - O0[0]), (z - O0[1]) / (bz - O0[1])], mallY = frame(N.MALL.walls[0].a, N.MALL.walls[0].b).y
 	const crowds = [[frame(N.MALL.walls[0].a, N.MALL.walls[0].b), MALL], [frame(N.MINI.a, N.MINI.b), MINISO], [frame(N.URFA.a, N.URFA.b), URFA]].map(([F, who]) => buildShopPeople(F, uIn, who)); for (const c of crowds) { terrainMode(c.group, 'off'); group.add(c.group) }
+	let folk = null, clock = 0
 	const mid = at([125, 155]), midY = ground(...mid)
 	const day = new THREE.Color(0xc9c4b4), gold = new THREE.Color(3, 2.1, 0.9)
 	const edge = [...N.PAVED.map(at), [O0[0] - 25, O0[1] - 155], [O0[0] + 155, O0[1] - 35]], X = edge.map(p => p[0]), Z = edge.map(p => p[1]), box0 = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], WALK = 0.08
 	return {
 		group, flat, solids, lamps,
-		people: (t, hour, camera) => { for (const c of crowds) c.update(t, hour, camera) }, // t in seconds
+		people: (t, hour, camera, real) => { // t in seconds; real: the people of people.mjs, once loaded
+			if (real && !folk) { folk = real.indoors(uIn); folk.group.name = 'shop people close by'; group.add(folk.group) }
+			folk?.begin(Math.min(0.25, Math.max(0, t - clock))); clock = t
+			for (const c of crowds) c.update(t, hour, camera, folk)
+			folk?.end()
+		},
 		// how far above the ground one stands at x, z on the mall's terrace and steps; 0 elsewhere
 		// the street for cityWalkCore.mjs' busy: full of people, between the arcade and the lamps, and from the lamps to the shops
 		busy: (() => { const a = at([179.5, 198.5]), b = at([273.2, 231.8]), L = Math.hypot(b[0] - a[0], b[1] - a[1]); return { P: N.PAVED.map(at), along: [(b[0] - a[0]) / L, (b[1] - a[1]) / L], on: 85, lanes: [[[1.7, 4.1]], [[-0.5, 1.2], [-0.5, 1.2], [-4.4, -3.9]]] } })(),

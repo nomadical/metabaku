@@ -38,7 +38,9 @@ const at24 = (day, hour) => { const h = Math.floor(mod(hour, 24)); return day[h]
 const TOPS = [0x2f6f8f, 0x1b1d22, 0x2c3e66, 0x8a1c1c, 0xa0522d, 0xc9b79c, 0x3f6b4a, 0xd4883a, 0x7c3f7a, 0x9fb8d0, 0xe0c341, 0x4b3a6b]
 const LOWS = [0x1f2a44, 0x23262b, 0x2e3a59, 0x6b5b45, 0x2e3a59, 0x8b6f47, 0x15171a]
 // what people really have on, for those drawn as people (people.mjs); still no light grey jackets
-const WORN = [[0xe9e6df, 0x1c1e24, 0x2b3a5c, 0x9fb8d0, 0x6d7f96, 0xcbb898, 0x3b4a3c, 0x5b2b2f, 0x1c1e24, 0xe9e6df, 0x33414f, 0xa8604a], [0x232c42, 0x17191d, 0x35466a, 0x3a3d42, 0x232c42, 0x8a7657], [0xf0ece4, 0x1b1c20, 0xd9b7b0, 0x7a2432, 0x2c3e66, 0xcdbb9d, 0x5f7f78, 0xf0ece4, 0xc98a4e, 0x8c6a86], [0x17181c, 0x2a3350, 0x17181c, 0x6b5a48, 0x5a2230, 0x3d4a40, 0xb8a88c]]
+// the colour of what w (people.mjs) has on: above (0) or below (1), by chance own (0..1)
+export const wornBy = (w, k, own) => { const L = WORN[k ? w.low === 'trousers' ? 1 : 3 : w.sex === 'woman' ? 2 : 0]; return L[Math.floor((own * (k ? 31.7 : 1)) % 1 * L.length)] }
+export const WORN = [[0xe9e6df, 0x1c1e24, 0x2b3a5c, 0x9fb8d0, 0x6d7f96, 0xcbb898, 0x3b4a3c, 0x5b2b2f, 0x1c1e24, 0xe9e6df, 0x33414f, 0xa8604a], [0x232c42, 0x17191d, 0x35466a, 0x3a3d42, 0x232c42, 0x8a7657], [0xf0ece4, 0x1b1c20, 0xd9b7b0, 0x7a2432, 0x2c3e66, 0xcdbb9d, 0x5f7f78, 0xf0ece4, 0xc98a4e, 0x8c6a86], [0x17181c, 0x2a3350, 0x17181c, 0x6b5a48, 0x5a2230, 0x3d4a40, 0xb8a88c]]
 const DRESS = [0x8a1c1c, 0x1b1d22, 0x2c3e66, 0xc9b79c, 0x7c3f7a, 0x3f6b4a, 0xc46a3a, 0xb34d6b]
 
 function mulberry(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
@@ -543,7 +545,7 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 				const stride = who < 0 ? STRIDE * m.scale : real.who[who].clips.stride * size
 				m.ph += w.v * dt / stride * 2 * Math.PI
 				if (who >= 0) {
-					const worn = k => { const L = WORN[k ? real.who[who].low === 'trousers' ? 1 : 3 : m.kind ? 2 : 0]; return L[Math.floor((own * (k ? 31.7 : 1)) % 1 * L.length)] }
+					const worn = k => wornBy(real.who[who], k, own)
 					if (real.add(who, { x: m.x, y: (E.y ?? y) + (lift ? lift(m.x, m.z) : 0), z: m.z, h: m.h, size, wide: 0.97 + (m.wide - 0.86) * 0.12, top: child ? m.top : worn(0), low: worn(1), tone: m.tone, ph: m.ph, go: Math.min(1, w.v / 0.7), talks: still && w.n > 1 && i % 2 === 0, own }, d)) return
 				}
 				m.near = d2 < (m.near ? FACE2 * 1.1 : FACE2 * 0.9) // a margin, so no one flickers between the two at FACE

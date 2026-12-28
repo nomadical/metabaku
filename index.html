@@ -1498,7 +1498,7 @@
 		const traffic = buildTraffic(roadsDoc, proj, { elev, signalNodes: signals.nodes, ground, capacity: LITE ? 300 : SMALL ? 700 : 2600, radius: LITE ? 500 : SMALL ? 800 : 1400 })
 		scene.add(traffic.group)
 		// people strolling on the Seaside Boulevard, and on the pavements and paths of the city around the camera (pedestrians.mjs)
-		const pedestrians = buildPedestrians({ paths: roadsDoc.paths, parks: greenDoc.parks, rail: landmarksDoc.boulevardRail?.lines || [], sea: waterDoc.sea, proj, small: SMALL, people: ['man', 'woman', 'student', 'boss', 'elder', 'beard', 'girlfriend', 'mother', 'matron', 'scarf', 'boy', 'girl'].map(n => ({ mesh: new URL(`./data/models/people/${n}.bin?v=2`, location.href), face: new URL(`./data/models/people/${n}.webp?v=2`, location.href) })), regularUrl: new URL('./data/models/eyyub.glb?v=5', location.href), crowdUrl: new URL('./data/models/crowd.glb?v=1', location.href),
+		const pedestrians = buildPedestrians({ paths: roadsDoc.paths, parks: greenDoc.parks, rail: landmarksDoc.boulevardRail?.lines || [], sea: waterDoc.sea, proj, small: SMALL, people: ['man', 'woman', 'student', 'boss', 'elder', 'beard', 'girlfriend', 'mother', 'matron', 'scarf', 'boy', 'girl'].map(n => ({ name: n, mesh: new URL(`./data/models/people/${n}.bin?v=2`, location.href), face: new URL(`./data/models/people/${n}.webp?v=2`, location.href) })), regularUrl: new URL('./data/models/eyyub.glb?v=5', location.href), crowdUrl: new URL('./data/models/crowd.glb?v=1', location.href),
 			lift: nizami.lift,
 			city: { doc: roadsDoc, busy: [nizami.busy], hwOf, skip: r => !!elev?.of(r), skipPath: p => !!(p.b || elev?.ofPath(p)), walls: walkColliders(detailDoc, buildingsDoc.buildings, proj), centre: CENTRE, crossings: traffic.sim.crossings } })
 		scene.add(pedestrians.group)
@@ -2811,7 +2811,7 @@
 			landmarks.update(camera.position)
 			shaderQueue.update()
 			landmarkTiny.update(camera, renderer.domElement.clientHeight)
-			nizami.far(camera); square.far(camera); nizami.people(now / 1000, (virtual / 3.6e6 + 4) % 24, camera); nizami.update(uNight.value, (virtual / 3.6e6 + 4) % 24); square.update(virtual / 1000 % 3600, uNight.value); fountains.update(uNight.value); monuments.update(uNight.value)
+			nizami.far(camera); square.far(camera); nizami.people(now / 1000, (virtual / 3.6e6 + 4) % 24, camera, pedestrians.real); nizami.update(uNight.value, (virtual / 3.6e6 + 4) % 24); square.update(virtual / 1000 % 3600, uNight.value); fountains.update(uNight.value); monuments.update(uNight.value)
 			if (oilTanks) oilTanks.userData.night(uNight.value)
 			prof.mark('landmarks, fountains')
 			if (groundLod) groundLod.update(camera.position)

@@ -1,7 +1,7 @@
 // The people's files and their walk (peopleCore.mjs): node scripts/test_people.mjs
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
-import { parsePerson, clips, sample, apply, pose, curve, CLIPS, LEVELS } from '../src/peopleCore.mjs'
+import { parsePerson, clips, sample, apply, pose, curve, CLIPS, SEAT, LEVELS } from '../src/peopleCore.mjs'
 
 assert.ok(Math.abs(curve([1, 2, 3, 4], 0.25) - 2) < 1e-9 && Math.abs(curve([1, 2, 3, 4], 1.25) - 2) < 1e-9, 'a curve goes through its points and is closed')
 const cast = [...fs.readFileSync(new URL('./people/cast.py', import.meta.url), 'utf8').matchAll(/^ {4}(\w+)=dict\(.*?height=([\d.]+).*?low='(\w+)'/gm)].map(m => [m[1], +m[2], { skirt: 0.78, longskirt: 0.62 }[m[3]] ?? 1])
@@ -33,6 +33,11 @@ for (const [name, tall, soft] of cast) {
 	}
 	assert.ok(low > -0.035 && high < 0.035, `${name}: a foot is on the ground (${low.toFixed(3)} .. ${high.toFixed(3)})`)
 	assert.ok(Math.max(...hips) - Math.min(...hips) < 0.07, 'the body does not bounce')
+	if (!p.child) for (const k of ['sit', 'eat']) for (let i = 0; i < 24; i++) { // on a chair (no child sits on one yet), both feet on the floor, the hands over the table's edge
+		sample(c[k], i / 24, nb, M, 0)
+		const hip = at('thigh.l', J('thigh.l')); assert.ok(Math.abs(hip[1] - SEAT - 0.085) < 0.04, `${name} ${k}: hips at ${hip[1].toFixed(2)}`)
+		for (const s of 'lr') { const f = at('foot.' + s, J('foot.' + s)), kn = at('shin.' + s, J('shin.' + s)); assert.ok(f[1] - J('foot.' + s)[1] < 0.04 && kn[2] > 0.3 && kn[1] < 0.64, `${name} ${k}: foot ${f[1].toFixed(2)}, knee ${kn.map(v => v.toFixed(2))}`); const h = at('hand.' + s, J('hand.' + s)); assert.ok(h[1] > 0.76, `${name} ${k}: hand ${s} in the table, ${h.map(v => v.toFixed(2))}`) }
+	}
 	for (const k of Object.keys(CLIPS)) { const a = new Float32Array(nb * 12), z = new Float32Array(nb * 12); sample(c[k], 0, nb, a, 0); sample(c[k], 0.9999, nb, z, 0); assert.ok(a.every((v, i) => Math.abs(v - z[i]) < 0.01), k + ' closes') }
 	console.log(name, { tris, stride: +c.stride.toFixed(2), low: +low.toFixed(3), high: +high.toFixed(3) })
 }

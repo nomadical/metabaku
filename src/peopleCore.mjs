@@ -67,12 +67,48 @@ function phone(t) { // looking at the phone in the right hand, the thumb going; 
 	T.neck = [10 - 8 * up, 0, 0]; T.head = [16 - 15 * up, -5 + 20 * up, 0]
 	return T
 }
-export const CLIPS = { walk: [32, null], idle: [64, 9], talk: [96, 8], phone: [64, 10] } // moments, seconds a round (walking: by the distance)
+// on a chair: the hips over the seat, the feet flat on the floor, however long the legs are
+export const SEAT = 0.48
+const legs = (up, T = {}) => { for (const [s, k] of [['l', 1], ['r', -1]]) { T['thigh.' + s] = [4 - up, 0, 5 * k]; T['shin.' + s] = [up + 8, 0, -4 * k]; T['foot.' + s] = [-8, 5 * k, 0] } T.hips = [-4, 0, 0]; return T }
+const sits = new WeakMap()
+function seated(person) { // how far the thighs come up for that, in degrees
+	if (sits.has(person)) return sits.get(person)
+	const i = person.bones.indexOf('thigh.l')
+	let a = 40, b = 105
+	for (let k = 0; k < 16; k++) { const m = (a + b) / 2; if (apply(pose(person, legs(m))[i], person.joints[i])[1] > SEAT + 0.085) a = m; else b = m }
+	sits.set(person, a); return a
+}
+function sit(t, person) { // forearms on the table's edge; now and then a hand makes the point
+	const a = Math.max(0, Math.tanh(4 * S(t, 1, 0.1) - 1)), beat = S(t, 7), T = { ...legs(seated(person)), spine: [5 + 0.4 * S(t, 4), 1.5 * S(t), 0], chest: [6 + 0.8 * S(t, 4, 0.1), 2 * S(t, 1, 0.3), 0], neck: [1, 4 * S(t, 2, 0.2), 0], head: [2 + 3 * S(t, 6) * a, 8 * S(t, 2, 0.1), 2 * S(t, 1, 0.4)] }
+	for (const [s, k] of [['l', 1], ['r', -1]]) { T['arm.' + s] = [-24, 0, 6 * k]; T['fore.' + s] = [-70 + S(t, 3, 0.2 * k), -26 * k, 0]; T['hand.' + s] = [6, 0, 0] }
+	T['arm.r'][0] -= 6 * a; T['fore.r'] = [-70 - 26 * a - 8 * a * beat, 26 - 10 * a, 0]
+	return T
+}
+function eat(t, person) { // the right hand from the tray to the mouth and back, twice a round; looking down at it between
+	const T = sit(0.6, person), up = Math.max(0, Math.min(1, 1.6 * S(t, 2) + 0.1)), a = up * up * (3 - 2 * up), chew = S(t, 14) * (1 - a)
+	T['arm.r'] = [-24 - 26 * a, 0, -6 + 2 * a]; T['fore.r'] = [-70 - 58 * a, 26 + 8 * a, 0]; T['hand.r'] = [6 - 14 * a, 0, 0]
+	T.chest = [7 + 3 * a, 0, 0]; T.neck = [8 - 4 * a, 0, 0]; T.head = [13 - 7 * a + 0.8 * chew, 5 * S(t), 0]
+	return T
+}
+function browse(t) { // at a rack: one hand along the clothes, the other lifting one out to look at
+	const T = idle(t), a = 0.5 + 0.5 * Math.tanh(3 * S(t)), b = 0.5 + 0.5 * Math.tanh(3 * S(t, 1, 0.4))
+	T['arm.r'] = [-(14 + 34 * a), 0, -6 * a + 5 * a * S(t, 3)]; T['fore.r'] = [-(20 + 34 * a), 10 * S(t, 3) * a, 0]
+	T['arm.l'] = [-(8 + 22 * b), 0, 3 * b]; T['fore.l'] = [-(14 + 50 * b + 5 * S(t, 4) * b), -10 * b, 0]
+	T.spine = [3, 5 * S(t, 1, 0.1), 0]; T.neck = [8, 6 * S(t, 2, 0.1), 0]; T.head = [12 + 3 * S(t, 2), 9 * S(t, 1, 0.2), 0]
+	return T
+}
+function work(t) { // behind a counter: both hands busy on it, a look up at whoever is there
+	const T = idle(t), up = Math.max(0, S(t, 1, 0.3) * 3 - 1.6)
+	for (const [s, k, o] of [['l', 1, 0], ['r', -1, 0.37]]) { T['arm.' + s] = [-20 - 5 * S(t, 5, o), 0, 3 * k]; T['fore.' + s] = [-56 + 7 * S(t, 7, o), -(14 + 10 * S(t, 3, o)) * k, 0]; T['hand.' + s] = [8, 0, 0] }
+	T.spine = [4, 3 * S(t, 2), 0]; T.neck = [9 - 7 * up, 0, 0]; T.head = [15 - 13 * up, 6 * S(t, 1, 0.1), 0]
+	return T
+}
+export const CLIPS = { walk: [32, null], idle: [64, 9], talk: [96, 8], phone: [64, 10], sit: [96, 14], eat: [96, 13], browse: [64, 9], work: [96, 9] } // moments, seconds a round (walking: by the distance)
 // -> { walk: { n, data }, ..., stride: metres one walking cycle covers, at the size the person was made }
 export function clips(person, soft = 1) {
 	const out = {}, nb = person.bones.length
-	for (const [name, [n]] of Object.entries(CLIPS)) {
-		const data = new Float32Array(n * nb * 12), F = { walk: t => walk(t, soft), idle, talk, phone }[name]
+	for (const [name, [n]] of Object.entries(CLIPS)) Object.defineProperty(out, name, { enumerable: true, configurable: true, get() { // worked out when first asked for
+		const data = new Float32Array(n * nb * 12), F = { walk: t => walk(t, soft), idle, talk, phone, sit: t => sit(t, person), eat: t => eat(t, person), browse, work }[name]
 		for (let i = 0; i < n; i++) pose(person, F(i / n)).forEach((m, b) => data.set(m, (i * nb + b) * 12))
 		if (name === 'walk') { // the body rides smoothly over what the soles do
 			let y = Array.from({ length: n }, (_, i) => data[i * nb * 12 + 7])
@@ -80,8 +116,8 @@ export function clips(person, soft = 1) {
 			for (let k = 0; k < 8; k++) y = y.map((v, i) => (y[(i + n - 1) % n] + 2 * v + y[(i + 1) % n]) / 4)
 			for (let i = 0; i < n; i++) for (let b = 0; b < nb; b++) data[(i * nb + b) * 12 + 7] += y[i] - was[i]
 		}
-		out[name] = { n, data }
-	}
+		const clip = { n, data }; Object.defineProperty(out, name, { value: clip, enumerable: true }); return clip
+	} })
 	// how far back the standing foot travels, over the half cycle it stands
 	const f = person.bones.indexOf('foot.l'), at = t => apply(pose(person, walk(t, soft))[f], person.joints[f])[2]
 	out.stride = (at(0.08) - at(0.42)) / 0.34
