@@ -7,7 +7,7 @@
 // over the bridge to the highway. The podium's other half is a roof terrace with stair houses.
 // Heights are from the panoramas, give or take two metres. Guesses: the podium's height (it hides behind the bus stands),
 // its far end by the hotel, the stays' exact ends. The lettering on the front is not drawn.
-import { Mesher, material } from './stadiumMall.mjs?v=17'
+import { Mesher, material } from './stadiumMall.mjs?v=18'
 
 const PANEL = 0xc4c8cb, PALE = 0xdcdedd, YELLOW = 0xdfae2a, BLUE = 0x44597c, NAVY = 0x35466a, GREEN = 0x5d7b76, SHOP = 0x3c4a50, PAVE = 0xa9a8a2, ROOF = 0x9c9f9e, STEEL = 0xe4e6e4, PIPE = 0xaab2b6, CREAM = 0xd9c59a, DARK = 0x3a3f42
 const COOL = [0.08, 0.09, 0.1], SEA = [0.05, 0.1, 0.24], SHOPLIT = [0.5, 0.42, 0.27], HALL = [0.3, 0.34, 0.28]

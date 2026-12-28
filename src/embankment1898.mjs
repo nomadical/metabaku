@@ -5,7 +5,7 @@
 // turn in the vertex shader.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { terrainMode } from './terrain.mjs?v=16'
+import { terrainMode } from './terrain.mjs?v=17'
 import { TRACKS, KERB, LEN, at, round, busy, layOut, createStreet } from './embankment1898Core.mjs?v=1'
 
 const LEG = 1, WHEEL = 2, HOOF = 3 // how a part moves; its joint: the height and depth it turns about

@@ -1,6 +1,6 @@
 // Parts for own models of ordinary stone buildings (school6.mjs and those after it): a wall with its windows, rails and
 // roofs, over the Old City's stone kit. Heights are metres over the building's own ground line, `y`.
-import { tools } from './cityMosques.mjs?v=2'
+import { tools } from './cityMosques.mjs?v=3'
 import { PAVE, PLAIN, UNLIT, IRON } from './stoneKit.mjs?v=3'
 
 export const METAL = 0x9ba1a4, SEAM = 0x868d92, GLASS = 0x34424b, WOOD = 0x573522

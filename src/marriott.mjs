@@ -8,7 +8,7 @@
 // long white canopy, and the stone block with the hotel's name (the lettering is not drawn).
 // Sizes measured from two panoramas and the outline, good to a couple of metres. The back is not seen in any photo
 // used: its middle is assumed to be plain stone.
-import { Mesher, material } from './stadiumMall.mjs?v=17'
+import { Mesher, material } from './stadiumMall.mjs?v=18'
 
 const STONE = 0xc4b598, WHITE = 0xd6cdba, UNDER = 0xb9b2a3, GLASS = 0x43565a, RAIL = 0x8fa5a3, ROOF = 0xa9a59c, DARK = 0x2f3a40, POOL = 0x3f9fc4
 const GOLD = [0.5, 0.36, 0.16] // the balconies' edges are lit at night

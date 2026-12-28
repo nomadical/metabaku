@@ -17,7 +17,7 @@
 // without the code, they are the box figures.
 import * as THREE from 'three'
 import { surfaceKind } from './surfaceWeather.mjs?v=1'
-import { lampLit } from './lampLight.mjs?v=4'
+import { lampLit } from './lampLight.mjs?v=5'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { loadGLB, solidify } from './glb.mjs?v=23'
 import { toonU, rim } from './toon.mjs?v=6'
