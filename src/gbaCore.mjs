@@ -1,6 +1,6 @@
 // The GlobalBuildingAtlas houses' data and geometry, with no three.js, so the house worker can build them
 // (workers don't get the page's import map); gbaBuildings.mjs has the page side.
-import earcut from 'https://esm.sh/earcut@2.2.4'
+import earcut from '../lib/earcut-2.2.4.mjs'
 import { orientedBox } from './footprint.mjs?v=1'
 import { splitTiles } from './tileSplit.mjs?v=1'
 import { standOn } from './stand.mjs?v=1'

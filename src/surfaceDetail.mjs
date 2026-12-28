@@ -351,6 +351,7 @@ export const FACADE_DAY = `
 			// stone surrounds with a keystone and sill, a string course at every floor, pediments on the first floor
 			float near = 1.0 - smoothstep(90.0, 420.0, length(vViewPosition));
 			float FH = clamp(bh / max(1.0, floor(bh / 4.6 + 0.5)), 3.8, 5.4), WW = 3.4;
+			float past = step(1.0, seed); seed = fract(seed); // over 1: the town of 1898 (baku1898.mjs), its windows shuttered
 			qv = pxPer(dv, FH); qu = pxPer(du, WW);
 			float fl = floor(vWPos.y / FH), fyh = fract(vWPos.y / FH), yl = fyh * FH; // floor index, height in it
 			float bx = fract(u / WW), xl = (bx - 0.5) * WW; // across the bay, metres from its centre
@@ -367,23 +368,25 @@ export const FACADE_DAY = `
 			diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.70, 0.52), band * 0.55);
 			diffuseColor.rgb *= 1.0 - 0.25 * aaStep(0.28, yl, qv) * aaStep(yl, 0.4, qv) * step(0.5, fl) * wallF * roofless;
 			// the opening: ground floor wide and arched (doors, shops), upper floors round-headed windows
-			float hw = ground > 0.5 ? 1.05 : 0.62, y0 = ground > 0.5 ? 0.15 : 0.95, y1 = ground > 0.5 ? FH - 0.75 : FH - 1.0;
+			// in 1898 only some of the ground floor's openings are doors and shops
+			float rb = fract(sin(dot(vec2(floor(u / WW), floor(seed * 91.0)), vec2(27.1, 61.7))) * 4375.5), door = ground * (1.0 - past * step(bh < 6.0 ? 0.28 : 0.55, rb));
+			float hw = door > 0.5 ? 1.05 : 0.62, y0 = door > 0.5 ? 0.15 : 0.95, y1 = door > 0.5 ? FH - 0.75 : FH - 1.0;
 			float spring = y1 - hw; // where the arch starts
 			float inRect = aaStep(abs(xl), hw, qu) * aaStep(y0, yl, qv) * aaStep(yl, spring, qv);
 			float inArch = aaStep(length(vec2(xl, yl - spring)), hw) * aaStep(spring, yl, qv);
 			float open = max(inRect, inArch) * wallF * roofless;
 			// the light stone surround, 0.18 m wide, a keystone on top, a sill under the window
 			float sr = 0.18;
-			float aroundRect = aaStep(abs(xl), hw + sr, qu) * aaStep(y0 - sr * (1.0 - ground), yl, qv) * aaStep(yl, spring, qv);
+			float aroundRect = aaStep(abs(xl), hw + sr, qu) * aaStep(y0 - sr * (1.0 - door), yl, qv) * aaStep(yl, spring, qv);
 			float aroundArch = aaStep(length(vec2(xl, yl - spring)), hw + sr) * aaStep(spring, yl, qv);
 			float surround = max(aroundRect, aroundArch) * (1.0 - open) * wallF * roofless;
 			float key = aaStep(abs(xl), 0.16, qu) * aaStep(y1 - 0.05, yl, qv) * aaStep(yl, y1 + sr + 0.12, qv) * wallF * roofless;
-			float sill = (1.0 - ground) * aaStep(abs(xl), hw + 0.3, qu) * aaStep(y0 - 0.2, yl, qv) * aaStep(yl, y0, qv) * wallF * roofless;
+			float sill = (1.0 - door) * aaStep(abs(xl), hw + 0.3, qu) * aaStep(y0 - 0.2, yl, qv) * aaStep(yl, y0, qv) * wallF * roofless;
 			vec3 lightStone = vec3(0.86, 0.77, 0.58);
 			diffuseColor.rgb = mix(diffuseColor.rgb, lightStone * (0.95 + 0.08 * grain), max(max(surround, key), sill) * 0.75);
-			diffuseColor.rgb *= 1.0 - 0.3 * (1.0 - ground) * aaStep(abs(xl), hw + 0.3, qu) * aaStep(y0 - 0.32, yl, qv) * aaStep(yl, y0 - 0.2, qv) * wallF * roofless;
+			diffuseColor.rgb *= 1.0 - 0.3 * (1.0 - door) * aaStep(abs(xl), hw + 0.3, qu) * aaStep(y0 - 0.32, yl, qv) * aaStep(yl, y0 - 0.2, qv) * wallF * roofless;
 			// a triangular pediment over the first-floor windows on some houses
-			float ped = step(0.5, fl) * step(fl, 1.5) * step(0.45, seed) * wallF * roofless;
+			float ped = step(0.5, fl) * step(fl, 1.5) * step(0.45 + 0.3 * past, seed) * wallF * roofless;
 			float py = yl - (y1 + sr + 0.15);
 			float tri = aaStep(0.0, py) * aaStep(py, 0.55 * (1.0 - abs(xl) / (hw + 0.45)));
 			diffuseColor.rgb = mix(diffuseColor.rgb, lightStone, ped * tri * 0.75);
@@ -393,9 +396,15 @@ export const FACADE_DAY = `
 			g = mix(g, vec3(0.40, 0.34, 0.28), step(0.75, rr) * aaStep(yl, spring, qv) * 0.55);
 			float fr = max(aaStep(hw - 0.07, abs(xl), qu) * inRect, aaStep(abs(xl), 0.035, qu) + aaStep(abs(yl - spring), 0.04, qv));
 			g = mix(g, vec3(0.24, 0.17, 0.12), clamp(fr, 0.0, 1.0) * near);
+			// shutters and plank doors, weathered paint, one colour to a house; those left open show small dull panes
+			float shut = past * max(door, step(0.42, rr)), ph = floor(seed * 5.0);
+			vec3 paint = ph < 1.0 ? vec3(0.085, 0.12, 0.08) : ph < 2.0 ? vec3(0.15, 0.09, 0.05) : ph < 3.0 ? vec3(0.22, 0.18, 0.13) : ph < 4.0 ? vec3(0.10, 0.125, 0.125) : vec3(0.18, 0.105, 0.065);
+			float slat = mix(smoothstep(0.38, 0.5, abs(fract(yl / 0.12) - 0.5)) * 0.35, smoothstep(0.42, 0.5, abs(fract(xl / 0.26) - 0.5)) * 0.45, door);
+			vec3 wood = paint * (0.75 + 0.4 * rr) * (0.9 + 0.2 * grain) * (1.0 - slat * near) * (1.0 - 0.6 * aaStep(abs(xl), 0.03, qu));
+			g = mix(g, vec3(0.055, 0.05, 0.045) + 0.03 * rr, past); g = mix(g, wood, shut); // dark rooms behind the open ones
 			diffuseColor.rgb = mix(diffuseColor.rgb, g, open);
-			roughnessFactor = mix(roughnessFactor, 0.15, open);
-			metalnessFactor = mix(metalnessFactor, 0.25, open);
+			roughnessFactor = mix(roughnessFactor, mix(0.15, mix(0.5, 0.95, shut), past), open);
+			metalnessFactor = mix(metalnessFactor, 0.25 * (1.0 - past), open);
 			diffuseColor.rgb *= 1.0 - 0.18 * wallF * (1.0 - smoothstep(0.3, 1.8, vWPos.y)); // grime at the foot
 		} else if (k > 6.5) {
 			// class 7: glazed core behind balcony slabs (Port Baku Residences): floor-to-ceiling glass
