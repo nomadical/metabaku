@@ -10,6 +10,7 @@ import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { paint, lathe, ball, box, tube, paving } from './fountainsSquare.mjs?v=1'
 import { ORIGIN } from './fountainsSquareCore.mjs?v=1'
 import * as N from './nizamiCore.mjs?v=1'
+import { drawRooms } from './mallRooms.mjs?v=1'
 
 const STONE = 0xc9b48c, STONE2 = 0xd3c09a, TRIM = 0xdccba6, PLINTH = 0x9b8b70, IRON = 0x1d1d1e, WOOD = 0x5a3a22, UP = 0.2
 const LOOKS = { dark: ['#1c1c1f', '#f4f1e8'], grey: ['#4b4d52', '#ffffff'], white: ['#f3f0e8', '#22201d'], green: ['#1f6b43', '#ffffff'], red: ['#a5231f', '#ffffff'], wood: ['#4a2d1a', '#f0d9a6'], bare: [null, '#ffffff'] } // bare: letters straight on the wall
@@ -124,7 +125,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	for (const t of N.TERRACES) if (t.name) names.set(t.name + 'white', [t.name, 'white'])
 	for (const w of N.MALL.walls) for (const b of w.bays) for (const [n, l] of [[b.name, b.look], [b.up, 'bare'], [b.top, 'red']]) if (n) names.set(n + l, [n, l])
 	for (const H of N.HOUSES) if (H.roofSign) names.set(H.roofSign + 'wood', [H.roofSign, 'wood'])
-	names.set('Çörək · Qəhvəwood', ['Çörək · Qəhvə', 'wood']); names.set('Fast fudred', ['Fast fud', 'red'])
+	names.set('McCafédark', ['McCafé', 'dark']); names.set('Çörək · Qəhvəwood', ['Çörək · Qəhvə', 'wood']); names.set('Fast fudred', ['Fast fud', 'red'])
 	const type = lettering([...names.values()])
 	const sign = (F, x0, x1, y0, y1, z, name, look) => { // lettering keeps its shape: 512 x 96
 		if (LOOKS[look][0]) block(F, x0, x1, y0, y1, 0.05, z, new THREE.Color(LOOKS[look][0]).getHex(), 0); if (!name) return
@@ -216,8 +217,12 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 				const x0 = i * D, x1 = x0 + D, c = (x0 + x1) / 2, a = x0 + 0.5, e = x1 - 0.5
 				// on the terrace the ground floor starts higher
 				const S = N.TERRACE.shop, up = w !== Q.walls[0] ? 0 : c > S.u[0] && c < S.u[1] ? S.top : N.TERRACE.top, F0 = over(up)
-				pane(F0, a, e, b.door ? 0.05 : 0.35, 3.75 - up, 0.05, b.kind, 7); if (!b.door) block(F, a, e, -0.6, up + 0.35, 0, 0.3, PLINTH)
-				for (const x of [a + (e - a) / 3, a + (e - a) * 2 / 3]) block(F, x - 0.03, x + 0.03, 0, 3.75, 0.05, 0.13, IRON, 0)
+				const real = w === Q.walls[0] ? (i > 1 && i < 6 ? 'shop' : i > 7 ? 'porch' : '') : w === Q.walls[1] && i < 2 ? 'side' : '' // a real room behind (mallRooms.mjs)
+				const see = (x0, x1, y0, y1) => put(clear, F, new THREE.PlaneGeometry(x1 - x0, y1 - y0).translate((x0 + x1) / 2, (y0 + y1) / 2, 0.05))
+				if (!real) { pane(F0, a, e, b.door ? 0.05 : 0.35, 3.75 - up, 0.05, b.kind, 7); if (!b.door) block(F, a, e, -0.6, up + 0.35, 0, 0.3, PLINTH) }
+				else if (real === 'shop') { const d0 = a + (e - a) / 3, d1 = e - (e - a) / 3; if (b.door) { see(a, d0, up, 3.75); see(d1, e, up, 3.75); see(d0, d1, up + 2.35, 3.75); block(F, d0, d1, up + 2.28, up + 2.35, 0.05, 0.13, IRON, 0) } else { see(a, e, up + 0.1, 3.75); block(F, a, e, -0.6, up + 0.1, 0, 0.3, PLINTH) } }
+				else if (real === 'side') { const s = i ? a : 2.3; see(s, e, 0.95, 3.75); block(F, s, e, -0.6, 0.95, 0, 0.3, PLINTH); if (!i) block(F, a, s, -0.6, 0.6, 0, 0.3, PLINTH) }
+				if (real !== 'porch') for (const x of [a + (e - a) / 3, a + (e - a) * 2 / 3]) if (real !== 'side' || i || x > 2.3) block(F, x - 0.03, x + 0.03, 0, 3.75, 0.05, 0.13, IRON, 0)
 				if (b.name) sign(F, c - 2.2, c + 2.2, 3.8, 4.6, 0.35, b.name, b.look); 
 				if (!b.name || b.look === 'bare') block(F, a, e, 3.75, 4.6, 0, 0.3, 0x2a2b2e, 0)
 				// two dark storeys of glass in one frame
@@ -235,7 +240,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 		// the terrace before it: stone sides and steps, the square's own paving on top, hedges
 		const F = frame(Q.walls[0].a, Q.walls[0].b), T = N.TERRACE, GREY = 0xb3aea2, PALE = 0xcfcabd, tops = []
 		for (const [u0, u1, d0, d1, t, k] of N.terrace()) {
-			if (k === 'ramp') continue
+			if (k === 'ramp' || k === 'lawn') continue
 			block(F, u0, u1, -1.5, t - (k === 'floor' ? 0.06 : 0), d0, d1, k === 'step' ? (Math.round((T.top - t) / T.riser) % 2 ? 0x8f897c : GREY) : k === 'floor' ? 0x9d978a : 0xa9a498, 0.05)
 			if (k === 'step') continue
 			if (k === 'floor') { const g = new THREE.PlaneGeometry(u1 - u0, d1 - d0).rotateX(-Math.PI / 2).translate((u0 + u1) / 2, t, (d0 + d1) / 2); put(tops, F, g); continue }
@@ -245,7 +250,13 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 		{ const s = new THREE.Shape(); s.moveTo(T.east, -1.5); s.lineTo(T.east + 6, -1.5); s.lineTo(T.east + 6, T.top - 0.9); s.lineTo(T.east, T.top); put(parts, F, paint(new THREE.ExtrudeGeometry(s, { depth: T.ramp[1] - T.ramp[0], bevelEnabled: false }).translate(0, 0, T.ramp[0]), PALE, 0.03)) }
 		const hedge = (u0, u1, d0, y, dw = 0.75, h = 0.6) => { block(F, u0, u1, y - 0.6, y + h * 0.7, d0 + 0.08, d0 + dw - 0.08, 0x3f6a2c, 0.12); const n = Math.max(1, Math.round((u1 - u0) / 0.42)); for (let i = 0; i < n; i++) put(parts, F, paint(ball(dw * 0.52, u0 + (u1 - u0) * (i + 0.5) / n, y + h * 0.62, d0 + dw / 2, 0.8, 0.62, 1, 6), 0x47762f, 0.22)) }
 		{ let u = T.shop.u[0] + 0.3; for (const [a, b] of [...T.shop.doors, [T.shop.u[1] - 0.3]]) { hedge(u, a - 0.35, T.shop.d + 0.05, T.top + 0.1); u = b + 0.35 } } // under Zara's windows
-		{ let u = T.food.u[0] + 0.2; for (const [a, b] of [...T.food.stairs, [T.food.u[1]]]) { hedge(u, a - 0.6, T.food.d + 0.05, 0.25, 1.5, 0.75); u = b + 0.6 } } // and before McDonald's
+{ // the lawn before McDonald's, its bushes and stones, a low orange fence along the foot
+			const [u0, u1] = T.food.lawn, d0 = T.food.d, s = new THREE.Shape(); s.moveTo(-d0, -1.5); s.lineTo(-d0, T.top - 0.05); s.lineTo(-d0 - 4, -0.16); s.lineTo(-d0 - 4, -1.5)
+			put(parts, F, paint(new THREE.ExtrudeGeometry(s, { depth: u1 - u0, bevelEnabled: false }).rotateY(Math.PI / 2).translate(u0, 0, 0), 0x5d8a3a, 0.05)); block(F, u0, u1 + 0.15, -1, -0.06, d0 + 4, d0 + 4.2, PALE)
+			for (const [u, d, r] of [[63.2, 5.4, 0.8], [64.3, 5.9, 0.5], [66.6, 5.2, 0.85], [67.3, 6.4, 0.55], [65.4, 6.6, 0.4]]) { const y = 0.5 - (d - d0) * 0.17; for (let k = 0; k < 7; k++) put(parts, F, paint(ball(r * 0.62, u + Math.cos(k * 2.4) * r * 0.35, y + r * (0.45 + 0.13 * k), d + Math.sin(k * 2.4) * r * 0.35, 1, 0.9, 1, 8), 0x3f6b2c, 0.25)); put(parts, F, paint(ball(0.16, u + r * 0.9, y + 0.05, d + 0.5, 1.4, 0.7, 1, 6), 0xb9b2a2)) }
+			for (let u = u0 + 0.1; u < u1; u += 0.16) block(F, u, u + 0.09, -0.3, 0.12, d0 + 4.24, d0 + 4.27, 0xd98a35, 0.08); for (const y of [-0.12, 0.02]) block(F, u0, u1, y, y + 0.04, d0 + 4.22, d0 + 4.24, 0xc97c2c, 0.05)
+		}
+		drawRooms(F, { block, put, sign, parts, inner, clear, heads })
 		const m = new THREE.Mesh(mergeGeometries(tops), paving(proj(...ORIGIN))); m.receiveShadow = true; surfaceKind(m.material, 'pave'); level.add(m)
 	}
 	{ // the arcade: arches, a lit vault, shops at its back; the bakery beyond its west end
@@ -319,7 +330,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const plain = g => { g = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); return g }
 	const stone = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, envMapIntensity: 0.35, side: THREE.DoubleSide })
 	const lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, envMapIntensity: 0.15, side: THREE.DoubleSide }), uIn = { value: 0.4 } // the bakery is lit by its own lamps, day and night
-	lit.onBeforeCompile = sh => { sh.uniforms.uIn = uIn; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uIn;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.86, 0.68) * uIn * (0.75 + 0.25 * abs(normalize(vNormal).y));') }
+	lit.onBeforeCompile = sh => { sh.uniforms.uIn = uIn; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uIn;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += (1.0 + 0.2 * max(0.0, -dot(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz))) * diffuseColor.rgb * vec3(1.0, 0.86, 0.68) * uIn * (0.75 + 0.25 * abs(normalize(vNormal).y));') }
 	lit.customProgramCacheKey = () => 'nizami-room'
 	const headMat = new THREE.MeshStandardMaterial({ color: 0xf6eedc, emissive: 0xffd9a0, emissiveIntensity: 0.3 }), signMat = new THREE.MeshStandardMaterial({ map: type.t, alphaTest: 0.45, emissive: 0xffffff, emissiveMap: type.t, emissiveIntensity: 0, roughness: 0.6 })
 	const glass = new THREE.MeshStandardMaterial({ color: 0xdfe8ea, transparent: true, opacity: 0.16, roughness: 0.05, envMapIntensity: 1, depthWrite: false, side: THREE.DoubleSide }), wire = new THREE.LineBasicMaterial({ color: 0xc9c4b4 })

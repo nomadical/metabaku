@@ -8,7 +8,7 @@ const B = read('buildings.json').buildings, count = B.length, fronts = []
 const before = B.map(b => b.r.slice(0, -1).map(N.toLocal))
 const found = N.prepare(B, fronts), laid = N.HOUSES.filter(H => !H.keep).length
 ok('all the houses and the mall are on the map', found === N.HOUSES.length + 1 && fronts.length === laid, [found, fronts.length])
-ok('the arcade house has a ground floor of its own', B.length === count + 1)
+ok('the arcade house and the mall have ground floors of their own', B.length === count + 2)
 const area = P => Math.abs(P.reduce((s, a, i) => { const b = P[(i + 1) % P.length]; return s + a[0] * b[1] - b[0] * a[1] }, 0) / 2)
 const low = B[count].r.slice(0, -1).map(N.toLocal), whole = before[B.findIndex(b => b.mh === N.GH && b.ph)]
 ok('with the arcade and bakery cut out of it', area(whole) - area(low) > 170 && area(whole) - area(low) < 260, [area(whole), area(low)])
@@ -41,6 +41,15 @@ ok('no lamp or bench in a terrace or on a footpath', N.street().every(s => !N.TE
 	ok('uv and back', [[3, 4], [50, 9]].every(([u, d]) => { const q = N.terraceUV(N.onTerrace(u, d)); return near(q[0], u) && near(q[1], d) }))
 	ok('nothing raised inside a house', N.terrace().every(([a, b, c, d]) => ![[a, d], [b, d]].some(q => B.some(h => !h.mh && N.inside(N.onTerrace(...q), h.r.map(N.toLocal))))))
 	ok('no tree in the wall or on the steps', read('tree_inventory.json').trees.every(t => { if (!Number.isFinite(t[1])) return true; const [u, d] = N.terraceUV(N.offSteps(N.toLocal([t[1], t[2]]))); return !(u > -1 && u < 69 && d > -3 && d < 2.6) && !(u > T.east && u < T.east + 1.44 && d > T.d[0] && d < T.d[1]) }))
+}
+{ // the mall's two rooms: from the terrace through the doors to the counters, and nowhere through a wall
+	const lowMall = B[count + 1].r.slice(0, -1).map(N.toLocal), R = N.ROOMS, mall = before.find(P => N.inside(N.MALL.at, P))
+	ok('the rooms are cut out of the mall', Math.abs(area(mall) - area(lowMall) - 26.2 * 14 - 13.57 * 12.2) < 6, area(mall) - area(lowMall))
+	const box = N.roomSolids().filter(s => s[4] > 1.45), hits = p => { const q = N.onTerrace(...p); return box.some(([a, b, c, d]) => p[0] > a - 0.35 && p[0] < b + 0.35 && p[1] > c - 0.35 && p[1] < d + 0.35) || N.inside(q, lowMall) || N.edgeDist(q, lowMall) < 0.3 }
+	const go = (from, to) => { const key = p => p.map(v => Math.round(v * 5)).join(), seen = new Set([key(from)]), q = [from]; for (let i = 0; i < q.length; i++) { const p = q[i]; if (Math.hypot(p[0] - to[0], p[1] - to[1]) < 0.3) return true; for (const [x, y] of [[0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]]) { const n = [p[0] + x, p[1] + y]; if (n[0] < -1 || n[0] > 69 || n[1] < -38 || n[1] > 5 || seen.has(key(n)) || hits(n)) continue; seen.add(key(n)); q.push(n) } } return false }
+	ok("one can walk to McDonald's counter", go([57, 3], [59, -8.7])); ok('and to McCafé', go([57, 3], [65.4, -8.7])); ok("and to Zara's desk", go([24, 3], [27, -11])); ok("and to Zara's back wall", go([30, 3], [16, -12.5]))
+	ok('but not into the rest of the mall', !go([30, 3], [47, -10]))
+	const all = [...R.food.tables, ...R.food.kiosks]; ok('tables stand apart', all.every((a, i) => all.every((b, k) => i === k || Math.hypot(a[0] - b[0], a[1] - b[1]) > 1.05)))
 }
 const places = fs.readFileSync(new URL('./nizami_places.csv', import.meta.url), 'utf8'), names = new Set(N.HOUSES.flatMap(H => H.walls.flatMap(w => w.bays.map(b => b.name).filter(Boolean))))
 ok('every named shop is on the list of places', [...names].every(n => ['Aptek', 'Restoran', 'Kitab', 'Gül', 'Kafe', ...N.SEEN].includes(n) || places.toLowerCase().includes(n.toLowerCase().replace('optik', 'optika'))), [...names])

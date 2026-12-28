@@ -105,7 +105,7 @@ const glass = (kind, name = '', look = 'dark', more = {}) => ({ kind, name, look
 export const MALL = {
 	at: [62, 117], h: 18.5, ground: 4.9, cornice: 13.2,
 	walls: [
-		{ a: [35.4, 88.9], b: [100.5, 108.8], bays: [glass('clothes', 'Bershka'), glass('clothes', 'Bershka', 'dark', { ped: 1 }), glass('clothes', '', 'dark', { ped: 1 }), glass('clothes', 'Zara', 'bare', { ped: 1, door: 1 }), glass('clothes', 'Zara', 'bare', { ped: 1, door: 1 }), glass('clothes', '', 'dark', { ped: 1 }), glass('houseware', 'Nərgiz Mall', 'dark', { ped: 1, door: 1 }), glass('food', 'Costa', 'red', { awn: 1 }), glass('food', "McDonald's", 'bare', { awn: 1, up: "Happy Moon's" }), glass('food', "McDonald's", 'bare', { awn: 1, up: "Happy Moon's", top: "Frankie's" })] },
+		{ a: [35.4, 88.9], b: [100.5, 108.8], bays: [glass('clothes', 'Bershka'), glass('clothes', 'Bershka', 'dark', { ped: 1 }), glass('clothes', '', 'dark', { ped: 1 }), glass('clothes', 'ZARA', 'bare', { ped: 1, door: 1 }), glass('clothes', 'ZARA', 'bare', { ped: 1, door: 1 }), glass('clothes', '', 'dark', { ped: 1 }), glass('houseware', 'Nərgiz Mall', 'dark', { ped: 1, door: 1 }), glass('food', 'Costa', 'red', { awn: 1 }), glass('food', "McDonald's", 'bare', { awn: 1, up: "Happy Moon's" }), glass('food', "McDonald's", 'bare', { awn: 1, up: "Happy Moon's", top: "Frankie's" })] },
 		{ a: [100.5, 108.8], b: [89.4, 144.9], bays: [glass('food', "McDonald's", 'bare', { awn: 1 }), glass('food', "McDonald's", 'bare', { awn: 1 }), glass('clothes'), glass('clothes', '', 'dark', { ped: 1 }), glass('shoes'), glass('houseware', 'Nərgiz Mall', 'dark', { ped: 1, door: 1 })] },
 		{ a: [89.4, 144.9], b: [24.3, 124.9], bays: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => i === 4 ? glass('houseware', 'Nərgiz Mall', 'dark', { ped: 1, door: 1 }) : glass(['clothes', 'shoes', 'houseware'][i % 3], '', 'dark', i % 2 ? {} : { ped: 1 })) }],
 }
@@ -114,7 +114,7 @@ export const MALL = {
 // (photos of 2017 to 2026; both flights are mapped as steps in OpenStreetMap)
 export const TERRACE = { top: 0.6, riser: 0.17, tread: 0.36, west: -1.5, east: 48, d: [5.5, 14.2], ramp: [14.2, 15.2], edge: 15.7,
 	shop: { u: [13.6, 40.6], d: 2.6, top: 0.96, doors: [[21.6, 26], [28.4, 32.8]] }, // Zara stands three steps higher
-	food: { u: [54.5, 68], d: 4, stairs: [[56.6, 58.6], [62.2, 64.2]] } }           // McDonald's: narrow stairs between hedges
+	food: { u: [54.5, 68], d: 4, stairs: [[55.6, 57.9], [58.8, 61.1]], lawn: [61.6, 68] } } // McDonald's: two stairs side by side, a sloping lawn beside them
 const south = () => { const { a, b } = MALL.walls[0], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return { a, r: [(b[0] - a[0]) / L, (b[1] - a[1]) / L], L } }
 export const onTerrace = (u, d) => { const { a, r } = south(); return [a[0] + r[0] * u + r[1] * d, a[1] + r[1] * u - r[0] * d] }
 export const terraceUV = p => { const { a, r } = south(), x = p[0] - a[0], y = p[1] - a[1]; return [x * r[0] + y * r[1], x * r[1] - y * r[0]] }
@@ -126,8 +126,31 @@ export function terrace() {
 	out.push([T.west, T.east, T.edge - 0.5, T.edge, t + 0.75, 'parapet'])
 	const S = T.shop; out.push([...S.u, 0, S.d, S.top, 'floor']); for (const [a, b] of S.doors) out.push([a, b, S.d, S.d + 0.35, t + 0.18, 'step'])
 	for (const [a, b] of T.food.stairs) { for (let i = 1; i <= 4; i++) out.push([a, b, T.food.d + (i - 1) * w, T.food.d + i * w, t - i * k, 'step']); for (const x of [a - 0.45, b]) out.push([x, x + 0.45, T.food.d, T.food.d + 1.7, t + 0.15, 'cheek']) }
+	for (let i = 0; i < 4; i++) out.push([...T.food.lawn, T.food.d + i, T.food.d + i + 1, 0.45 - 0.17 * i, 'lawn'])
 	return out
 }
+// The two rooms to walk into, in the same axes (indoors d is negative). u, d: from wall to wall; top: the ceiling;
+// rails [u0, u1, d], stacks, tables, kiosks and dummies [u, d], counters [u0, u1, d0, d1]
+export const ROOMS = {
+	h: 5.1, // where the floors above begin, from the lowest ground under the mall: that is up to 0.4 m below the rooms' zero
+	food: { u: [54.9, 67.8], d: [-2.2, -12.2], floor: 0.6, top: 4.5, door: [56.6, 59], counter: [55.3, 63, -10, -9.4], cafe: [64.2, 67.4, -9.9, -9.3], kiosks: [[60.6, -4.4], [61.7, -4.4], [62.8, -4.4]],
+		tables: [[56.2, -5], [56.2, -7.2], [59, -7.4], [61.6, -7], [64, -6.8], [66.6, -3.4], [66.6, -5.4], [66.6, -7.4]], porch: [[60.6, -1.1], [62.9, -1], [65, -1.2], [66.9, -1]] },
+	shop: { u: [14.1, 40.3], d: [-0.1, -14], floor: 0.96, top: 4.5, counter: [24.4, 30, -12.4, -11.7],
+		rails: [[16.4, 18.6, -4], [16.4, 18.6, -6.4], [16.4, 18.6, -8.8], [20.6, 22.4, -7.6], [32, 33.8, -7.6], [35.8, 38, -4], [35.8, 38, -6.4], [35.8, 38, -8.8]], stacks: [[27.2, -3.4], [25, -6.2], [29.4, -6.2], [27.2, -9]],
+		stages: [[14.6, 20, -1.6, -0.4], [34.4, 39.8, -1.6, -0.4]], dummies: [[15.4, -1], [16.8, -1], [18.2, -1], [19.4, -1], [35, -1], [36.3, -1], [37.7, -1], [39.1, -1]] },
+}
+// what one cannot walk through in them: [u0, u1, d0, d1, top, bottom]; the building's own walls close the rest
+export function roomSolids() {
+	const { food: M, shop: Z } = ROOMS, h = ROOMS.h, out = [], L = south().L, near = (list, r, top) => { for (const [u, d] of list) out.push([u - r, u + r, d - r, d + r, top, -1]) }
+	out.push([M.u[0] - 0.4, L, M.d[1], 0, M.floor, -1.5], [Z.u[0], Z.u[1], Z.d[1], 0, Z.floor, -1.5]) // the floors
+	out.push([M.u[0] - 0.4, M.door[0], M.d[0] - 0.05, M.d[0] + 0.05, h, 0], [M.door[1], L, M.d[0] - 0.05, M.d[0] + 0.05, h, 0], [L - 0.2, L, M.d[1], M.d[0], h, 0], [L - 0.15, L, M.d[0], 0, M.floor + 0.92, 0])
+	out.push([...M.counter, M.floor + 1.06, 0], [...M.cafe, M.floor + 1.4, 0]); near(M.kiosks, 0.3, M.floor + 1.95); near([...M.tables, ...M.porch], 0.38, M.floor + 0.76)
+	let u = Z.u[0] - 0.5; for (const e of [...shopDoors(), [Z.u[1] + 0.5]]) { out.push([u, e[0], -0.2, 0, h, 0]); u = e[1] }
+	out.push([...Z.counter, Z.floor + 1.04, 0]); for (const [a, b, d] of Z.rails) out.push([a, b, d - 0.22, d + 0.22, Z.floor + 1.48, 0]); for (const [a, b, c, d] of Z.stages) out.push([a, b, c, d, Z.floor + 1.8, 0]); for (const [a, d] of Z.stacks) out.push([a - 0.8, a + 0.8, d - 0.45, d + 0.45, Z.floor + 0.9, 0])
+	return out
+}
+// Zara's two doorways: the middle third of a bay
+export function shopDoors() { const D = south().L / MALL.walls[0].bays.length; return [3, 4].map(i => { const a = i * D + 0.5, w = (D - 1) / 3; return [a + w, a + 2 * w] }) }
 // how high one stands there above the wall's foot, or null off the terrace
 export function terraceTop(p) {
 	const [u, d] = terraceUV(p); if (u < -4 || u > 69 || d < 0 || d > 16) return null
@@ -163,6 +186,7 @@ export function solids() {
 	add(Array.from({ length: 16 }, (_, i) => [LIONS.at[0] + Math.cos(i * Math.PI / 8) * LIONS.r, LIONS.at[1] + Math.sin(i * Math.PI / 8) * LIONS.r]), 0.95)
 	for (const t of TERRACES) add(planters(t), 0.95)
 	for (const [a, b, c, d, t] of terrace()) out.push({ P: [onTerrace(a, c), onTerrace(b, c), onTerrace(b, d), onTerrace(a, d)], bottom: -1.5, top: t, on: onTerrace(south().L / 2, 0) })
+	for (const [a, b, c, d, top, bottom] of roomSolids()) out.push({ P: [onTerrace(a, c), onTerrace(b, c), onTerrace(b, d), onTerrace(a, d)], bottom, top, on: onTerrace(south().L / 2, 0) })
 	for (const s of street()) add([[-s.r, -s.r], [s.r, -s.r], [s.r, s.r], [-s.r, s.r]].map(([x, y]) => [s.p[0] + x, s.p[1] + y]), s.h)
 	return out
 }
@@ -206,7 +230,11 @@ export function prepare(buildings, fronts) {
 		b.mh = GH
 	}
 	const mall = buildings.find(b => !b.mh && Math.hypot(...toLocal(b.r[0]).map((v, i) => v - [35.4, 88.9][i])) < 1)
-	if (mall) { mall.h = MALL.h; n++ }
+	if (mall) { // its ground floor on its own, the two rooms cut out of it; the floors above over them
+		const [a, b, c, d] = mall.r.slice(0, 4).map(toLocal), L = south().L, { food: M, shop: Z } = ROOMS
+		const low = [a, onTerrace(Z.u[0], 0), onTerrace(Z.u[0], Z.d[1]), onTerrace(Z.u[1], Z.d[1]), onTerrace(Z.u[1], 0), onTerrace(M.u[0] - 0.4, 0), onTerrace(M.u[0] - 0.4, M.d[1]), onTerrace(L, M.d[1]), c, d]
+		mall.h = MALL.h; mall.mh = ROOMS.h; buildings.push({ h: ROOMS.h, k: 8, r: [...low, low[0]].map(toLonLat) }); n++
+	}
 	return n
 }
 export { toLonLat, toLocal, inside, edgeDist }
