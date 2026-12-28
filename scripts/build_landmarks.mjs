@@ -200,6 +200,9 @@ const out = {
 	// towards the sea added from street panoramas; domes: metres along the front from its north corner (reference only;
 	// src/puppetTheatre.mjs)
 	puppetTheatre: {ring: [[49.838906, 40.367049], [49.8390737, 40.3668719], [49.8391004, 40.3668868], [49.8391642, 40.3668194], [49.8392037, 40.3668146], [49.8392199, 40.3668237], [49.8392372, 40.3668054], [49.8393384, 40.3668617], [49.8393093, 40.3668924], [49.8393322, 40.3669052], [49.8393379, 40.366933], [49.8392707, 40.367004], [49.8393308, 40.3670375], [49.839177, 40.3672], [49.8390682, 40.3671394], [49.839053, 40.3671432], [49.8389519, 40.3670869], [49.8389519, 40.3670745], [49.838906, 40.367049]], domes: [8.9, 25.6]},
+	// Baku State Circus: OSM's outline (way 95198493); front: the bearing its porch faces, from a street panorama; heights
+	// from photos (reference only; src/circus.mjs)
+	circus: {ring: [[49.839346, 40.383287], [49.839454, 40.383329], [49.839574, 40.383341], [49.839695, 40.383321], [49.839793, 40.383276], [49.839867, 40.38321], [49.839878, 40.383196], [49.839912, 40.383124], [49.83992, 40.383061], [49.839898, 40.38297], [49.839837, 40.382891], [49.839745, 40.38283], [49.839632, 40.382797], [49.83951, 40.382794], [49.839395, 40.382822], [49.839298, 40.382878], [49.839231, 40.382955], [49.839201, 40.383044], [49.839212, 40.383136], [49.839262, 40.38322], [49.839346, 40.383287]], front: 247, rim: 15.5, top: 25},
 	// Little Venice: OSM's water outline; the planted islands [lon, lat, width, length] (along the canals) and
 	// the two footbridges traced on Esri aerial imagery (reference only)
 	littleVenice: { ring: outer(pick('way', 356483868, 'MultiPolygon')),
