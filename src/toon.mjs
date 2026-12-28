@@ -3,7 +3,7 @@
 // last colour pass (stronger colours, cool shadows, warm lights).
 import * as THREE from 'three'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
-import { COZY } from './look.mjs?v=3'
+import { COZY } from './look.mjs?v=2'
 
 // uSway: 0 still air .. about 1.5 in a storm; both set every frame by the page
 export const toonU = { uToon: { value: 0 }, uSway: { value: 0.5 } }

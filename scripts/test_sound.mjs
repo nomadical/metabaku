@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Checks what is heard where (src/soundCore.mjs):  node scripts/test_sound.mjs
-import { levels, loudest, vehicleLevel, shoreDistance, trafficEnergy } from '../src/soundCore.mjs'
+import { levels, loudest, vehicleLevel, shoreDistance, trafficEnergy, carriages } from '../src/soundCore.mjs'
 
 let bad = 0
 const check = (what, ok, ...show) => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', what, ...show.map(v => typeof v === 'number' ? v.toFixed(3) : JSON.stringify(v))) }
@@ -22,4 +22,10 @@ const a = car(20), b = car(-19.8)
 check('no swapping between two equally loud', loudest([a, b], [], 0, 1, 0, flat, new Map([[a, 1]]), 1)[0].who === a)
 check('nothing on an empty street', loudest([], [], 0, 1, 0, flat, new Map(), 8).length === 0 && trafficEnergy([], 0, 0, 2) === 0)
 check('distance to the shore', Math.abs(shoreDistance([[[0, 0], [100, 0]]], 50, 30) - 30) < 1e-9 && Math.abs(shoreDistance([[[0, 0], [100, 0]]], 103, 4) - 5) < 1e-9)
+{
+	const c = { x: 6, z: 0, v: 3.5, went: 0 }, gone = new Map(); let beats = 0, ok = true
+	for (let i = 0; i < 150; i++) { for (const n of carriages([c], 0, 1, 0, flat, gone)) { beats += n.beats.length; ok &&= n.beats.every(b => b >= 0 && b <= 1) } c.went += 3.5 / 15 }
+	check('a pair at a trot: six hooves a second, each within its step', ok && Math.abs(beats / 10 - 6) < 0.3, beats / 10)
+	check('a standing carriage is silent, one 100 m off is not heard', (c.v = 0, carriages([c], 0, 1, 0, flat, gone), carriages([c], 0, 1, 0, flat, gone)[0].beats.length === 0) && !carriages([{ ...c, x: 100 }], 0, 1, 0, flat, gone).length)
+}
 process.exit(bad ? 1 : 0)

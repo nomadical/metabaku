@@ -195,7 +195,8 @@ function bake(g, M) {
 // shows as merged by material meanwhile. Resolves when the model has switched over.
 const SIZES = [64, 128, 256, 512]
 let renderer = null, pending = 0
-export const setModelRenderer = r => { renderer = r } // to upload each array as soon as it is built
+let shrink = 1
+export const setModelRenderer = (r, { half = false } = {}) => { renderer = r; shrink = half ? 2 : 1 } // to upload each array as soon as it is built; half: textures at half size, a quarter of the memory (phones)
 export const atlasPending = () => pending // models still being switched over
 const OTHER_MAPS = ['normalMap', 'bumpMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'lightMap', 'alphaMap', 'displacementMap', 'clearcoatMap', 'transmissionMap', 'sheenColorMap', 'specularIntensityMap', 'specularColorMap', 'iridescenceMap', 'thicknessMap', 'anisotropyMap']
 const KEEP_ATTRS = new Set(['position', 'normal', 'uv', 'uv1', 'uv2', 'tangent'])
@@ -242,7 +243,7 @@ async function atlas(root, { budget = 6 } = {}) {
 	const groups = new Map()
 	for (const o of parts) {
 		const m = o.material, img = imgOf(m.map)
-		const S = img ? SIZES.findLast(s => s <= Math.max(img.width, img.height)) ?? 64 : 64
+		const S = img ? SIZES.findLast(s => s <= Math.max(img.width, img.height) / shrink) ?? 64 : 64
 		const key = [m.type, S, m.side, m.transparent, m.opacity.toFixed(2), m.alphaTest, m.depthWrite, m.metalness.toFixed(2), m.roughness.toFixed(2), m.envMapIntensity.toFixed(2),
 			m.emissive.getHex() === 0 ? 0 : 1, lifted.has(m), m.polygonOffset, m.flatShading, m.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey ? '' : m.customProgramCacheKey(), o.castShadow, o.receiveShadow, o.renderOrder].join('|')
 		let e = groups.get(key)

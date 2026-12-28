@@ -3,7 +3,7 @@
 // shore, gulls by day, fountains, footsteps, and the metro car from inside. What is how loud: soundCore.mjs.
 // And the music from the Maiden Tower's hall, near it and in it (raveSound.mjs).
 // Off until asked for; browsers allow sound only after a click or a key anyway. The choice is remembered.
-import { levels, trafficEnergy, fountainLevel, loudest, shoreDistance } from './soundCore.mjs?v=3'
+import { levels, trafficEnergy, fountainLevel, loudest, shoreDistance, carriages } from './soundCore.mjs?v=2'
 import { createRaveSound } from './raveSound.mjs?v=1'
 import { createTrioSound } from './trioSound.mjs?v=1'
 
@@ -17,6 +17,8 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 	let putt = null // the tır-tır's engine (tirtir.mjs), built the first time it is in earshot
 	let on = false, since = 0, shoreAge = 1, shore = Infinity, railRun = 0, stepRun = 0, sleep = 0
 	const heard = new Map() // vehicle -> voice
+	const went = new Map() // carriage -> metres gone (soundCore.mjs' carriages)
+	let wheels = null // iron tyres on the setts, the nearest four carriages, built the first time there are any
 
 	function build() {
 		const ctx = new AudioContext({ latencyHint: 'playback' }), rate = ctx.sampleRate
@@ -47,7 +49,7 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 			return { pan: pan.pan, tyre, engine: eg.gain, pitch: osc.frequency, who: null, d: 0, quietTill: 0 }
 		})
 		return {
-			ctx, master, outside, white, filter, voices,
+			ctx, master, outside, white, brown, filter, layer, voices,
 			hum: layer(brown, [filter('lowpass', 420)]),
 			rain: layer(white, [filter('highpass', 900), filter('lowpass', 7500)]),
 			wind: layer(brown, [filter('bandpass', 350, 0.9)]),
@@ -97,15 +99,16 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 	}
 
 	// every frame; s: cam (position), fwd (view direction), cars, buses, weather (weather.mjs' state), rain 0..1, night 0..1, hour,
+	// past (in 1898: { shores, carriages: [{ x, z, v, went }] }, else null),
 	// tirtir, trio (0–1, how near the moped and the musicians are); inside, trainSpeed, walkSpeed (0 off the ground), airSpeed, rave ({ level, open } from maidenCore.mjs' heard, or null)
 	function update(dt, s) {
 		if (!on || (since += dt) < 1 / 15) return
 		const step = Math.min(since, 0.5), { x, y, z } = s.cam, h = Math.max(0, y - ground(x, z)), sf = s.weather.surface
 		since = 0
-		if ((shoreAge += step) > 0.5) { shoreAge = 0; shore = shoreDistance(shores, x, z) }
+		if ((shoreAge += step) > 0.5) { shoreAge = 0; shore = shoreDistance(s.past?.shores ?? shores, x, z) }
 		const L = levels({
 			h, shore, rain: s.rain, wet: sf.wet, snow: sf.snow, windSpeed: s.weather.windSpeed, inside: s.inside, trainSpeed: s.trainSpeed, airSpeed: s.airSpeed,
-			traffic: s.inside ? 0 : trafficEnergy(s.cars, x, z, h), fountain: s.inside ? 0 : fountainLevel(jets, x, z, h),
+			traffic: s.inside ? 0 : trafficEnergy(s.cars, x, z, h), fountain: s.inside || s.past ? 0 : fountainLevel(jets, x, z, h),
 		})
 		const t = A.ctx.currentTime
 		const hall = s.inside ? null : s.rave
@@ -123,13 +126,13 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 		if (putt) { to(putt.gain, moped * 0.5, 0.15); to(putt.rate, 19 + moped * 5, 0.3) }
 		if (rave || hall?.level > 0.002) (rave ||= createRaveSound(A.ctx, A.master)).update(hall || { level: 0, open: 0 })
 		to(A.outside.gain, L.outside * (1 - 0.85 * (hall?.open ?? 0)), 0.2) // the city stays outside the wall
-		to(A.hum.gain, L.hum, 0.4)
+		to(A.hum.gain, L.hum, 0.7)
 		to(A.rain.gain, L.rain, 0.5)
 		const gust = 1 + 0.35 * Math.sin(t * 0.5) * Math.sin(t * 0.23 + 1)
 		to(A.wind.gain, L.wind * gust, 0.5); to(A.wind.freq, 300 * gust + 4 * Math.min(s.airSpeed, 150), 0.5)
 		const swell = Math.max(Math.sin(t * 0.72) ** 3, 0.8 * Math.sin(t * 0.55 + 2) ** 3, 0) // one breaking wave after another
-		to(A.waves.gain, L.waves * (0.25 + 0.75 * swell), 0.25); to(A.waves.freq, 500 + 1300 * swell, 0.3)
-		to(A.fountain.gain, L.fountain, 0.3)
+		to(A.waves.gain, L.waves * (s.past ? 0.5 : 1) * (0.25 + 0.75 * swell), 0.25); to(A.waves.freq, 500 + 1300 * swell, 0.3)
+		to(A.fountain.gain, L.fountain, 0.7)
 		to(A.train.gain, L.train, 0.3); to(A.whine.gain, s.inside ? 0.25 * Math.min(1, s.trainSpeed / 15) : 0, 0.3); to(A.whine.freq, 200 + 38 * s.trainSpeed, 0.2)
 
 		if (s.inside) {
@@ -141,6 +144,19 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 			if (s.walkSpeed < 0.5) stepRun = 0
 			else if (stepRun > 1.1 + 0.16 * s.walkSpeed) { stepRun = 0; knock(sf.snow > 0.4 ? 1700 : sf.wet > 0.4 ? 1100 : 420, 0.16 + 0.05 * Math.random(), sf.snow > 0.4 ? 0.16 : 0.07, A.outside) }
 		}
+
+		// carriages: hooves one by one, and the wheels' rattle under them
+		const right = Math.hypot(s.fwd.x, s.fwd.z) || 1, side = n => 0.85 * (n.dz * s.fwd.x - n.dx * s.fwd.z) / right / (n.d + 3), drawn = s.past ? carriages(s.past.carriages, x, y, z, ground, went) : []
+		if (drawn.length) wheels ||= Array.from({ length: 4 }, () => { const pan = A.ctx.createStereoPanner(); pan.connect(A.outside); return { pan: pan.pan, dest: pan, roll: A.layer(A.brown, [A.filter('bandpass', 210, 0.7)], pan), rattle: A.layer(A.white, [A.filter('bandpass', 1500, 0.9)], pan) } })
+		wheels?.forEach((w, i) => {
+			const n = drawn[i], run = n ? n.level * Math.min(1, n.v / 3) : 0
+			if (n) to(w.pan, side(n), 0.08)
+			to(w.roll.gain, run * 0.8, 0.12); to(w.rattle.gain, run * 0.05 * (0.7 + 0.3 * Math.sin(t * 23 + i)), 0.05)
+			for (const b of n?.beats ?? []) { // a hollow clop and the shoe's click
+				const f = 620 + Math.random() * 260, g = n.level * (0.75 + Math.random() * 0.35)
+				knock(f, 3.4 * g, 0.075, w.dest, b * step); knock(f * 1.9, 1.5 * g, 0.045, w.dest, b * step + 0.004); knock(3100, 0.3 * g, 0.02, w.dest, b * step)
+			}
+		})
 
 		// the nearest vehicles, each on a voice of its own
 		const near = s.inside ? [] : loudest(s.cars, s.buses, x, y, z, ground, heard, VOICES), stay = new Set(near.map(n => n.who))

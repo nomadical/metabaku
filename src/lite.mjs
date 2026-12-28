@@ -1,19 +1,21 @@
 // Light mode: the city without its extras, for laptops with weak graphics or little memory. The page's phone settings
 // (SMALL), and on top of them no sun shadows, glow, houses from satellite data, street clutter or parked cars, and at
 // most 30 frames a second. What each leaves out is where it is built, in index.html (LITE).
-// On when the link says so (?lite, ?lite=0 for off), else as last chosen with the panel's button, else when the browser
-// draws without a graphics card, or when the full city proved too slow here once (saved as 'auto', by the page itself).
+// On when the link says so (?lite, ?lite=0 for off), else as last chosen with the panel's button, else on phones and
+// tablets, when the browser draws without a graphics card, or when the full city proved too slow here once (saved as
+// 'auto', by the page itself).
 
 const KEY = 'metabaku.lite'
 
 // the names drivers that draw on the processor go by: Chrome's own, Windows', Mesa's
 export const isSoftware = gpu => /swiftshader|basic render|llvmpipe|softpipe|software/i.test(gpu || '')
 
-export function liteChoice({ search = '', saved = null, gpu = '' }) {
+export function liteChoice({ search = '', saved = null, gpu = '', phone = false }) {
 	const asked = new URLSearchParams(search).get('lite')
 	if (asked !== null) return { on: asked !== '0', why: 'link' }
 	if (saved === 'auto') return { on: true, why: 'auto' }
 	if (saved === '1' || saved === '0') return { on: saved === '1', why: 'saved' }
+	if (phone) return { on: true, why: 'phone' } // its browser closes a page that takes too much memory
 	return { on: isSoftware(gpu), why: 'gpu' }
 }
 
