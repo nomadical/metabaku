@@ -43,7 +43,7 @@ function drawDepth(renderer, rt, casters, M) {
 }
 
 // how much of the sky each corner sees, 0..1, from `n` directions; what comes up from the ground counts for less
-function openness(renderer, g, casters, c, r, n = 72, px = 1024) {
+function openness(renderer, g, casters, c, r, up = 0, n = 72, px = 1024) {
 	const P = g.attributes.position, N = g.attributes.normal, w = 1024, h = Math.ceil(P.count / w), pd = new Float32Array(w * h * 4), nd = new Float32Array(w * h * 4)
 	for (let i = 0; i < P.count; i++) { pd.set([P.getX(i), P.getY(i), P.getZ(i), 1], i * 4); nd.set([N.getX(i), N.getY(i), N.getZ(i), 0], i * 4) }
 	const tex = d => { const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t }, tp = tex(pd), tn = tex(nd)
@@ -51,9 +51,9 @@ function openness(renderer, g, casters, c, r, n = 72, px = 1024) {
 	quietly(renderer, () => {
 		renderer.setRenderTarget(sum); renderer.setClearColor(0, 0); renderer.clear()
 		for (let i = 0; i < n; i++) {
-			const y = 1 - 1.55 * (i + 0.5) / n, a = i * 2.39996, s = Math.sqrt(1 - y * y); d.set(Math.cos(a) * s, y, Math.sin(a) * s); look(M, d, c, r)
+			const y = 1 - 1.55 * (i + 0.5) / n, a = i * 2.39996, s = Math.sqrt(1 - y * y); d.set(Math.cos(a) * s, y, Math.sin(a) * s); look(M, d, c, r, up)
 			drawDepth(renderer, rt, casters, M)
-			Object.assign(sumMat.uniforms.uP, { value: tp }); sumMat.uniforms.uN.value = tn; sumMat.uniforms.uMap.value = rt.texture; sumMat.uniforms.uM.value.copy(M); sumMat.uniforms.uD.value.copy(d); sumMat.uniforms.uW.value = y > 0 ? 1 : 0.45; sumMat.uniforms.uSoft.value = 0.25 / (2 * r)
+			Object.assign(sumMat.uniforms.uP, { value: tp }); sumMat.uniforms.uN.value = tn; sumMat.uniforms.uMap.value = rt.texture; sumMat.uniforms.uM.value.copy(M); sumMat.uniforms.uD.value.copy(d); sumMat.uniforms.uW.value = y > 0 ? 1 : 0.45; sumMat.uniforms.uSoft.value = 0.25 / (2 * r + up)
 			renderer.setRenderTarget(sum); renderer.render(flatScene, flatCam)
 		}
 	})
@@ -98,7 +98,7 @@ export function closeShade(meshes, { also = [], px = 3072, up = 0 } = {}) {
 	for (const m of meshes) {
 		m.geometry.setAttribute('aSky', new THREE.BufferAttribute(new Uint8Array(m.geometry.attributes.position.count).fill(255), 1, true))
 		m.onBeforeRender = (renderer, scene) => {
-			if (!m.userData.sky && able(renderer)) { m.userData.sky = true; const a = m.geometry.attributes.aSky; a.array.set(openness(renderer, m.geometry, casters, c, r)); a.needsUpdate = true }
+			if (!m.userData.sky && able(renderer)) { m.userData.sky = true; const a = m.geometry.attributes.aSky; a.array.set(openness(renderer, m.geometry, casters, c, r, up)); a.needsUpdate = true }
 			update(renderer, scene)
 		}
 	}

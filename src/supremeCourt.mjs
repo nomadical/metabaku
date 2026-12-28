@@ -1,7 +1,7 @@
 // Draws the Supreme Court (measures and sources: supremeCourtCore.mjs) with buildKit.mjs. Guesses: the back, the roofs behind the
 // parapets, the rooms, the carving's finer lines.
 import * as THREE from 'three'
-import { raise, curve, T, facing, tube, ASHLAR, CUT, BANDED, WOOD, METAL, LEAF, PAVED, ROOF, PLASTER } from './buildKit.mjs?v=1'
+import { raise, cypress, curve, T, facing, tube, ASHLAR, CUT, BANDED, WOOD, METAL, LEAF, PAVED, ROOF, PLASTER } from './buildKit.mjs?v=1'
 import { plan } from './cityMosques.mjs?v=3'
 import * as K from './supremeCourtCore.mjs?v=1'
 
@@ -185,10 +185,6 @@ function urn(G, x, y, z) { G.as(CUT, TRIM); G.box(x - 0.42, x + 0.42, y, y + 0.2
 function lamp(G, x, z) { // a cast post with two globes on arms
 	G.as(METAL, LAMP); G.turn(x, z, [[0.24, 0], [0.24, 0.1], [0.17, 0.18], [0.14, 0.7], [0.19, 0.76], [0.09, 0.9], [0.06, 1.2], [0.045, 3.5], [0.08, 3.56], [0.05, 3.64], [0.03, 3.9]], 14)
 	for (const s of [-1, 1]) { G.as(METAL, LAMP); G.geo(tube([[x, 3.45, z], [x + s * 0.22, 3.36, z], [x + s * 0.44, 3.46, z], [x + s * 0.46, 3.6, z]], 0.02, 10, 5)); G.turn(x + s * 0.46, z, [[0.05, 3.58], [0.1, 3.66]], 10); G.as(PLASTER, 0xf4efe0); G.lit(() => [1, 0.9, 0.7]); G.geo(new THREE.SphereGeometry(0.17, G.fine ? 14 : 6, G.fine ? 10 : 4).translate(x + s * 0.46, 3.8, z)); G.lit(null) }
-}
-function cypress(G, x, z, h, seed) { // a clipped cone of green: sprays laid close over a dark body
-	const R = i => { const v = Math.sin(seed * 91.7 + i * 12.9898) * 43758.5453; return v - Math.floor(v) }, r = h * 0.3; G.as(LEAF, 0x1d2b17); G.turn(x, z, [[0.02, 0.1], [r * 0.8, 0.22], [r * 0.86, 0.5], [r * 0.45, h * 0.6], [0.02, h * 0.97]], 12); const n = G.fine ? 420 : 0
-	for (let i = 0; i < n; i++) { const u = 1 - Math.sqrt(1 - R(i) * 0.98), a = R(i + 500) * 2 * PI, w = r * (1 - u) * (0.9 + 0.2 * R(i + 900)) * Math.min(1, 0.72 + u * 5), y = 0.15 + u * h * 0.98, l = 0.17 + 0.12 * R(i + 300), p = [x + Math.cos(a) * w, y, z + Math.sin(a) * w], t = [-Math.sin(a), 0, Math.cos(a)], q = 0.05 + 0.04 * R(i + 70); G.as(LEAF, [0x35522a, 0x2b4623, 0x42622f, 0x3a5a33][i % 4], 0.75 + 0.55 * R(i + 40)); G.tri([p[0] - t[0] * q, p[1], p[2] - t[2] * q], [p[0] + t[0] * q, p[1], p[2] + t[2] * q], [p[0] + Math.cos(a) * 0.07, p[1] + l, p[2] + Math.sin(a) * 0.07], [Math.cos(a), 0.35, Math.sin(a)]) }
 }
 function grounds(G) { // the beds along the foot of the walls, their cones of cypress and lamps
 	G.lit(null); for (const s of [-1, 1]) {

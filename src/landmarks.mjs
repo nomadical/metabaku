@@ -1,12 +1,12 @@
 // Landmarks: hand-made models placed on real OSM positions/footprints (data/landmarks.json):
 // TV Tower, National Flag Square flagpole + flag, Baku Eye, Crystal Hall LED facade,
 // Heydar Aliyev Center shell, and blinking aviation lights on tall buildings.
-import { isFlameTower, flameTips } from './nightLayers.mjs?v=17'
+import { isFlameTower, flameTips } from './nightLayers.mjs?v=18'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { terrainMode } from './terrain.mjs?v=17'
 import { bahramovStadium, ganjlikMall } from './stadiumMall.mjs?v=18'
-import { flamePodium, podiumTop } from './flamePodium.mjs?v=13'
+import { flamePodium, podiumTop } from './flamePodium.mjs?v=14'
 import { denizMall } from './denizMall.mjs?v=14'
 import { conventionCenter } from './conventionCenter.mjs?v=15'
 import { marriott } from './marriott.mjs?v=2'
@@ -1026,7 +1026,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 			loadGLB(new URL(`../${w.file}?v=6`, import.meta.url)).then(m => { if (m) { unbase(m, w); holder.add(solidify(m)); if (w.style) cityLike(m, w.win ? null : uNight); if (w.win) litWindows(m, uNight, w.win); if (w.glass) glassy(m, w.glass); mergeByMaterial(m); terrainMode(holder, 'off'); m.visible = false; const done = () => { terrainMode(holder, 'off'); const n = reuse.children.length; copyBlocks(w, m); settle(m); show(w.name, m, reuse.children.slice(n)) }; if (NO_ATLAS) done(); else atlasModel(m).then(done, e => { console.warn('atlas', w.name, e); done() }) } }).finally(() => whBusy--)
 		}
 	}
-	if (doc.flamePodium && ground) group.add(flamePodium(doc.flamePodium, proj, uNight, ground))
+	if (doc.flamePodium && ground) group.add(flamePodium(doc.flamePodium, proj, uNight, ground, { small, towers: buildings.filter(isFlameTower) }))
 	const maiden = doc.maidenTower ? maidenTower(doc.maidenTower, proj, uNight, new URL('../data/models/maiden_tower.bin?v=2', import.meta.url), ground) : null
 	if (maiden) group.add(maiden)
 
