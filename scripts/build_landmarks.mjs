@@ -196,6 +196,10 @@ const out = {
 	// Dalğa Plaza: OSM's outline from the avenue front's north end; heights and column spacing measured from street
 	// panoramas (reference only; src/dalgaPlaza.mjs)
 	dalgaPlaza: { ring: outer(pick('way', 152181029, 'MultiPolygon')), base: 5, cornice: 25.3, shoulder: 26.8, tier: 33.8, roof: 41.5, crown: 44, shaft: 45.5, pitch: 6.2, shaftAt: [4.8, 10.8], clear: [[49.834402, 40.358041], [49.83437, 40.357903], [49.83448, 40.357888], [49.834512, 40.358026]] },
+	// Puppet Theatre: OSM's outline (way 152184311) from the front's west corner, with the front bay and the cut corners
+	// towards the sea added from street panoramas; domes: metres along the front from its north corner (reference only;
+	// src/puppetTheatre.mjs)
+	puppetTheatre: {ring: [[49.838906, 40.367049], [49.8390737, 40.3668719], [49.8391004, 40.3668868], [49.8391642, 40.3668194], [49.8392037, 40.3668146], [49.8392199, 40.3668237], [49.8392372, 40.3668054], [49.8393384, 40.3668617], [49.8393093, 40.3668924], [49.8393322, 40.3669052], [49.8393379, 40.366933], [49.8392707, 40.367004], [49.8393308, 40.3670375], [49.839177, 40.3672], [49.8390682, 40.3671394], [49.839053, 40.3671432], [49.8389519, 40.3670869], [49.8389519, 40.3670745], [49.838906, 40.367049]], domes: [8.9, 25.6]},
 	// Little Venice: OSM's water outline; the planted islands [lon, lat, width, length] (along the canals) and
 	// the two footbridges traced on Esri aerial imagery (reference only)
 	littleVenice: { ring: outer(pick('way', 356483868, 'MultiPolygon')),

@@ -14,6 +14,7 @@ import { carpetMuseum } from './carpetMuseum.mjs?v=1'
 import { oldCityStation } from './oldCityStation.mjs?v=1'
 import { mughamCenter } from './mughamCenter.mjs?v=1'
 import { parkBulvar } from './parkBulvar.mjs?v=1'
+import { puppetTheatre } from './puppetTheatre.mjs?v=1'
 import { dalgaPlaza } from './dalgaPlaza.mjs?v=1'
 import { heydarMosque } from './heydarMosque.mjs?v=13'
 import { tazaPir, bibiHeybat } from './mosques.mjs?v=13'
@@ -40,7 +41,7 @@ const ringCentroid = r => {
 
 // buildings whose generic extrusion is replaced by a landmark model
 export function makeLandmarkFilter(doc) {
-	const rings = [doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.marriott, doc.carpetMuseum, doc.mughamCenter, doc.dalgaPlaza, doc.parkBulvar, doc.tazaPir, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
+	const rings = [doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.marriott, doc.carpetMuseum, doc.mughamCenter, doc.dalgaPlaza, doc.puppetTheatre, doc.parkBulvar, doc.tazaPir, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
 	// the residence comb is matched by its exact outline: the mall interlocking with it has its centroid inside
 	const res = doc.portBakuResidence && doc.portBakuResidence.ring
 	const isRes = b => res && b.r.length === res.length && b.r[0][0] === res[0][0] && b.r[0][1] === res[0][1]
@@ -1069,6 +1070,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	if (doc.oldCityStation) group.add(oldCityStation(doc.oldCityStation, proj, uNight, ground))
 	if (doc.mughamCenter) group.add(mughamCenter(doc.mughamCenter, proj, uNight))
 	if (doc.parkBulvar) group.add(parkBulvar(doc.parkBulvar, proj, uNight))
+	if (doc.puppetTheatre) group.add(puppetTheatre(doc.puppetTheatre, proj, uNight, ground))
 	if (doc.dalgaPlaza) group.add(dalgaPlaza(doc.dalgaPlaza, proj, uNight, ground))
 	if (doc.tazaPir) group.add(tazaPir(doc.tazaPir, proj, uNight))
 	if (doc.bibiHeybat) group.add(bibiHeybat(doc.bibiHeybat, proj, uNight))
