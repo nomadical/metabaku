@@ -13,7 +13,7 @@ import * as N from './nizamiCore.mjs?v=1'
 import { drawRooms } from './mallRooms.mjs?v=1'
 
 const STONE = 0xc9b48c, STONE2 = 0xd3c09a, TRIM = 0xdccba6, PLINTH = 0x9b8b70, IRON = 0x1d1d1e, WOOD = 0x5a3a22, UP = 0.2
-const LOOKS = { dark: ['#1c1c1f', '#f4f1e8'], grey: ['#4b4d52', '#ffffff'], white: ['#f3f0e8', '#22201d'], green: ['#1f6b43', '#ffffff'], red: ['#a5231f', '#ffffff'], wood: ['#4a2d1a', '#f0d9a6'], bare: [null, '#ffffff'] } // bare: letters straight on the wall
+const LOOKS = { ink: [null, '#2b2a28'], dark: ['#1c1c1f', '#f4f1e8'], grey: ['#4b4d52', '#ffffff'], white: ['#f3f0e8', '#22201d'], green: ['#1f6b43', '#ffffff'], red: ['#a5231f', '#ffffff'], wood: ['#4a2d1a', '#f0d9a6'], bare: [null, '#ffffff'] } // bare: letters straight on the wall
 
 function lettering(list) { // every sign once, in one picture: cells of 512 x 96
 	const c = document.createElement('canvas'); c.width = 1024; c.height = 2 ** Math.ceil(Math.log2(Math.ceil(list.length / 2) * 96))
@@ -125,7 +125,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	for (const t of N.TERRACES) if (t.name) names.set(t.name + 'white', [t.name, 'white'])
 	for (const w of N.MALL.walls) for (const b of w.bays) for (const [n, l] of [[b.name, b.look], [b.up, 'bare'], [b.top, 'red']]) if (n) names.set(n + l, [n, l])
 	for (const H of N.HOUSES) if (H.roofSign) names.set(H.roofSign + 'wood', [H.roofSign, 'wood'])
-	names.set('McCafédark', ['McCafé', 'dark']); names.set('Çörək · Qəhvəwood', ['Çörək · Qəhvə', 'wood']); names.set('Fast fudred', ['Fast fud', 'red'])
+	names.set('COSTA COFFEEbare', ['COSTA COFFEE', 'bare']); names.set('Bershkabare', ['Bershka', 'bare']); names.set('McCafédark', ['McCafé', 'dark']); names.set('Çörək · Qəhvəwood', ['Çörək · Qəhvə', 'wood']); names.set('Fast fudred', ['Fast fud', 'red'])
 	const type = lettering([...names.values()])
 	const sign = (F, x0, x1, y0, y1, z, name, look) => { // lettering keeps its shape: 512 x 96
 		if (LOOKS[look][0]) block(F, x0, x1, y0, y1, 0.05, z, new THREE.Color(LOOKS[look][0]).getHex(), 0); if (!name) return
@@ -210,39 +210,59 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 		for (let i = 0; i < 8; i++) spray.push(tube([[0, 2.98, 2.18], [0, 2.8, 2.5], [0, 2, 2.8], [0, 0.62, 2.95]], 0.025, 8, 4).rotateY(i / 8 * Math.PI * 2).translate(x, y, z))
 	}
 	{ // Nərgiz Mall
-		const Q = N.MALL, CREAM = 0xd3c5a8, CREAM2 = 0xddd1b7, AWN = 0x7a2430, g0 = Q.ground, hc = Q.cornice, h = Q.h
+		const Q = N.MALL, CREAM = 0xd3c5a8, CREAM2 = 0xddd1b7, AWN = 0xb5342c, E = N.ENTRY, g0 = Q.ground, hc = Q.cornice, h = Q.h
 		for (const w of Q.walls) {
 			const F = frame(w.a, w.b), D = F.L / w.bays.length, over = y => ({ ...F, m: F.m.clone().multiply(new THREE.Matrix4().makeTranslation(0, y, 0)) }), F1 = over(g0 + 0.3), F2 = over(g0 + 4.2), F3 = over(hc + 0.7)
 			w.bays.forEach((b, i) => {
 				const x0 = i * D, x1 = x0 + D, c = (x0 + x1) / 2, a = x0 + 0.5, e = x1 - 0.5
 				// on the terrace the ground floor starts higher
 				const S = N.TERRACE.shop, up = w !== Q.walls[0] ? 0 : c > S.u[0] && c < S.u[1] ? S.top : N.TERRACE.top, F0 = over(up)
-				const real = w === Q.walls[0] ? (i > 1 && i < 6 ? 'shop' : i > 7 ? 'porch' : '') : w === Q.walls[1] && i < 2 ? 'side' : '' // a real room behind (mallRooms.mjs)
+				const real = w === Q.walls[0] ? (i < 6 ? 'shop' : i > 7 ? 'porch' : i === 7 ? 'kiosk' : 'entry') : w === Q.walls[1] && i < 2 ? 'side' : '' // a real room behind (mallRooms.mjs)
+				if (real === 'entry') return // set back: drawn below
 				const see = (x0, x1, y0, y1) => put(clear, F, new THREE.PlaneGeometry(x1 - x0, y1 - y0).translate((x0 + x1) / 2, (y0 + y1) / 2, 0.05))
 				if (!real) { pane(F0, a, e, b.door ? 0.05 : 0.35, 3.75 - up, 0.05, b.kind, 7); if (!b.door) block(F, a, e, -0.6, up + 0.35, 0, 0.3, PLINTH) }
 				else if (real === 'shop') { const d0 = a + (e - a) / 3, d1 = e - (e - a) / 3; if (b.door) { see(a, d0, up, 3.75); see(d1, e, up, 3.75); see(d0, d1, up + 2.35, 3.75); block(F, d0, d1, up + 2.28, up + 2.35, 0.05, 0.13, IRON, 0) } else { see(a, e, up + 0.1, 3.75); block(F, a, e, -0.6, up + 0.1, 0, 0.3, PLINTH) } }
 				else if (real === 'side') { const s = i ? a : 2.3; see(s, e, 0.95, 3.75); block(F, s, e, -0.6, 0.95, 0, 0.3, PLINTH); if (!i) block(F, a, s, -0.6, 0.6, 0, 0.3, PLINTH) }
-				if (real !== 'porch') for (const x of [a + (e - a) / 3, a + (e - a) * 2 / 3]) if (real !== 'side' || i || x > 2.3) block(F, x - 0.03, x + 0.03, 0, 3.75, 0.05, 0.13, IRON, 0)
+				if (real !== 'porch' && real !== 'kiosk') for (const x of [a + (e - a) / 3, a + (e - a) * 2 / 3]) if (real !== 'side' || i || x > 2.3) block(F, x - 0.03, x + 0.03, 0, 3.75, 0.05, 0.13, IRON, 0)
 				if (b.name) sign(F, c - 2.2, c + 2.2, 3.8, 4.6, 0.35, b.name, b.look); 
-				if (!b.name || b.look === 'bare') block(F, a, e, 3.75, 4.6, 0, 0.3, 0x2a2b2e, 0)
+				if (b.name === "McDonald's") for (let k = 0; k < 6; k++) block(F, a, e, 3.75 + k * 0.142, 3.87 + k * 0.142, 0, 0.3, k % 2 ? 0x6b3f24 : 0x5d351d, 0.04) // brown slats
+				else if (!b.name || b.look === 'bare') block(F, a, e, 3.75, 4.6, 0, 0.3, 0x2a2b2e, 0)
 				// two dark storeys of glass in one frame
 				pane(F1, a, e, 0, 3.7, 0.05, b.up ? 'food' : b.kind, 7, null, 1); pane(F2, a, e, 0, hc - g0 - 4.5, 0.05, b.up ? 'food' : b.kind, 7, null, 1); block(F, a, e, g0 + 3.95, g0 + 4.2, 0, 0.14, 0x1d2024, 0)
 				for (let k = 1; k < 4; k++) block(F, a + (e - a) * k / 4 - 0.025, a + (e - a) * k / 4 + 0.025, g0 + 0.3, hc - 0.3, 0.05, 0.12, 0x1d2024, 0)
 				if (b.ped) { const o = 1.5, y1 = g0 + 5.6; for (const s of [-1, 1]) block(F, c + s * (o + 0.18) - 0.2, c + s * (o + 0.18) + 0.2, g0, y1, 0.1, 0.42, CREAM2); block(F, c - o - 0.5, c + o + 0.5, y1, y1 + 0.35, 0.1, 0.5, CREAM2); const s = new THREE.Shape(); s.moveTo(c - o - 0.6, y1 + 0.35); s.lineTo(c + o + 0.6, y1 + 0.35); s.lineTo(c, y1 + 1.35); put(parts, F, paint(new THREE.ExtrudeGeometry(s, { depth: 0.4, bevelEnabled: false }).translate(0, 0, 0.12), CREAM2)) }
-				if (b.awn) for (const y of [g0 + 3.9, hc - 0.5]) for (let k = 0; k < 10; k++) put(parts, F, paint(new THREE.BoxGeometry((e - a) / 10, 0.04, 0.95).rotateX(0.55).translate(a + (e - a) * (k + 0.5) / 10, y, 0.55), k % 2 ? AWN : 0xc9b7a6, 0))
-				if (b.up && (i === w.bays.length - 1 || w.bays[i + 1]?.up !== b.up)) sign(F, x0 - 5, x0 + 5, hc - 0.2, hc + 0.85, 1, b.up, 'bare')
+				if (b.awn) for (const y of [g0 + 3.9, hc - 0.5]) for (let k = 0; k < 10; k++) put(parts, F, paint(new THREE.BoxGeometry((e - a) / 10, 0.04, 0.95).rotateX(0.55).translate(a + (e - a) * (k + 0.5) / 10, y, 0.55), k % 2 ? AWN : 0xece4d8, 0))
+				if (b.up && (i === w.bays.length - 1 || w.bays[i + 1]?.up !== b.up)) sign(F, c - D - 5, c - D + 5, hc - 0.2, hc + 0.85, 1, b.up, 'bare')
 				if (b.top) sign(F, c - 2, c + 2, h - 1.2, h - 0.45, 0.4, b.top, 'red')
 				pane(F3, a, e, 0, h - hc - 1.6, 0.12, 'food', 7, null, 1); for (const [y0, y1] of [[g0, g0 + 0.32], [hc - 0.32, hc], [h - 0.92, h - 0.8]]) block(F, a, e, y0, y1, 0, 0.2, CREAM2, 0); for (let k = 1; k < 4; k++) block(F, a + (e - a) * k / 4 - 0.03, a + (e - a) * k / 4 + 0.03, hc + 0.7, h - 0.8, 0.12, 0.2, 0x6f7a7c, 0)
 			})
 			for (let i = 0; i <= w.bays.length; i++) { const x = i * D, a = Math.max(0, x - 0.5), e = Math.min(F.L, x + 0.5); block(F, a, e, -0.6, 0.7, 0, 0.75, PLINTH); block(F, a, e, 0.7, hc, 0, 0.62, CREAM); block(F, a, e, hc - 0.7, hc - 0.35, 0, 0.75, CREAM2); block(F, a, e, hc + 0.7, h + 0.5, 0, 0.3, CREAM); if (i % 3 === 0) block(F, a, e, h + 0.5, h + 1.1, 0, 0.42, CREAM2) }
-			block(F, 0, F.L, g0 - 0.3, g0, 0, 0.8, CREAM2); block(F, 0, F.L, hc, hc + 0.45, 0, 0.8, CREAM2); block(F, 0, F.L, hc + 0.45, hc + 0.7, 0, 0.98, CREAM2); block(F, 0, F.L, h - 0.8, h - 0.4, 0, 0.45, CREAM2)
+			for (const [p, q] of w === Q.walls[0] ? [[0, E.u[0]], [E.u[1], F.L]] : [[0, F.L]]) { block(F, p, q, g0 - 0.3, g0, 0, 0.8, CREAM2); block(F, p, q, hc, hc + 0.45, 0, 0.8, CREAM2); block(F, p, q, hc + 0.45, hc + 0.7, 0, 0.98, CREAM2); block(F, p, q, h - 0.8, h - 0.4, 0, 0.45, CREAM2) }
+		}
+		{ // the entrance, set back: glass, a revolving door, columns under a pediment
+			const F = frame(Q.walls[0].a, Q.walls[0].b), [r0, r1] = E.u, c = (r0 + r1) / 2, y = E.floor, z = -E.deep, B = { ...F, m: F.m.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, z)) }, DK = 0x1d2024
+			const [dc, dz, dr] = E.drum; const at = y => ({ ...B, m: B.m.clone().multiply(new THREE.Matrix4().makeTranslation(0, y, 0)) }), lobby = at(y); pane(lobby, r0, r1, 0, 4.7 - y, 0.05, 'houseware', 7) // each storey from its own floor
+			pane(at(4.9), r0, r1, 0, 4, 0.05, 'clothes', 7, null, 1); pane(at(9.1), r0, r1, 0, hc - 9.4, 0.05, 'food', 7, null, 1); pane(at(hc + 0.7), r0, r1, 0, h - hc - 1.6, 0.12, 'food', 7, null, 1); for (const [p, q] of [[4.7, 4.9], [8.9, 9.1], [hc - 0.3, hc]]) block(B, r0, r1, p, q, 0, 0.14, DK, 0)
+			for (let k = 0; k <= 4; k++) { const x = r0 + (r1 - r0) * k / 4; if (k !== 2) block(B, x - 0.04, x + 0.04, y, 4.7, 0.05, 0.13, DK, 0); block(B, x - 0.03, x + 0.03, 4.9, h - 0.8, 0.12, 0.2, DK, 0) }
+			block(B, r0, r1, hc, hc + 0.45, 0, 0.8, CREAM2); block(B, r0, r1, hc + 0.45, hc + 0.7, 0, 0.98, CREAM2); block(B, r0, r1, h - 0.8, h - 0.4, 0, 0.45, CREAM2)
+			for (const [x, s] of [[r0, 1], [r1, -1]]) { const bx = (w, y0, y1, z0, z1, hex, v) => block(F, Math.min(x, x + s * w), Math.max(x, x + s * w), y0, y1, z0, z1, hex, v); bx(0.06, 0.9, h, z, 0, CREAM, 0.03); if (s > 0) for (const [p, q] of [[1.8, 4.5], [5, 8.8], [9.2, hc - 0.4], [hc + 0.8, h - 0.9]]) bx(0.08, p, q, z + 0.5, -0.5, 0x26373a, 0); bx(0.3, hc, hc + 0.45, z + 0.8, 0, CREAM2); bx(0.42, hc + 0.45, hc + 0.7, z + 0.98, 0, CREAM2); bx(0.2, h - 0.8, h - 0.4, z + 0.45, 0, CREAM2) }
+			block(F, r0, r1, -0.5, N.COSTA.top, E.steps[0], 0, 0x8b8780); E.steps.forEach((d, i) => block(F, r0, r1, -0.5, N.COSTA.top + 0.17 * (i + 1), i < 2 ? E.steps[i + 1] : z, d, i % 2 ? 0x9a968e : 0x86827b))
+			for (const [u, d] of E.columns) { put(parts, F, paint(new THREE.CylinderGeometry(0.31, 0.36, 5.1, 24).translate(u, y + 2.95, d), CREAM2, 0.02)); for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; put(parts, F, paint(new THREE.CylinderGeometry(0.03, 0.035, 4.8, 5).translate(u + Math.cos(a) * 0.335, y + 2.95, d + Math.sin(a) * 0.335), CREAM, 0.02)) } for (const [s, p, q] of [[0.44, y, y + 0.25], [0.4, y + 0.25, y + 0.4], [0.4, 6.95, 7.05], [0.46, 7.05, 7.2]]) block(F, u - s, u + s, p, q, d - s, d + s, CREAM2) }
+			block(F, r0 + 0.06, r1 - 0.06, 7.2, 8.1, z, -0.85, CREAM); block(F, r0 + 0.06, r1 - 0.06, 8.1, 8.28, z, -0.62, CREAM2); sign(F, c - 2.5, c + 2.5, 7.2, 8.1, -0.85, 'NARGIZ MALL', 'ink')
+			{ const w = (r1 - r0) / 2 - 0.08, tri = (k, y0) => { const s = new THREE.Shape(); s.moveTo(c - w * k, y0); s.lineTo(c + w * k, y0); s.lineTo(c, y0 + 1.35 * k); return s }; put(parts, F, paint(new THREE.ExtrudeGeometry(tri(1, 8.28), { depth: 2.4, bevelEnabled: false }).translate(0, 0, -3.1), CREAM2)); put(parts, F, paint(new THREE.ExtrudeGeometry(tri(0.78, 8.4), { depth: 0.03, bevelEnabled: false }).translate(0, 0, -0.7), CREAM)) }
+			for (const x of [c - 1.9, c, c + 1.9]) put(heads, F, new THREE.CylinderGeometry(0.1, 0.1, 0.03, 12).translate(x, 7.17, -2.2))
+			// the revolving door: a glazed drum under a dark cap, four leaves
+			put(parts, F, paint(new THREE.CylinderGeometry(dr + 0.04, dr + 0.04, 0.35, 32).translate(dc, y + 2.55, dz), DK, 0)); put(parts, F, paint(new THREE.CylinderGeometry(dr + 0.03, dr + 0.03, 0.06, 32).translate(dc, y + 0.03, dz), DK, 0))
+			for (const a of [-1.45, -0.62, 0.62, 1.45]) put(parts, F, paint(new THREE.CylinderGeometry(0.035, 0.035, 2.4, 6).translate(dc + Math.sin(a) * dr, y + 1.2, dz + Math.cos(a) * dr), DK, 0)); for (const s of [-1, 1]) put(clear, F, new THREE.CylinderGeometry(dr, dr, 2.35, 10, 1, true, s > 0 ? 0.62 : -1.45, 0.83).translate(dc, y + 1.2, dz))
+			for (let k = 0; k < 4; k++) { const a = 0.5 + k * Math.PI / 2; put(clear, F, new THREE.PlaneGeometry(dr - 0.08, 2.25).translate(dr / 2, 0, 0).rotateY(a).translate(dc, y + 1.2, dz)); put(parts, F, paint(new THREE.BoxGeometry(0.05, 2.3, 0.05).translate(dr - 0.1, 0, 0).rotateY(a).translate(dc, y + 1.2, dz), DK, 0)) } put(parts, F, paint(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 8).translate(dc, y + 1.2, dz), DK, 0))
 		}
 		// the terrace before it: stone sides and steps, the square's own paving on top, hedges
 		const F = frame(Q.walls[0].a, Q.walls[0].b), T = N.TERRACE, GREY = 0xb3aea2, PALE = 0xcfcabd, tops = []
 		for (const [u0, u1, d0, d1, t, k] of N.terrace()) {
 			if (k === 'ramp' || k === 'lawn') continue
-			block(F, u0, u1, -1.5, t - (k === 'floor' ? 0.06 : 0), d0, d1, k === 'step' ? (Math.round((T.top - t) / T.riser) % 2 ? 0x8f897c : GREY) : k === 'floor' ? 0x9d978a : 0xa9a498, 0.05)
+			block(F, u0, u1, -1.5, t - (k === 'floor' ? 0.06 : 0), d0, d1, k === 'step' ? (Math.round((T.top - t) / T.riser) % 2 ? 0x8f897c : GREY) : k === 'floor' ? 0x9d978a : k === 'deck' ? 0x86827b : 0xa9a498, 0.05)
 			if (k === 'step') continue
+			if (k === 'deck') { for (let d = d0 + 0.3; d < d1; d += 0.3) block(F, u0, u1, t, t + 0.006, d - 0.006, d + 0.006, 0x5f5c57, 0); continue } // granite boards
 			if (k === 'floor') { const g = new THREE.PlaneGeometry(u1 - u0, d1 - d0).rotateX(-Math.PI / 2).translate((u0 + u1) / 2, t, (d0 + d1) / 2); put(tops, F, g); continue }
 			block(F, u0 - 0.05, u1 + 0.05, t, t + 0.07, d0 - 0.05, d1 + 0.05, PALE, 0.06) // a marble cap
 		}
@@ -250,6 +270,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 		{ const s = new THREE.Shape(); s.moveTo(T.east, -1.5); s.lineTo(T.east + 6, -1.5); s.lineTo(T.east + 6, T.top - 0.9); s.lineTo(T.east, T.top); put(parts, F, paint(new THREE.ExtrudeGeometry(s, { depth: T.ramp[1] - T.ramp[0], bevelEnabled: false }).translate(0, 0, T.ramp[0]), PALE, 0.03)) }
 		const hedge = (u0, u1, d0, y, dw = 0.75, h = 0.6) => { block(F, u0, u1, y - 0.6, y + h * 0.7, d0 + 0.08, d0 + dw - 0.08, 0x3f6a2c, 0.12); const n = Math.max(1, Math.round((u1 - u0) / 0.42)); for (let i = 0; i < n; i++) put(parts, F, paint(ball(dw * 0.52, u0 + (u1 - u0) * (i + 0.5) / n, y + h * 0.62, d0 + dw / 2, 0.8, 0.62, 1, 6), 0x47762f, 0.22)) }
 		{ let u = T.shop.u[0] + 0.3; for (const [a, b] of [...T.shop.doors, [T.shop.u[1] - 0.3]]) { hedge(u, a - 0.35, T.shop.d + 0.05, T.top + 0.1); u = b + 0.35 } } // under Zara's windows
+		hedge(N.TERRACE.hedge[0], N.TERRACE.hedge[1], T.hedge[2] + 0.02, T.top + 0.2, 0.7, 0.6)
 { // the lawn before McDonald's, its bushes and stones, a low orange fence along the foot
 			const [u0, u1] = T.food.lawn, d0 = T.food.d, s = new THREE.Shape(); s.moveTo(-d0, -1.5); s.lineTo(-d0, T.top - 0.05); s.lineTo(-d0 - 4, -0.16); s.lineTo(-d0 - 4, -1.5)
 			put(parts, F, paint(new THREE.ExtrudeGeometry(s, { depth: u1 - u0, bevelEnabled: false }).rotateY(Math.PI / 2).translate(u0, 0, 0), 0x5d8a3a, 0.05)); block(F, u0, u1 + 0.15, -1, -0.06, d0 + 4, d0 + 4.2, PALE)

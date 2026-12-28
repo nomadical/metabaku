@@ -44,10 +44,12 @@ ok('no lamp or bench in a terrace or on a footpath', N.street().every(s => !N.TE
 }
 { // the mall's two rooms: from the terrace through the doors to the counters, and nowhere through a wall
 	const lowMall = B[count + 1].r.slice(0, -1).map(N.toLocal), R = N.ROOMS, mall = before.find(P => N.inside(N.MALL.at, P))
-	ok('the rooms are cut out of the mall', Math.abs(area(mall) - area(lowMall) - 26.2 * 14 - 13.57 * 12.2) < 6, area(mall) - area(lowMall))
-	const box = N.roomSolids().filter(s => s[4] > 1.45), hits = p => { const q = N.onTerrace(...p); return box.some(([a, b, c, d]) => p[0] > a - 0.35 && p[0] < b + 0.35 && p[1] > c - 0.35 && p[1] < d + 0.35) || N.inside(q, lowMall) || N.edgeDist(q, lowMall) < 0.3 }
-	const go = (from, to) => { const key = p => p.map(v => Math.round(v * 5)).join(), seen = new Set([key(from)]), q = [from]; for (let i = 0; i < q.length; i++) { const p = q[i]; if (Math.hypot(p[0] - to[0], p[1] - to[1]) < 0.3) return true; for (const [x, y] of [[0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]]) { const n = [p[0] + x, p[1] + y]; if (n[0] < -1 || n[0] > 69 || n[1] < -38 || n[1] > 5 || seen.has(key(n)) || hits(n)) continue; seen.add(key(n)); q.push(n) } } return false }
+	ok('the rooms are cut out of the mall', Math.abs(area(mall) - area(lowMall) - 26.2 * 14 - 13.57 * 12.2 - 12.5 * 13 - 5.81 * 3.5) < 6, area(mall) - area(lowMall))
+	const box = N.roomSolids().filter(s => s[4] > 1.45), known = new Map(), hits = p => { const k = p.map(v => Math.round(v * 5)).join(); if (!known.has(k)) known.set(k, stops(p)); return known.get(k) }, stops = p => { const q = N.onTerrace(...p); return box.some(([a, b, c, d]) => p[0] > a - 0.35 && p[0] < b + 0.35 && p[1] > c - 0.35 && p[1] < d + 0.35) || N.inside(q, lowMall) || N.edgeDist(q, lowMall) < 0.3 }
+	const go = (from, to) => { const key = p => p.map(v => Math.round(v * 5)).join(), seen = new Set([key(from)]), q = [from]; for (let i = 0; i < q.length; i++) { const p = q[i]; if (Math.hypot(p[0] - to[0], p[1] - to[1]) < 0.3) return true; for (const [x, y] of [[0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]]) { const n = [p[0] + x, p[1] + y]; if (n[0] < -1 || n[0] > 69 || n[1] < -38 || n[1] > 6.5 || seen.has(key(n)) || hits(n)) continue; seen.add(key(n)); q.push(n) } } return false }
 	ok("one can walk to McDonald's counter", go([57, 3], [59, -8.7])); ok('and to McCafé', go([57, 3], [65.4, -8.7])); ok("and to Zara's desk", go([24, 3], [27, -11])); ok("and to Zara's back wall", go([30, 3], [16, -12.5]))
+	ok("to Bershka's desk", go([6, 3], [5.4, -10])); ok('through the planters and the gate to the revolving door', go([44, 6], [44.2, -1.7])); ok('and to a table there', go([44, 6], [42.9, 2]))
+	ok('the mall\'s upper floors keep clear of the entrance', !N.inside(N.onTerrace(44.2, -2), before.length && B.find(b => b.mh === R.h).r.slice(0, -1).map(N.toLocal)))
 	ok('but not into the rest of the mall', !go([30, 3], [47, -10]))
 	const all = [...R.food.tables, ...R.food.kiosks]; ok('tables stand apart', all.every((a, i) => all.every((b, k) => i === k || Math.hypot(a[0] - b[0], a[1] - b[1]) > 1.05)))
 }

@@ -105,7 +105,7 @@ const glass = (kind, name = '', look = 'dark', more = {}) => ({ kind, name, look
 export const MALL = {
 	at: [62, 117], h: 18.5, ground: 4.9, cornice: 13.2,
 	walls: [
-		{ a: [35.4, 88.9], b: [100.5, 108.8], bays: [glass('clothes', 'Bershka'), glass('clothes', 'Bershka', 'dark', { ped: 1 }), glass('clothes', '', 'dark', { ped: 1 }), glass('clothes', 'ZARA', 'bare', { ped: 1, door: 1 }), glass('clothes', 'ZARA', 'bare', { ped: 1, door: 1 }), glass('clothes', '', 'dark', { ped: 1 }), glass('houseware', 'Nərgiz Mall', 'dark', { ped: 1, door: 1 }), glass('food', 'Costa', 'red', { awn: 1 }), glass('food', "McDonald's", 'bare', { awn: 1, up: "Happy Moon's" }), glass('food', "McDonald's", 'bare', { awn: 1, up: "Happy Moon's", top: "Frankie's" })] },
+		{ a: [35.4, 88.9], b: [100.5, 108.8], bays: [glass('clothes', 'Bershka'), glass('clothes', 'Bershka', 'dark', { ped: 1, door: 1 }), glass('clothes', '', 'dark', { ped: 1 }), glass('clothes', 'ZARA', 'bare', { ped: 1, door: 1 }), glass('clothes', 'ZARA', 'bare', { ped: 1, door: 1 }), glass('clothes', '', 'dark', { ped: 1 }), glass('houseware', 'NARGIZ MALL', 'ink', { door: 1 }), glass('food', "McDonald's", 'bare', { awn: 1, up: "Happy Moon's" }), glass('food', "McDonald's", 'bare', { awn: 1, up: "Happy Moon's" }), glass('food', "McDonald's", 'bare', { awn: 1, up: "Happy Moon's", top: "Frankie's" })] },
 		{ a: [100.5, 108.8], b: [89.4, 144.9], bays: [glass('food', "McDonald's", 'bare', { awn: 1 }), glass('food', "McDonald's", 'bare', { awn: 1 }), glass('clothes'), glass('clothes', '', 'dark', { ped: 1 }), glass('shoes'), glass('houseware', 'Nərgiz Mall', 'dark', { ped: 1, door: 1 })] },
 		{ a: [89.4, 144.9], b: [24.3, 124.9], bays: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => i === 4 ? glass('houseware', 'Nərgiz Mall', 'dark', { ped: 1, door: 1 }) : glass(['clothes', 'shoes', 'houseware'][i % 3], '', 'dark', i % 2 ? {} : { ped: 1 })) }],
 }
@@ -114,7 +114,13 @@ export const MALL = {
 // (photos of 2017 to 2026; both flights are mapped as steps in OpenStreetMap)
 export const TERRACE = { top: 0.6, riser: 0.17, tread: 0.36, west: -1.5, east: 48, d: [5.5, 14.2], ramp: [14.2, 15.2], edge: 15.7,
 	shop: { u: [13.6, 40.6], d: 2.6, top: 0.96, doors: [[21.6, 26], [28.4, 32.8]] }, // Zara stands three steps higher
-	food: { u: [54.5, 68], d: 4, stairs: [[55.6, 57.9], [58.8, 61.1]], lawn: [61.6, 68] } } // McDonald's: two stairs side by side, a sloping lawn beside them
+	food: { u: [54.5, 68], d: 4, stairs: [[55.6, 57.9], [58.8, 61.1]], lawn: [61.6, 68] }, // McDonald's: two stairs side by side, a sloping lawn beside them
+	hedge: [48.2, 54.4, 4.75, 5.5] } // the low wall before its service window
+// the mall's own entrance, set back between two piers: u, how deep, its floor, steps up to it, columns [u, d]. Before it
+// Costa Coffee's deck, two steps over the terrace: a steel gate, umbrellas, planters with a gap to walk in by, tables
+// (a photo of November 2026)
+export const ENTRY = { u: [41.34, 47.15], deep: 3.5, floor: 1.45, steps: [-0.1, -0.46, -0.82], columns: [[42.7, -1.3], [45.8, -1.3]], drum: [44.25, -3.1, 1.1] }
+export const COSTA = { u: [40.6, 48], d: 4.3, top: 0.94, gate: 0.95, posts: [41.45, 42.45, 46.05, 47.05], planters: [[40.8, 42.9], [45, 47.9]], at: [3.55, 4.1], umbrellas: [[42, 2.4], [46.5, 2.4]], tables: [[41.75, 2.65], [41.75, 1.6], [46.5, 2.7], [46.5, 1.65]] }
 const south = () => { const { a, b } = MALL.walls[0], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return { a, r: [(b[0] - a[0]) / L, (b[1] - a[1]) / L], L } }
 export const onTerrace = (u, d) => { const { a, r } = south(); return [a[0] + r[0] * u + r[1] * d, a[1] + r[1] * u - r[0] * d] }
 export const terraceUV = p => { const { a, r } = south(), x = p[0] - a[0], y = p[1] - a[1]; return [x * r[0] + y * r[1], x * r[1] - y * r[0]] }
@@ -125,32 +131,39 @@ export function terrace() {
 	for (let i = 0; i < 10; i++) out.push([T.east + i * 0.6, T.east + (i + 1) * 0.6, ...T.ramp, t - (i + 1) * 0.085, 'ramp'])
 	out.push([T.west, T.east, T.edge - 0.5, T.edge, t + 0.75, 'parapet'])
 	const S = T.shop; out.push([...S.u, 0, S.d, S.top, 'floor']); for (const [a, b] of S.doors) out.push([a, b, S.d, S.d + 0.35, t + 0.18, 'step'])
+	out.push([...COSTA.u, 0, COSTA.d, COSTA.top, 'deck'], [...COSTA.u, COSTA.d, COSTA.d + w, COSTA.top - k, 'step'], [...T.hedge, t + 0.15, 'cheek'])
 	for (const [a, b] of T.food.stairs) { for (let i = 1; i <= 4; i++) out.push([a, b, T.food.d + (i - 1) * w, T.food.d + i * w, t - i * k, 'step']); for (const x of [a - 0.45, b]) out.push([x, x + 0.45, T.food.d, T.food.d + 1.7, t + 0.15, 'cheek']) }
 	for (let i = 0; i < 4; i++) out.push([...T.food.lawn, T.food.d + i, T.food.d + i + 1, 0.45 - 0.17 * i, 'lawn'])
 	return out
 }
-// The two rooms to walk into, in the same axes (indoors d is negative). u, d: from wall to wall; top: the ceiling;
+// The three rooms to walk into, in the same axes (indoors d is negative). u, d: from wall to wall; top: the ceiling;
 // rails [u0, u1, d], stacks, tables, kiosks and dummies [u, d], counters [u0, u1, d0, d1]
 export const ROOMS = {
 	h: 5.1, // where the floors above begin, from the lowest ground under the mall: that is up to 0.4 m below the rooms' zero
 	food: { u: [54.9, 67.8], d: [-2.2, -12.2], floor: 0.6, top: 4.5, door: [56.6, 59], counter: [55.3, 63, -10, -9.4], cafe: [64.2, 67.4, -9.9, -9.3], kiosks: [[60.6, -4.4], [61.7, -4.4], [62.8, -4.4]],
 		tables: [[56.2, -5], [56.2, -7.2], [59, -7.4], [61.6, -7], [64, -6.8], [66.6, -3.4], [66.6, -5.4], [66.6, -7.4]], porch: [[60.6, -1.1], [62.9, -1], [65, -1.2], [66.9, -1]] },
-	shop: { u: [14.1, 40.3], d: [-0.1, -14], floor: 0.96, top: 4.5, counter: [24.4, 30, -12.4, -11.7],
+	young: { u: [0.6, 13.1], d: [-0.1, -13], floor: 0.6, top: 4.5, doors: [1], counter: [3.2, 7.4, -11.4, -10.7], // Bershka
+		rails: [[5.6, 7.8, -3.4], [5.6, 7.8, -5.8], [5.6, 7.8, -8.2], [1.8, 4, -4.6], [1.8, 4, -7]], stacks: [[10.9, -4.8], [10.9, -7.6]], stages: [[1.1, 6.3, -1.6, -0.4]], dummies: [[1.8, -1], [3.1, -1], [4.4, -1], [5.6, -1]] },
+	shop: { doors: [3, 4], u: [14.1, 40.3], d: [-0.1, -14], floor: 0.96, top: 4.5, counter: [24.4, 30, -12.4, -11.7],
 		rails: [[16.4, 18.6, -4], [16.4, 18.6, -6.4], [16.4, 18.6, -8.8], [20.6, 22.4, -7.6], [32, 33.8, -7.6], [35.8, 38, -4], [35.8, 38, -6.4], [35.8, 38, -8.8]], stacks: [[27.2, -3.4], [25, -6.2], [29.4, -6.2], [27.2, -9]],
 		stages: [[14.6, 20, -1.6, -0.4], [34.4, 39.8, -1.6, -0.4]], dummies: [[15.4, -1], [16.8, -1], [18.2, -1], [19.4, -1], [35, -1], [36.3, -1], [37.7, -1], [39.1, -1]] },
 }
 // what one cannot walk through in them: [u0, u1, d0, d1, top, bottom]; the building's own walls close the rest
 export function roomSolids() {
-	const { food: M, shop: Z } = ROOMS, h = ROOMS.h, out = [], L = south().L, near = (list, r, top) => { for (const [u, d] of list) out.push([u - r, u + r, d - r, d + r, top, -1]) }
-	out.push([M.u[0] - 0.4, L, M.d[1], 0, M.floor, -1.5], [Z.u[0], Z.u[1], Z.d[1], 0, Z.floor, -1.5]) // the floors
+	const { food: M, shop, young } = ROOMS, E = ENTRY, C = COSTA, h = ROOMS.h, out = [], L = south().L, near = (list, r, top) => { for (const [u, d] of list) out.push([u - r, u + r, d - r, d + r, top, -1]) }
+	out.push([M.u[0] - 0.4, L, M.d[1], 0, M.floor, -1.5]) // the floor
 	out.push([M.u[0] - 0.4, M.door[0], M.d[0] - 0.05, M.d[0] + 0.05, h, 0], [M.door[1], L, M.d[0] - 0.05, M.d[0] + 0.05, h, 0], [L - 0.2, L, M.d[1], M.d[0], h, 0], [L - 0.15, L, M.d[0], 0, M.floor + 0.92, 0])
 	out.push([...M.counter, M.floor + 1.06, 0], [...M.cafe, M.floor + 1.4, 0]); near(M.kiosks, 0.3, M.floor + 1.95); near([...M.tables, ...M.porch], 0.38, M.floor + 0.76)
-	let u = Z.u[0] - 0.5; for (const e of [...shopDoors(), [Z.u[1] + 0.5]]) { out.push([u, e[0], -0.2, 0, h, 0]); u = e[1] }
+	for (const Z of [shop, young]) {
+	out.push([Z.u[0], Z.u[1], Z.d[1], 0, Z.floor, -1.5]); let u = Z.u[0] - 0.5; for (const e of [...shopDoors(Z), [Z.u[1] + 0.5]]) { out.push([u, e[0], -0.2, 0, h, 0]); u = e[1] }
 	out.push([...Z.counter, Z.floor + 1.04, 0]); for (const [a, b, d] of Z.rails) out.push([a, b, d - 0.22, d + 0.22, Z.floor + 1.48, 0]); for (const [a, b, c, d] of Z.stages) out.push([a, b, c, d, Z.floor + 1.8, 0]); for (const [a, d] of Z.stacks) out.push([a - 0.8, a + 0.8, d - 0.45, d + 0.45, Z.floor + 0.9, 0])
+	}
+	E.steps.forEach((d, i) => out.push([...E.u, i < 2 ? E.steps[i + 1] : -E.deep, d, C.top + 0.17 * (i + 1), -1.5])); out.push([...E.u, E.steps[0], 0, C.top, -1.5]); near(E.columns, 0.42, 7); near([[E.drum[0], E.drum[1] + 0.2]], E.drum[2], 4)
+	near(C.tables, 0.38, C.top + 0.76); for (const u of C.posts) near([[u, C.gate]], 0.06, 4.68); for (const [a, b] of [C.posts.slice(0, 2), C.posts.slice(2)]) out.push([a, b, C.gate - 0.04, C.gate + 0.04, 4.68, 0]); near(C.umbrellas, 0.05, 3); for (const [a, b] of C.planters) out.push([a, b, ...C.at, C.top + 0.95, 0])
 	return out
 }
-// Zara's two doorways: the middle third of a bay
-export function shopDoors() { const D = south().L / MALL.walls[0].bays.length; return [3, 4].map(i => { const a = i * D + 0.5, w = (D - 1) / 3; return [a + w, a + 2 * w] }) }
+// a shop's doorways: the middle third of a bay
+export function shopDoors(Z = ROOMS.shop) { const D = south().L / MALL.walls[0].bays.length; return Z.doors.map(i => { const a = i * D + 0.5, w = (D - 1) / 3; return [a + w, a + 2 * w] }) }
 // how high one stands there above the wall's foot, or null off the terrace
 export function terraceTop(p) {
 	const [u, d] = terraceUV(p); if (u < -4 || u > 69 || d < 0 || d > 16) return null
@@ -162,10 +175,10 @@ export function offSteps(p) {
 	const [u, d] = terraceUV(p), T = TERRACE; if (u < -3 || u > 70 || d < -4 || d > 16.5) return p
 	if (u > T.food.u[0] - 1) return d < 9 ? onTerrace(u, 9) : p
 	if (u > T.east - 1) return d < 16 ? onTerrace(Math.max(u, T.east + 7.5), Math.max(d, 8)) : p
-	return onTerrace(Math.max(0, u), Math.min(13.5, Math.max(4.6, d)))
+	return onTerrace(Math.max(0, u), Math.min(13.5, Math.max(u > COSTA.u[0] - 1 ? COSTA.d + 1.3 : 4.6, d)))
 }
 // names read off public street photos of 2021 to 2026, not in OpenStreetMap at the time
-export const SEEN = ['Down Burger', 'Khan', "Happy Moon's", "Frankie's"]
+export const SEEN = ['NARGIZ MALL', 'COSTA COFFEE', 'Down Burger', 'Khan', "Happy Moon's", "Frankie's"]
 // the arcade house's own frame: u along its Nizami front from the west corner, v into the house
 export const ARC = { o: [179.5, 198.5], to: [208.4, 208.7], len: 30.65, end: 29.8, depth: 4, arches: 7, wall: 0.5, room: [7.7, 11.4], door: [1.4, 2.7], window: [3.5, 7] }
 const R = [(208.4 - 179.5) / 30.65, (208.7 - 198.5) / 30.65]
@@ -230,9 +243,11 @@ export function prepare(buildings, fronts) {
 		b.mh = GH
 	}
 	const mall = buildings.find(b => !b.mh && Math.hypot(...toLocal(b.r[0]).map((v, i) => v - [35.4, 88.9][i])) < 1)
-	if (mall) { // its ground floor on its own, the two rooms cut out of it; the floors above over them
-		const [a, b, c, d] = mall.r.slice(0, 4).map(toLocal), L = south().L, { food: M, shop: Z } = ROOMS
-		const low = [a, onTerrace(Z.u[0], 0), onTerrace(Z.u[0], Z.d[1]), onTerrace(Z.u[1], Z.d[1]), onTerrace(Z.u[1], 0), onTerrace(M.u[0] - 0.4, 0), onTerrace(M.u[0] - 0.4, M.d[1]), onTerrace(L, M.d[1]), c, d]
+	if (mall) { // its ground floor on its own, the three rooms and the entrance cut out of it; the floors above over them
+		const [a, b, c, d] = mall.r.slice(0, 4).map(toLocal), L = south().L, { food: M, shop: Z, young: Y } = ROOMS, E = ENTRY
+		const notch = R => [onTerrace(R.u[0], 0), onTerrace(R.u[0], R.d[1]), onTerrace(R.u[1], R.d[1]), onTerrace(R.u[1], 0)], entry = notch({ u: E.u, d: [0, -E.deep] })
+		const low = [a, ...notch(Y), ...notch(Z), ...entry, onTerrace(M.u[0] - 0.4, 0), onTerrace(M.u[0] - 0.4, M.d[1]), onTerrace(L, M.d[1]), c, d]
+		const up = [a, ...entry, b, c, d]; mall.r = [...up, a].map(toLonLat)
 		mall.h = MALL.h; mall.mh = ROOMS.h; buildings.push({ h: ROOMS.h, k: 8, r: [...low, low[0]].map(toLonLat) }); n++
 	}
 	return n
