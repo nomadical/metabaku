@@ -126,7 +126,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
   - Azinko residential complex, tower 2: [model](https://3dwarehouse.sketchup.com/model/ef27eef7d01b1e612a3a2d6c0c07d411) by Teymur H.
   - School No. 141: [model](https://3dwarehouse.sketchup.com/model/f550d5122d1554c7e6098c2979f51258) by Optimus
   - Office building: [model](https://3dwarehouse.sketchup.com/model/ua1d8d1e7-dab1-46c1-8edf-bffe8d2b4f69) by Fuad K.
-  - Baku International Bus Terminal: [model](https://3dwarehouse.sketchup.com/model/df81db47-c142-4e8b-a623-7346e83302e4) by Ismayil Z. (not geolocated by its author: placed on its OSM outline by best overlap, its forecourt and approach roads cut off)
   - Bibi-Heybat Mosque: [model](https://3dwarehouse.sketchup.com/model/35efd423bc02993628d9312cf8e19ede) by Teymur H. (in place of the one drawn from photos)
   - Murad Hotel: [model](https://3dwarehouse.sketchup.com/model/u3f41b8cd-1150-4ddd-a967-cc186c0a62e8) by Shaig Agayev
   - Copies of the two five-storey block models (House 2, House 3) also stand on 50 other blocks of the same outline (`scripts/reuse_blocks.mjs`)
