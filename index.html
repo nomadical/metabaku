@@ -50,6 +50,7 @@
 		#past input { width: 100%; accent-color: #f0b34a; }
 		#past p { grid-column: 1 / -1; margin: 0; font-size: 11px; color: #cdb58c; text-align: center; }
 		#photo98 { position: absolute; max-width: none; pointer-events: none; z-index: 4; box-shadow: 0 0 0 5px #f1e6cf, 0 6px 30px rgba(0, 0, 0, .5); }
+		#past.busy { opacity: .6; } #past.busy #past98::after { content: ' …'; }
 		#photoBar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 12px; justify-content: center; align-items: center; }
 		#photoBar label { display: flex; gap: 8px; align-items: center; flex: 1 1 100%; }
 		#photoBar button { text-decoration: underline; text-underline-offset: 3px; }
@@ -2430,6 +2431,7 @@
 		// (warmLater); the GPU finishes these draws in the first frames, not behind the loading screen.
 		async function warmUp() {
 			updateSun(new Date(virtual))
+			refreshEnv() // the sky's reflection is part of the opening state: without it every lit shader was built twice, the second time in the first frame
 			const glow = bloom.enabled
 			bloom.enabled = true
 			const culled = []
@@ -2454,7 +2456,28 @@
 		}
 		// every lighting state's shaders compiled in the background once the city shows (the bloom's were
 		// built by warmUp's draws)
-		function warmLater() { return compileLater(scene).catch(() => {}) }
+		// One new shader at a time, the next only once it is built and the picture has moved on: Safari builds them in a row
+		// and anything asked meanwhile waits for the whole row, which froze a phone for minutes.
+		async function warmLater() {
+			const pause = ms => new Promise(r => setTimeout(r, ms)), list = [], seen = new Set()
+			scene.traverse(m => { // meshes drawn alike share a shader: one of each is enough
+				if (!m.material || !(m.isMesh || m.isPoints || m.isLine || m.isSprite)) return
+				const key = [m.material].flat().map(x => x.uuid).join() + [m.isInstancedMesh, !!m.instanceColor, m.isBatchedMesh, m.receiveShadow, Object.keys(m.geometry?.attributes ?? {})]
+				if (!seen.has(key)) { seen.add(key); list.push(m) }
+			})
+			await pause(3000)
+			for (const [shadows, reflect] of LIGHT_STATES) for (const m of list) {
+				while (document.hidden) await pause(1000)
+				const cast = sun.castShadow, skyOn = sky.visible, env = scene.environment, was = renderer.getRenderTarget(), n = renderer.info.programs.length
+				let job
+				sun.castShadow = shadows; sky.visible = reflect; scene.environment = reflect ? warmEnv().texture : null
+				renderer.setRenderTarget(composer.readBuffer) // see inLightStates
+				try { job = renderer.compileAsync(m, camera, scene) } catch (e) { console.warn('warmLater', e) }
+				renderer.setRenderTarget(was); sun.castShadow = cast; sky.visible = skyOn; scene.environment = env
+				if (renderer.info.programs.length > n) { await job?.catch(() => {}); await pause(120) }
+				else await pause(0)
+			}
+		}
 		// shaders for objects added later, in every lighting state, compiled off the main thread where the
 		// browser can (KHR_parallel_shader_compile); resolves when they're ready to draw
 		function compileLater(obj) {
@@ -2725,8 +2748,9 @@
 		}
 		requestAnimationFrame(tick)
 
-		// Baku in 1898 (baku1898.mjs), right of a line that is dragged across the screen; loaded once the city is up
-		buildBaku1898({ proj, ground, buildingMat, seaMat, groundMat, onTram: () => { sound.bell(); toast('Konka · the horse tram of the 1890s') } }).then(past => {
+		// Baku in 1898 (baku1898.mjs), right of a line that is dragged across the screen; loaded when first asked for
+		let loading98 = null
+		const load98 = () => loading98 ??= buildBaku1898({ proj, ground, buildingMat, seaMat, groundMat, onTram: () => { sound.bell(); toast('Konka · the horse tram of the 1890s') } }).then(past => {
 			liftBounds(past.group, ground)
 			freeze(past.group)
 			scene.add(past.group)
@@ -2783,12 +2807,22 @@
 			el('photoWalk').addEventListener('click', () => { closePhoto(); cine.setMode('walk') })
 			el('photoClose').addEventListener('click', () => { closePhoto(); cine.setMode('free') })
 			addEventListener('resize', () => { if (photo) place() })
-			box.hidden = false
 			// ?1898: opens in 1898; ?1898=0.5: with the line there
 			const asked = new URLSearchParams(location.search).get('1898')
 			if (asked !== null) show(asked === '' || !Number.isFinite(+asked) ? 1 : +asked)
 			window.__past = { past, split: timeSplit, show, openPhoto, PHOTOS, setFade: v => { fading = 0; setFade(v) } }
-		}).catch(e => console.error('1898:', e))
+		}).catch(e => { loading98 = null; console.error('1898:', e); toast('1898 did not load'); throw e })
+		{
+			const box = document.getElementById('past'), range = document.getElementById('pastAt'), ready = () => !!window.__past
+			// until it is there, what is asked of its switches waits for it, then happens
+			const first = again => { box.classList.add('busy'); return load98().then(again, () => { range.value = '1000' }).finally(() => box.classList.remove('busy')) }
+			box.addEventListener('click', e => { const b = e.target.closest('button'); if (ready() || !b) return; e.stopPropagation(); if (b.id !== 'past26') first(() => b.click()) }, true)
+			box.addEventListener('input', e => { if (ready()) return; e.stopPropagation(); if (!loading98) first(() => __past.show(1 - range.value / 1000)) }, true)
+			const key = e => { if (ready()) return removeEventListener('keydown', key); if (e.code === 'KeyY' && !loading98 && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) first(() => document.getElementById('past98').click()) }
+			addEventListener('keydown', key)
+			box.hidden = false
+			if (new URLSearchParams(location.search).has('1898')) first(() => {})
+		}
 
 		addEventListener('resize', () => {
 			camera.aspect = innerWidth / innerHeight
