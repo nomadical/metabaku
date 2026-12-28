@@ -432,7 +432,7 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 	const addHouses = houses => { if (!city) return; queue.push(houses); if (!job) job = cityNet.closeUnder(queue.shift()) }
 	const spot = w => { const E = w.net.edges[w.e], s = w.dir === 0 ? w.s : E.L - w.s, a = w.net.nodes[E.a]; return [a[0] + E.dx * s, a[1] + E.dz * s] }
 	function populate(dt, cam, hour, far) {
-		if (job) { work(4); return }
+		if (job) work(cityNet ? 4 : 10) // quicker until there is a network to walk on
 		if (!cityNet || (tick -= dt) > 0) return
 		tick = 0.4
 		if (far) { strollers.length = 0; nCity = 0; nearAt = null; return }
