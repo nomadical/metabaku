@@ -1,20 +1,26 @@
 // Landmarks: hand-made models placed on real OSM positions/footprints (data/landmarks.json):
 // TV Tower, National Flag Square flagpole + flag, Baku Eye, Crystal Hall LED facade,
 // Heydar Aliyev Center shell, and blinking aviation lights on tall buildings.
-import { isFlameTower, flameTips, flameShowOnModel } from './nightLayers.mjs?v=16'
+import { isFlameTower, flameTips } from './nightLayers.mjs?v=17'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { terrainMode } from './terrain.mjs?v=16'
-import { bahramovStadium, ganjlikMall } from './stadiumMall.mjs?v=16'
-import { flamePodium, podiumTop } from './flamePodium.mjs?v=11'
-import { denizMall } from './denizMall.mjs?v=12'
-import { conventionCenter } from './conventionCenter.mjs?v=13'
-import { heydarMosque } from './heydarMosque.mjs?v=12'
-import { tazaPir, bibiHeybat } from './mosques.mjs?v=12'
-import { gymnasticsArena } from './arenas.mjs?v=11'
-import { loadGLB, solidify, cityLike, placeModel, mergeByMaterial, atlasModel, atlasPending, joinAtlases, singlePass } from './glb.mjs?v=20'
-import { flagSquare, FLAG_BASE } from './flagSquare.mjs?v=14'
-import { hilton, parkBulvar } from './boulevard.mjs?v=15'
+import { bahramovStadium, ganjlikMall } from './stadiumMall.mjs?v=17'
+import { flamePodium, podiumTop } from './flamePodium.mjs?v=12'
+import { denizMall } from './denizMall.mjs?v=13'
+import { conventionCenter } from './conventionCenter.mjs?v=14'
+import { marriott } from './marriott.mjs?v=1'
+import { carpetMuseum } from './carpetMuseum.mjs?v=1'
+import { oldCityStation } from './oldCityStation.mjs?v=1'
+import { mughamCenter } from './mughamCenter.mjs?v=1'
+import { parkBulvar } from './parkBulvar.mjs?v=1'
+import { dalgaPlaza } from './dalgaPlaza.mjs?v=1'
+import { heydarMosque } from './heydarMosque.mjs?v=13'
+import { tazaPir, bibiHeybat } from './mosques.mjs?v=13'
+import { gymnasticsArena } from './arenas.mjs?v=12'
+import { loadGLB, solidify, cityLike, placeModel, mergeByMaterial, atlasModel, atlasPending, joinAtlases, singlePass } from './glb.mjs?v=21'
+import { flagSquare, FLAG_BASE } from './flagSquare.mjs?v=15'
+import { hilton } from './boulevard.mjs?v=16'
 import { buildMaidenInside, uRave, RAVE_GLSL } from './maidenInside.mjs?v=1'
 
 const DEG = Math.PI / 180
@@ -34,7 +40,7 @@ const ringCentroid = r => {
 
 // buildings whose generic extrusion is replaced by a landmark model
 export function makeLandmarkFilter(doc) {
-	const rings = [doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.parkBulvar, doc.tazaPir, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
+	const rings = [doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.marriott, doc.carpetMuseum, doc.mughamCenter, doc.dalgaPlaza, doc.parkBulvar, doc.tazaPir, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
 	// the residence comb is matched by its exact outline: the mall interlocking with it has its centroid inside
 	const res = doc.portBakuResidence && doc.portBakuResidence.ring
 	const isRes = b => res && b.r.length === res.length && b.r[0][0] === res[0][0] && b.r[0][1] === res[0][1]
@@ -1058,7 +1064,12 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	if (doc.heydarMosque) group.add(heydarMosque(doc.heydarMosque, proj, uNight))
 	if (doc.conventionCenter) group.add(conventionCenter(doc.conventionCenter, proj, uNight))
 	if (doc.hilton) group.add(hilton(doc.hilton, proj, uNight))
+	if (doc.marriott) group.add(marriott(doc.marriott, proj, uNight))
+	if (doc.carpetMuseum) group.add(carpetMuseum(doc.carpetMuseum, proj, uNight))
+	if (doc.oldCityStation) group.add(oldCityStation(doc.oldCityStation, proj, uNight, ground))
+	if (doc.mughamCenter) group.add(mughamCenter(doc.mughamCenter, proj, uNight))
 	if (doc.parkBulvar) group.add(parkBulvar(doc.parkBulvar, proj, uNight))
+	if (doc.dalgaPlaza) group.add(dalgaPlaza(doc.dalgaPlaza, proj, uNight, ground))
 	if (doc.tazaPir) group.add(tazaPir(doc.tazaPir, proj, uNight))
 	if (doc.bibiHeybat) group.add(bibiHeybat(doc.bibiHeybat, proj, uNight))
 	if (doc.gymnasticsArena) group.add(gymnasticsArena(doc.gymnasticsArena, proj, uNight))
@@ -1075,8 +1086,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	// api.onModel).
 	// And only those within sight: a model further than WH_NEAR + WH_RISE x the camera's height is left in the
 	// queue until the view comes that near (a visit to the centre need not fetch the airport road's blocks). A
-	// model's distance is to the nearest of its site and its copies' (copyBlocks). The Flame Towers always load:
-	// the skyline's mark from anywhere, and the page hides its own towers for them. ?bench and ?allmodels load all
+	// model's distance is to the nearest of its site and its copies' (copyBlocks). ?bench and ?allmodels load all
 	// (the benchmark's numbers must not depend on what happened to be in).
 	const WH_NEAR = 3500, WH_RISE = 2.5, WH_ALL = /[?&](bench|allmodels)\b/.test(location.search)
 	const whQueue = []
@@ -1085,7 +1095,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 		holder.position.set(x, 0, z)
 		if (w.sy) holder.scale.y = w.sy // a model drawn too low (the Heydar Aliyev Center's is 62 m of the real 74)
 		group.add(holder)
-		whQueue.push({ w, holder, sites: [[x, z]], always: w.name === 'flame_towers' })
+		whQueue.push({ w, holder, sites: [[x, z]] })
 	}
 	// copies of the ordinary block models on their twins (scripts/reuse_blocks.mjs): one InstancedMesh per
 	// part of the model, each copy level on the lowest ground under its outline. Outside `group`, which the
@@ -1149,7 +1159,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 		const list = objects.flat()
 		for (const o of list) o.visible = false
 		whHidden++
-		try { await api.prepare?.(...list) } finally { whHidden--; for (const o of list) o.visible = true; if (name === 'flame_towers') api.onFlameModel?.(); api.onModel?.(name) }
+		try { await api.prepare?.(...list) } finally { whHidden--; for (const o of list) o.visible = true; api.onModel?.(name) }
 	}
 	const NO_ATLAS = /[?&]noatlas\b/.test(location.search) // for comparing: the models merged by material only
 	// once the models within sight are in, their texture arrays are joined (glb.mjs joinAtlases); ?nojoin for comparing
@@ -1167,7 +1177,6 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 		for (const q of whQueue) {
 			q.d = Infinity
 			for (const [x, z] of q.sites) q.d = Math.min(q.d, (x - cam.x) ** 2 + (z - cam.z) ** 2)
-			if (q.always) q.d = Math.min(q.d, R2 - 1)
 		}
 		whWanted = 0
 		for (const q of whQueue) if (q.d < R2) whWanted++
@@ -1177,7 +1186,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 			const { w, holder } = whQueue.splice(best, 1)[0]
 			whWanted--
 			whBusy++
-			loadGLB(new URL(`../${w.file}?v=6`, import.meta.url)).then(m => { if (m) { unbase(m, w); holder.add(solidify(m)); if (w.style) cityLike(m, w.win ? null : uNight); if (w.name === 'flame_towers') flameModel(m); if (FLOODLIT.has(w.name)) floodlit(m, uNight); if (w.win) litWindows(m, uNight, w.win); if (w.glass) glassy(m, w.glass); mergeByMaterial(m); terrainMode(holder, 'off'); m.visible = false; const done = () => { terrainMode(holder, 'off'); const n = reuse.children.length; copyBlocks(w, m); settle(m); show(w.name, m, reuse.children.slice(n)) }; if (w.name === 'flame_towers' || NO_ATLAS) done(); else atlasModel(m).then(done, e => { console.warn('atlas', w.name, e); done() }) } }).finally(() => whBusy--)
+			loadGLB(new URL(`../${w.file}?v=6`, import.meta.url)).then(m => { if (m) { unbase(m, w); holder.add(solidify(m)); if (w.style) cityLike(m, w.win ? null : uNight); if (FLOODLIT.has(w.name)) floodlit(m, uNight); if (w.win) litWindows(m, uNight, w.win); if (w.glass) glassy(m, w.glass); mergeByMaterial(m); terrainMode(holder, 'off'); m.visible = false; const done = () => { terrainMode(holder, 'off'); const n = reuse.children.length; copyBlocks(w, m); settle(m); show(w.name, m, reuse.children.slice(n)) }; if (NO_ATLAS) done(); else atlasModel(m).then(done, e => { console.warn('atlas', w.name, e); done() }) } }).finally(() => whBusy--)
 		}
 	}
 	if (doc.flamePodium && ground) group.add(flamePodium(doc.flamePodium, proj, uNight, ground))
@@ -1196,21 +1205,9 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	for (const t of tops) t.y += baseAt(t.x, t.z)
 	// the Flame Towers stand on their podium's plaza (index.html)
 	const flameBase = doc.flamePodium && ground ? podiumTop(doc.flamePodium, proj, ground) : null
-	const flameB = buildings.filter(isFlameTower), flameAt = tops.length
-	for (const t of flameTips(flameB, proj)) { t.y += flameBase ?? baseAt(t.x, t.z); tops.push(t) }
+	for (const t of flameTips(buildings.filter(isFlameTower), proj)) { t.y += flameBase ?? baseAt(t.x, t.z); tops.push(t) }
 	const av = aviationLights(tops, uNight)
 	group.add(av.obj)
-	// the downloaded Flame Towers model (data/warehouse.json) replaces the lofted towers once it loads: the
-	// LED show moves onto its surfaces and the towers' aviation lights onto its tips; the page then hides
-	// its own towers (api.onFlameModel)
-	const flameModel = m => {
-		group.updateMatrixWorld(true)
-		const tips = flameShowOnModel(m, flameB, proj, uNight, uTime), P = av.obj.geometry.attributes.position
-		tips.forEach((t, i) => P.setXYZ(flameAt + i, t.x, t.y, t.z))
-		P.needsUpdate = true
-		av.obj.geometry.computeBoundingSphere()
-	}
-
-	const api = { group, reuse, maiden, lights: av.obj, setWind: fp.setWind, onFlameModel: null, onModel: null, prepare: null, waiting: () => whQueue.length, busy: () => whWanted + whBusy + whHidden + atlasPending() + (join === 'done' ? 0 : 1), update(cam) { fp.update(); eye.update(); av.update(uTime.value); if (cam && whQueue.length) whPump(cam); joinWhenIn() } }
+	const api = { group, reuse, maiden, lights: av.obj, setWind: fp.setWind, onModel: null, prepare: null, waiting: () => whQueue.length, busy: () => whWanted + whBusy + whHidden + atlasPending() + (join === 'done' ? 0 : 1), update(cam) { fp.update(); eye.update(); av.update(uTime.value); if (cam && whQueue.length) whPump(cam); joinWhenIn() } }
 	return api
 }

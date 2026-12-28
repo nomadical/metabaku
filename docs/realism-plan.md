@@ -32,6 +32,8 @@ So the generic facades come first: they are most of what anyone sees. Downloaded
 
 **Done when** the held-out 50 get the right style at least 80% of the time, and no housing in the sample is drawn as glass.
 
+**So far (2026-12-27):** not reached for the two stone styles. Of 40 buildings their rules had picked, 18 could be seen in panoramas and 10 were right: 4 of 6 Stalin-era, 6 of 12 new stone (`scripts/style_check.json`). The map data does not tell the wrong ones apart, so the way on is looking at more buildings, the most visible first, not finer rules.
+
 ## 2. Downloaded models
 
 77 from 3D Warehouse (19 MB), 50 copies of two of them, and the old railway station from Sketchfab.
@@ -39,6 +41,8 @@ So the generic facades come first: they are most of what anyone sees. Downloaded
 - **A. Drop to a generic or photo front:** plain housing, schools and offices that fill almost none of the view (House 2, House 3 and their copies, Hazi Aslanov 1-4, Azinko, the schools). Needs step 1's styles first, or they get worse.
 - **B. Fronts from photos:** ordinary box-shaped buildings in view: City Executive Power, the Hajinski house, School 6, ISR Plaza, Central Bank, Museum Center, Kapital Bank, Railways headquarters, Supreme Court.
 - **C. Own models:** shapes a front cannot carry, in order of view: Flame Towers, JW Marriott Absheron, Carpet Museum, İçərişəhər station, Mugham Center, Park Bulvar, Dalğa Plaza, Puppet Theatre, then the circus, the bus terminal, the mosques, the Lutheran church, the Heydar Aliyev Center's shell and the old station.
+
+Done: the Flame Towers (2026-12-27, `src/flameShape.mjs`), the JW Marriott Absheron (2026-12-27, `src/marriott.mjs`), the Carpet Museum (2026-12-27, `src/carpetMuseum.mjs`), the İçərişəhər station (2026-12-27, `src/oldCityStation.mjs`), the Mugham Center (2026-12-27, `src/mughamCenter.mjs`), Park Bulvar (2026-12-27, `src/parkBulvar.mjs`), Dalğa Plaza (2026-12-27, `src/dalgaPlaza.mjs`).
 
 Each replacement is compared with photos and the old model from the same view before the old file and its credit go. Shapes are made from photos and the map's outline, not traced from the downloaded model.
 

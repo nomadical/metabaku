@@ -11,6 +11,8 @@ const B = JSON.parse(here('data/buildings.json')).buildings, of = b => { const r
 const seen = B.filter(b => stoneSeen(b) !== undefined), n = () => [...here('src/stoneStyle.mjs').matchAll(/'[\d.]+,[\d.]+,[\d.]+': \d+/g)].length
 check('every building seen is still in the data, once', seen.length === n(), `${seen.length} of ${n()}`)
 check('and keeps what was seen', seen.every(b => of(b) === stoneSeen(b)))
+const checked = JSON.parse(here('scripts/style_check.json')).checked.filter(c => c.seen), want = { stalin: STALIN, 'new-stone': NEW_STONE }
+check('the 18 of the check are drawn as seen', checked.length === 18 && checked.every(c => { const b = B.find(b => b.r[0].join() + ',' + b.h === c.key); return b && of(b) === (want[c.seen[0]] || 0) }))
 const got = B.map(of), count = k => got.filter(v => v === k).length
 check('the rule stays with a few hundred buildings', count(STALIN) > 40 && count(STALIN) < 150 && count(NEW_STONE) > 150 && count(NEW_STONE) < 500, `${count(STALIN)} Stalin-era, ${count(NEW_STONE)} new stone, before Soviet blocks are taken out`)
 check('no Old City house, front from photos or colour set by hand among them', B.every((b, i) => !got[i] || !(b.oc || b.ph || b.wc || b.g || b.k === 9)))

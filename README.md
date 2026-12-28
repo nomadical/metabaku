@@ -63,9 +63,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
 - Eyyub Yaqubov walking the boulevard: ["Eyyub Yaqubov's head"](https://sketchfab.com/3d-models/eyyub-yaqubovs-head-0bcd15da9900446aa42b52e5712b4c8d) by Murad Nabiyev, Sketchfab Standard licence; simplified, glasses lenses removed, texture reduced, with a body grown from it (`scripts/build_eyyub.mjs`); the same head, cut at the neck, is on every walker near the camera (`scripts/build_crowd.mjs`) once the cheat code `eyyubyagubovich` is typed on the map (again to undo).
 - Buildings from [SketchUp 3D Warehouse](https://3dwarehouse.sketchup.com/), used under its [General Model License](https://3dwarehouse.sketchup.com/tos), geolocated by their authors; ground plates (old Google Earth snapshots) removed, compressed by `scripts/import_warehouse.mjs`; their photo facades redrawn as flat colours of their own by `scripts/restyle_warehouse.mjs` (geometry unchanged):
   - Baku State Circus: [model](https://3dwarehouse.sketchup.com/model/61628569261d092e9c3aa586bd5727ed) by Optimus
-  - International Mugham Center: [model](https://3dwarehouse.sketchup.com/model/dd12cf86a2dc10ba6229f60fe81cd946) by Tural C.
-  - Flame Towers: [model](https://3dwarehouse.sketchup.com/model/e5b5277172156f41d386679d3b6d812c) by Alili Ramiz (its glass and LED show are the project's own)
-  - JW Marriott Absheron: [model](https://3dwarehouse.sketchup.com/model/eb011468bcc03beccdd1e08b2b03eec) by Tural C.
   - Baku Business Centre: [model](https://3dwarehouse.sketchup.com/model/d79a1d0f7fad628c3b57208c4baa6192) by Tural C.
   - ISR Plaza: [model](https://3dwarehouse.sketchup.com/model/10be70c04927ec5f678d1c31d6fc8b20) by Tural C.
   - Kapital Bank: [model](https://3dwarehouse.sketchup.com/model/e5897266b193c0a7678d1c31d6fc8b20) by Tural C.
@@ -82,7 +79,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
   - Azerbaijan Railways headquarters: [model](https://3dwarehouse.sketchup.com/model/6d3bdec6085a02d72a3a2d6c0c07d411) by Teymur H.
   - Baku City Executive Power: [model](https://3dwarehouse.sketchup.com/model/2f17cf65347c740c2a3a2d6c0c07d411) by Teymur H.
   - Altes Plaza: [model](https://3dwarehouse.sketchup.com/model/90e58a8b45003f1dce9383f68b37e018) by Tural C.
-  - Park Bulvar (English: Park Boulevard): [model](https://3dwarehouse.sketchup.com/model/2838f1b8-5975-47bc-8569-c72e2c46ed61) by Teymur H.
   - Museum Center: [model](https://3dwarehouse.sketchup.com/model/419dc42cd9c2a1d128d9312cf8e19ede) by Teymur H.
   - RESPUBLIKA Hotel: [model](https://3dwarehouse.sketchup.com/model/44cb4fdc6ae41ef42a3a2d6c0c07d411) by Teymur H.
   - 225 school: [model](https://3dwarehouse.sketchup.com/model/f39c75c0a49eda76b5b21fc4e69ab2b4) by Huseyn
@@ -99,7 +95,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
   - AzeriQaz (SOCAR): [model](https://3dwarehouse.sketchup.com/model/1b8f6be1112241882a3a2d6c0c07d411) by Teymur H.
   - Central Election Commission: [model](https://3dwarehouse.sketchup.com/model/153fa54995c30be92a3a2d6c0c07d411) by Teymur H.
   - Residential block: [model](https://3dwarehouse.sketchup.com/model/c4847cd5f07cbe7728d9312cf8e19ede) by Teymur H.
-  - "Icheri Sheher" Subway Station: [model](https://3dwarehouse.sketchup.com/model/1b75e35bcdfbff282a3a2d6c0c07d411) by Teymur H.
   - Elmlar2: [model](https://3dwarehouse.sketchup.com/model/77a3a87d8da2f716306fccccdbefb2aa) by mlgroup.az
   - Nəsirəddin Tusi adına Klinika: [model](https://3dwarehouse.sketchup.com/model/348b72130b106dfb17161c5721dfa78f) by N.TUSI KLINI
   - H.Cavid pr.54: [model](https://3dwarehouse.sketchup.com/model/599b63cd86b2d9ac49f171d4bc6dd66) by mlgroup.az
@@ -119,7 +114,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
   - Lutheran Church of the Saviour: [model](https://3dwarehouse.sketchup.com/model/55fa18010af0e7092a3a2d6c0c07d411) by Teymur H.
   - Residential block: [model](https://3dwarehouse.sketchup.com/model/10ed808d6b2ebd962a3a2d6c0c07d411) by Teymur H.
   - Boulevard carousel: [model](https://3dwarehouse.sketchup.com/model/a24b5f02dfb59d092a3a2d6c0c07d411) by Teymur H.
-  - Azerbaijan Carpet Museum: [model](https://3dwarehouse.sketchup.com/model/efcc0966f8184da2798ee3cdd88f081c) by Tural C. (its carpet pattern redrawn for this project)
   - Heydar Aliyev Center: [model](https://3dwarehouse.sketchup.com/model/09448072-d32f-4e94-8401-20454470de9c) by R'chitectural D'
   - Heydar Aliyev Palace: [model](https://3dwarehouse.sketchup.com/model/1bc968a34ab04ce28d9312cf8e19ede) by Teymur H.
   - Ministry of Labour and Social Protection: [model](https://3dwarehouse.sketchup.com/model/b4de3e41343f1c162a3a2d6c0c07d411) by Teymur H.
@@ -128,7 +122,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
   - Courtyard blocks on Hazi Aslanov: models [1](https://3dwarehouse.sketchup.com/model/42e8f113f45f791e709162b0ce6fb796), [2](https://3dwarehouse.sketchup.com/model/50aacb26539e10eb709162b0ce6fb796), [3](https://3dwarehouse.sketchup.com/model/60d2ce173a155c9c709162b0ce6fb796), [4](https://3dwarehouse.sketchup.com/model/9a6cbd3dabc55606709162b0ce6fb796) by sendercorp
   - University of Economics, second teaching building: [model](https://3dwarehouse.sketchup.com/model/394801d2e590bcb757743d8980cc36ed) by Tural C.
   - AFEN Plaza: [model](https://3dwarehouse.sketchup.com/model/11ef962d202dba0030929c39ef04fbc5) by SH M.
-  - Dalğa Plaza: [model](https://3dwarehouse.sketchup.com/model/69aecbbc531cbcc32a3a2d6c0c07d411) by Teymur H.
   - Crystal Plaza: [model](https://3dwarehouse.sketchup.com/model/d8d5584613efe65428d9312cf8e19ede) by Teymur H.
   - Azinko residential complex, tower 2: [model](https://3dwarehouse.sketchup.com/model/ef27eef7d01b1e612a3a2d6c0c07d411) by Teymur H.
   - School No. 141: [model](https://3dwarehouse.sketchup.com/model/f550d5122d1554c7e6098c2979f51258) by Optimus
