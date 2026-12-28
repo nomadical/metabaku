@@ -8,8 +8,8 @@
 // or { error }.
 import { fetchJSON } from './packed.mjs?v=4'
 import { nearRoads, nearTest } from './nearCity.mjs?v=2'
-import { streetArrays } from './streetsCore.mjs?v=7'
-import { elevationProfiles } from './elevationCore.mjs?v=7'
+import { streetArrays } from './streetsCore.mjs?v=8'
+import { elevationProfiles } from './elevationCore.mjs?v=8'
 import { makeGround } from './groundSample.mjs?v=5'
 import { curvature, tessellateArrays } from './drapeCore.mjs?v=6'
 

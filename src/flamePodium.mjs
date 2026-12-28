@@ -3,7 +3,7 @@
 // south-east tower. What stands where, and where it was read from: flamePodiumPlan.mjs. Drawn with buildKit.mjs. Guesses: what is inside,
 // the planting, the back of the rocks, the frames' exact division.
 import * as THREE from 'three'
-import earcut from 'https://esm.sh/earcut@2.2.4'
+import earcut from '../lib/earcut-2.2.4.mjs'
 import { baseOf } from './terrain.mjs?v=17'
 import { raise, cypress, foliage, tree, tube, CUT, CLAD, WOOD, METAL, PAVED, ROOF, PLASTER, TURF, ASHLAR } from './buildKit.mjs?v=2'
 import * as K from './flamePodiumPlan.mjs?v=1'
