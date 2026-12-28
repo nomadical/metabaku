@@ -73,7 +73,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
   - State Russian Drama Theatre: [model](https://3dwarehouse.sketchup.com/model/2c2c8c33375a462c2a3a2d6c0c07d411) by Teymur H.
   - Chirag Plaza: [model](https://3dwarehouse.sketchup.com/model/46e7dd92804c082a2a3a2d6c0c07d411) by Teymur H.
   - Baku City Police Department: [model](https://3dwarehouse.sketchup.com/model/b27e1a4df26a0b6728d9312cf8e19ede) by Teymur H.
-  - Azerbaijan Railways headquarters: [model](https://3dwarehouse.sketchup.com/model/6d3bdec6085a02d72a3a2d6c0c07d411) by Teymur H.
   - Altes Plaza: [model](https://3dwarehouse.sketchup.com/model/90e58a8b45003f1dce9383f68b37e018) by Tural C.
   - RESPUBLIKA Hotel: [model](https://3dwarehouse.sketchup.com/model/44cb4fdc6ae41ef42a3a2d6c0c07d411) by Teymur H.
   - 225 school: [model](https://3dwarehouse.sketchup.com/model/f39c75c0a49eda76b5b21fc4e69ab2b4) by Huseyn
