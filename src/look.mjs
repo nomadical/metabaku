@@ -1,11 +1,10 @@
-// How the city is lit and coloured: Baku as it is remembered from the 1990s, on a warm evening or an old photograph.
+// How the city is lit and coloured. Plain daylight, unless asked for ?look=90s: Baku as it is remembered from the 1990s, on a warm evening or an old photograph.
 // Honey light, butter-coloured haze under a faded turquoise sky, brown shade in place of blue, amber bulbs in the
 // windows, soft-edged cartoon shading with brown ink lines round things. Only light and colour: where the sun is, the
 // weather and the hour stay the real ones.
-// ?look=plain: the light as it was before, to compare
 import * as THREE from 'three'
 
-export const COZY = !/[?&]look=plain\b/.test(globalThis.location?.search || '')
+export const COZY = /[?&]look=90s\b/.test(globalThis.location?.search || '')
 
 const PLAIN_LOOK = {
 	hemiSky: 0xd2dcff, hemiGround: 0x6e5d4c, ambient: 0x4a5a70, ambientDay: 0.06, ambientNight: 0.85,
