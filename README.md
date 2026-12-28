@@ -68,8 +68,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
   - 28 May metro station: [model](https://3dwarehouse.sketchup.com/model/b345e901084a729d02961446ff0cd83) by Tural C.
   - Hajibeyov Baku Music Academy: [model](https://3dwarehouse.sketchup.com/model/6dee648e05bcb68d2a3a2d6c0c07d411) by Teymur H.
   - State Property Committee: [model](https://3dwarehouse.sketchup.com/model/3d257bb40f9c684c28d9312cf8e19ede) by Teymur H.
-  - Turkish Martyrs' Mosque: [model](https://3dwarehouse.sketchup.com/model/b259de9846dc5af46f1a3a6335ac330b) by Alili Ramiz
-  - Siniqqala Mosque (Muhammad Mosque): [model](https://3dwarehouse.sketchup.com/model/2195162d7dccb58a778dcb5523c590ef) by Murad A.
   - Supreme Court: [model](https://3dwarehouse.sketchup.com/model/6e99f3cadab3c3f82a3a2d6c0c07d411) by Teymur H.
   - State Russian Drama Theatre: [model](https://3dwarehouse.sketchup.com/model/2c2c8c33375a462c2a3a2d6c0c07d411) by Teymur H.
   - Central Bank of Azerbaijan: [model](https://3dwarehouse.sketchup.com/model/22c8812f37b5689354bb66a999543af2) by Alili Ramiz
@@ -124,7 +122,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
   - Azinko residential complex, tower 2: [model](https://3dwarehouse.sketchup.com/model/ef27eef7d01b1e612a3a2d6c0c07d411) by Teymur H.
   - School No. 141: [model](https://3dwarehouse.sketchup.com/model/f550d5122d1554c7e6098c2979f51258) by Optimus
   - Office building: [model](https://3dwarehouse.sketchup.com/model/ua1d8d1e7-dab1-46c1-8edf-bffe8d2b4f69) by Fuad K.
-  - Bibi-Heybat Mosque: [model](https://3dwarehouse.sketchup.com/model/35efd423bc02993628d9312cf8e19ede) by Teymur H. (in place of the one drawn from photos)
   - Murad Hotel: [model](https://3dwarehouse.sketchup.com/model/u3f41b8cd-1150-4ddd-a967-cc186c0a62e8) by Shaig Agayev
   - Copies of the two five-storey block models (House 2, House 3) also stand on 50 other blocks of the same outline (`scripts/reuse_blocks.mjs`)
 - Built with [three.js](https://threejs.org), [SunCalc](https://github.com/mourner/suncalc) and [earcut](https://github.com/mapbox/earcut). Inspired by [Mini Tokyo 3D](https://github.com/nagix/mini-tokyo-3d).
