@@ -594,6 +594,7 @@
 		import { oldMonuments } from './src/oldMonuments.mjs?v=9'
 		import { oldLandmarks } from './src/oldLandmarks.mjs?v=10'
 		import { buildFarCity } from './src/farCity.mjs?v=1'
+		import { letGoOnLeave } from './src/letGo.mjs?v=1'
 		import { framePace } from './src/framePace.mjs?v=1'
 		import { nearChoice, nearTest, nearRoads, nearBuildings, nearGreen, nearTrees } from './src/nearCity.mjs?v=1'
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=3'
@@ -2613,8 +2614,9 @@
 		}
 		const roadBuses = [], nearBuses = [], followBuses = createBusFollow(proj) // near the camera they keep behind one another
 		const soundFwd = new THREE.Vector3()
-		const pace = framePace()
+		const pace = framePace(), left = TOUCH ? letGoOnLeave(() => ({ scene, renderer, workers: [streetWorker, laneWorker] })) : null
 		function tick(now) {
+			if (left?.gone) return
 			if (LITE && !pace.draw(now, dpr.stats.workMs)) return requestAnimationFrame(tick) // 30 a second (framePace.mjs)
 			prof.frameBegin()
 			dpr.update(now)
