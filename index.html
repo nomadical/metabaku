@@ -44,6 +44,20 @@
 		#time { display: flex; gap: 4px; align-items: center; margin-top: 7px; }
 		#time button { font: inherit; font-size: 11px; color: #e2cda8; background: #3b2818; border: 1px solid #6a4c2e; border-radius: 5px; padding: 4px 7px; cursor: pointer; }
 		#time button[aria-pressed="true"] { color: #24170d; background: #f0b34a; border-color: #f0b34a; }
+		#past { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(440px, calc(100vw - 32px)); display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; padding: 8px 12px; background: rgba(36, 23, 13, .84); border-radius: 10px; color: #f3dfb8; font: 12px ui-monospace, Menlo, monospace; z-index: 6; }
+		#past[hidden], #pastLine[hidden], #pastNote[hidden] { display: none; }
+		#past button { font: inherit; font-weight: 700; color: inherit; background: none; border: 0; padding: 6px 2px; cursor: pointer; }
+		#past input { width: 100%; accent-color: #f0b34a; }
+		#past p { grid-column: 1 / -1; margin: 0; font-size: 11px; color: #cdb58c; text-align: center; }
+		#photo98 { position: absolute; max-width: none; pointer-events: none; z-index: 4; box-shadow: 0 0 0 5px #f1e6cf, 0 6px 30px rgba(0, 0, 0, .5); }
+		#past.busy { opacity: .6; } #past.busy #past98::after { content: ' …'; }
+		#photoBar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 12px; justify-content: center; align-items: center; }
+		#photoBar label { display: flex; gap: 8px; align-items: center; flex: 1 1 100%; }
+		#photoBar button { text-decoration: underline; text-underline-offset: 3px; }
+		#photoBar small { flex: 1 1 100%; text-align: center; color: #cdb58c; } #photoBar a { color: inherit; }
+		#photo98[hidden], #photoBar [hidden] { display: none; }
+		#pastLine { position: absolute; top: 0; bottom: 0; width: 28px; margin-left: -14px; cursor: ew-resize; touch-action: none; z-index: 5; background: linear-gradient(90deg, transparent 13px, #f6e8c8 13px, #f6e8c8 15px, transparent 15px); }
+		#pastLine i { position: absolute; top: 50%; left: -4px; width: 36px; height: 36px; line-height: 36px; text-align: center; font-style: normal; border-radius: 50%; background: #f6e8c8; color: #24170d; }
 		#scrub { width: 100%; margin-top: 6px; accent-color: #f0b34a; }
 		#ride { margin-top: 7px; font-size: 11px; color: #f0b34a; min-height: 1.4em; }
 		#follow { display: flex; gap: 4px; margin-top: 5px; }
@@ -254,7 +268,6 @@
 				<li>Terrain: SRTM (NASA) via <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> on AWS Open Data</li>
 				<li>Weather: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</li>
 				<li>Maiden Tower model: <a href="https://github.com/nasraddinzade/maiden-tower-simulator" target="_blank" rel="noopener">Ramin Nəsrəddinzadə</a></li>
-				<li>Old railway station: <a href="https://sketchfab.com/3d-models/baku-sabunchi-surakhani-railway-station-669ed1acd9554f07a4ceb5aa41c46523" target="_blank" rel="noopener">Karpulya</a> (CC BY 4.0)</li>
 				<li>Metro trains (81-717/714): <a href="https://sketchfab.com/3d-models/81-717-numbered-81-717-c89b6fd4794e4e319e40025b7e579928" target="_blank" rel="noopener">gildermanvladimir089</a> (CC BY 4.0)</li>
 				<li>Karabakh horses: <a href="https://sketchfab.com/3d-models/the-horse-ecfe459c6baa4377b487f89c57569d5c" target="_blank" rel="noopener">aaadragon</a> (CC BY 4.0)</li>
 				<li>Eyyub Yaqubov (head scan): <a href="https://sketchfab.com/3d-models/eyyub-yaqubovs-head-0bcd15da9900446aa42b52e5712b4c8d" target="_blank" rel="noopener">Murad Nabiyev</a> (Sketchfab), simplified; also, for those who know the word, every face in the boulevard crowd</li>
@@ -277,7 +290,6 @@
 				<li>Chirag Plaza: <a href="https://3dwarehouse.sketchup.com/model/46e7dd92804c082a2a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Baku City Police Department: <a href="https://3dwarehouse.sketchup.com/model/b27e1a4df26a0b6728d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Azerbaijan Railways headquarters: <a href="https://3dwarehouse.sketchup.com/model/6d3bdec6085a02d72a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
-				<li>Baku City Executive Power: <a href="https://3dwarehouse.sketchup.com/model/2f17cf65347c740c2a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Altes Plaza: <a href="https://3dwarehouse.sketchup.com/model/90e58a8b45003f1dce9383f68b37e018" target="_blank" rel="noopener">Tural C.</a> (3D Warehouse)</li>
 				<li>Museum Center: <a href="https://3dwarehouse.sketchup.com/model/419dc42cd9c2a1d128d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>RESPUBLIKA Hotel: <a href="https://3dwarehouse.sketchup.com/model/44cb4fdc6ae41ef42a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
@@ -299,7 +311,6 @@
 				<li>Nəsirəddin Tusi adına Klinika: <a href="https://3dwarehouse.sketchup.com/model/348b72130b106dfb17161c5721dfa78f" target="_blank" rel="noopener">N.TUSI KLINI</a> (3D Warehouse)</li>
 				<li>H.Cavid pr.54: <a href="https://3dwarehouse.sketchup.com/model/599b63cd86b2d9ac49f171d4bc6dd66" target="_blank" rel="noopener">mlgroup.az</a> (3D Warehouse)</li>
 				<li>Respublika Perinatal Mərkəzi: <a href="https://3dwarehouse.sketchup.com/model/592b4f636c880fa428d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
-				<li>Дом Гаджинского: <a href="https://3dwarehouse.sketchup.com/model/9da1253366f5697928d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Дом около гостиницы &quot;Бакы&quot;: <a href="https://3dwarehouse.sketchup.com/model/aea02f8a9c32800f2a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Жилой комплекс Azinko Holdinq (дом1): <a href="https://3dwarehouse.sketchup.com/model/b8001f987534482c2a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Kindergarden at Yasamal: <a href="https://3dwarehouse.sketchup.com/model/e6ac346e8d93abe642dbb1ff8e17ac2" target="_blank" rel="noopener">Huseyn</a> (3D Warehouse)</li>
@@ -386,7 +397,7 @@
 			<dl style="margin-top:6px">
 				<dt><span class="box" style="background:#d8a"></span> boxes</dt><dd>buses, one colour per route; simulated from timetables, modelled buses up close</dd>
 				<dt><span class="sw" style="background:linear-gradient(90deg,transparent,#f0b34a)"></span> trails</dt><dd>the last few hundred metres of each vehicle's route</dd>
-				<dt><span class="box" style="border:1px solid #e8322b;background:#24170d"></span> labels</dt><dd>metro stations, in their line's colour</dd>
+				<dt><span class="box" style="border:1px solid #e8322b;background:#24170d"></span> labels</dt><dd>metro stations, in their line's colour; in the streets only the one nearby</dd>
 				<dt><span class="box" style="border:2px solid #ffb840;border-radius:50%"></span> ring</dt><dd>the vehicle you follow</dd>
 				<dt><span class="box" style="background:#ff2a1a;border-radius:50%"></span> red lights</dt><dd>aviation lights on roofs over 75 m</dd>
 				<dt><span class="sw" style="background:#dfe9f0"></span> wakes</dt><dd>boats circling the bay (simulated)</dd>
@@ -437,6 +448,20 @@
 		<div id="hint">click a bus or train to follow it · <kbd>L</kbd> legend</div>
 		</div>
 	</div>
+	<img id="photo98" hidden alt="" />
+	<div id="pastLine" hidden aria-hidden="true"><i>⟷</i></div>
+	<div id="past" hidden>
+		<button id="past98" title="Y: 1898 / today">1898</button>
+		<input id="pastAt" type="range" min="0" max="1000" value="1000" step="1" aria-label="the line between today, on its left, and 1898, on its right" />
+		<button id="past26" title="Y: 1898 / today">today</button>
+		<p id="pastNote" hidden>From the city plan of 1898: built plots, streets, shore, jetties. Guessed: heights, fronts, yards.</p>
+		<div id="photoBar">
+			<button id="photoOpen">step into a photo of 1898</button>
+			<label hidden>photo <input id="photoFade" type="range" min="0" max="100" value="0" aria-label="from the photograph to the model" /> model</label>
+			<button id="photoWalk" hidden>walk from here</button> <button id="photoClose" hidden>close</button>
+			<small id="photoBy" hidden></small>
+		</div>
+	</div>
 	<aside id="notes" hidden aria-label="map notes"></aside>
 	<div id="noteEdit" role="dialog" aria-label="map note" hidden></div>
 	<div id="toast" role="status" hidden></div>
@@ -461,10 +486,11 @@
 		import { gbaTiler, GBA_TILE, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=16'
 		import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
 		import { buildMetro, trainsAt } from './src/metroSim.mjs?v=6'
-		import { createMetroCars } from './src/metroCars.mjs?v=22'
+		import { createMetroCars } from './src/metroCars.mjs?v=24'
 		import { createCinematic } from './src/cinematic.mjs?v=17'
-		import { createMetroInterior } from './src/metroInterior.mjs?v=29'
+		import { createMetroInterior } from './src/metroInterior.mjs?v=31'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=15'
+		import { pickNames } from './src/stationLabels.mjs?v=1'
 		import { createWalkStart } from './src/walkStart.mjs?v=1'
 		import { createWalk } from './src/walk.mjs?v=13'
 		import { createTouchPad } from './src/touchPad.mjs?v=3'
@@ -481,16 +507,16 @@
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
 		import { buildTerrainLod } from './src/terrainLod.mjs?v=7'
 		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=33'
-		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=23'
-		import { buildTraffic } from './src/traffic.mjs?v=27'
-		import { buildPedestrians } from './src/pedestrians.mjs?v=27'
+		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=24'
+		import { buildTraffic } from './src/traffic.mjs?v=28'
+		import { buildPedestrians } from './src/pedestrians.mjs?v=29'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
 		import { buildSlip } from './src/slip.mjs?v=7'
 		import { buildCats } from './src/cats.mjs?v=7'
 		import { buildMehelle } from './src/mehelle.mjs?v=8'
 		import { buildTirtir } from './src/tirtir.mjs?v=7'
-		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=18'
+		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=19'
 		import { buildScenes } from './src/streetScenes.mjs?v=8'
 		import { buildGhostTram } from './src/ghostTram.mjs?v=6'
 		import { buildPumpjacks } from './src/pumpjacks.mjs?v=6'
@@ -503,46 +529,47 @@
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
 		import { fitTrees, fitTreesToHouses } from './src/treeFit.mjs?v=6'
-		import { toonU, grade, paintSky } from './src/toon.mjs?v=5'
-		import { LOOK, installCelShading, inkLines } from './src/look.mjs?v=1'
+		import { toonU, grade, paintSky } from './src/toon.mjs?v=6'
+		import { LOOK, installCelShading, inkLines } from './src/look.mjs?v=2'
 		import { crownTrees } from './src/crownSpecies.mjs?v=1'
-		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=23'
+		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=24'
 		import { buildFountains } from './src/fountains.mjs?v=6'
-		import { buildMonuments } from './src/monuments.mjs?v=22'
+		import { buildMonuments } from './src/monuments.mjs?v=24'
 		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=18'
 		import { buildBusModel, ikarusGeometry } from './src/busModel.mjs?v=3'
 		import { antennaSpots, buildAntennas } from './src/antennas.mjs?v=1'
-		import { lens } from './src/lens.mjs?v=1'
+		import { lens } from './src/lens.mjs?v=2'
 		import { createDirector, crownTest } from './src/director.mjs?v=1'
 		import { createRadar } from './src/radar.mjs?v=1'
 		import { createAreas } from './src/areas.mjs?v=1'
 		import { SIGHTS } from './src/sights.mjs?v=7'
-		import { gpuName, isSoftware, liteChoice, readSaved, switchLite } from './src/lite.mjs?v=1'
+		import { gpuName, isSoftware, liteChoice, readSaved, switchLite } from './src/lite.mjs?v=2'
 		import { buildKiosks } from './src/kiosks.mjs?v=2'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
 		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=17'
 		import { podiumTop } from './src/flamePodium.mjs?v=12'
 		import { buildFunicular } from './src/funicular.mjs?v=12'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=10'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=117'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=121'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=11'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=13'
-		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=21'
+		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=23'
 		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=16'
 		import { jumaMosque } from './src/jumaMosque.mjs?v=4'
 		import { teaGarden } from './src/teaGarden.mjs?v=4'
 		import { oldMonuments } from './src/oldMonuments.mjs?v=9'
 		import { oldLandmarks } from './src/oldLandmarks.mjs?v=10'
+		import { nearChoice, nearTest, nearRoads, nearBuildings, nearGreen, nearTrees } from './src/nearCity.mjs?v=1'
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=3'
 		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=10'
 		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=48'
-		import { createWeather } from './src/weather.mjs?v=8'
+		import { createWeather } from './src/weather.mjs?v=9'
 		import { createNightSky } from './src/nightSky.mjs?v=1'
 		import { uLit, setWindowHour } from './src/windowHours.mjs?v=1'
 		import { createNotes } from './src/notes.mjs?v=1'
 		import { parseView } from './src/notesCore.mjs?v=1'
 		import { createPicker } from './src/pickPoint.mjs?v=1'
-		import { createSound } from './src/sound.mjs?v=12'
+		import { createSound } from './src/sound.mjs?v=13'
 		import { rainRate } from './src/surfaceWeatherCore.mjs?v=1'
 		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=1'
 		import { installLightReach } from './src/lightReach.mjs?v=1'
@@ -557,11 +584,11 @@
 		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=21'
 		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=14'
 		import { standOn } from './src/stand.mjs?v=1'
-		import { buildBalconies } from './src/balconies.mjs?v=5'
+		import { buildBalconies } from './src/balconies.mjs?v=6'
 		import { inside as insideRing, parapetSteps } from './src/oldHousesCore.mjs?v=4'
-		import { buildOldHouses } from './src/oldHouses.mjs?v=14'
+		import { buildOldHouses } from './src/oldHouses.mjs?v=15'
 		import { layLife, lifeLines, keptOff, SCENES } from './src/oldLifeCore.mjs?v=3'
-		import { buildOldLife } from './src/oldLife.mjs?v=13'
+		import { buildOldLife } from './src/oldLife.mjs?v=14'
 		import { palaceSolids } from './src/shirvanshahsCore.mjs?v=2'
 		import { monumentSolids, offMonuments } from './src/oldMonumentsCore.mjs?v=3'
 		import { landmarkSolids } from './src/oldLandmarksCore.mjs?v=4'
@@ -573,6 +600,8 @@
 		import { GlowPass, addGlow } from './src/glow.mjs?v=1'
 		import { adaptiveResolution } from './src/adaptiveRes.mjs?v=5'
 		import { fetchJSON, fetchGba } from './src/packed.mjs?v=4'
+		import { buildBaku1898, createTimeSplit } from './src/baku1898.mjs?v=4'
+		import { PHOTOS, fitPhoto } from './src/photo1898.mjs?v=1'
 		import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 
 		const LON0 = 49.85, LAT0 = 40.375
@@ -656,13 +685,13 @@
 		// phones and tablets: fewer pixels and a smaller shadow map (a DPR-3 screen at full resolution is 9x the fill)
 		const TOUCH = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600
 		// light mode (lite.mjs): ?lite, the panel's button, or a browser that draws without a graphics card
-		const GPU = gpuName(renderer.getContext()), lite = liteChoice({ search: location.search, saved: readSaved(), gpu: GPU }), LITE = lite.on
+		const GPU = gpuName(renderer.getContext()), lite = liteChoice({ search: location.search, saved: readSaved(), gpu: GPU, phone: TOUCH }), LITE = lite.on
 		const SMALL = TOUCH || LITE
 		renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1 : SMALL ? 1.5 : 2))
 		renderer.toneMapping = THREE.ACESFilmicToneMapping
 		renderer.toneMappingExposure = 0.9
 		renderer.shadowMap.enabled = true
-		setModelRenderer(renderer) // downloaded models upload their texture arrays as they are built (glb.mjs)
+		setModelRenderer(renderer, { half: TOUCH }) // downloaded models upload their texture arrays as they are built (glb.mjs)
 		renderer.shadowMap.type = THREE.PCFShadowMap // PCFSoft is gone since r180; PCF is soft-filtered now
 		// the sun's shadow map is redrawn only when the casters change, the shadow camera moves (it follows the
 		// view in steps: followShadow) or a few times a second (sun, boats), not every frame (~10M vertices)
@@ -670,7 +699,8 @@
 		document.getElementById('app').appendChild(renderer.domElement)
 		// bloom: windows, lamps, trains and the Flame Towers bleed light at night
 		const composer = new EffectComposer(renderer)
-		composer.addPass(new RenderPass(scene, camera))
+		const scenePass = new RenderPass(scene, camera)
+		composer.addPass(scenePass)
 		// Anti-aliasing: the scene's own target is multisampled (the canvas can't be: see above). RenderPass draws into
 		// the composer's read buffer, and no pass here swaps the two (the glow is added by OutputPass, glow.mjs, which is told not to,
 		// below), so only that one needs the samples. 4 on an ordinary screen, where every stair-step shows; 2 where the screen
@@ -893,13 +923,15 @@
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
 		const ROADS_URL = './data/roads.json?v=15', DETAIL_URL = './data/city_detail.json?v=44'
 		let streetWorker = null
+		// phones: the city within a few km of the centre only (nearCity.mjs)
+		const CITY_R = nearChoice({ search: location.search, phone: TOUCH }), CITY_AT = proj(49.8367, 40.3708)
 		const streetsReq = new Promise(res => {
 			try {
-				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=13', location.href), { type: 'module' })
+				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=14', location.href), { type: 'module' })
 				const done = d => { clearTimeout(late); res(d); w.terminate() }, late = setTimeout(() => done({ error: 'no answer in 30 s' }), 30000)
 				w.onmessage = e => done(e.data)
 				w.onerror = e => { e.preventDefault(); done({ error: e.message || 'worker error' }) }
-				w.postMessage({ roadsUrl: new URL(ROADS_URL, location.href).href, detailUrl: new URL(DETAIL_URL, location.href).href, LON0, LAT0, KX, KY, far: true })
+				w.postMessage({ roadsUrl: new URL(ROADS_URL, location.href).href, detailUrl: new URL(DETAIL_URL, location.href).href, LON0, LAT0, KX, KY, far: true, near: isFinite(CITY_R) ? { at: CITY_AT, r: CITY_R } : null })
 			} catch (e) { res({ error: String(e) }) }
 		})
 		let laneWorker = null
@@ -914,7 +946,7 @@
 			fetch('./data/metro.json').then(r => r.json()),
 			must(ROADS_URL),
 			must('./data/green.json?v=6'),
-			fetch('./data/landmarks.json?v=40').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=39').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
+			fetch('./data/landmarks.json?v=43').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=41').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
 			must('./data/rail.json?v=2'),
 			fetch('./data/piers.json?v=2').then(r => r.ok ? r.json() : { areas: [], lines: [] }).catch(() => ({ areas: [], lines: [] })),
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),
@@ -924,6 +956,7 @@
 			// the species of the crowns that have one; light mode draws them all alike
 			REGISTER || LITE ? null : fetch('./data/crown_species.json?v=1').then(r => r.ok ? r.json() : null).catch(() => null)
 		])
+		if (isFinite(CITY_R)) { const inside = nearTest(proj, CITY_AT, CITY_R); nearRoads(roadsDoc, inside); nearBuildings(buildingsDoc, inside); nearGreen(greenDoc, inside) }
 		let gbaHouses = null // decoded footprints, once built
 		let gbaLod = null; const GBA_FAR = 3500 // houses: roofs standing in for them beyond this (m, + half the camera height)
 		// topography: heights go on in the vertex shader (terrain.mjs); ground(x, z) is the same lookup on the CPU
@@ -1177,6 +1210,7 @@
 		scene.add(antennas.group)
 		// the Old City's houses: their walls with real windows and doors, balconies, pipes, lamps (oldHouses.mjs)
 		let treeDoc = treesBuf ? decodeTrees(treesBuf) : { n: 0, x: [], z: [], h: [], r: [] }
+		if (isFinite(CITY_R)) treeDoc = nearTrees(treeDoc, CITY_AT, CITY_R)
 		const copied = buildingsDoc.buildings.filter(b => b.ph), byFront = b => copied.some(c => Math.abs(b.r[0][0] - c.r[0][0]) < 0.0025 && Math.abs(b.r[0][1] - c.r[0][1]) < 0.002) // and the neighbours of those outside it
 		const oldTown = buildOldHouses(oldHouses, buildingsDoc.buildings.filter(b => b.base != null && (b.k === 9 || byFront(b))).map(b => { const P = b.r.map(([lon, lat]) => proj(lon, lat)); P.pop(); return { id: b, P, top: b.base + b.h } }), ground, {
 			uNight, uLit, small: SMALL,
@@ -1188,6 +1222,7 @@
 				return layLife({ venues: detailDoc.venues.map(([k, n, ...p]) => [k, n, ...pt(p)]), houses, roofs, ground, ring, lines: lifeLines(roadsDoc, pt, ring, hwOf), keepOff: keptOff(built, detailDoc.walls.map(w => w.p.map(pt))), points: [...SCENES.map(pt), ...trees] })
 			} : null,
 		})
+		oldTown.group.userData.past = 'some' // the Old City's houses, not the ones copied from photos elsewhere
 		scene.add(oldTown.group)
 		const oldLife = oldTown.life && buildOldLife(oldTown.life, ground, { uNight, small: SMALL }), oldLamps = [...oldTown.lamps, ...(oldLife ? oldLife.lamps : [])]
 		if (oldLife) scene.add(oldLife.group)
@@ -1220,6 +1255,7 @@
 				if (geo) baseConstant(ch, b); else ch.position.y += b // the Maiden Tower: its model loads later, on a lifted holder
 			}
 		}
+		landmarks.group.userData.past = 'some'; if (landmarks.maiden) landmarks.maiden.userData.past = true // of the landmarks only the Maiden Tower stood in 1898
 		scene.add(landmarks.group)
 		const landmarkTiny = createTinyCull(landmarks.group) // parts a few pixels across are not drawn
 		landmarks.prepare = (...o) => shaderQueue.prepare(...o) // its shaders first, then it shows
@@ -1241,16 +1277,18 @@
 		const detail = buildCityDetail(detailDoc, buildingsDoc.buildings, proj, uNight, BAY_LOOPS)
 		baseFromFootprints(detail.group, ground, fpIndex, 4)
 		detail.rebase(ground) // the Old City wall: one level base per piece
+		detail.group.userData.past = 'some'; if (detailDoc.walls && detail.group.children[0]) detail.group.children[0].userData.past = true // the Old City's walls
 		scene.add(detail.group)
-		if (detailDoc.sights?.some(s => s.id === 'shirvanshahs-palace')) scene.add(shirvanshahsPalace(proj, ground, uNight))
-		scene.add(oldMonuments(proj, ground, uNight), jumaMosque(proj, ground, uNight), teaGarden(proj, ground, uNight))
-		scene.add(oldLandmarks(proj, ground, uNight))
-		{ const steps = detailDoc.steps && oldCitySteps(detailDoc.steps, proj, ground); if (steps) scene.add(steps) }
+		if (detailDoc.sights?.some(s => s.id === 'shirvanshahs-palace')) { const o = shirvanshahsPalace(proj, ground, uNight); o.userData.past = true; scene.add(o) }
+		for (const o of [oldMonuments(proj, ground, uNight), jumaMosque(proj, ground, uNight), oldLandmarks(proj, ground, uNight)]) { o.userData.past = true; scene.add(o) } // stood in 1898 too (baku1898.mjs)
+		scene.add(teaGarden(proj, ground, uNight))
+		{ const steps = detailDoc.steps && oldCitySteps(detailDoc.steps, proj, ground); if (steps) { steps.userData.past = true; scene.add(steps) } }
 
 		// real weather (Open-Meteo): clouds, rain/snow, haze, wind for the flag
 		const elWeather = document.getElementById('weather'), elWind = document.getElementById('wind')
 		// the moon at its real place and phase, and the stars turning with the real sky (nightSky.mjs)
 		const nightSky = createNightSky({ lat: LAT0, lon: LON0, uTime })
+		const beforeSky = new Set(scene.children)
 		scene.add(nightSky.group)
 		const weather = createWeather({ scene, camera, uTime, onChange: w => {
 			elWeather.textContent = w.text
@@ -1258,17 +1296,19 @@
 			if (w.ok) { landmarks.setWind(w.windFrom, w.windSpeed); uWave.value = Math.min(Math.max(w.windSpeed / 7, 0.2), 1.4) }
 		} })
 
+		for (const o of [sky, ...scene.children.filter(o => !beforeSky.has(o))]) o.userData.past = true // the sky and weather are the same in 1898
 		// land ground: dusty Absheron by day, near-black at night (colour driven from updateSun)
 		const groundMat = new THREE.MeshStandardMaterial({ color: 0x0a0f15, roughness: 1, envMapIntensity: 0.25 })
 		const groundPlane = new THREE.Mesh(new THREE.PlaneGeometry(300000, 300000), groundMat)
 		groundPlane.rotation.x = -Math.PI / 2
 		groundPlane.position.y = -0.8 // beyond the terrain grid; under it within
 		groundPlane.receiveShadow = true
+		groundPlane.userData.past = true
 		scene.add(groundPlane)
 		// the ground: one vertex per terrain sample near the camera (every other on phones), so it is exactly the
 		// shader's surface; in ~2 km tiles that coarsen with distance (terrainLod.mjs), far streets with them
 		const groundLod = terrain.on ? buildTerrainLod(terrain, groundMat, { base: SMALL ? 2 : 1 }) : null
-		if (groundLod) scene.add(groundLod.group)
+		if (groundLod) { groundLod.group.userData.past = true; scene.add(groundLod.group) }
 
 		// ground detail: streets with markings, sidewalks, crossings, footpaths and squares; parks, trees
 		// parks paved between their mapped lawns (the Seaside Boulevard): paving under the lawns
@@ -1281,8 +1321,9 @@
 		scene.add(elev.mesh)
 		// the buses' kerb lanes: fitted in a worker while the rest builds (laneWorker.mjs, ~2-3 s), collected
 		// where the buses are made; if it fails they are fitted here as before
-		const lanesReq = new Promise(res => {
+		const lanesReq = new Promise(async res => {
 			try {
+				if (isFinite(CITY_R)) await streetsReq // phones: one worker at a time, each holds the roads in memory
 				const w = laneWorker
 				if (!w || w.failed) throw new Error(w ? w.failed : 'no worker')
 				const done = d => { clearTimeout(late); res(d); w.terminate() }, late = setTimeout(() => done({ error: 'no answer in 20 s' }), 20000)
@@ -1422,6 +1463,7 @@
 		sea.position.y = -0.15
 		terrainMode(sea, 'off')
 		sea.renderOrder = -1
+		sea.userData.past = true
 		scene.add(sea)
 
 		// salt lakes: water like the sea's, but on a material of their own that follows the ground (the sea's
@@ -1446,6 +1488,7 @@
 		if (islGeos.length) {
 			const isl = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(islGeos, false), islandMat)
 			isl.position.y = 0.5
+			isl.userData.past = true
 			scene.add(isl)
 		}
 		// Bayil Castle's island: sand, its shoal and the fortress ruins (bayilCastle.mjs)
@@ -1699,7 +1742,7 @@
 		}
 		// all lines in one glow, one core and one thin line, the stations in one mesh: 4 draws, not 3 a line and 1 a
 		// station (~45). Each line's colour is in its vertices.
-		const seenStations = new Map(), glows = [], cores = [], thinPos = [], thinCol = [], rings = []
+		const seenStations = new Map(), stationNames = [], glows = [], cores = [], thinPos = [], thinCol = [], rings = []
 		const tinted = (g, col) => g.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position.count }, () => [col.r, col.g, col.b]).flat(), 3))
 		for (const line of metroDoc.lines) {
 			const col = new THREE.Color(line.colour)
@@ -1718,7 +1761,7 @@
 				el.textContent = st.name
 				const lbl = new CSS2DObject(el)
 				lbl.position.set(x, 30 + ground(x, z), z)
-				metroGroup.add(lbl)
+				metroGroup.add(lbl); stationNames.push({ lbl, el, w: st.name.length * 7.3 + 14 }) // w: about its width, px
 			}
 		}
 		{
@@ -1828,6 +1871,9 @@
 		const modeButtons = [...document.querySelectorAll('#modes button')]
 		// walk mode: help card until the mouse is captured, then a crosshair
 		const elCross = document.getElementById('cross'), elWalkHelp = document.getElementById('walkHelp')
+		// 1898 (baku1898.mjs), once it is loaded; longAgo: the view is mostly of it
+		let timeSplit = null, then98 = null, photoTick = null
+		const longAgo = () => !!timeSplit && timeSplit.value >= 0.5
 		// the streets, footpaths and squares a walk can start on; put together at the first walk
 		let walkStart = null
 		const walkStarts = (...at) => (walkStart ??= createWalkStart([
@@ -1836,9 +1882,11 @@
 			...roadsDoc.paths.filter(p => !p.b && !elev?.ofPath(p)).map(p => ({ P: p.p.map(q => proj(...q)), hw: 0, off: 0 })),
 		], roadsDoc.plazas.map(p => p.r.map(q => proj(...q)))))(...at)
 		const walk = createWalk({
-			camera, canvas: renderer.domElement, ground, starts: walkStarts,
+			camera, canvas: renderer.domElement, ground: (x, z) => longAgo() ? then98.ground(x, z) : ground(x, z), starts: (...at) => longAgo() ? [] : walkStarts(...at),
 			colliders: () => {
-				const all = [...walkColliders(detailDoc, buildingsDoc.buildings, proj).map(c => { const b = c.base ?? (c.on ? ground(...c.on) : baseOf(ground, c.P)); return { ...c, bottom: c.bottom + b, top: c.top + b } }), ...(oldTown.life ? oldTown.life.solids.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) })) : []), ...(kiosks ? kiosks.solids.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) })) : []), ...(gbaHouses ? gbaColliders(gbaHouses) : [])]
+				const old = longAgo() && detailDoc.oldCity?.map(p => proj(...p))
+				const all = [...walkColliders(detailDoc, buildingsDoc.buildings, proj).map(c => { const b = c.base ?? (c.on ? ground(...c.on) : baseOf(ground, c.P)); return { ...c, bottom: c.bottom + b, top: c.top + b } }), ...(oldTown.life && !old ? oldTown.life.solids.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) })) : []), ...(kiosks && !old ? kiosks.solids.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) })) : []), ...(gbaHouses && !old ? gbaColliders(gbaHouses) : [])].filter(c => !old || c.P.some(p => insideRing(...p, old))) // in 1898, of today's only the Old City
+				if (old) all.push(...then98.solids)
 				// the Maiden Tower can be gone into: its stairs, door and hall in place of its outline (maidenCore.mjs)
 				const m = landmarks.maiden
 				return m?.userData.inside ? withTower(all, m.position.x, m.position.z, m.position.y) : all
@@ -1965,7 +2013,7 @@
 					camera.getWorldDirection(look)
 					// where you are: on foot the spot itself, from above the ground in the middle of the picture
 					const ahead = foot ? 0 : Math.min(high / Math.max(-look.y, 0.15), cine.mode === 'free' ? camera.position.distanceTo(controls.target) : Infinity), p = { x: camera.position.x + look.x * ahead, z: camera.position.z + look.z * ahead }
-					const name = cine.mode === 'film' || high > 900 ? null : areas.enter(p.x, p.z, dt)
+					const name = cine.mode === 'film' || longAgo() || high > 900 ? null : areas.enter(p.x, p.z, dt)
 					if (name) say(elArea, name, 4)
 					if (elRadar.hidden) return
 					radar.draw(now, { x: p.x, z: p.z, yaw: Math.atan2(look.x, -look.z), reach: foot ? 190 + high * 1.5 : Math.min(3200, Math.max(260, high * 1.6)), buses: fleet.bus.filter(b => b.x !== undefined && !b.parked && !b.under && Math.abs(b.x - p.x) < 1600 && Math.abs(b.z - p.z) < 1600).map(b => ({ x: b.x, z: b.z, colour: isIkarus(b) ? '#f0b23a' : '#d2352b' })) })
@@ -2427,6 +2475,7 @@
 		// (warmLater); the GPU finishes these draws in the first frames, not behind the loading screen.
 		async function warmUp() {
 			updateSun(new Date(virtual))
+			refreshEnv() // the sky's reflection is part of the opening state: without it every lit shader was built twice, the second time in the first frame
 			const glow = bloom.enabled
 			bloom.enabled = !LITE
 			const culled = []
@@ -2451,7 +2500,28 @@
 		}
 		// every lighting state's shaders compiled in the background once the city shows (the bloom's were
 		// built by warmUp's draws)
-		function warmLater() { return compileLater(scene).catch(() => {}) }
+		// One new shader at a time, the next only once it is built and the picture has moved on: Safari builds them in a row
+		// and anything asked meanwhile waits for the whole row, which froze a phone for minutes.
+		async function warmLater() {
+			const pause = ms => new Promise(r => setTimeout(r, ms)), list = [], seen = new Set()
+			scene.traverse(m => { // meshes drawn alike share a shader: one of each is enough
+				if (!m.material || !(m.isMesh || m.isPoints || m.isLine || m.isSprite)) return
+				const key = [m.material].flat().map(x => x.uuid).join() + [m.isInstancedMesh, !!m.instanceColor, m.isBatchedMesh, m.receiveShadow, Object.keys(m.geometry?.attributes ?? {})]
+				if (!seen.has(key)) { seen.add(key); list.push(m) }
+			})
+			await pause(3000)
+			for (const [shadows, reflect] of LIGHT_STATES) for (const m of list) {
+				while (document.hidden) await pause(1000)
+				const cast = sun.castShadow, skyOn = sky.visible, env = scene.environment, was = renderer.getRenderTarget(), n = renderer.info.programs.length
+				let job
+				sun.castShadow = shadows; sky.visible = reflect; scene.environment = reflect ? warmEnv().texture : null
+				renderer.setRenderTarget(composer.readBuffer) // see inLightStates
+				try { job = renderer.compileAsync(m, camera, scene) } catch (e) { console.warn('warmLater', e) }
+				renderer.setRenderTarget(was); sun.castShadow = cast; sky.visible = skyOn; scene.environment = env
+				if (renderer.info.programs.length > n) { await job?.catch(() => {}); await pause(120) }
+				else await pause(0)
+			}
+		}
 		// shaders for objects added later, in every lighting state, compiled off the main thread where the
 		// browser can (KHR_parallel_shader_compile); resolves when they're ready to draw
 		function compileLater(obj) {
@@ -2487,6 +2557,19 @@
 			})),
 		})
 
+		// which station names show from here (stationLabels.mjs); none in a film
+		const nameAt = new THREE.Vector3()
+		let namesShown = []
+		function pickStationNames() {
+			const cam = labelCamera(), c = camera.position, film = cine.mode === 'film'
+			namesShown = pickNames(stationNames.map(({ lbl, w }) => {
+				const p = lbl.position, d = Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z)
+				nameAt.copy(p).project(cam)
+				return film || Math.abs(nameAt.z) > 1 || Math.abs(nameAt.x) > 1.1 || Math.abs(nameAt.y) > 1.1 ? null : { x: (nameAt.x + 1) / 2 * innerWidth, y: (1 - nameAt.y) / 2 * innerHeight, w, d }
+			}), c.y - ground(c.x, c.z), namesShown)
+			stationNames.forEach((s, i) => { s.lbl.visible = namesShown[i] })
+			return cam
+		}
 		function labelsStale() {
 			const e = camera.matrixWorld.elements, p = camera.projectionMatrix.elements, L = labelView
 			let stale = L[32] !== innerWidth || L[33] !== innerHeight
@@ -2627,7 +2710,8 @@
 			if (cine.mode === 'ride' || cine.mode === 'follow' || cine.mode === 'sight') elRide.textContent = cine.info
 			else if (cine.mode === 'walk') elRide.textContent = walk.noclip ? 'noclip' : walk.locked ? `on foot · ${(walk.speed * 3.6).toFixed(0)} km/h` : ''
 			else if (cine.mode === 'fly') elRide.textContent = walk.locked ? `flying · ${(walk.speed * 3.6).toFixed(0)} km/h · ${walk.altitude.toFixed(0)} m up` : ''
-			nav.update(dtSec)
+			nav.update(dtSec); photoTick?.(now)
+			if (timeSplit?.value > 0) then98.embankment.update(dtSec, { hour: virtual / 3600000 + 4, night: uNight.value, cam: longAgo() && (cine.mode === 'walk' || cine.mode === 'note') ? camera.position : null })
 			stage.update(now, dtSec)
 			glass.update({ sunDir: s.dir, cloud: weather.state.ok ? weather.state.cloud : 0, wide: stage.wide, time: now / 1000 })
 			const cur = cine.current
@@ -2666,6 +2750,9 @@
 			prof.mark('traffic')
 			pedestrians.update(dtSec, { cam: camera.position, hour: virtual / 3600000 + 4 })
 			prof.mark('pedestrians')
+			let hall = null
+			if (longAgo()) tirtirHeard = trioHeard = null // none of these was about in 1898
+			else {
 			if (cine.mode === 'walk') rindSlip.update(camera.position, walk)
 			cats.update(camera.position, dtSec, cine.mode === 'walk')
 			mehelle.update(camera.position, cine.mode === 'walk')
@@ -2681,11 +2768,13 @@
 			fishers.update(camera.position, dtSec)
 			kite.update(camera.position, dtSec, weather.state)
 			glasses.update(camera.position, dtSec)
-			const hall = landmarks.maiden?.userData.inside?.update(camera.position) ?? null
+			hall = landmarks.maiden?.userData.inside?.update(camera.position) ?? null
 			if (hall && !!hall.in !== inHall && (inHall = !!hall.in)) toast(sound.on ? 'Qız Qalası, after hours' : 'Qız Qalası, after hours · M for the music')
+			}
 			if (sound.on) sound.update(dtSec, {
+				past: longAgo() ? { shores: then98.shores, carriages: then98.embankment.carriages } : null,
 				rave: hall, tirtir: tirtirHeard, trio: trioHeard,
-				cam: camera.position, fwd: camera.getWorldDirection(soundFwd), cars: traffic.sim.cars, buses: traffic.sim.buses, weather: weather.state, rain: rainRate(weather.state.code), night: uNight.value,
+				cam: camera.position, fwd: camera.getWorldDirection(soundFwd), cars: longAgo() ? [] : traffic.sim.cars, buses: longAgo() ? [] : traffic.sim.buses, weather: weather.state, rain: rainRate(weather.state.code), night: uNight.value,
 				inside: interior.active, trainSpeed: interior.speed, walkSpeed: cine.mode === 'walk' && walk.grounded ? walk.speed : 0, airSpeed: cine.mode === 'fly' ? walk.speed : 0,
 			})
 			prof.mark('sound')
@@ -2693,7 +2782,7 @@
 			else {
 				prof.renderBegin(); composer.render(); prof.renderEnd(); dpr.end()
 				// station labels are fixed: lay them out again only when the view changed
-				if (labelsStale()) labelRenderer.render(scene, labelCamera())
+				if (labelsStale()) labelRenderer.render(scene, pickStationNames())
 				prof.mark('labels')
 			}
 			elClock.textContent = date.toLocaleTimeString('en-GB', { timeZone: 'Asia/Baku' })
@@ -2703,6 +2792,82 @@
 			requestAnimationFrame(tick)
 		}
 		requestAnimationFrame(tick)
+
+		// Baku in 1898 (baku1898.mjs), right of a line that is dragged across the screen; loaded when first asked for
+		let loading98 = null
+		const load98 = () => loading98 ??= buildBaku1898({ proj, ground, buildingMat, seaMat, groundMat, onTram: () => { sound.bell(); toast('Konka · the horse tram of the 1890s') } }).then(past => {
+			liftBounds(past.group, ground)
+			freeze(past.group)
+			scene.add(past.group)
+			then98 = past
+			timeSplit = createTimeSplit({ scene, pass: scenePass, composer, renderer, past })
+			const el = id => document.getElementById(id), box = el('past'), line = el('pastLine'), range = el('pastAt'), labels = labelRenderer.domElement
+			let run = 0
+			const show = v => {
+				const was = longAgo()
+				timeSplit.value = v; if (longAgo() !== was) walk.resetColliders()
+				v = timeSplit.value
+				range.value = String(Math.round((1 - v) * 1000)) // the knob and the line move together
+				line.hidden = v <= 0 || v >= 1; line.style.left = (1 - v) * 100 + '%'
+				el('pastNote').hidden = v <= 0; el('radar').style.visibility = v > 0.5 ? 'hidden' : '' // the round map is today's
+				labels.style.clipPath = v > 0 ? `inset(0 ${v * 100}% 0 0)` : ''
+			}
+			const sweep = to => { // the line crosses the screen in a second and a half
+				const id = ++run, from = timeSplit.value, t0 = performance.now()
+				if (matchMedia('(prefers-reduced-motion: reduce)').matches) return show(to)
+				const step = () => { if (id !== run) return; const t = Math.min(1, (performance.now() - t0) / 1500); show(from + (to - from) * t * t * (3 - 2 * t)); if (t < 1) requestAnimationFrame(step) }
+				step()
+			}
+			range.addEventListener('input', () => { run++; show(1 - range.value / 1000) })
+			el('past98').addEventListener('click', () => sweep(1)); el('past26').addEventListener('click', () => sweep(0))
+			line.addEventListener('pointerdown', e => { run++; line.setPointerCapture(e.pointerId); e.preventDefault() })
+			line.addEventListener('pointermove', e => { if (line.hasPointerCapture(e.pointerId)) show(Math.min(0.995, Math.max(0.005, 1 - e.clientX / innerWidth))) })
+			addEventListener('keydown', e => { if (e.code === 'KeyY' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) sweep(timeSplit.value < 0.5 ? 1 : 0) })
+			// the photograph over the scene (photo1898.mjs): it opens as it is and fades into the model; the slider goes between
+			const pic = el('photo98'), fade = el('photoFade'), parts = [pic, fade.parentElement, el('photoWalk'), el('photoClose'), el('photoBy')]
+			let photo = null, fading = 0
+			const place = () => {
+				const from = proj(...photo.at), fit = fitPhoto(photo, from, proj(...photo.aim), innerWidth, innerHeight), y = ground(...from) + photo.eye
+				cine.hold(new THREE.Vector3(from[0], y, from[1]), new THREE.Vector3(from[0] + fit.dir[0] * 3, y, from[1] + fit.dir[1] * 3), fit.fov)
+				for (const k in fit.box) pic.style[k] = fit.box[k] + 'px'
+			}
+			const setFade = v => { fade.value = String(v); pic.style.opacity = String(1 - v / 100) }
+			const openPhoto = async p => {
+				pic.src = p.img; pic.alt = p.title
+				try { await pic.decode() } catch (e) { return toast('the photograph did not load') }
+				run++; show(1); setHud(false); photo = p; place(); setFade(0); past.embankment.street.makeRoom(camera.position.x, camera.position.z)
+				el('photoBy').innerHTML = `${p.title} · ${p.by}, public domain · <a href="${p.source}" target="_blank" rel="noopener">Wikimedia Commons</a> · where he stood is estimated`
+				for (const o of parts) o.hidden = false
+				el('photoOpen').hidden = el('pastNote').hidden = true
+				fading = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : performance.now() + 2200
+			}
+			const closePhoto = () => { photo = null; fading = 0; for (const o of parts) o.hidden = true; el('photoOpen').hidden = false; el('pastNote').hidden = timeSplit.value <= 0 }
+			photoTick = now => {
+				if (!photo) return
+				if (cine.mode !== 'note') return closePhoto() // the view was taken back
+				if (fading && now > fading) { const t = Math.min(1, (now - fading) / 3500); setFade(100 * t * t * (3 - 2 * t)); if (t === 1) fading = 0 }
+			}
+			el('photoOpen').addEventListener('click', () => openPhoto(PHOTOS[0]))
+			fade.addEventListener('input', () => { fading = 0; setFade(+fade.value) })
+			el('photoWalk').addEventListener('click', () => { closePhoto(); cine.setMode('walk') })
+			el('photoClose').addEventListener('click', () => { closePhoto(); cine.setMode('free') })
+			addEventListener('resize', () => { if (photo) place() })
+			// ?1898: opens in 1898; ?1898=0.5: with the line there
+			const asked = new URLSearchParams(location.search).get('1898')
+			if (asked !== null) show(asked === '' || !Number.isFinite(+asked) ? 1 : +asked)
+			window.__past = { past, split: timeSplit, show, openPhoto, PHOTOS, setFade: v => { fading = 0; setFade(v) } }
+		}).catch(e => { loading98 = null; console.error('1898:', e); toast('1898 did not load'); throw e })
+		{
+			const box = document.getElementById('past'), range = document.getElementById('pastAt'), ready = () => !!window.__past
+			// until it is there, what is asked of its switches waits for it, then happens
+			const first = again => { box.classList.add('busy'); return load98().then(again, () => { range.value = '1000' }).finally(() => box.classList.remove('busy')) }
+			box.addEventListener('click', e => { const b = e.target.closest('button'); if (ready() || !b) return; e.stopPropagation(); if (b.id !== 'past26') first(() => b.click()) }, true)
+			box.addEventListener('input', e => { if (ready()) return; e.stopPropagation(); if (!loading98) first(() => __past.show(1 - range.value / 1000)) }, true)
+			const key = e => { if (ready()) return removeEventListener('keydown', key); if (e.code === 'KeyY' && !loading98 && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) first(() => document.getElementById('past98').click()) }
+			addEventListener('keydown', key)
+			box.hidden = false
+			if (new URLSearchParams(location.search).has('1898')) first(() => {})
+		}
 
 		addEventListener('resize', () => {
 			camera.aspect = innerWidth / innerHeight

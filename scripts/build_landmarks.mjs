@@ -218,6 +218,14 @@ const out = {
 	// The Lutheran Church of the Saviour: OSM's outline (way 285609946); its plan in metres from the middle of the street end,
 	// along `turn`; shapes and heights from photos, panoramas and aerial imagery (reference only; src/lutheranChurch.mjs)
 	lutheranChurch: {ring: [[49.847473, 40.377244], [49.847679, 40.377312], [49.847822, 40.37706], [49.847616, 40.376993], [49.847473, 40.377244]], at: [49.847719, 40.3770265], turn: 336.4, level: [-6, 0], half: 8.2, length: 30.3, gable: 3.6, wing: 0.4, bays: 6, eave: 11.2, ridge: 17, tower: [-0.9, 3], storey: 20, belfry: 28.8, spire: 39.5, clear: [[49.847753, 40.3769], [49.847705, 40.376982], [49.84777, 40.377004], [49.847818, 40.376921]]},
+	// the Hajinski house and the house joined to it: OSM's two outlines, squared up in metres west along the south front and north
+	// along the avenue; heights scaled from photos (src/hajinskiHouse.mjs). The ring takes 3 m of the court, so that the middle
+	// of the neighbour's corners lies in it and the page leaves both plain buildings out
+	hajinskiHouse: {ring: [[49.837975, 40.366216], [49.837624, 40.366254], [49.837639, 40.36634], [49.837755, 40.366327], [49.83777, 40.366413], [49.83786, 40.366403], [49.837895, 40.366594], [49.837756, 40.366609], [49.837772, 40.366691], [49.838056, 40.36666], [49.837975, 40.366216]], at: [49.837975, 40.366216], turn: -82.0, level: [-2, 9.7], house: [[0, 0], [30.1, 0], [30.1, 9.6], [20.2, 9.6], [20.2, 19.1], [0, 19.1]], annex: [[0, 19.1], [9.3, 19.1], [9.3, 40.4], [24.4, 40.4], [24.4, 49.6], [0, 49.6]], roofs: [[[0, 30.1, 0, 9.6], [0, 20.2, 0, 19.1]], [[0, 9.3, 19.1, 49.6], [0, 24.4, 40.4, 49.6]]], storeys: [5.4, 9.6, 13.7, 17.8, 21.6], next: [4.6, 8.5, 12.4, 15.7], porch: 1.8, tower: {at: [0.3, 0.3], r: 2.8, loggia: 22.6, eave: 26.6, dome: 29.8}, clear: [[49.837602, 40.366192], [49.838045, 40.366144], [49.838081, 40.366342], [49.837988, 40.366352], [49.837965, 40.366226], [49.837615, 40.366264]]},
+	// the Baku City Executive Power: OSM's outline, squared up in metres along the street and in from it (walls); storeys and tower
+	// scaled from a photo taken square to the front (src/cityExecutive.mjs)
+	cityExecutive: { ring: [[49.832005, 40.366432], [49.831393, 40.36656], [49.831476, 40.366792], [49.831429, 40.366802], [49.831502, 40.367003], [49.83155, 40.366993], [49.83164, 40.367241], [49.832316, 40.367099], [49.832254, 40.366928], [49.832006, 40.36698], [49.83203, 40.367046], [49.831812, 40.367092], [49.831752, 40.366924], [49.831803, 40.366913], [49.831784, 40.366861], [49.83183, 40.366851], [49.831781, 40.366717], [49.831711, 40.366731], [49.831696, 40.366689], [49.831734, 40.366681], [49.831717, 40.366635], [49.831785, 40.366621], [49.831804, 40.366675], [49.832072, 40.366619], [49.832005, 40.366432]],
+		at: [49.831393, 40.36656], turn: 15.5, level: [38, -3], length: 78.2, walls: [[0, 53.8], [0, 0], [26.6, 0], [26.6, -4.2], [49.6, -4.2], [49.6, 0], [78.2, 0], [78.2, 59.5], [58.7, 59.5], [58.7, 37.7], [66.2, 37.7], [66.2, 18.5], [46.9, 18.5], [46.9, 23.1], [40.9, 23.1], [40.9, 27.1], [25.5, 27.1], [25.5, 20.9], [20.6, 20.9], [20.6, 24.3], [15.4, 24.3], [15.4, 30.2], [21.6, 30.2], [21.6, 53.8]], storeys: [9.6, 10.6, 15.6, 21.5], middle: [26.6, 49.6], front: -4.2, roof: 27.2, tower: [33.5, 42.7, -10.9], roofs: [[0, 78.2, 0, 18.5], [0, 15.4, 0, 53.8], [66.2, 78.2, 0, 59.5], [0, 21.6, 30.2, 53.8], [58.7, 78.2, 37.7, 59.5]], clear: [[49.831314, 40.366849], [49.831371, 40.367006], [49.83149, 40.366981], [49.831433, 40.366824]] },
 	// Little Venice: OSM's water outline; the planted islands [lon, lat, width, length] (along the canals) and
 	// the two footbridges traced on Esri aerial imagery (reference only)
 	littleVenice: { ring: outer(pick('way', 356483868, 'MultiPolygon')),
@@ -225,10 +233,10 @@ const out = {
 			[49.835978, 40.360898, 6.8, 12.5], [49.835938, 40.360713, 8, 15.9], [49.835898, 40.360549, 6.8, 13.7], [49.835643, 40.36061, 17.1, 23.9]],
 		bridges: [[[49.835951, 40.361541], [49.83626, 40.361541]], [[49.835764, 40.360812], [49.836112, 40.360804]]] },
 	boulevardRail: boulevardRail(),
-	// the old railway station (1880, the Tiflis building) on 28 May square: a downloaded model (Karpulya, Sketchfab,
-	// CC BY 4.0) set on the row of OSM outlines it replaces; its long axis runs at 38 degrees, the front faces the square
+	// the old railway station (the Tiflis building, 1880s) on 28 May square: the row of five OSM outlines it stands on; along the
+	// front and back from it in metres, heights scaled from a photo taken square to the front (src/oldStation.mjs)
 	oldStation: { ring: [[49.849939, 40.379985], [49.8506, 40.380634], [49.850902, 40.380452], [49.850241, 40.379804], [49.849939, 40.379985]],
-		at: [49.85042, 40.380219], bearing: 128, scale: 0.9, pivot: [26.31, -42.02], front: [1, 1] },
+		at: [49.850169, 40.379862], turn: 43, hand: -1, level: [43.7, -3], length: 86.9, deep: 22.7, wing: {h: 10.1}, end: {wide: 14.9, h: 12.9, top: 14.6, tower: 6.4}, middle: {at: [32.8, 54.6], h: 13.3, turret: 15.4, dome: 19, gate: 5.5}, clear: [[49.850488, 40.380005], [49.850705, 40.380184], [49.850627, 40.380239], [49.85041, 40.38006]] },
 	// National Gymnastics Arena: OSM's outline; wall and dome heights from the Commons photos (5 levels in OSM)
 	gymnasticsArena: { ring: outer(pick('way', 337131956, 'MultiPolygon')), h: 22, rise: 7 },
 	// Təzəpir Mosque: OSM's outline is the domed hall; the portal and minarets face the courtyard (its fountain,

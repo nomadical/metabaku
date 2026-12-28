@@ -1,7 +1,7 @@
 // The camera's glass and film, drawn by the last pass: the sun's glare with a wide streak through it, rays between the
 // houses, a few rings of light across the lens, streaks from the lamps at night, and grain. The sun counts as seen where
 // the depth picture shows open sky, so it goes out behind a house. Needs inkLines (look.mjs) before it, whose depth
-// picture it reads; without that (?look=plain, no reversed depth) there is none of this.
+// picture it reads; without that (the plain look, no reversed depth) there is none of this.
 import * as THREE from 'three'
 
 const RAYS = 14

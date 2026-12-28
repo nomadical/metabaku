@@ -19,12 +19,15 @@ import { circus } from './circus.mjs?v=1'
 import { puppetTheatre } from './puppetTheatre.mjs?v=1'
 import { dalgaPlaza } from './dalgaPlaza.mjs?v=1'
 import { heydarMosque } from './heydarMosque.mjs?v=13'
+import { cityExecutive } from './cityExecutive.mjs?v=1'
+import { hajinskiHouse } from './hajinskiHouse.mjs?v=1'
+import { oldStation } from './oldStation.mjs?v=1'
 import { heydarAliyevCenter } from './heydarAliyevCenter.mjs?v=1'
 import { lutheranChurch } from './lutheranChurch.mjs?v=1'
 import { martyrsMosque, siniqqala, bibiHeybat } from './cityMosques.mjs?v=2'
 import { tazaPir } from './mosques.mjs?v=14'
 import { gymnasticsArena } from './arenas.mjs?v=12'
-import { loadGLB, solidify, cityLike, placeModel, mergeByMaterial, atlasModel, atlasPending, joinAtlases, singlePass } from './glb.mjs?v=21'
+import { loadGLB, solidify, cityLike, mergeByMaterial, atlasModel, atlasPending, joinAtlases, singlePass } from './glb.mjs?v=23'
 import { flagSquare, FLAG_BASE } from './flagSquare.mjs?v=15'
 import { hilton } from './boulevard.mjs?v=16'
 import { buildMaidenInside, uRave, RAVE_GLSL } from './maidenInside.mjs?v=1'
@@ -46,7 +49,7 @@ const ringCentroid = r => {
 
 // buildings whose generic extrusion is replaced by a landmark model
 export function makeLandmarkFilter(doc) {
-	const rings = [doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.marriott, doc.carpetMuseum, doc.mughamCenter, doc.dalgaPlaza, doc.puppetTheatre, doc.circus, doc.busTerminal, doc.martyrsMosque, doc.siniqqala, doc.lutheranChurch, doc.parkBulvar, doc.tazaPir, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
+	const rings = [doc.hajinskiHouse, doc.cityExecutive, doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.marriott, doc.carpetMuseum, doc.mughamCenter, doc.dalgaPlaza, doc.puppetTheatre, doc.circus, doc.busTerminal, doc.martyrsMosque, doc.siniqqala, doc.lutheranChurch, doc.parkBulvar, doc.tazaPir, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
 	// the residence comb is matched by its exact outline: the mall interlocking with it has its centroid inside
 	const res = doc.portBakuResidence && doc.portBakuResidence.ring
 	const isRes = b => res && b.r.length === res.length && b.r[0][0] === res[0][0] && b.r[0][1] === res[0][1]
@@ -897,13 +900,10 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	if (doc.siniqqala) group.add(siniqqala(doc.siniqqala, proj, uNight, ground))
 	if (doc.bibiHeybat) group.add(bibiHeybat(doc.bibiHeybat, proj, uNight, ground))
 	if (doc.gymnasticsArena) group.add(gymnasticsArena(doc.gymnasticsArena, proj, uNight))
-	if (doc.oldStation) {
-		// a holder with no geometry yet: the grounding pass lifts it, the model drops in when it has loaded
-		const s = doc.oldStation, holder = new THREE.Group(), [x, z] = proj(...s.at)
-		holder.position.set(x, 0, z)
-		loadGLB(new URL('../data/models/old_station.glb?v=1', import.meta.url)).then(m => { if (m) { placeModel(holder, mergeByMaterial(solidify(m)), s); terrainMode(holder, 'off') } })
-		group.add(holder)
-	}
+	if (doc.cityExecutive) group.add(cityExecutive(doc.cityExecutive, proj, uNight, ground))
+	if (doc.hajinskiHouse) group.add(hajinskiHouse(doc.hajinskiHouse, proj, uNight, ground))
+	if (doc.oldStation?.middle) group.add(oldStation(doc.oldStation, proj, uNight, ground))
+
 	// 3D Warehouse models: georeferenced (origin at their lon/lat, north -Z, metres), base already at y = 0
 	// 3D Warehouse models stream in nearest the camera first, three at a time, so the page does not wait on
 	// their ~20 MB (the page stands the plain building in for each until it is in: makeLandmarkFilter's modelOf,

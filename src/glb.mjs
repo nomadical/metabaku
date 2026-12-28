@@ -133,20 +133,6 @@ function nightWindows(m, uNight) {
 	if (prev === THREE.Material.prototype.onBeforeCompile) m.userData.sharedPatch = m.onBeforeCompile
 }
 
-// world placement of a model: its own point `pivot` ([x, z], model units) goes to (x, z); its own direction
-// `front` ([x, z]) turns to the compass bearing `bearing`; uniform `scale`. Base at y = 0 of the holder.
-export function placeModel(holder, model, { pivot = [0, 0], front = [0, 1], bearing = 0, scale = 1 }) {
-	const box = new THREE.Box3().setFromObject(model)
-	model.position.set(-pivot[0], -box.min.y, -pivot[1])
-	const turn = new THREE.Group()
-	const b = bearing * Math.PI / 180
-	turn.rotation.y = Math.atan2(Math.sin(b), -Math.cos(b)) - Math.atan2(front[0], front[1])
-	turn.scale.setScalar(scale)
-	turn.add(model)
-	holder.add(turn)
-	return turn
-}
-
 // one mesh per material: a downloaded model comes as hundreds or thousands of parts (one per SketchUp face
 // group), each its own draw call, in the main view and again in the shadow map. Parts sharing a material (and
 // the same attributes) are baked into the model's own space and joined; instanced, skinned, morphing and
@@ -209,7 +195,8 @@ function bake(g, M) {
 // shows as merged by material meanwhile. Resolves when the model has switched over.
 const SIZES = [64, 128, 256, 512]
 let renderer = null, pending = 0
-export const setModelRenderer = r => { renderer = r } // to upload each array as soon as it is built
+let shrink = 1
+export const setModelRenderer = (r, { half = false } = {}) => { renderer = r; shrink = half ? 2 : 1 } // to upload each array as soon as it is built; half: textures at half size, a quarter of the memory (phones)
 export const atlasPending = () => pending // models still being switched over
 const OTHER_MAPS = ['normalMap', 'bumpMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'lightMap', 'alphaMap', 'displacementMap', 'clearcoatMap', 'transmissionMap', 'sheenColorMap', 'specularIntensityMap', 'specularColorMap', 'iridescenceMap', 'thicknessMap', 'anisotropyMap']
 const KEEP_ATTRS = new Set(['position', 'normal', 'uv', 'uv1', 'uv2', 'tangent'])
@@ -256,7 +243,7 @@ async function atlas(root, { budget = 6 } = {}) {
 	const groups = new Map()
 	for (const o of parts) {
 		const m = o.material, img = imgOf(m.map)
-		const S = img ? SIZES.findLast(s => s <= Math.max(img.width, img.height)) ?? 64 : 64
+		const S = img ? SIZES.findLast(s => s <= Math.max(img.width, img.height) / shrink) ?? 64 : 64
 		const key = [m.type, S, m.side, m.transparent, m.opacity.toFixed(2), m.alphaTest, m.depthWrite, m.metalness.toFixed(2), m.roughness.toFixed(2), m.envMapIntensity.toFixed(2),
 			m.emissive.getHex() === 0 ? 0 : 1, lifted.has(m), m.polygonOffset, m.flatShading, m.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey ? '' : m.customProgramCacheKey(), o.castShadow, o.receiveShadow, o.renderOrder].join('|')
 		let e = groups.get(key)
