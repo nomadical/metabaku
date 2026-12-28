@@ -2,7 +2,7 @@
 // sign, and the low glazed hall open to the domes, with its rugs, tables and samovar. Layout: teaGardenCore.mjs. The stone
 // is one mesh at absolute heights (terrainMode 'off'), the sign another.
 import * as THREE from 'three'
-import { Mesher } from './stadiumMall.mjs?v=16'
+import { Mesher } from './stadiumMall.mjs?v=18'
 import { terrainMode } from './terrain.mjs?v=16'
 import { HOUSE, HALL } from './teaGardenCore.mjs?v=1'
 import { stoneKit, stone, dist, PALE, TRIM, DARK, ASHLAR, CARVED, RUSTIC, PLAIN, UNLIT } from './stoneKit.mjs?v=3'

@@ -10,7 +10,7 @@ import { tileInstances } from './tiles.mjs?v=9'
 import { batchTiles } from './batch.mjs?v=4'
 import { lump, tinted, crownLight, swaying } from './toon.mjs?v=4'
 import { spreadTwins } from './treeFit.mjs?v=6'
-import { leafKind, foldingLumps, buildLeafTrees } from './leafTrees.mjs?v=7'
+import { leafKind, foldingLumps, buildLeafTrees } from './leafTrees.mjs?v=9'
 
 // full: height (m) of a full-grown city tree; r0 + r1 x trunk cm: crown radius (m); hsl: foliage
 const FORMS = {
@@ -161,7 +161,7 @@ export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1
 		if (!looks[sp] || !Number.isFinite(lon) || !Number.isFinite(lat)) continue
 		const condition = doc.conditions[cond]
 		const [x, z] = proj(lon, lat), look = looks[sp]
-		const t = { no: no == null ? null : String(no), row, x, z, species: doc.species[sp], height: num(height), trunk: num(trunk), age: num(age), condition, look, leaf: leafKind(doc.species[sp].latin), ...treeSize(look, height, trunk, age) }
+		const t = { no: no == null ? null : String(no), row, x, z, species: doc.species[sp], height: num(height), trunk: num(trunk), age: num(age), condition, look, leaf: leafKind(doc.species[sp].latin, look.form), ...treeSize(look, height, trunk, age) }
 		trees.push(t)
 	}
 	// phone GPS is a few metres off: a trunk on the asphalt moves to the kerb and crowns stop at the walls and

@@ -157,7 +157,7 @@ export function layHouse(house, ground, roofs) {
 			const at = (u, d) => [p[0] + t[0] * u + n[0] * d, p[1] + t[1] * u + n[1] * d]
 			// how high the neighbours stand against the wall round u
 			const cover = (u, half) => { let c = -Infinity; for (const s of [-half, 0, half]) for (const d of [0.12, 0.5, 1]) c = Math.max(c, roofs(...at(Math.min(L - 0.05, Math.max(0.05, u + s)), d), id)); return c }
-			const wall = { p, t, n, L, ring: ri, i, y0: base + Math.min(0, foot) - 0.4, y1: top, openings: [], bays: [], open: false }
+			const wall = { p, t, n, L, ring: ri, i, y0: house.from ? base + house.from : base + Math.min(0, foot) - 0.4, y1: top, openings: [], bays: [], open: false }
 			walls.push(wall)
 			const N = L < 2 * EDGE + S.w ? 0 : Math.max(1, Math.floor((L - 2 * EDGE) / S.bay)), W = N && (L - 2 * EDGE) / N
 			const steps = Math.max(1, Math.ceil(L / 2)); let free = 0

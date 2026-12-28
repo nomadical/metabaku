@@ -1,0 +1,111 @@
+area,name,kind,hours,level,building,front_from_photo,lat,lon,checked,osm
+Nizami,Yapikredi,bank,,,760,,40.3723461,49.8373214,,node/7794519687
+Nizami,,electronics,,,760,,40.3723714,49.8373606,,node/4834247722
+Nizami,Abrau-Durso WIne & Food Baku,restaurant,Mo-Su 12:00-00:00,,1422,,40.3721297,49.8380321,,node/10961904194
+Nizami,Casual Brasserie,cafe,,,1421,,40.3722004,49.8381943,,node/1865940198
+Nizami,,cafe,Mo-Su 10:00-00:00,,1505,,40.3725696,49.838203,,node/5615278421
+Nizami,Sapphire Hotel Baku,hotel,,,1420,,40.3722556,49.8382995,,node/4303054193
+Nizami,,pharmacy,,,1507,,40.3725682,49.8383311,,node/4303054192
+Nizami,Buona Sera,restaurant,,,1418,,40.3722683,49.8385046,,node/4350863453
+Nizami,,restaurant,,,1507,,40.3726546,49.8385182,,node/5019133222
+Nizami,Larini,baby_goods,,,8327,,40.372893,49.8385845,,node/1896666848
+Nizami,Park Istanbul,clothes,,,1699,,40.3728478,49.8386298,,node/1896666867
+Nizami,Alto gradimento,shoes,,,1699,,40.3728128,49.8386538,,node/1896666765
+Nizami,Moro,shoes,,,1699,,40.3727824,49.8386764,,node/1896666863
+Nizami,Euphoria,clothes,,,1699,,40.3727509,49.8387031,,node/1896666807
+Nizami,Üç ayı,pub,,,1699,,40.3726921,49.838747,,node/1896666879
+Nizami,Captain Silver,jewelry,,,1417,,40.3723846,49.8387566,,node/1896666790
+Nizami,,bakery,,,1699,,40.3726636,49.83877,,node/6744486485
+Nizami,Avis Aptek,pharmacy,,,1417,,40.3723337,49.8388109,,node/1896681401
+Nizami,Mango,clothes,,,1417,,40.372283,49.8388635,,node/1865939086
+Nizami,,fast_food,,,1699,,40.3726594,49.8388966,,node/4489979491
+Nizami,Falez Optika,optician,,,764,,40.3724793,49.8389669,,node/4490000889
+Nizami,Madame Coco,houseware,,,1417,,40.3721744,49.8389759,,node/4956835721
+Nizami,Romantic,clothes,,,1427,,40.3722953,49.8390699,,node/1896681408
+Nizami,,garden_centre,,,1427,,40.3722672,49.839093,,node/1896681433
+Nizami,,books,Mo-Su 09:00-22:00,,1427,,40.3722521,49.8391024,,node/11895207769
+Nizami,Levi's,clothes,,,764,,40.3725144,49.8391072,,node/1471834016
+Nizami,libraff,art,,,1427,,40.3722327,49.8391178,,node/1896681429
+Nizami,Colin's,clothes,,,764,,40.372533,49.8392034,,node/1896666796
+Nizami,Baku Heritage Tours,travel_agency,,,1501,,40.3726563,49.8396752,,node/12899499701
+Nizami,Pizza Gusto,restaurant,,,8576,,40.3732454,49.840113,,node/2007655675
+Nizami,,clothes,,,1503,,40.3730586,49.8401883,,node/4423519289
+Nizami,,clothes,,,1430,,40.3728011,49.8402781,,node/4423498393
+Nizami,Double Coffee,cafe,,,19344,,40.373235,49.8403494,,node/2007655612
+Nizami,,restaurant,Mo-Su 08:00-02:00,,1430,,40.3726229,49.8403968,,node/4935941622
+Nizami,Shaurma №1,fast_food,,,19344,,40.3730916,49.8404148,,node/1828804083
+Nizami,,restaurant,,,1502,,40.372866,49.840544,,node/1875471945
+Nizami,Shaan E Punjab Hostel,hostel,,,19345,,40.3734933,49.8408175,,node/6717821155
+Nizami,,cafe,,,8580,yes,40.3733671,49.8411739,,node/4419185189
+Nizami,,restaurant,,,8580,yes,40.3733915,49.8412367,,node/4423457491
+Nizami,,restaurant,,,5270,,40.3731019,49.8413889,,node/4423493392
+Nizami,,restaurant,,,5270,,40.3731477,49.841438,,node/4953470721
+Nizami,,cafe,Mo-Su 09:00-00:00,,20752,yes,40.3735603,49.8416901,,node/6782300186
+Nizami,,kiosk,,,20752,yes,40.3734311,49.8416975,,node/1900050426
+Nizami,Ideal,cosmetics,,,1695,,40.3732399,49.8419045,,node/2034316756
+Nizami,,kiosk,,,,,40.3735009,49.842233,,node/12347481753
+Nizami,Brums,baby_goods,,,272,,40.373904,49.842418,,node/1875951333
+Nizami,JYSK,furniture,,,272,,40.37384,49.842465,,node/1875948775
+Nizami,Puma,clothes,,,272,,40.373744,49.842472,,node/1875949832
+Nizami,,department_store,,,272,,40.3738935,49.842545,,node/4637217089
+Nizami,Dafne,restaurant,,,272,,40.373733,49.8426734,,node/5168088132
+Nizami,The Garden Central,cafe,Mo-Su 08:00-03:00,,1395,yes,40.3734767,49.8427693,,node/5615261724
+Nizami,Papa John's,fast_food,Mo-Su 11:00-23:00,,1698,,40.3735417,49.8430398,,node/4423528090
+Nizami,,cosmetics,,,1698,,40.3735596,49.8432663,,node/6594288085
+Nizami,Kontinental,supermarket,Mo-Su 09:00-22:00,,1698,,40.3736316,49.8436156,,node/1875473169
+Nizami,Bank Avrasiya,bank,,,4202,,40.3739296,49.8444616,,node/4235275590
+Nizami,Gazelli Cafe,cafe,Mo-Su 09:00-23:30,,19251,yes,40.3743742,49.8449643,,node/9565187412
+Nizami,Gənc Tamaşaçılar Teatrı,theatre,,,1702,,40.3740079,49.8451186,,way/179120750
+Nizami,Opera və Balet Teatrı,theatre,,,1694,,40.374736,49.8453543,,node/4432864367
+Square,KUDO KUDO,fast_food,,,19343,,40.3709554,49.8352652,,node/12909057601
+Square,Colin's,clothes,,,19343,,40.3710353,49.8355796,,node/1865942341
+Square,,cafe,,,19343,,40.3709198,49.835581,,node/5199852521
+Square,,restaurant,,,19343,,40.3705579,49.8356062,,node/5060520825
+Square,InterExchange Centre,travel_agency,,,19303,,40.3714106,49.8356224,,node/4231225593
+Square,Almaz Zergerlik,jewelry,,,19303,,40.371342,49.835666,,node/1893375749
+Square,Lviv sokolad evi,confectionery,Mo-Su 10:00-00:00,,19343,,40.3705993,49.8356755,,node/4938045321
+Square,Araz terrace,cafe,,,8565,,40.3704856,49.8356922,,node/1863509063
+Square,La Casa Nizami,hotel,,,19303,,40.3712514,49.8357216,,node/6320271773
+Square,CafeCity Fountain,cafe,"Fr-Sa 09:00-02:00; Mo-Th,Su 09:00-00:00",,8565,,40.3704291,49.8357304,,node/1863503979
+Square,Pizza Hut Fəvvarələr Meydanı,restaurant,Mo-Su 09:00-23:00,,4119,,40.3701621,49.8358206,,node/4791817152
+Square,KFC Fəvvarələr Meydanı,fast_food,Mo-Su 09:00-23:00,,4119,,40.3700865,49.8358514,,node/2966012004
+Square,,restaurant,,,19303,,40.3712824,49.8358662,,node/6701013085
+Square,,clothes,,,19303,,40.3713134,49.8360002,,node/4423477390
+Square,,restaurant,,,19303,,40.3713596,49.836067,,node/4423486790
+Square,Palma Cafe,cafe,,,,,40.3710136,49.8361287,,node/1863175575
+Square,Nizami Gəncəvi adına Milli Azərbaycan Ədəbiyyatı muzeyi,museum,,,19219,,40.3698913,49.8363524,,node/4452302341
+Square,XIMI Vogue,clothes,,,401,,40.3702287,49.8368526,,node/4938044722
+Square,Presidential Library,library,,,1504,yes,40.3717015,49.8368775,,node/4900153921
+Square,Bahar Store,cosmetics,,,403,yes,40.3703024,49.8371312,,node/5484385223
+Square,,bank,,,403,yes,40.3703254,49.8372032,,node/5155280123
+Square,Bershka,clothes,,,762,,40.3716606,49.837226,,node/1686613903
+Square,Nərgiz Mall,department_store,Mo-Su 10:00-18:00,,762,,40.3718648,49.8374163,,node/4678805090
+Square,World Telecom,mobile_phone,,,403,yes,40.3703806,49.8374324,,node/1863513306
+Square,Zara,clothes,,,762,,40.3717267,49.8374708,,node/1686614303
+Square,Little Big (LTB),clothes,,,403,yes,40.3704116,49.8375563,,node/1863513078
+Square,Second Cup,cafe,09:00-22:00,,762,,40.3717486,49.8375674,,node/2914439992
+Square,,hostel,,,403,yes,40.3703746,49.837639,,node/7058171393
+Square,Costa,cafe,Mo-Su 09:00-23:00,,762,,40.3719219,49.8376434,,node/11780660297
+Square,Dalida,restaurant,,,762,,40.3717723,49.8376813,,node/1808547606
+Square,IL Patio - Planet Sushi,restaurant,,,1408,yes,40.3705545,49.8377024,,node/1828798157
+Square,Firuzə,restaurant,Mo-Sa 11:00-02:00; Su 11:00-00:00,-1,1408,yes,40.3704913,49.8377065,,node/3386656570
+Square,Piano,restaurant,,,403,yes,40.3702142,49.8377511,,node/1863501026
+Square,McDonald's,fast_food,,,762,,40.3718563,49.8377988,,node/1474037683
+Square,Bakcell,mobile_phone,"Mo-Fr 09:00-18:00; Sa,Su 10:00-18:00; PH 10:00-17:00",,1408,yes,40.3707869,49.8378256,,node/3384716092
+Square,,beauty,Mo-Su 09:00-20:00,,1408,yes,40.3703595,49.8378651,,node/4959581523
+Square,,cafe,Mo-Su 11:00-23:00,,407,,40.3710075,49.837927,,node/11886052169
+Square,Ali və Nino,books,,,407,,40.3709793,49.8379689,,node/3384716289
+Square,Merkez Lahmacun,restaurant,,,408,,40.371145,49.8380058,,node/1874081218
+Square,Azercell Customer Services,telecommunication,,,408,,40.3712637,49.8380427,,node/13720727901
+Square,,cafe,,,1442,,40.3710262,49.8381216,,node/4973650622
+Square,,cafe,Mo-Su 11:00-23:00,,1442,,40.3710107,49.8381377,,node/11886051769
+Square,Pizza Inn,fast_food,,,408,,40.3713989,49.8381392,,node/1874080628
+Square,Omeqa Optik,optician,,,408,,40.3714797,49.8381741,,node/1874080305
+Square,Accessorize,clothes,,,408,,40.3715144,49.8381915,,node/1874080056
+Square,Stil,shoes,,,408,,40.3715517,49.8382083,,node/1874079612
+Square,Byte Telecom,electronics,,,408,,40.3715772,49.8382224,,node/1874079404
+Square,Black Angel,clothes,,,408,,40.3716263,49.8382431,,node/1874078860
+Square,Ak Line,clothes,,,408,,40.3716677,49.8382606,,node/1874078183
+Square,,restaurant,Mo-Su 10:00-02:00,,1433,,40.3718048,49.838479,,node/5724659621
+Square,Mado,restaurant,,,1421,,40.3719629,49.8384999,,node/4209639189
+Square,Hugs,baby_goods,,,1433,,40.37172,49.838522,,node/1874081386

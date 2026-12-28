@@ -1,7 +1,7 @@
 // The Juma Mosque in the Old City, modelled: a hall of grooved stone with paired round windows under a low stone dome, its
 // porch with the carved doorway, the court on its terrace, the carved gate, and the round minaret of 1437 with its
 // stalactite balcony. Layout: jumaMosqueCore.mjs. One mesh at absolute heights (terrainMode 'off').
-import { Mesher } from './stadiumMall.mjs?v=16'
+import { Mesher } from './stadiumMall.mjs?v=18'
 import { terrainMode } from './terrain.mjs?v=16'
 import { JUMA as J, FENCE, FENCE_TOP, STEPS, courtFloor, part, q } from './jumaMosqueCore.mjs?v=1'
 import { stoneKit, stone, dist, STONE, PALE, TRIM, PAVE, DARK, IRON, ASHLAR, CARVED, LATTICE, SLABS, RUSTIC, SCRIPT, PLAIN, UNLIT } from './stoneKit.mjs?v=3'

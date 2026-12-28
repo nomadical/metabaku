@@ -475,35 +475,35 @@
 		import { buildGbaTiles, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=14'
 		import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
 		import { buildMetro, trainsAt } from './src/metroSim.mjs?v=6'
-		import { createMetroCars } from './src/metroCars.mjs?v=21'
+		import { createMetroCars } from './src/metroCars.mjs?v=23'
 		import { createCinematic } from './src/cinematic.mjs?v=16'
-		import { createMetroInterior } from './src/metroInterior.mjs?v=28'
+		import { createMetroInterior } from './src/metroInterior.mjs?v=30'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=15'
 		import { createWalkStart } from './src/walkStart.mjs?v=1'
 		import { createWalk } from './src/walk.mjs?v=12'
 		import { createTouchPad } from './src/touchPad.mjs?v=3'
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=2'
 		import { createNav } from './src/nav.mjs?v=1'
-		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=13'
+		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=15'
 		import { tileMesh, adoptTiles, tileInstances, distanceLod } from './src/tiles.mjs?v=9'
 		import { batchTiles, batching } from './src/batch.mjs?v=4'
 		const BATCH = !new URLSearchParams(location.search).has('nobatch') // ?nobatch: one draw per tile, for comparison
-		import { stoneStyle, stoneSeen, stonePale, stoneGrid, STALIN } from './src/stoneStyle.mjs?v=2'
+		import { stoneStyle, stoneSeen, stonePale, stoneGrid, STALIN } from './src/stoneStyle.mjs?v=4'
 		import { makePalette, isGlass } from './src/palette.mjs?v=12'
 		import { buildRailPlatforms } from './src/railPlatforms.mjs?v=1'
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
 		import { buildTerrainLod } from './src/terrainLod.mjs?v=7'
-		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=30'
-		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=20'
-		import { buildTraffic } from './src/traffic.mjs?v=24'
-		import { buildPedestrians } from './src/pedestrians.mjs?v=26'
+		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=32'
+		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=22'
+		import { buildTraffic } from './src/traffic.mjs?v=26'
+		import { buildPedestrians } from './src/pedestrians.mjs?v=28'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
 		import { buildSlip } from './src/slip.mjs?v=7'
 		import { buildCats } from './src/cats.mjs?v=7'
 		import { buildMehelle } from './src/mehelle.mjs?v=8'
 		import { buildTirtir } from './src/tirtir.mjs?v=7'
-		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=15'
+		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=17'
 		import { buildScenes } from './src/streetScenes.mjs?v=8'
 		import { buildGhostTram } from './src/ghostTram.mjs?v=6'
 		import { buildPumpjacks } from './src/pumpjacks.mjs?v=6'
@@ -518,9 +518,9 @@
 		import { fitTrees, fitTreesToHouses } from './src/treeFit.mjs?v=6'
 		import { toonU, grade, paintSky } from './src/toon.mjs?v=4'
 		import { LOOK, installCelShading, inkLines } from './src/look.mjs?v=1'
-		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=20'
+		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=22'
 		import { buildFountains } from './src/fountains.mjs?v=6'
-		import { buildMonuments } from './src/monuments.mjs?v=21'
+		import { buildMonuments } from './src/monuments.mjs?v=23'
 		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=17'
 		import { buildBusModel, ikarusGeometry } from './src/busModel.mjs?v=2'
 		import { antennaSpots, buildAntennas } from './src/antennas.mjs?v=1'
@@ -531,23 +531,23 @@
 		import { SIGHTS } from './src/sights.mjs?v=7'
 		import { buildKiosks } from './src/kiosks.mjs?v=2'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
-		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=16'
-		import { podiumTop } from './src/flamePodium.mjs?v=11'
+		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=18'
+		import { podiumTop } from './src/flamePodium.mjs?v=13'
 		import { buildFunicular } from './src/funicular.mjs?v=12'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=10'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=112'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=114'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=10'
-		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=12'
+		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=14'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=20'
-		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=15'
-		import { jumaMosque } from './src/jumaMosque.mjs?v=3'
-		import { teaGarden } from './src/teaGarden.mjs?v=3'
-		import { oldMonuments } from './src/oldMonuments.mjs?v=8'
-		import { oldLandmarks } from './src/oldLandmarks.mjs?v=9'
+		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=17'
+		import { jumaMosque } from './src/jumaMosque.mjs?v=5'
+		import { teaGarden } from './src/teaGarden.mjs?v=5'
+		import { oldMonuments } from './src/oldMonuments.mjs?v=10'
+		import { oldLandmarks } from './src/oldLandmarks.mjs?v=11'
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=3'
-		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=9'
-		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=47'
-		import { createWeather } from './src/weather.mjs?v=7'
+		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=11'
+		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=49'
+		import { createWeather } from './src/weather.mjs?v=9'
 		import { createNightSky } from './src/nightSky.mjs?v=1'
 		import { uLit, setWindowHour } from './src/windowHours.mjs?v=1'
 		import { createNotes } from './src/notes.mjs?v=1'
@@ -562,20 +562,24 @@
 		import { createTinyCull } from './src/tinyCull.mjs?v=2'
 		import { detailGround, detailGrass, detailSea, FACADE_DAY, NOISE, AA_STEP } from './src/surfaceDetail.mjs?v=26'
 		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=36'
-		import { buildTunnelPortals } from './src/tunnels.mjs?v=22'
+		import { buildTunnelPortals } from './src/tunnels.mjs?v=24'
 		import { junctionAsphalt } from './src/gores.mjs?v=4'
-		import { buildElevation } from './src/elevation.mjs?v=24'
+		import { buildElevation } from './src/elevation.mjs?v=26'
 		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=21'
 		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=14'
 		import { standOn } from './src/stand.mjs?v=1'
-		import { buildBalconies } from './src/balconies.mjs?v=4'
-		import { inside as insideRing, parapetSteps } from './src/oldHousesCore.mjs?v=4'
-		import { buildOldHouses } from './src/oldHouses.mjs?v=12'
-		import { layLife, lifeLines, keptOff, SCENES } from './src/oldLifeCore.mjs?v=3'
-		import { buildOldLife } from './src/oldLife.mjs?v=11'
+		import { buildBalconies } from './src/balconies.mjs?v=6'
+		import { inside as insideRing, parapetSteps } from './src/oldHousesCore.mjs?v=5'
+		import { buildOldHouses } from './src/oldHouses.mjs?v=14'
+		import { layLife, lifeLines, keptOff, SCENES } from './src/oldLifeCore.mjs?v=4'
+		import { buildOldLife } from './src/oldLife.mjs?v=13'
 		import { palaceSolids } from './src/shirvanshahsCore.mjs?v=2'
 		import { monumentSolids, offMonuments } from './src/oldMonumentsCore.mjs?v=3'
 		import { landmarkSolids } from './src/oldLandmarksCore.mjs?v=4'
+		import { buildFountainsSquare } from './src/fountainsSquare.mjs?v=1'
+		import { buildNizami } from './src/nizami.mjs?v=1'
+		import { prepare as prepareNizami } from './src/nizamiCore.mjs?v=1'
+		import { inSquare, plant, toLocal, toLonLat } from './src/fountainsSquareCore.mjs?v=1'
 		import { oldCitySteps } from './src/oldCitySteps.mjs?v=6'
 		import { loadTerrain, installTerrain, terrainMode, baseOf, FootprintIndex, baseFromFootprints, baseConstant, drapeFine, liftBounds } from './src/terrain.mjs?v=16'
 		import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
@@ -956,6 +960,7 @@
 		// every footprint's base (its floor: the lowest ground under it, lifted on a slope so the roof clears
 		// the hill, with a plinth below; stand.mjs), indexed so models and detail meshes on a footprint
 		// stand on the same level as the building; parts above another building take its base
+		prepareNizami(buildingsDoc.buildings, detailDoc.fronts ||= []) // the crossing of Nizami and Rəsul Rza: five houses, shop by shop (nizami.mjs)
 		const fpIndex = new FootprintIndex()
 		{
 			const ringOf = b => { const R = b.r.map(([lon, lat]) => proj(lon, lat)); R.pop(); return R }
@@ -1019,7 +1024,7 @@
 			bw.base = b.base || 0; bw.foot = b.foot || 0
 			const roof = pitch || { kind: 'flat', colour: roofColour(b, r1, r2) }
 			try { bw.building(ring, holes, b.h, mh, isGlass(b) ? GLASS_K : sov ? sov.cls : st || b.k, r1, wall, roof, tiers, sov && sov.edges, !!(b.oc || b.ph), stepOf.get(b)) } catch (e) { continue }
-			if (b.oc || b.ph) oldHouses.push({ id: b, front: fronts.find(f => insideRing(...f.p, ring)), P: ring, holes, h: b.h, base: bw.base, foot: bw.foot, wall })
+			if (b.oc || b.ph) oldHouses.push({ id: b, front: fronts.find(f => insideRing(...f.p, ring)), P: ring, holes, h: b.h, base: bw.base, foot: bw.foot, from: mh, wall })
 			if (sov) {
 				// lift machine rooms on the roof over each stairwell of the taller blocks (the shader's stair bays)
 				if (sov.cls >= 11) sovietMachineRooms(ring, sov, b.h, r1, wall, roof.colour)
@@ -1264,6 +1269,8 @@
 
 		// ground detail: streets with markings, sidewalks, crossings, footpaths and squares; parks, trees
 		// parks paved between their mapped lawns (the Seaside Boulevard): paving under the lawns
+		// Fountains Square is paved too: its beds, fountains and scale paving are a model of their own (fountainsSquare.mjs)
+		for (const p of greenDoc.parks) if (p.k === 0 && Math.abs(p.r[0][0] - 49.835557) < 1e-5 && Math.abs(p.r[0][1] - 40.371143) < 1e-5) p.k = 3
 		for (const p of greenDoc.parks) if (p.k === 3) {
 			roadsDoc.plazas.push({ r: p.r, y: 0.06 })
 			for (const q of shoreStrip(p.r, waterDoc.sea)) roadsDoc.plazas.push({ r: q, y: 0.06 })
@@ -1315,7 +1322,18 @@
 		}
 		// lamp posts, benches and bins along the park paths; playgrounds, pitches, outdoor gyms, hedges
 		const parkDetailDoc = await parkDetailReq
-		const parkDetail = parkDetailDoc ? buildParkDetail(parkDetailDoc, { green: greenDoc.parks, sea: waterDoc.sea, paths: roadsDoc.paths, roads: roadsDoc.roads, proj, hwOf, ground, avoid: nearMonument }) : null
+		const square = buildFountainsSquare(proj, ground, { small: SMALL })
+		scene.add(square.group)
+		const nizami = buildNizami(proj, ground, { small: SMALL })
+		scene.add(nizami.group)
+		const inFountains = (x, z) => inSquare(x / KX + LON0, -z / KY + LAT0)
+		if (parkDetailDoc?.ponds) parkDetailDoc.ponds = parkDetailDoc.ponds.filter(r => !inSquare(...r[0]))
+		if (inventoryDoc) inventoryDoc.trees = inventoryDoc.trees.flatMap(t => { // out of the pools and off the paving, into the beds
+			if (!Number.isFinite(t[1]) || !inSquare(t[1], t[2])) return [t]
+			const p = plant(toLocal([t[1], t[2]]))
+			return p ? [[t[0], ...toLonLat(p), ...t.slice(3)]] : []
+		})
+		const parkDetail = parkDetailDoc ? buildParkDetail(parkDetailDoc, { green: greenDoc.parks, sea: waterDoc.sea, paths: roadsDoc.paths, roads: roadsDoc.roads, proj, hwOf, ground, avoid: (x, z) => nearMonument(x, z) || inFountains(x, z) }) : null
 		if (parkDetail) scene.add(parkDetail.group), freeze(parkDetail.group)
 		// their lanterns as glowing heads at night, seen from afar like the street lights (nightLayers.mjs)
 		const parkLamps = parkDetail ? buildLampHeads(parkDetail.lampSpots.map(([x, z, b]) => [x, ground(x, z) + 4.55, z, b]), uNight) : null
@@ -1346,10 +1364,10 @@
 		// tree rows along the avenues (phones: trunk and primary roads only), only where the canopy map
 		// has trees: they stand in for the crowns along the kerb, in a tidy row
 		const rowSpots = inventory ? [] : streetTreeSpots(roadsDoc, walkColliders(detailDoc, buildingsDoc.buildings, proj),
-			greenDoc.trees.map(([lon, lat]) => proj(lon, lat)), proj, { centre: CENTRE, minorRows: !SMALL, elev }).filter(([x, z]) => isTree(x, z) && !nearMonument(x, z) && !onPitch(x, z))
+			greenDoc.trees.map(([lon, lat]) => proj(lon, lat)), proj, { centre: CENTRE, minorRows: !SMALL, elev }).filter(([x, z]) => isTree(x, z) && !inFountains(x, z) && !nearMonument(x, z) && !onPitch(x, z))
 		const rowAt = canopyTest({ n: rowSpots.length, x: rowSpots.map(s => s[0]), z: rowSpots.map(s => s[1]), h: rowSpots.map(() => 0), r: [] }, { near: 4 })
 		// every other crown, but on phones only the larger ones
-		const trees = buildTrees(treeDoc, i => !treeFit.drop[i] && !nearMonument(treeDoc.x[i], treeDoc.z[i]) && !onPitch(treeDoc.x[i], treeDoc.z[i], treeDoc.r[i]) && !rowAt(treeDoc.x[i], treeDoc.z[i]) && (!SMALL || treeDoc.h[i] >= 12 || treeDoc.r[i] >= 5), SMALL), treeLod = treeLodGeometry()
+		const trees = buildTrees(treeDoc, i => !treeFit.drop[i] && !(inventoryDoc && inFountains(treeDoc.x[i], treeDoc.z[i])) && !nearMonument(treeDoc.x[i], treeDoc.z[i]) && !onPitch(treeDoc.x[i], treeDoc.z[i], treeDoc.r[i]) && !rowAt(treeDoc.x[i], treeDoc.z[i]) && (!SMALL || treeDoc.h[i] >= 12 || treeDoc.r[i] >= 5), SMALL), treeLod = treeLodGeometry()
 		delete treeFit.free; delete treeFit.inWall; delete treeFit.crown // they hold the fit's road and wall grids (tens of MB): only drop is kept
 		// in 500 m tiles: octahedra beyond ~1.2 km, none beyond ~3.5 km (under a pixel; the parks' green stays), shadows within 1.5 km
 		const parkTrees = tileInstances(trees.mesh, { lodGeometry: treeLod, lodDist: 1200, far: 3500, shadowDist: 1500 })
@@ -1788,6 +1806,7 @@
 			...(parkDetail ? parkDetail.lampSpots.map(([x, z, b]) => [x, ground(x, z), z, 4.55, 0.55 + 0.35 * b, 1]) : []),
 			...oldLamps.map(([x, y, z, h]) => [x, y - h, z, h, 0.62, 0.35]),
 			...(kiosks ? kiosks.lamps : []),
+			...square.lamps, ...nizami.lamps,
 		], { gain: Number(new URLSearchParams(location.search).get('lamps') ?? 1) })
 		lampDimmed(streetSurf.paveMat, green.material); lampRoad(streetSurf.asphaltMat)
 		lampFlat(groundMat, GROUND_DAY)
@@ -1822,7 +1841,7 @@
 		const walk = createWalk({
 			camera, canvas: renderer.domElement, ground, starts: walkStarts,
 			colliders: () => {
-				const all = [...walkColliders(detailDoc, buildingsDoc.buildings, proj).map(c => { const b = c.base ?? (c.on ? ground(...c.on) : baseOf(ground, c.P)); return { ...c, bottom: c.bottom + b, top: c.top + b } }), ...(oldTown.life ? oldTown.life.solids.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) })) : []), ...(kiosks ? kiosks.solids.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) })) : []), ...(gbaHouses ? gbaColliders(gbaHouses) : [])]
+				const all = [...square.solids, ...nizami.solids, ...walkColliders(detailDoc, buildingsDoc.buildings, proj).map(c => { const b = c.base ?? (c.on ? ground(...c.on) : baseOf(ground, c.P)); return { ...c, bottom: c.bottom + b, top: c.top + b } }), ...(oldTown.life ? oldTown.life.solids.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) })) : []), ...(kiosks ? kiosks.solids.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) })) : []), ...(gbaHouses ? gbaColliders(gbaHouses) : [])]
 				// the Maiden Tower can be gone into: its stairs, door and hall in place of its outline (maidenCore.mjs)
 				const m = landmarks.maiden
 				return m?.userData.inside ? withTower(all, m.position.x, m.position.z, m.position.y) : all
@@ -2242,7 +2261,7 @@
 		// draped overlays split where the ground curves, so centimetre-thin layers keep their order on slopes;
 		// the street lamps' own point shader gets the lookup; culling bounds move up onto the ground
 		if (terrain.on) {
-			for (const o of [!streetsDraped && streetSurf.group, green.mesh, parkDetail && parkDetail.surfaces, elev.mesh, metroGroup, railGroup, streets.group, lines].filter(Boolean)) drapeFine(o, terrain, SMALL ? 0.05 : 0.02) // ~0.9 s on a laptop
+			for (const o of [!streetsDraped && streetSurf.group, green.mesh, square.flat, nizami.flat, parkDetail && parkDetail.surfaces, elev.mesh, metroGroup, railGroup, streets.group, lines].filter(Boolean)) drapeFine(o, terrain, SMALL ? 0.05 : 0.02) // ~0.9 s on a laptop
 			if (lakesMesh) drapeFine(lakesMesh, terrain, 0.15, 6) // lakes sit 0.3 m over the ground: a coarser drape keeps them above it
 			// far streets only lie over coarse ground, which sits >= 0.3 m under the fine surface: a coarser drape will do
 			if (streetsFar && !streetsDraped) drapeFine(streetsFar.group, terrain, 0.25)
@@ -2612,7 +2631,7 @@
 			landmarks.update(camera.position)
 			shaderQueue.update()
 			landmarkTiny.update(camera, renderer.domElement.clientHeight)
-			fountains.update(uNight.value); monuments.update(uNight.value)
+			nizami.update(uNight.value, (virtual / 3.6e6 + 4) % 24); square.update(virtual / 1000 % 3600, uNight.value); fountains.update(uNight.value); monuments.update(uNight.value)
 			if (oilTanks) oilTanks.userData.night(uNight.value)
 			prof.mark('landmarks, fountains')
 			if (groundLod) groundLod.update(camera.position)

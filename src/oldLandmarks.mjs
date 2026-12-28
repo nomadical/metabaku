@@ -1,7 +1,7 @@
 // The Old City's other listed monuments, modelled (layout: oldLandmarksCore.mjs): the Khan caravanserai's fronts and tent,
 // Gasim bey's, the Khans' Palace, the Underground and Gasimbey baths, the Beyler, Khidir, Chin, Ashur, Molla Ahmed and Mirza Ahmed mosques.
 // One mesh at absolute heights (its material draws both sides of a face) (terrainMode 'off'), each on the ground at its `on`.
-import { Mesher } from './stadiumMall.mjs?v=16'
+import { Mesher } from './stadiumMall.mjs?v=18'
 import { terrainMode } from './terrain.mjs?v=16'
 import { grow, along } from './oldMonumentsCore.mjs?v=3'
 import * as L from './oldLandmarksCore.mjs?v=4'
