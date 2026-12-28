@@ -211,6 +211,14 @@
 			#noteEdit textarea { font-size: 16px; } /* under 16 px iOS zooms the page in */
 			.acts button { padding: 9px 4px; }
 		}
+		/* no graphics card: a picture of the city, how to turn it on, and the city anyway */
+		#noCard { position: fixed; inset: 0; z-index: 8; background: #24170d url(still.jpg) 28% 50% / cover; display: flex; align-items: flex-end; justify-content: flex-end; overflow: auto; }
+		#noCard > div { box-sizing: border-box; width: min(420px, 100% - 32px); margin: auto 48px 48px auto; padding: 20px 22px; background: rgba(44, 28, 16, .88); border: 1px solid #6a4c2e; border-radius: 12px; font-size: 14px; line-height: 1.5; }
+		#noCard h1 { font-size: 17px; margin: 0 0 8px; color: #fff4dc; } #noCard p { margin: 0 0 10px; } #noCard b { color: #f0b34a; font-weight: 600; }
+		#noCard button { font: inherit; color: #e2cda8; background: #3b2818; border: 1px solid #6a4c2e; border-radius: 6px; padding: 9px 14px; margin-top: 4px; cursor: pointer; }
+		#noCard button:hover { background: #4a3320; } #noCard button:focus-visible { outline: 2px solid #f0b34a; outline-offset: 2px; }
+		#noCard small { display: block; margin-top: 8px; font-size: 12px; color: #cdb58c; }
+		@media (max-width: 640px) { #noCard > div { margin: auto 16px 16px; } }
 		#loading { position: absolute; inset: 0; display: grid; place-items: center; z-index: 3; color: #bda581; }
 	</style>
 </head>
@@ -218,8 +226,10 @@
 	<div id="app"></div>
 	<div id="loading">building Baku…</div>
 	<script>
-		// no WebGL (switched off, blocklisted, or turned off by the browser after GPU crashes): the renderer
-		// can't start, so say so instead of leaving the loading screen up forever
+		// No WebGL (switched off, blocklisted, or turned off by the browser after GPU crashes): the renderer can't start.
+		// Or a browser drawing on the processor: it takes a minute to show the city and then draws a frame every second or
+		// two. Either way a picture of the city and how to turn the graphics card on, instead of a page that hangs. In the second case the
+		// city can be opened all the same: __mayStart holds the city's script back until then.
 		{
 			const show = (...lines) => {
 				const el = document.getElementById('loading')
@@ -228,10 +238,30 @@
 				el.style.cssText = 'text-align: center; padding: 0 24px; line-height: 1.5'
 				el.replaceChildren(...lines.flatMap((l, i) => i ? [document.createElement('br'), l] : [l]))
 			}
-			const c = document.createElement('canvas')
-			if (!(c.getContext('webgl2') || c.getContext('webgl')))
-				show('MetaBaku needs WebGL, which is off in this browser.',
-					'Turn on hardware/graphics acceleration in its settings, or restart the browser if its graphics crashed.')
+			const c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl')
+			const ext = gl?.getExtension('WEBGL_debug_renderer_info'), gpu = gl ? String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '') : ''
+			gl?.getExtension('WEBGL_lose_context')?.loseContext()
+			const software = /swiftshader|basic render|llvmpipe|softpipe|software/i.test(gpu) // lite.mjs isSoftware
+			const KEY = 'metabaku.anyway' // for the visit: the page loads again when light mode is switched
+			let anyway = /[?&](bench|scan)\b/.test(location.search)
+			try { anyway ||= sessionStorage.getItem(KEY) === '1' } catch {}
+			if (!gl || (software && !anyway)) {
+				const ua = navigator.userAgent, where = /Edg\//.test(ua) ? ['Settings → System and performance', 'Use graphics acceleration when available'] : /Firefox\//.test(ua) ? ['Settings → General → Performance', 'Use hardware acceleration when available']
+					: /Chrome\//.test(ua) ? ['Settings → System', 'Use graphics acceleration when available'] : null
+				const el = (tag, ...kids) => { const e = document.createElement(tag); e.append(...kids); return e }
+				const card = el('div', el('h1', 'Your browser isn’t using the graphics card'),
+					where ? el('p', 'To see Baku in 3D, open ', el('b', where[0]), ', turn on ', el('b', where[1]), ' and restart the browser.')
+						: el('p', 'To see Baku in 3D, turn on hardware acceleration in the browser’s settings and restart it, or try another browser.'),
+					el('p', 'Already on? Updating the graphics driver usually helps.'))
+				const screen = el('main', card)
+				screen.id = 'noCard'
+				if (gl) {
+					const open = el('button', 'Open anyway')
+					card.append(open, el('small', 'It will be very slow: a minute or more to load, then a frame every second or two.'))
+					window.__mayStart = new Promise(go => { open.onclick = () => { try { sessionStorage.setItem(KEY, '1') } catch {} screen.remove(); go() } })
+				} else window.__mayStart = new Promise(() => {})
+				document.body.append(screen)
+			}
 			// anything else that stops the load (a failed download, a bug): say what, instead of "building Baku…"
 			// forever. Only while the loading screen is up; the city's own code removes it once it shows
 			const fail = what => show('Baku didn’t load: ' + (what || 'unknown error') + '.', 'Reload the page to try again.')
@@ -609,6 +639,7 @@
 		import { buildBaku1898, createTimeSplit } from './src/baku1898.mjs?v=4'
 		import { PHOTOS, fitPhoto } from './src/photo1898.mjs?v=1'
 		import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+		await window.__mayStart // no graphics card: once the visitor says so (the script after #loading)
 
 		const LON0 = 49.85, LAT0 = 40.375
 		const KX = Math.cos(LAT0 * Math.PI / 180) * 111320, KY = 110540
@@ -2395,10 +2426,7 @@
 		elLite.setAttribute('aria-pressed', String(LITE))
 		elLite.addEventListener('click', () => switchLite(!LITE))
 		if (lite.why === 'auto') toast('Light mode is on: the full city was too slow here. The light button turns it off')
-		if (NO_GPU) {
-			console.warn(`no graphics card in use: ${GPU}`)
-			toast(`This browser draws without the graphics card${LITE ? ' · light mode is on' : ''}. Turn on graphics acceleration in its settings`)
-		}
+		if (NO_GPU) console.warn(`no graphics card in use: ${GPU}`)
 		if (TOUCH) {
 			document.getElementById('hint').textContent = 'tap a bus or train to follow it · ? legend'
 			// touch gestures in place of the mouse rows of the legend (OrbitControls: one finger rotates, two pan and pinch)
