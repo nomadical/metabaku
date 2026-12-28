@@ -501,7 +501,7 @@
 		<button id="past98" title="Y: 1898 / today">1898</button>
 		<input id="pastAt" type="range" min="0" max="1000" value="1000" step="1" aria-label="the line between today, on its left, and 1898, on its right" />
 		<button id="past26" title="Y: 1898 / today">today</button>
-		<p id="pastNote" hidden>From the city plan of 1898: built plots, streets, shore, jetties. Guessed: heights, fronts, yards.</p>
+		<p id="pastNote" hidden>From the city plan of 1898: built plots, streets, shore, jetties. Guessed: heights, fronts, yards, street life.</p>
 		<div id="photoBar">
 			<button id="photoOpen">step into a photo of 1898</button>
 			<label hidden>photo <input id="photoFade" type="range" min="0" max="100" value="0" aria-label="from the photograph to the model" /> model</label>
@@ -598,8 +598,8 @@
 		import { buildFunicular } from './src/funicular.mjs?v=13'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=11'
 		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=130'
-		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=11'
-		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=14'
+		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=12'
+		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=15'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=23'
 		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=17'
 		import { jumaMosque } from './src/jumaMosque.mjs?v=5'
@@ -626,7 +626,7 @@
 		import { installLampLight, lampDimmed, lampRoad, lampFlat, createLampLight } from './src/lampLight.mjs?v=5'
 		import { createTrails } from './src/trails.mjs?v=12'
 		import { createTinyCull } from './src/tinyCull.mjs?v=2'
-		import { detailGround, detailGrass, detailSea, FACADE_DAY, NOISE, AA_STEP } from './src/surfaceDetail.mjs?v=26'
+		import { detailGround, detailGrass, detailSea, FACADE_DAY, NOISE, AA_STEP } from './src/surfaceDetail.mjs?v=27'
 		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=38'
 		import { buildTunnelPortals } from './src/tunnels.mjs?v=25'
 		import { junctionAsphalt } from './src/gores.mjs?v=4'
@@ -2779,6 +2779,7 @@
 			else if (cine.mode === 'walk') elRide.textContent = walk.noclip ? 'noclip' : walk.locked ? `on foot · ${(walk.speed * 3.6).toFixed(0)} km/h` : ''
 			else if (cine.mode === 'fly') elRide.textContent = walk.locked ? `flying · ${(walk.speed * 3.6).toFixed(0)} km/h · ${walk.altitude.toFixed(0)} m up` : ''
 			nav.update(dtSec); photoTick?.(now)
+			if (timeSplit?.value > 0) then98.town.update(now / 1000, { cam: camera.position, hour: virtual / 3600000 + 4, night: uNight.value })
 			if (timeSplit?.value > 0) then98.embankment.update(dtSec, { hour: virtual / 3600000 + 4, night: uNight.value, cam: longAgo() && (cine.mode === 'walk' || cine.mode === 'note') ? camera.position : null })
 			stage.update(now, dtSec)
 			glass.update({ sunDir: s.dir, cloud: weather.state.ok ? weather.state.cloud : 0, wide: stage.wide, time: now / 1000 })
@@ -2863,7 +2864,7 @@
 
 		// Baku in 1898 (baku1898.mjs), right of a line that is dragged across the screen; loaded when first asked for
 		let loading98 = null
-		const load98 = () => loading98 ??= buildBaku1898({ proj, ground, buildingMat, seaMat, groundMat, onTram: () => { sound.bell(); toast('Konka · the horse tram of the 1890s') } }).then(past => {
+		const load98 = () => loading98 ??= buildBaku1898({ phone: TOUCH, proj, ground, buildingMat, seaMat, groundMat, onTram: () => { sound.bell(); toast('Konka · the horse tram of the 1890s') } }).then(past => {
 			liftBounds(past.group, ground)
 			freeze(past.group)
 			scene.add(past.group)
