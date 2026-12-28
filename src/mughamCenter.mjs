@@ -7,7 +7,7 @@
 // seven white columns in an arc with carved slabs at their feet.
 // Heights are measured from the panoramas, give or take a metre. The seaward side is a guess: no photo shows it whole.
 import * as THREE from 'three'
-import { Mesher } from './stadiumMall.mjs?v=17'
+import { Mesher } from './stadiumMall.mjs?v=18'
 
 const COPPER = 0x9c5a41, GLASS = 0x2f6660, HALL = 0x2a5c55, ROOF = 0x5a7f88, DOME = 0x9b9c99, WHITE = 0xdcdcd6, SLAB = 0x8b8982, DARK = 0x3a4a48
 const N = 96, ROWS = 8, FOOT = -4

@@ -11,7 +11,7 @@ import { makeGround, unpackPatch } from './groundSample.mjs?v=5'
 import { curvature, tessellateArrays } from './drapeCore.mjs?v=6'
 import { terrainFromBin } from './packed.mjs?v=4'
 
-const PIECES = ['_oldcity.json?v=2', '_bluff.json?v=1', '_yanardag.json?v=1'] // the finer pieces of ground, data/terrain...
+const PIECES = ['_oldcity.json?v=2', '_bluff.json?v=2', '_yanardag.json?v=1'] // the finer pieces of ground, data/terrain...
 const GLSL_COMMON = `
 uniform highp sampler2D uTerrain;
 uniform vec4 uTerrainGrid; // x0, z0, 1 / step, on
