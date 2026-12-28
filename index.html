@@ -401,7 +401,7 @@
 			<dl style="margin-top:6px">
 				<dt><span class="box" style="background:#d8a"></span> boxes</dt><dd>buses, one colour per route; simulated from timetables, modelled buses up close</dd>
 				<dt><span class="sw" style="background:linear-gradient(90deg,transparent,#f0b34a)"></span> trails</dt><dd>the last few hundred metres of each vehicle's route</dd>
-				<dt><span class="box" style="border:1px solid #e8322b;background:#24170d"></span> labels</dt><dd>metro stations, in their line's colour</dd>
+				<dt><span class="box" style="border:1px solid #e8322b;background:#24170d"></span> labels</dt><dd>metro stations, in their line's colour; in the streets only the one nearby</dd>
 				<dt><span class="box" style="border:2px solid #ffb840;border-radius:50%"></span> ring</dt><dd>the vehicle you follow</dd>
 				<dt><span class="box" style="background:#ff2a1a;border-radius:50%"></span> red lights</dt><dd>aviation lights on roofs over 75 m</dd>
 				<dt><span class="sw" style="background:#dfe9f0"></span> wakes</dt><dd>boats circling the bay (simulated)</dd>
@@ -486,6 +486,7 @@
 		import { createCinematic } from './src/cinematic.mjs?v=17'
 		import { createMetroInterior } from './src/metroInterior.mjs?v=29'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=15'
+		import { pickNames } from './src/stationLabels.mjs?v=1'
 		import { createWalkStart } from './src/walkStart.mjs?v=1'
 		import { createWalk } from './src/walk.mjs?v=13'
 		import { createTouchPad } from './src/touchPad.mjs?v=3'
@@ -591,7 +592,7 @@
 		import { GlowPass, addGlow } from './src/glow.mjs?v=1'
 		import { adaptiveResolution } from './src/adaptiveRes.mjs?v=5'
 		import { fetchJSON, fetchGba } from './src/packed.mjs?v=4'
-		import { buildBaku1898, createTimeSplit } from './src/baku1898.mjs?v=1'
+		import { buildBaku1898, createTimeSplit } from './src/baku1898.mjs?v=2'
 		import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 
 		const LON0 = 49.85, LAT0 = 40.375
@@ -1700,7 +1701,7 @@
 		}
 		// all lines in one glow, one core and one thin line, the stations in one mesh: 4 draws, not 3 a line and 1 a
 		// station (~45). Each line's colour is in its vertices.
-		const seenStations = new Map(), glows = [], cores = [], thinPos = [], thinCol = [], rings = []
+		const seenStations = new Map(), stationNames = [], glows = [], cores = [], thinPos = [], thinCol = [], rings = []
 		const tinted = (g, col) => g.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position.count }, () => [col.r, col.g, col.b]).flat(), 3))
 		for (const line of metroDoc.lines) {
 			const col = new THREE.Color(line.colour)
@@ -1719,7 +1720,7 @@
 				el.textContent = st.name
 				const lbl = new CSS2DObject(el)
 				lbl.position.set(x, 30 + ground(x, z), z)
-				metroGroup.add(lbl)
+				metroGroup.add(lbl); stationNames.push({ lbl, el, w: st.name.length * 7.3 + 14 }) // w: about its width, px
 			}
 		}
 		{
@@ -2473,6 +2474,19 @@
 			})),
 		})
 
+		// which station names show from here (stationLabels.mjs); none in a film
+		const nameAt = new THREE.Vector3()
+		let namesShown = []
+		function pickStationNames() {
+			const cam = labelCamera(), c = camera.position, film = cine.mode === 'film'
+			namesShown = pickNames(stationNames.map(({ lbl, w }) => {
+				const p = lbl.position, d = Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z)
+				nameAt.copy(p).project(cam)
+				return film || Math.abs(nameAt.z) > 1 || Math.abs(nameAt.x) > 1.1 || Math.abs(nameAt.y) > 1.1 ? null : { x: (nameAt.x + 1) / 2 * innerWidth, y: (1 - nameAt.y) / 2 * innerHeight, w, d }
+			}), c.y - ground(c.x, c.z), namesShown)
+			stationNames.forEach((s, i) => { s.lbl.visible = namesShown[i] })
+			return cam
+		}
 		function labelsStale() {
 			const e = camera.matrixWorld.elements, p = camera.projectionMatrix.elements, L = labelView
 			let stale = L[32] !== innerWidth || L[33] !== innerHeight
@@ -2678,7 +2692,7 @@
 			else {
 				prof.renderBegin(); composer.render(); prof.renderEnd(); dpr.end()
 				// station labels are fixed: lay them out again only when the view changed
-				if (labelsStale()) labelRenderer.render(scene, labelCamera())
+				if (labelsStale()) labelRenderer.render(scene, pickStationNames())
 				prof.mark('labels')
 			}
 			elClock.textContent = date.toLocaleTimeString('en-GB', { timeZone: 'Asia/Baku' })

@@ -63,11 +63,11 @@ def clean(m, r=2, small=120):
     n, lab, st, _ = cv2.connectedComponentsWithStats(m, connectivity=4)
     return np.isin(lab, [i for i in range(1, n) if st[i, 4] * MPP * MPP >= small])
 
-def polys(m, eps=1.3, small=120):
+def polys(m, eps=1.3, small=120, x0=0, y0=0):
     out = []
     cs, hier = cv2.findContours(m.astype(np.uint8), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
     if hier is None: return out
-    ring = lambda c: np.stack(to_xz(*cv2.approxPolyDP(c, eps, True)[:, 0].T.astype(float)), 1)
+    ring = lambda c: np.stack(to_xz(*cv2.approxPolyDP(c, eps, True)[:, 0].T.astype(float) + np.array([[x0], [y0]])), 1)
     for i, c in enumerate(cs):
         if hier[0][i][3] >= 0 or len(c) < 8: continue
         R = ring(c)
@@ -84,7 +84,10 @@ def polys(m, eps=1.3, small=120):
 # the sea: the plan's blue, joined to everything seaward of it (the sheet stops a few hundred metres out)
 sea = clean(cls == SEA, 4, 40000)
 # jetties cut the shallows into strips and stand over water: they count as sea for the shoreline
-jetty = clean(cls == JETTY, 1, 60)
+# (their yellow is faint: whatever light paper stands in the blue; ink there is only depth lines and lettering)
+gulf = cv2.morphologyEx(sea.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25))) > 0
+light = (v > 165) & ~((h >= 70) & (h < 115) & (s >= 14))
+jetty = clean(((v > 170) & (s >= 24) & (h >= 20) & (h < 40)) | (light & gulf), 1, 90)
 near_sea = ndi.binary_dilation(sea, iterations=12)
 lab, n = ndi.label(jetty); touch = np.unique(lab[near_sea & jetty]); jetty = np.isin(lab, touch[touch > 0])
 shore = ndi.binary_closing(sea | jetty, iterations=5)
@@ -92,27 +95,63 @@ shore = ndi.binary_closing(sea | jetty, iterations=5)
 red = (r > 185) & (g < 120) & (b < 120) & (s > 110)
 lab, n = ndi.label(ndi.binary_dilation(red, iterations=3)); size = ndi.sum(red, lab, range(1, n + 1))
 red &= np.isin(lab, [i + 1 for i, z in enumerate(size) if z > 400])
-# a street's name is printed in it and its ink bridges the plots on both sides: close the white along its length first
+# The blocks: cut out by the streets, not by their own tint, which has pale patches and runs into the street names and
+# the tram's red. Every pixel is street paper, tinted paper or ink; ink goes to the nearer of the two
 disc = lambda r: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1,) * 2)
-white = (cls == STREET) | ndi.binary_dilation(red, iterations=2)
-white = cv2.morphologyEx(white.astype(np.uint8), cv2.MORPH_CLOSE, disc(3)) > 0
-pink = clean(cls == BUILT, 1, 150)
-# grey only beside pink, and not the railway's hatching
-grey = clean(cls == GREY, 3, 150) & ndi.binary_dilation(pink, iterations=8)
-built = clean((pink | grey) & ~white, 2, 150) & ~shore
-# plot numbers and contour lines leave pinholes: fill what is under 500 m2 (a yard is ours to cut, below)
-lab, n = ndi.label(~built); size = ndi.sum(~built, lab, range(1, n + 1))
-built |= np.isin(lab, [i + 1 for i, z in enumerate(size) if z * MPP * MPP < 500]) & ~white & ~shore
-# plots were laid out with a ruler, the printed edge wobbles by a pixel or two: straight sides, square corners
+grey = cv2.morphologyEx((cls == GREY).astype(np.uint8), cv2.MORPH_OPEN, disc(3)) > 0
+tram = ndi.binary_dilation(red, iterations=2)
+white, tint = (v > 185) & (s < 30) & ~grey, ((v > 150) & (s >= 36) & ~tram) | grey
+white |= tram
+paper = white.copy()
+white = cv2.morphologyEx(white.astype(np.uint8), cv2.MORPH_CLOSE, disc(3)) > 0 # over the letters of a street's name
+tint &= ~white
+idx = ndi.distance_transform_edt(~(white | tint), return_distances=False, return_indices=True)
+land = tint[tuple(idx)] & sheet & ~ndi.binary_dilation(shore, iterations=2)
+# where lettering or a contour line crosses a street a thin bridge joins two blocks: shrink every block to its core,
+# tell the cores apart, and let each grow back over its own paper
+core, n = ndi.label(cv2.erode(land.astype(np.uint8), disc(6)))
+far, idx = ndi.distance_transform_edt(core == 0, return_indices=True)
+lab = np.where(land & (far <= 12), core[tuple(idx)], 0)
+is_built = ((cls == BUILT) | grey).astype(np.float32)
+tone = ndi.uniform_filter(is_built, 21) > 0.5 # a block built on in part is split where its tint changes
+share = ndi.mean(is_built, lab, range(1, n + 1))
+masks, built = [], np.zeros(land.shape, bool)
+for i, sl in enumerate(ndi.find_objects(lab, n)):
+    if sl is None or share[i] < 0.12: continue
+    y0, x0 = max(0, sl[0].start - 4), max(0, sl[1].start - 4); win = (slice(y0, sl[0].stop + 4), slice(x0, sl[1].stop + 4))
+    m = ndi.binary_fill_holes(lab[win] == i + 1)
+    if share[i] < 0.6: m &= tone[win]
+    m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, disc(3))
+    if m.sum() * MPP * MPP < 150: continue
+    masks.append((m, x0, y0)); built[win] |= m > 0
+
+# plots were laid out with a ruler: straight sides, and those near the block's own two directions brought onto them
 def ruled(p):
-    p = p.buffer(4, join_style=2).buffer(-8, join_style=2).buffer(4, join_style=2).simplify(4)
-    box = p.minimum_rotated_rectangle
-    return box if not p.is_empty and p.area > 0.86 * box.area else p.buffer(0)
+    p = p.buffer(2, join_style=2).buffer(-5, join_style=2).buffer(3, join_style=2)
+    out = []
+    for q in getattr(p, 'geoms', [p]):
+        if q.is_empty: continue
+        box = q.minimum_rotated_rectangle
+        if q.area > 0.84 * box.area: out.append(box); continue
+        R = np.array(Polygon(q.exterior).simplify(5).exterior.coords)[:-1]
+        if len(R) < 4: out.append(Polygon(R)); continue
+        d = np.roll(R, -1, 0) - R; l = np.hypot(*d.T); t = np.arctan2(d[:, 1], d[:, 0])
+        axis = np.angle(np.sum(l ** 2 * np.exp(4j * t))) / 4 # the direction most of its outline keeps, modulo 90 degrees
+        k = np.round((t - axis) / (math.pi / 2)); near = np.abs(t - axis - k * math.pi / 2) < math.radians(20)
+        t = np.where(near, axis + k * math.pi / 2, t); m = R + d / 2; V = []
+        for i in range(len(R)): # each corner where its two straightened sides meet
+            j = i - 1; u, w = (np.array([math.cos(t[z]), math.sin(t[z])]) for z in (j, i)); c = u[0] * w[1] - u[1] * w[0]
+            if abs(c) < 0.3: V.append(R[i]); continue
+            e = m[i] - m[j]; x = m[j] + u * (e[0] * w[1] - e[1] * w[0]) / c
+            V.append(x if np.hypot(*(x - R[i])) < 14 else R[i])
+        g = Polygon(V)
+        out.append(g if g.is_valid and abs(g.area / q.area - 1) < 0.2 else Polygon(q.exterior).simplify(3))
+    return unary_union(out) if out else p
 green = clean(cls == GREEN, 2, 400) & ~shore
 
 old = json.load(open(ROOT / 'data/city_detail.json'))['oldCity']
 OLD = Polygon([((lo - LON0) * KX, -(la - LAT0) * KY) for lo, la in old]).buffer(6)
-blocks = [q for p in polys(built) for q in (lambda d: getattr(d, 'geoms', [d]))(ruled(p).difference(OLD)) if q.area > 120]
+blocks = [q for m, x0, y0 in masks for p in polys(m, 1.3, 120, x0, y0) for q in (lambda d: getattr(d, 'geoms', [d]))(ruled(p).difference(OLD)) if q.area > 120]
 rng = np.random.default_rng(1898)
 CENTRE = ((49.8367 - LON0) * KX, -(40.3708 - LAT0) * KY) # the Parapet
 
@@ -148,8 +187,11 @@ for B in blocks:
                 houses.append([st, [round(c_, 1) for xy in list(h_.exterior.coords)[:-1] for c_ in xy]])
 
 flat = lambda R: [round(c, 1) for xy in list(R.coords)[:-1] for c in xy]
-coast = max(polys(shore, 1.6), key=lambda p: p.area).simplify(1.5)
-jetties = [j for p in polys(jetty, 1.0, 60) for j in [p.simplify(0.8)]]
+coast = max(polys(shore, 1.6), key=lambda p: p.area).simplify(4)
+jetties = []
+for p in polys(jetty, 1.0, 60):
+    box = p.minimum_rotated_rectangle # a plain pier is one straight deck; those with heads and arms keep their outline
+    jetties.append(box if p.area > 0.55 * box.area else p.simplify(2))
 
 # what the ground is, for the shader: R sea, G garden, B street or square (half: white paper inside the town) and the horse tram (full), 3 m a texel
 X0, Z0, X1, Z1 = -4300, -1800, 4400, 3500
@@ -161,8 +203,8 @@ take = lambda m: ndi.map_coordinates(ndi.gaussian_filter(m.astype(np.float32), .
 town = ndi.binary_dilation(built, iterations=14)
 # seaward of the sheet is sea too: every texel south or east of the coast that the sheet doesn't show as land
 seaT = take(shore)
-tram = np.clip(take(red) * 3, 0, 1)
-png = np.stack([seaT, take(green), np.maximum(take((cls == STREET) & sheet & town) * .5, tram)], -1)
+rail = np.clip(take(red) * 3, 0, 1)
+png = np.stack([seaT, take(green), np.maximum(take((cls == STREET) & sheet & town) * .5, rail)], -1)
 Image.fromarray((np.clip(png, 0, 1) * 255).astype(np.uint8), 'RGB').save(ROOT / 'data/baku1898_ground.png', optimize=True)
 
 json.dump({'source': 'https://commons.wikimedia.org/wiki/File:Map_of_Baku_in_1898.jpg', 'box': [X0, Z0, X1, Z1],

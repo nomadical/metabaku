@@ -16,10 +16,11 @@ const pairs = q => { const o = []; for (let i = 0; i < q.length; i += 2) o.push(
 const rnd = i => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x) }
 const paint = (g, c) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const k = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g }
 
-function housesMesh(doc, ground, material) {
+function housesMesh(doc, ground, material, [cx, cz]) { // cx, cz: the cathedral, whose own outline is a built plot too
 	const w = new BuildingWriter(), wall = new THREE.Color(), roof = new THREE.Color()
 	doc.houses.forEach(([st, q], i) => {
-		const P = pairs(q), h = STOREYS[st] + rnd(i + 0.3) * 0.9, s = standOn(ground, P, h)
+		const P = pairs(q); if (P.some(([x, z]) => Math.hypot(x - cx, z - cz) < 30)) return
+		const h = STOREYS[st] + rnd(i + 0.3) * 0.9, s = standOn(ground, P, h)
 		if (s.foot < -9) return // a cliff under it: the plan and today's ground disagree there
 		w.base = s.base; w.foot = s.foot
 		wall.setHSL(0.09 + rnd(i) * 0.025, 0.2 + rnd(i + 0.5) * 0.18, 0.52 + rnd(i + 0.7) * 0.2) // Absheron limestone, bare or limewashed
@@ -140,10 +141,10 @@ export function patchGround(mat, map, box) {
 }
 
 export async function buildBaku1898({ proj, ground, buildingMat, seaMat, groundMat, url = './data/' }) {
-	const [doc, map] = await Promise.all([fetch(url + 'baku1898.json?v=1').then(r => { if (!r.ok) throw new Error('baku1898.json ' + r.status); return r.json() }), new THREE.TextureLoader().loadAsync(url + 'baku1898_ground.png?v=1')])
+	const [doc, map] = await Promise.all([fetch(url + 'baku1898.json?v=2').then(r => { if (!r.ok) throw new Error('baku1898.json ' + r.status); return r.json() }), new THREE.TextureLoader().loadAsync(url + 'baku1898_ground.png?v=2')])
 	map.flipY = false; map.generateMipmaps = false; map.minFilter = map.magFilter = THREE.LinearFilter; map.needsUpdate = true
 	const group = new THREE.Group(); group.name = 'baku1898'
-	group.add(housesMesh(doc, ground, buildingMat))
+	group.add(housesMesh(doc, ground, buildingMat, proj(...CATHEDRAL)))
 	const P = doc.coast, tris = earcut(P), n = P.length / 2, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3)
 	for (let i = 0; i < n; i++) { pos[i * 3] = P[i * 2]; pos[i * 3 + 2] = P[i * 2 + 1]; nor[i * 3 + 1] = 1 }
 	const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setIndex(tris)
