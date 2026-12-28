@@ -418,6 +418,7 @@
 		<div id="time">
 			<button id="live" aria-pressed="true" title="real time">live</button>
 			<button id="lapse" aria-pressed="false" title="T: one day in 60 seconds">24h in 60s</button>
+			<button id="lite" aria-pressed="false" title="fewer details, for slow computers; loads the city again">light</button>
 		</div>
 		<input id="scrub" type="range" min="0" max="1439" step="1" aria-label="time of day (Baku)" />
 		<div id="modes">
@@ -520,6 +521,7 @@
 		import { createRadar } from './src/radar.mjs?v=1'
 		import { createAreas } from './src/areas.mjs?v=1'
 		import { SIGHTS } from './src/sights.mjs?v=7'
+		import { gpuName, isSoftware, liteChoice, readSaved, switchLite } from './src/lite.mjs?v=1'
 		import { buildKiosks } from './src/kiosks.mjs?v=2'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
 		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=17'
@@ -652,12 +654,15 @@
 		// ?scan: every shader gets the flicker test (flickerScan.mjs, scripts/scan_flicker.mjs), so before the first one
 		const flicker = /[?&]scan\b/.test(location.search) ? await import('./src/flickerScan.mjs?v=1') : null
 		if (flicker) flicker.installScan()
-		const renderer = new THREE.WebGLRenderer({ antialias: false, reversedDepthBuffer: REVERSED_Z, logarithmicDepthBuffer: !REVERSED_Z })
+		const renderer = new THREE.WebGLRenderer({ antialias: false, reversedDepthBuffer: REVERSED_Z, logarithmicDepthBuffer: !REVERSED_Z, powerPreference: 'high-performance' }) // a laptop with two graphics chips: the fast one, where the browser lets a page ask
 		prof.attach(renderer)
 		renderer.setSize(innerWidth, innerHeight)
 		// phones and tablets: fewer pixels and a smaller shadow map (a DPR-3 screen at full resolution is 9x the fill)
-		const SMALL = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600
-		renderer.setPixelRatio(Math.min(devicePixelRatio, SMALL ? 1.5 : 2))
+		const TOUCH = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600
+		// light mode (lite.mjs): ?lite, the panel's button, or a browser that draws without a graphics card
+		const GPU = gpuName(renderer.getContext()), lite = liteChoice({ search: location.search, saved: readSaved(), gpu: GPU }), LITE = lite.on
+		const SMALL = TOUCH || LITE
+		renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1 : SMALL ? 1.5 : 2))
 		renderer.toneMapping = THREE.ACESFilmicToneMapping
 		renderer.toneMappingExposure = 0.9
 		renderer.shadowMap.enabled = true
@@ -677,7 +682,7 @@
 		// ?aa=0 (or 2, 4, 8) to compare. The samples are averaged before tone mapping, so the edge of something far
 		// brighter than white (a lamp, the sun's glint) still shows steps.
 		const aaAsked = new URLSearchParams(location.search).get('aa')
-		const AA = Math.min(renderer.capabilities.maxSamples, aaAsked !== null && aaAsked !== '' && Number(aaAsked) >= 0 ? Number(aaAsked) : SMALL || renderer.getPixelRatio() >= 2 ? 2 : 4)
+		const AA = Math.min(renderer.capabilities.maxSamples, aaAsked !== null && aaAsked !== '' && Number(aaAsked) >= 0 ? Number(aaAsked) : LITE ? 0 : SMALL || renderer.getPixelRatio() >= 2 ? 2 : 4)
 		composer.readBuffer.samples = AA
 		const bloom = new GlowPass(new THREE.Vector2(innerWidth, innerHeight), 0.9, 0.55, 0.8)
 		composer.addPass(bloom)
@@ -693,7 +698,7 @@
 		// fewer pixels while frames run long, back up when they don't (adaptiveRes.mjs): at most half the
 		// screen's ratio, never under 0.75
 		const baseDpr = renderer.getPixelRatio()
-		const dpr = adaptiveResolution(renderer, composer, { max: baseDpr, min: Math.max(0.75, baseDpr / 2) })
+		const dpr = adaptiveResolution(renderer, composer, { max: baseDpr, min: Math.max(LITE ? 0.6 : 0.75, baseDpr / 2), ...(LITE && { slowMs: 40, verySlowMs: 45, fastMs: 36 }) }) // light mode's frames are 33 ms by choice
 		const labelRenderer = new CSS2DRenderer()
 		const labelView = new Float64Array(34) // the view the labels were last laid out for (labelsStale)
 		// the labels' camera: the view's, with an ordinary projection. With a reversed depth buffer the view camera's
@@ -742,7 +747,7 @@
 
 		const sun = new THREE.DirectionalLight(0xffffff, 2)
 		sun.position.set(-1, 1, 1)
-		sun.castShadow = true
+		sun.castShadow = !LITE
 		sun.shadow.mapSize.setScalar(SMALL ? 2048 : 4096)
 		sun.shadow.camera.near = 100; sun.shadow.camera.far = 22000
 		sun.shadow.camera.left = -3600; sun.shadow.camera.right = 3600
@@ -854,8 +859,8 @@
 			bloom.strength = 0.05 + LOOK.bloom * uNight.value
 			bloom.threshold = 1.35 + 2.0 * (1 - uNight.value)
 			bloom.radius = 0.25
-			bloom.enabled = uNight.value > 0.02 // by day nothing clears the threshold: skip its five blur passes
-			sun.castShadow = sunUp > 0                           // no upward shadows when sun is down
+			bloom.enabled = !LITE && uNight.value > 0.02 // by day nothing clears the threshold: skip its five blur passes
+			sun.castShadow = !LITE && sunUp > 0                           // no upward shadows when sun is down
 			// the Sky shader stays bright long after sunset and bloom smears it over the city: hand over to a dark night sky
 			const deep = alt < -0.2
 			if (sky.visible === deep) { sky.visible = !deep; refreshEnv() }
@@ -883,7 +888,7 @@
 		// the GBA houses: downloaded, parsed and built into tiles by a worker (gbaWorker.mjs), started now
 		const GBA_URL = new URL('./data/buildings_gba.json?v=24', location.href).href
 		let gbaWorker = null
-		try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=22', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
+		if (!LITE) try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=22', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
 		// the bus lane worker (laneWorker.mjs), started now so it has loaded by the time it gets the roads: a
 		// worker's script loads through this thread, which is then busy building the city for seconds
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
@@ -916,7 +921,7 @@
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),
 			// the city's tree register (inventoryTrees.mjs), plus the canopy map's trees in the woods it skips
 			// (scripts/build_forest_trees.mjs); without it, all the canopy map's
-			...(inv => [inv.then(d => d ? fetch('./data/forest_trees.bin?v=2').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null) : fetch('./data/trees.bin?v=9').then(r => r.arrayBuffer())), inv])(fetchJSON('./data/tree_inventory.json?v=3'))
+			...(inv => [inv.then(d => d ? fetch('./data/forest_trees.bin?v=2').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null) : fetch('./data/trees.bin?v=9').then(r => r.arrayBuffer())), inv])(LITE ? Promise.resolve(null) : fetchJSON('./data/tree_inventory.json?v=3'))
 		])
 		let gbaHouses = null // decoded footprints, once built
 		let gbaLod = null; const GBA_FAR = 3500 // houses: roofs standing in for them beyond this (m, + half the camera height)
@@ -931,7 +936,7 @@
 		installSurfaceWeather() // rain and snow on every surface
 		const ground = terrain.ground
 		// the house build needs the ground under each footprint: start it now, alongside the rest of the loading
-		const gbaReady = buildHouses()
+		const gbaReady = LITE ? Promise.resolve(null) : buildHouses()
 		function buildHouses() {
 			const pitched = !SMALL
 			// on this thread, the same code, if there's no worker (or it fails)
@@ -1162,7 +1167,7 @@
 		const oldTown = buildOldHouses(oldHouses, buildingsDoc.buildings.filter(b => b.base != null && (b.k === 9 || byFront(b))).map(b => { const P = b.r.map(([lon, lat]) => proj(lon, lat)); P.pop(); return { id: b, P, top: b.base + b.h } }), ground, {
 			uNight, uLit, small: SMALL,
 			// and what stands in the lanes: signs, café tables, goods, more lamps (oldLifeCore.mjs)
-			more: detailDoc.venues ? ({ houses, roofs }) => {
+			more: detailDoc.venues && !LITE ? ({ houses, roofs }) => {
 				const O = proj(49.85, 40.375), pt = p => proj(...p), ring = detailDoc.oldCity.map(pt)
 				const built = [...palaceSolids(), ...monumentSolids(), ...landmarkSolids()].map(c => c.P.map(([x, z]) => [x + O[0], z + O[1]]))
 				const trees = (inventoryDoc?.trees || []).filter(t => Number.isFinite(t[1])).map(t => proj(t[1], t[2])).filter(p => insideRing(...p, ring))
@@ -1304,7 +1309,7 @@
 		}
 		// lamp posts, benches and bins along the park paths; playgrounds, pitches, outdoor gyms, hedges
 		const parkDetailDoc = await parkDetailReq
-		const parkDetail = parkDetailDoc ? buildParkDetail(parkDetailDoc, { green: greenDoc.parks, sea: waterDoc.sea, paths: roadsDoc.paths, roads: roadsDoc.roads, proj, hwOf, ground, avoid: nearMonument }) : null
+		const parkDetail = parkDetailDoc && !LITE ? buildParkDetail(parkDetailDoc, { green: greenDoc.parks, sea: waterDoc.sea, paths: roadsDoc.paths, roads: roadsDoc.roads, proj, hwOf, ground, avoid: nearMonument }) : null
 		if (parkDetail) scene.add(parkDetail.group), freeze(parkDetail.group)
 		// their lanterns as glowing heads at night, seen from afar like the street lights (nightLayers.mjs)
 		const parkLamps = parkDetail ? buildLampHeads(parkDetail.lampSpots.map(([x, z, b]) => [x, ground(x, z) + 4.55, z, b]), uNight) : null
@@ -1347,9 +1352,9 @@
 		const streetTrees = buildStreetTrees(rowSpots, trees.mesh.geometry, trees.mesh.material, treeLod)
 		scene.add(streetTrees.mesh)
 		// parked cars in the kerbside parking strips (phones: the inner city only)
-		const [cityX, cityZ] = proj(49.85, 40.375), parkedCars = buildParkedCars(parkedCarSpots(roadsDoc, proj, { centre: CENTRE, reach: SMALL ? 3500 : 9000, elev }).filter(([x, z]) => offMonuments(x - cityX, z - cityZ, 1.1)))
+		const [cityX, cityZ] = proj(49.85, 40.375), parkedCars = buildParkedCars(LITE ? [] : parkedCarSpots(roadsDoc, proj, { centre: CENTRE, reach: SMALL ? 3500 : 9000, elev }).filter(([x, z]) => offMonuments(x - cityX, z - cityZ, 1.1)))
 		// moving traffic around the camera: cars and taxis in their lanes, stopping at the lights (traffic.mjs)
-		const traffic = buildTraffic(roadsDoc, proj, { elev, signalNodes: signals.nodes, ground, capacity: SMALL ? 700 : 2600, radius: SMALL ? 800 : 1400 })
+		const traffic = buildTraffic(roadsDoc, proj, { elev, signalNodes: signals.nodes, ground, capacity: LITE ? 300 : SMALL ? 700 : 2600, radius: LITE ? 500 : SMALL ? 800 : 1400 })
 		scene.add(traffic.group)
 		// people strolling on the Seaside Boulevard, and on the pavements and paths of the city around the camera (pedestrians.mjs)
 		const pedestrians = buildPedestrians({ paths: roadsDoc.paths, parks: greenDoc.parks, rail: landmarksDoc.boulevardRail?.lines || [], sea: waterDoc.sea, proj, small: SMALL, regularUrl: new URL('./data/models/eyyub.glb?v=5', location.href), crowdUrl: new URL('./data/models/crowd.glb?v=1', location.href),
@@ -1770,7 +1775,7 @@
 		const streaks = buildLampStreaks([...streets.lampSpots, ...(parkDetail ? parkDetail.lampSpots.map(([x, z, b]) => [x, 4.55, z, 1, 0.86, 0.66, 0.15 + 0.85 * b]) : [])], terrain.uniforms) // the lamps in wet streets; faint in the parks, over lawns
 		scene.add(streaks.mesh)
 		// kiosks by the bus stops, lit all night (kiosks.mjs)
-		const kiosksDoc = await fetch('./data/kiosks.json?v=1').then(r => r.ok ? r.json() : null).catch(() => null)
+		const kiosksDoc = LITE ? null : await fetch('./data/kiosks.json?v=1').then(r => r.ok ? r.json() : null).catch(() => null)
 		const kiosks = kiosksDoc && buildKiosks(kiosksDoc, proj, ground, uNight)
 		if (kiosks) { terrainMode(kiosks.group, 'off'); scene.add(kiosks.group) }
 		// and their light on the ground and the walls beside them (lampLight.mjs); a street lamp's y is 7 m over the ground or the deck it stands on
@@ -2172,7 +2177,7 @@
 			},
 			show: v => showView(v),
 			onArm: on => { document.body.classList.toggle('noting', on); if (on) { if (cine.mode === 'note') cine.setMode('free') // now, not under the click
-				 toast(SMALL ? 'tap the spot to note' : 'click the spot to note · Esc cancels'); if (innerWidth <= 640 || innerHeight <= 500) notes.open(false) } },
+				 toast(TOUCH ? 'tap the spot to note' : 'click the spot to note · Esc cancels'); if (innerWidth <= 640 || innerHeight <= 500) notes.open(false) } },
 			onOpen: on => { if (on && !elLegend.hidden) toggleLegend(false); document.body.classList.toggle('legend-open', on) },
 		})
 		function showView(v) {
@@ -2304,9 +2309,16 @@
 			elHudToggle.title = open ? 'hide panel' : 'show panel'
 		}
 		elHudToggle.addEventListener('click', () => setHud(elHud.classList.contains('collapsed')))
-		compact = SMALL || innerWidth <= 640 || innerHeight <= 500
+		compact = TOUCH || innerWidth <= 640 || innerHeight <= 500
 		setHud(!compact)
-		if (SMALL) {
+		const elLite = document.getElementById('lite')
+		elLite.setAttribute('aria-pressed', String(LITE))
+		elLite.addEventListener('click', () => switchLite(!LITE))
+		if (isSoftware(GPU)) {
+			console.warn(`no graphics card in use: ${GPU}`)
+			toast(`This browser draws without the graphics card${LITE ? ' · light mode is on' : ''}. Turn on graphics acceleration in its settings`)
+		}
+		if (TOUCH) {
 			document.getElementById('hint').textContent = 'tap a bus or train to follow it · ? legend'
 			// touch gestures in place of the mouse rows of the legend (OrbitControls: one finger rotates, two pan and pinch)
 			const rows = [['drag', 'rotate'], ['two fingers', 'pan'], ['pinch', 'zoom'], ['tap a vehicle', 'follow it; the URL links to it']]
@@ -2366,7 +2378,7 @@
 			sky.visible = was
 			return warmRT
 		}
-		const LIGHT_STATES = [[false, false], [false, true], [true, true]] // [sun shadows, sky reflection]
+		const LIGHT_STATES = [[false, false], [false, true], ...(LITE ? [] : [[true, true]])] // [sun shadows, sky reflection]
 		function inLightStates(fn) {
 			const cast = sun.castShadow, skyOn = sky.visible, env = scene.environment, tmp = warmEnv()
 			for (const [shadows, reflect] of LIGHT_STATES) {
@@ -2388,7 +2400,7 @@
 		async function warmUp() {
 			updateSun(new Date(virtual))
 			const glow = bloom.enabled
-			bloom.enabled = true
+			bloom.enabled = !LITE
 			const culled = []
 			scene.traverse(o => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false } })
 			batching.all = true
@@ -2457,6 +2469,7 @@
 		const roadBuses = [], nearBuses = [], followBuses = createBusFollow(proj) // near the camera they keep behind one another
 		const soundFwd = new THREE.Vector3()
 		function tick(now) {
+			if (LITE && now - last < 30) return requestAnimationFrame(tick) // every other frame of a 60 Hz screen
 			prof.frameBegin()
 			dpr.update(now)
 			const dtSec = (now - last) / 1000
