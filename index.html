@@ -1498,9 +1498,9 @@
 		const traffic = buildTraffic(roadsDoc, proj, { elev, signalNodes: signals.nodes, ground, capacity: LITE ? 300 : SMALL ? 700 : 2600, radius: LITE ? 500 : SMALL ? 800 : 1400 })
 		scene.add(traffic.group)
 		// people strolling on the Seaside Boulevard, and on the pavements and paths of the city around the camera (pedestrians.mjs)
-		const pedestrians = buildPedestrians({ paths: roadsDoc.paths, parks: greenDoc.parks, rail: landmarksDoc.boulevardRail?.lines || [], sea: waterDoc.sea, proj, small: SMALL, regularUrl: new URL('./data/models/eyyub.glb?v=5', location.href), crowdUrl: new URL('./data/models/crowd.glb?v=1', location.href),
+		const pedestrians = buildPedestrians({ paths: roadsDoc.paths, parks: greenDoc.parks, rail: landmarksDoc.boulevardRail?.lines || [], sea: waterDoc.sea, proj, small: SMALL, people: [['man', [0.74, 0.55, 0.44], [0.1, 0.07, 0.055]], ['woman', [0.8, 0.62, 0.52], [0.17, 0.1, 0.07]]].map(([n, skin, hair], i) => ({ mesh: new URL(`./data/models/people/${n}.bin?v=1`, location.href), face: new URL(`./data/models/people/${n}.webp?v=1`, location.href), dress: i === 1, skin, hair })), regularUrl: new URL('./data/models/eyyub.glb?v=5', location.href), crowdUrl: new URL('./data/models/crowd.glb?v=1', location.href),
 			lift: nizami.lift,
-			city: { doc: roadsDoc, hwOf, skip: r => !!elev?.of(r), skipPath: p => !!(p.b || elev?.ofPath(p)), walls: walkColliders(detailDoc, buildingsDoc.buildings, proj), centre: CENTRE, crossings: traffic.sim.crossings } })
+			city: { doc: roadsDoc, busy: [nizami.busy], hwOf, skip: r => !!elev?.of(r), skipPath: p => !!(p.b || elev?.ofPath(p)), walls: walkColliders(detailDoc, buildingsDoc.buildings, proj), centre: CENTRE, crossings: traffic.sim.crossings } })
 		scene.add(pedestrians.group)
 		// cheat codes, typed anywhere on the map (cheats.mjs): everyone in the streets with Eyyub Yaqubov's face
 		const elToast = document.getElementById('toast')

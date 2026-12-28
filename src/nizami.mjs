@@ -405,11 +405,19 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const crowds = [[frame(N.MALL.walls[0].a, N.MALL.walls[0].b), MALL], [frame(N.MINI.a, N.MINI.b), MINISO], [frame(N.URFA.a, N.URFA.b), URFA]].map(([F, who]) => buildShopPeople(F, uIn, who)); for (const c of crowds) { terrainMode(c.group, 'off'); group.add(c.group) }
 	const mid = at([125, 155]), midY = ground(...mid)
 	const day = new THREE.Color(0xc9c4b4), gold = new THREE.Color(3, 2.1, 0.9)
+	const edge = [...N.PAVED.map(at), [O0[0] - 25, O0[1] - 155], [O0[0] + 155, O0[1] - 35]], X = edge.map(p => p[0]), Z = edge.map(p => p[1]), box0 = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], WALK = 0.08
 	return {
 		group, flat, solids, lamps,
 		people: (t, hour, camera) => { for (const c of crowds) c.update(t, hour, camera) }, // t in seconds
 		// how far above the ground one stands at x, z on the mall's terrace and steps; 0 elsewhere
-		lift: (x, z) => { const [ox, oz] = O0; if (Math.abs(x - ox - 65) > 90 || Math.abs(z - oz + 95) > 60) return 0; const p = toLocalXZ(x, z), t = N.terraceTop(p); return t === null ? 0 : Math.max(0, mallY + t - ground(x, z)) },
+		// the street for cityWalkCore.mjs' busy: full of people, between the arcade and the lamps, and from the lamps to the shops
+		busy: (() => { const a = at([179.5, 198.5]), b = at([273.2, 231.8]), L = Math.hypot(b[0] - a[0], b[1] - a[1]); return { P: N.PAVED.map(at), along: [(b[0] - a[0]) / L, (b[1] - a[1]) / L], on: 85, lanes: [[[1.7, 4.1]], [[-0.5, 1.2], [-0.5, 1.2], [-4.4, -3.9]]] } })(),
+		// (walkers' feet are put WALK above the ground; the paving here lies UP above it)
+		lift: (x, z) => {
+			if (x < box0[0] || x > box0[1] || z < box0[2] || z > box0[3]) return 0
+			const p = toLocalXZ(x, z), [ox, oz] = O0, t = Math.abs(x - ox - 65) > 90 || Math.abs(z - oz + 95) > 60 ? null : N.terraceTop(p)
+			return t !== null ? Math.max(0, mallY + t - ground(x, z)) : N.inside(p, N.PAVED) ? UP - WALK : 0
+		},
 		// what is too far off to be made out is not drawn: the rooms' furniture and all shadows first, then everything but
 		// the paving and the dark glass, which gives the mall its look from afar; metres as a 50° lens sees them, so a long lens counts as nearer
 		far(camera) {

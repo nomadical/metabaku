@@ -21,7 +21,8 @@ import { lampLit } from './lampLight.mjs?v=5'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { loadGLB, solidify } from './glb.mjs?v=23'
 import { toonU, rim } from './toon.mjs?v=6'
-import { cityPaths, walking } from './cityWalkCore.mjs?v=6'
+import { loadPeople, REACH } from './people.mjs?v=1'
+import { cityPaths, walking } from './cityWalkCore.mjs?v=7'
 
 const NEAR = 320, CALM = 140 // drawn within NEAR m; walkers only come and go further away than CALM
 const FACE = 110 // his face (the crowd's builds) within this many m, box figures beyond
@@ -36,6 +37,8 @@ const at24 = (day, hour) => { const h = Math.floor(mod(hour, 24)); return day[h]
 // no greys or whites: the regular is the only one in a grey jacket, so he can be told from the rest
 const TOPS = [0x2f6f8f, 0x1b1d22, 0x2c3e66, 0x8a1c1c, 0xa0522d, 0xc9b79c, 0x3f6b4a, 0xd4883a, 0x7c3f7a, 0x9fb8d0, 0xe0c341, 0x4b3a6b]
 const LOWS = [0x1f2a44, 0x23262b, 0x2e3a59, 0x6b5b45, 0x2e3a59, 0x8b6f47, 0x15171a]
+// what people really have on, for those drawn as people (people.mjs); still no light grey jackets
+const WORN = [[0xe9e6df, 0x1c1e24, 0x2b3a5c, 0x9fb8d0, 0x6d7f96, 0xcbb898, 0x3b4a3c, 0x5b2b2f, 0x1c1e24, 0xe9e6df, 0x33414f, 0xa8604a], [0x232c42, 0x17191d, 0x35466a, 0x3a3d42, 0x232c42, 0x8a7657], [0xf0ece4, 0x1b1c20, 0xd9b7b0, 0x7a2432, 0x2c3e66, 0xcdbb9d, 0x5f7f78, 0xf0ece4, 0xc98a4e, 0x8c6a86], [0x17181c, 0x2a3350, 0x17181c, 0x6b5a48, 0x5a2230, 0x3d4a40, 0xb8a88c]]
 const DRESS = [0x8a1c1c, 0x1b1d22, 0x2c3e66, 0xc9b79c, 0x7c3f7a, 0x3f6b4a, 0xc46a3a, 0xb34d6b]
 
 function mulberry(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
@@ -284,7 +287,7 @@ function buildNetwork({ paths, parks, rail = [], sea = null, proj }) {
 	return { nodes, adj, edges, live, mine: (x, z) => inside(x, z) || nearRail(x, z, 30), length: edges.reduce((a, E, i) => a + (live[i] ? E.L : 0), 0) }
 }
 
-export function buildPedestrians({ paths, parks, rail, sea, proj, small = false, seed = 7, regularUrl = null, crowdUrl = null, city = null, lift = null }) // lift(x, z): metres above the ground there, on steps and terraces
+export function buildPedestrians({ paths, parks, rail, sea, proj, small = false, seed = 7, people: persons = null, regularUrl = null, crowdUrl = null, city = null, lift = null }) // lift(x, z): metres above the ground there, on steps and terraces
 	 {
 	const net = buildNetwork({ paths, parks, rail, sea, proj })
 	const { edges, live } = net
@@ -382,6 +385,11 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 		faces = wantFaces
 	}
 
+	// people close by as people (people.mjs), not on phones; box figures until they have loaded, and if they fail
+	let real = null
+	const guests = [] // people put somewhere by hand: what people.mjs' add takes, and who
+	if (persons && !small) loadPeople(persons).then(r => { real = r; group.add(r.group) }).catch(e => console.warn('people:', e.message))
+
 	// the regular in full (regularUrl): his own mesh sharing his instance (matrix, colour, gait); the box
 	// figure stands in until it has loaded. In the figure's units already, with a part attribute for the gait.
 	const reg = meshes[2]
@@ -415,7 +423,7 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 	let near = [], nearSum = 0, nearAt = null, tick = 0, nCity = 0
 	const work = ms => { // the network, then what the satellite houses close (addHouses)
 		const t = performance.now()
-		while (job && performance.now() - t < ms) { const r = job.next(); if (r.done) { cityNet ??= r.value; while (drawTo.length) cityNet.draw(drawTo.shift()); near = []; nearAt = null; job = queue.length ? cityNet.closeUnder(queue.shift()) : null } }
+		while (job && performance.now() - t < ms) { const r = job.next(); if (r.done) { if (!cityNet) { cityNet = r.value; for (const S of city.busy || []) cityNet.busy(S) } while (drawTo.length) cityNet.draw(drawTo.shift()); near = []; nearAt = null; job = queue.length ? cityNet.closeUnder(queue.shift()) : null } }
 	}
 	// where people are drawn to (cityWalkCore.mjs, draw): [{ x, z, v }], e.g. the metro's doors; kept until the network is built
 	const drawTo = []
@@ -450,6 +458,27 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 		}
 	}
 
+	// on a walking street everyone has a lane; whoever comes up behind someone slower, or standing, goes round
+	const lane = (w, E) => {
+		const on = E.wide.way * (w.dir === 0 ? 1 : -1), L = E.wide.lanes[on > 0 ? 0 : 1]
+		if (w.lane?.on !== on) { const r = L[Math.floor(rnd() * L.length)], half = (w.n - 1) * 0.31; w.lane = { on, lo: Math.min(r[0] + half, (r[0] + r[1]) / 2), hi: Math.max(r[1] - half, (r[0] + r[1]) / 2) }; w.lane.at = w.lane.lo + rnd() * (w.lane.hi - w.lane.lo) }
+		return w.lane
+	}
+	let street = [], before = []
+	function pass(w, E, x, z, dt) {
+		const l = lane(w, E), s = w.dir === 0 ? 1 : -1, hx = E.dx * s, hz = E.dz * s
+		let slow = Infinity
+		for (const o of before) {
+			if (o.w === w || o.on !== l.on) continue
+			const dx = o.x - x, dz = o.z - z, a = dx * hx + dz * hz, b = o.at - l.at, room = 0.7 + (o.n + w.n - 2) * 0.31
+			if (a < 0 || a > 3.5 || Math.abs(b) > room || (a < 0.05 && w.r < o.w.r)) continue
+			if (w.v > 0.2) l.at = Math.min(l.hi, Math.max(l.lo, l.at + (b > 0 ? -1 : 1) * 0.6 * dt))
+			if (a < 1.3 && o.v < w.v) slow = Math.min(slow, Math.max(o.v, 0.45))
+		}
+		street.push({ w, x, z, on: l.on, at: l.at, n: w.n, v: w.v })
+		return slow
+	}
+
 	const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v3 = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color()
 	const FACE2 = FACE * FACE
 	let drawn = 0
@@ -460,6 +489,8 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 		const cx = cam.x, cz = cam.z, far = cam.y > NEAR * 1.5 // too high up to see anyone
 		const n = [0, 0, 0, 0, 0, 0, 0]
 		populate(dt, cam, hour, far)
+		real?.begin(dt)
+		before = street; street = []
 		for (const crowd of [walkers, strollers]) for (const w of crowd) {
 			const { nodes, edges } = w.net, E0 = edges[w.e], s0 = w.dir === 0 ? w.s : E0.L - w.s
 			const px = nodes[E0.a][0] + E0.dx * s0, pz = nodes[E0.a][1] + E0.dz * s0
@@ -473,6 +504,7 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 			else if (E0.zebra) w.vt = Math.max(w.v0, 1.25)
 			else if (w.wait > 0) { w.wait -= dt; w.vt = 0 }
 			else { w.vt = w.v0; w.nextStop -= w.v * dt; if (w.nextStop < 0) { w.wait = 4 + rnd() * 25; w.nextStop = 60 + rnd() * 300 } }
+			if (E0.wide && !far) w.vt = Math.min(w.vt, pass(w, E0, px, pz, dt))
 			w.v += Math.sign(w.vt - w.v) * Math.min(Math.abs(w.vt - w.v), 1.2 * dt)
 			w.s += w.v * dt
 			advance(w, dt)
@@ -481,12 +513,14 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 			const E = edges[w.e], s = w.dir === 0 ? w.s : E.L - w.s
 			const hx = w.dir === 0 ? E.dx : -E.dx, hz = w.dir === 0 ? E.dz : -E.dz
 			const bx = nodes[E.a][0] + E.dx * s, bz = nodes[E.a][1] + E.dz * s
-			const k = Math.min(1, dt * 3)
+			const k = Math.min(1, dt * 3), side = E.wide ? lane(w, E).at * lane(w, E).on : w.off // to the right of the way they walk
+			if (!w.members[0].placed) w.o = side
+			else w.o += Math.sign(side - w.o) * Math.min(Math.abs(side - w.o), 0.6 * dt)
 			// standing still: a group turns in to talk (each to the group's middle, the middle one of three to one of
 			// the others), someone alone on the promenade to the sea
 			const still = w.wait > 0 && w.v < 0.3
 			w.members.forEach((m, i) => {
-				const o = w.off + (i - (w.n - 1) / 2) * 0.62
+				const o = w.o + (i - (w.n - 1) / 2) * 0.62
 				const tx = bx - hz * o, tz = bz + hx * o
 				if (!m.placed) { m.x = tx; m.z = tz; m.h = Math.atan2(hx, hz); m.placed = true }
 				else {
@@ -502,8 +536,12 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 					} else if (mx * mx + mz * mz > 1e-6) th = Math.atan2(mx, mz)
 					if (th !== null) { const dh = mod(th - m.h + Math.PI, 2 * Math.PI) - Math.PI; m.h += dh * Math.min(1, dt * (still || w.next ? 1.5 : 6)) }
 				}
-				const stride = STRIDE * m.scale
+				const d = Math.sqrt((m.x - cx) ** 2 + (m.z - cz) ** 2), who = real && !faces && m.kind < 2 && d < REACH ? m.kind : -1
+				const size = 0.93 + (m.scale * 7.3 % 1) * 0.11 // grown-ups all: the children's builds are still to come
+				const stride = who < 0 ? STRIDE * m.scale : real.who[who].clips.stride * size
 				m.ph += w.v * dt / stride * 2 * Math.PI
+				const own = m.tone * 97.31 % 1, worn = k => { const L = WORN[who * 2 + k]; return L[Math.floor((own * (k ? 31.7 : 1)) % 1 * L.length)] }
+				if (who >= 0 && real.add(who, { x: m.x, y: (E.y ?? y) + (lift ? lift(m.x, m.z) : 0), z: m.z, h: m.h, size, wide: 0.97 + (m.wide - 0.86) * 0.12, top: worn(0), low: worn(1), tone: m.tone, ph: m.ph, go: Math.min(1, w.v / 0.7), talks: still && w.n > 1 && i % 2 === 0, own }, d)) return
 				m.near = d2 < (m.near ? FACE2 * 1.1 : FACE2 * 0.9) // a margin, so no one flickers between the two at FACE
 				let kind = faces && m.face > 2 && m.near ? m.face : m.kind
 				if (n[kind] >= caps[kind]) kind = m.kind // the face builds full: a box figure
@@ -523,12 +561,14 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 			m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true
 			m.userData.low.needsUpdate = true; m.userData.walk.needsUpdate = true
 		})
+		if (real) for (const g of guests) real.add(g.who, g, Math.hypot(g.x - cx, g.z - cz))
+		const seen = real?.end() ?? 0
 		own.count = n[2]; own.visible = n[2] > 0 && own.userData.ready === true
-		drawn = n.reduce((a, b) => a + b, 0)
+		drawn = n.reduce((a, b) => a + b, seen)
 		return drawn
 	}
 	return {
-		group, update, net, setFaces, addHouses, addDraws,
+		group, update, net, guests, get real() { return real }, setFaces, addHouses, addDraws,
 		get city() { return { net: cityNet, people: nCity, strollers } },
 		get faces() { return wantFaces },
 		get count() { return walkers.reduce((a, w) => a + (w.on ? w.n : 0), 0) },
