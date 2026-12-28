@@ -22,6 +22,7 @@ import { heydarMosque } from './heydarMosque.mjs?v=13'
 import { cityExecutive } from './cityExecutive.mjs?v=1'
 import { hajinskiHouse } from './hajinskiHouse.mjs?v=1'
 import { school6 } from './school6.mjs?v=1'
+import { museumCenter } from './museumCenter.mjs?v=1'
 import { centralBank } from './centralBank.mjs?v=1'
 import { isrPlaza } from './isrPlaza.mjs?v=1'
 import { oldStation } from './oldStation.mjs?v=1'
@@ -52,7 +53,7 @@ const ringCentroid = r => {
 
 // buildings whose generic extrusion is replaced by a landmark model
 export function makeLandmarkFilter(doc) {
-	const rings = [doc.centralBank, doc.isrPlaza, doc.school6, doc.hajinskiHouse, doc.cityExecutive, doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.marriott, doc.carpetMuseum, doc.mughamCenter, doc.dalgaPlaza, doc.puppetTheatre, doc.circus, doc.busTerminal, doc.martyrsMosque, doc.siniqqala, doc.lutheranChurch, doc.parkBulvar, doc.tazaPir, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
+	const rings = [doc.museumCenter, doc.centralBank, doc.isrPlaza, doc.school6, doc.hajinskiHouse, doc.cityExecutive, doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.marriott, doc.carpetMuseum, doc.mughamCenter, doc.dalgaPlaza, doc.puppetTheatre, doc.circus, doc.busTerminal, doc.martyrsMosque, doc.siniqqala, doc.lutheranChurch, doc.parkBulvar, doc.tazaPir, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
 	// the residence comb is matched by its exact outline: the mall interlocking with it has its centroid inside
 	const res = doc.portBakuResidence && doc.portBakuResidence.ring
 	const isRes = b => res && b.r.length === res.length && b.r[0][0] === res[0][0] && b.r[0][1] === res[0][1]
@@ -906,6 +907,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	if (doc.cityExecutive) group.add(cityExecutive(doc.cityExecutive, proj, uNight, ground))
 	if (doc.hajinskiHouse) group.add(hajinskiHouse(doc.hajinskiHouse, proj, uNight, ground))
 	if (doc.school6) group.add(school6(doc.school6, proj, uNight, ground))
+	if (doc.museumCenter) group.add(museumCenter(doc.museumCenter, proj, uNight, ground))
 	if (doc.centralBank) group.add(centralBank(doc.centralBank, proj, uNight, ground))
 	if (doc.isrPlaza) group.add(isrPlaza(doc.isrPlaza, proj, uNight, ground))
 	if (doc.oldStation?.middle) group.add(oldStation(doc.oldStation, proj, uNight, ground))
