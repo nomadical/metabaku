@@ -480,7 +480,7 @@
 		import { createMetroInterior } from './src/metroInterior.mjs?v=30'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=15'
 		import { createWalkStart } from './src/walkStart.mjs?v=1'
-		import { createWalk } from './src/walk.mjs?v=12'
+		import { createWalk } from './src/walk.mjs?v=14'
 		import { createTouchPad } from './src/touchPad.mjs?v=3'
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=2'
 		import { createNav } from './src/nav.mjs?v=1'
@@ -535,7 +535,7 @@
 		import { podiumTop } from './src/flamePodium.mjs?v=13'
 		import { buildFunicular } from './src/funicular.mjs?v=12'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=10'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=114'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=116'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=10'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=14'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=20'
@@ -578,7 +578,7 @@
 		import { landmarkSolids } from './src/oldLandmarksCore.mjs?v=4'
 		import { buildFountainsSquare } from './src/fountainsSquare.mjs?v=1'
 		import { buildNizami } from './src/nizami.mjs?v=1'
-		import { prepare as prepareNizami } from './src/nizamiCore.mjs?v=1'
+		import { prepare as prepareNizami, LIONS, offSteps } from './src/nizamiCore.mjs?v=1'
 		import { inSquare, plant, toLocal, toLonLat } from './src/fountainsSquareCore.mjs?v=1'
 		import { oldCitySteps } from './src/oldCitySteps.mjs?v=6'
 		import { loadTerrain, installTerrain, terrainMode, baseOf, FootprintIndex, baseFromFootprints, baseConstant, drapeFine, liftBounds } from './src/terrain.mjs?v=16'
@@ -1174,7 +1174,7 @@
 		// the Old City's houses: their walls with real windows and doors, balconies, pipes, lamps (oldHouses.mjs)
 		const copied = buildingsDoc.buildings.filter(b => b.ph), byFront = b => copied.some(c => Math.abs(b.r[0][0] - c.r[0][0]) < 0.0025 && Math.abs(b.r[0][1] - c.r[0][1]) < 0.002) // and the neighbours of those outside it
 		const oldTown = buildOldHouses(oldHouses, buildingsDoc.buildings.filter(b => b.base != null && (b.k === 9 || byFront(b))).map(b => { const P = b.r.map(([lon, lat]) => proj(lon, lat)); P.pop(); return { id: b, P, top: b.base + b.h } }), ground, {
-			uNight, uLit, small: SMALL,
+			uNight, uLit, small: SMALL, flood: [...proj(...toLonLat([160, 172])), 95], // m round it, lit from below at night
 			// and what stands in the lanes: signs, café tables, goods, more lamps (oldLifeCore.mjs)
 			more: detailDoc.venues ? ({ houses, roofs }) => {
 				const O = proj(49.85, 40.375), pt = p => proj(...p), ring = detailDoc.oldCity.map(pt)
@@ -1329,7 +1329,10 @@
 		const inFountains = (x, z) => inSquare(x / KX + LON0, -z / KY + LAT0)
 		if (parkDetailDoc?.ponds) parkDetailDoc.ponds = parkDetailDoc.ponds.filter(r => !inSquare(...r[0]))
 		if (inventoryDoc) inventoryDoc.trees = inventoryDoc.trees.flatMap(t => { // out of the pools and off the paving, into the beds
-			if (!Number.isFinite(t[1]) || !inSquare(t[1], t[2])) return [t]
+			if (!Number.isFinite(t[1])) return [t]
+			{ const [x, y] = toLocal([t[1], t[2]]); if (Math.hypot(x - LIONS.at[0], y - LIONS.at[1]) < LIONS.r + 1) return [] } // pots round the lion fountain, all at one point
+			t = [t[0], ...toLonLat(offSteps(toLocal([t[1], t[2]]))), ...t.slice(3)] // off the mall's steps
+			if (!inSquare(t[1], t[2])) return [t]
 			const p = plant(toLocal([t[1], t[2]]))
 			return p ? [[t[0], ...toLonLat(p), ...t.slice(3)]] : []
 		})
@@ -1380,6 +1383,7 @@
 		scene.add(traffic.group)
 		// people strolling on the Seaside Boulevard, and on the pavements and paths of the city around the camera (pedestrians.mjs)
 		const pedestrians = buildPedestrians({ paths: roadsDoc.paths, parks: greenDoc.parks, rail: landmarksDoc.boulevardRail?.lines || [], sea: waterDoc.sea, proj, small: SMALL, regularUrl: new URL('./data/models/eyyub.glb?v=5', location.href), crowdUrl: new URL('./data/models/crowd.glb?v=1', location.href),
+			lift: nizami.lift,
 			city: { doc: roadsDoc, hwOf, skip: r => !!elev?.of(r), skipPath: p => !!(p.b || elev?.ofPath(p)), walls: walkColliders(detailDoc, buildingsDoc.buildings, proj), centre: CENTRE, crossings: traffic.sim.crossings } })
 		scene.add(pedestrians.group)
 		// cheat codes, typed anywhere on the map (cheats.mjs): everyone in the streets with Eyyub Yaqubov's face
@@ -1392,7 +1396,7 @@
 		scene.add(parkedCars.mesh)
 		// fountains from OSM (Fountains Square has its own, modelled from photos)
 		const fountains = buildFountains(await fetch('./data/fountains.json?v=6').then(r => r.ok ? r.json() : {}).catch(() => ({})), proj,
-			{ exclude: (detailDoc.sights || []).filter(s => s.style === 'fountains').map(s => s.ring) })
+			{ exclude: (detailDoc.sights || []).filter(s => s.style === 'fountains').map(s => s.ring).concat([[[-4, -4], [4, -4], [4, 4], [-4, 4]].map(([x, y]) => toLonLat([LIONS.at[0] + x, LIONS.at[1] + y]))]) }) // and the lion fountain (nizami.mjs)
 		scene.add(fountains.group)
 		scene.add(parkTrees.group)
 		if (inventory) scene.add(inventory.group)

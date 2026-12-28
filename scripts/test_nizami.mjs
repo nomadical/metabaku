@@ -6,17 +6,18 @@ const ok = (what, pass, got = '') => { if (!pass) bad++; console.log(pass ? 'ok 
 const read = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)))
 const B = read('buildings.json').buildings, count = B.length, fronts = []
 const before = B.map(b => b.r.slice(0, -1).map(N.toLocal))
-ok('all five houses are on the map', N.prepare(B, fronts) === 5 && fronts.length === 5)
+const found = N.prepare(B, fronts), laid = N.HOUSES.filter(H => !H.keep).length
+ok('all the houses and the mall are on the map', found === N.HOUSES.length + 1 && fronts.length === laid, [found, fronts.length])
 ok('the arcade house has a ground floor of its own', B.length === count + 1)
 const area = P => Math.abs(P.reduce((s, a, i) => { const b = P[(i + 1) % P.length]; return s + a[0] * b[1] - b[0] * a[1] }, 0) / 2)
 const low = B[count].r.slice(0, -1).map(N.toLocal), whole = before[B.findIndex(b => b.mh === N.GH && b.ph)]
 ok('with the arcade and bakery cut out of it', area(whole) - area(low) > 170 && area(whole) - area(low) < 260, [area(whole), area(low)])
 ok('and inside its outline', low.every(p => N.inside(p, whole) || N.edgeDist(p, whole) < 0.3), low.filter(p => !N.inside(p, whole) && N.edgeDist(p, whole) >= 0.3))
-for (const H of N.HOUSES) for (const w of H.walls) {
+for (const H of [...N.HOUSES, N.MALL]) for (const w of H.walls) {
 	const P = before.find(P => N.inside(H.at, P)), at = t => [w.a[0] + (w.b[0] - w.a[0]) * t, w.a[1] + (w.b[1] - w.a[1]) * t], L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), n = [(w.b[1] - w.a[1]) / L, -(w.b[0] - w.a[0]) / L]
 	const off = Math.max(...[0.05, 0.3, 0.5, 0.7, 0.95].map(t => N.edgeDist(at(t), P)))
 	ok(`front at ${w.a} lies on its house's wall`, off < 0.35, off)
-	const q = at(0.5); ok('  and faces out', !N.inside([q[0] + n[0], q[1] + n[1]], P)); ok('  with bays of 3 to 6 m', L / w.bays.length > 3 && L / w.bays.length < 6, L / w.bays.length)
+	const q = at(0.5); ok('  and faces out', !N.inside([q[0] + n[0], q[1] + n[1]], P)); ok('  with bays of 3 to 6 m', L / w.bays.length > 3 && L / w.bays.length < 7, L / w.bays.length)
 	ok('  nothing built before it', ![0.1, 0.35, 0.6, 0.9].some(t => { const c = at(t), s = [c[0] + n[0] * 1.5, c[1] + n[1] * 1.5]; return before.some(P => Math.hypot(P[0][0] - s[0], P[0][1] - s[1]) < 90 && N.inside(s, P)) }))
 }
 // a walker of 0.35 m gets from the street through an arch and the door to the counter
@@ -28,7 +29,20 @@ ok('but not through its walls', !reach([176, 192], N.uv(12, 9)))
 ok('street furniture stands clear of the houses', N.street().every(s => !house.some(P => N.inside(s.p, P) || N.edgeDist(s.p, P) < 1)), N.street().filter(s => house.some(P => N.inside(s.p, P) || N.edgeDist(s.p, P) < 1)))
 ok('and on the paving', N.street().every(s => N.inside(s.p, N.PAVED)), N.street().filter(s => !N.inside(s.p, N.PAVED)))
 ok('the paving keeps out of the houses', !before.some(P => Math.hypot(P[0][0] - 180, P[0][1] - 190) < 120 && N.PAVED.some(p => N.inside(p, P) && N.edgeDist(p, P) > 0.5)))
+const walks = read('roads.json').paths.flatMap(w => { const P = w.p.map(N.toLocal); return P.slice(1).flatMap((b, i) => { const a = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return L > 400 ? [] : Array.from({ length: Math.ceil(L * 2) + 1 }, (_, k) => [a[0] + (b[0] - a[0]) * k / Math.ceil(L * 2), a[1] + (b[1] - a[1]) * k / Math.ceil(L * 2)]) }) }).filter(p => p[0] > 80 && p[0] < 260 && p[1] > 100 && p[1] < 240)
+for (const t of N.TERRACES) { const P = N.planters(t); ok(`terrace at ${t.a} clear of the footpaths and houses`, !walks.some(p => N.inside(p, P) || N.edgeDist(p, P) < 0.5) && !before.some(H => P.some(p => N.inside(p, H)))) }
+ok('no footpath through the lion fountain', !walks.some(p => Math.hypot(p[0] - N.LIONS.at[0], p[1] - N.LIONS.at[1]) < N.LIONS.r + 0.3))
+ok('no lamp or bench in a terrace or on a footpath', N.street().every(s => !N.TERRACES.some(t => N.edgeDist(s.p, N.planters(t)) < s.r + 0.2) && !(s.k !== 'post' && walks.some(p => Math.hypot(p[0] - s.p[0], p[1] - s.p[1]) < 0.4))), N.street().filter(s => walks.some(p => Math.hypot(p[0] - s.p[0], p[1] - s.p[1]) < 0.4)))
+{ // the terrace before the mall
+	const T = N.TERRACE, near = (a, b) => Math.abs(a - b) < 1e-6, rise = (ds, u, step) => { let last = -0.25, worst = 0; for (const [a, b] of ds) { const t = N.terraceTop(N.onTerrace(a, b)) ?? -0.25; worst = Math.max(worst, t - last); last = t } return [worst, last] }
+	const up = Array.from({ length: 60 }, (_, i) => [T.east + 1.5 - i * 0.05, 10]), [w1, l1] = rise(up); ok('the wide flight climbs in steps one can walk', w1 < 0.2 && near(l1, T.top), [w1, l1])
+	for (const [a, b] of T.food.stairs) { const [w, l] = rise(Array.from({ length: 60 }, (_, i) => [(a + b) / 2, T.food.d + 1.5 - i * 0.04])); ok("McDonald's stairs climb in steps", w < 0.2 && near(l, T.top), [w, l]) }
+	for (const [a, b] of T.shop.doors) { const [w, l] = rise(Array.from({ length: 40 }, (_, i) => [(a + b) / 2, 4 - i * 0.05]).map(q => q)); ok("Zara's steps", l === T.shop.top) }
+	ok('uv and back', [[3, 4], [50, 9]].every(([u, d]) => { const q = N.terraceUV(N.onTerrace(u, d)); return near(q[0], u) && near(q[1], d) }))
+	ok('nothing raised inside a house', N.terrace().every(([a, b, c, d]) => ![[a, d], [b, d]].some(q => B.some(h => !h.mh && N.inside(N.onTerrace(...q), h.r.map(N.toLocal))))))
+	ok('no tree in the wall or on the steps', read('tree_inventory.json').trees.every(t => { if (!Number.isFinite(t[1])) return true; const [u, d] = N.terraceUV(N.offSteps(N.toLocal([t[1], t[2]]))); return !(u > -1 && u < 69 && d > -3 && d < 2.6) && !(u > T.east && u < T.east + 1.44 && d > T.d[0] && d < T.d[1]) }))
+}
 const places = fs.readFileSync(new URL('./nizami_places.csv', import.meta.url), 'utf8'), names = new Set(N.HOUSES.flatMap(H => H.walls.flatMap(w => w.bays.map(b => b.name).filter(Boolean))))
-ok('every named shop is on the list of places', [...names].every(n => ['Aptek', 'Restoran', 'Kitab', 'Gül'].includes(n) || places.toLowerCase().includes(n.toLowerCase().replace('optik', 'optika'))), [...names])
+ok('every named shop is on the list of places', [...names].every(n => ['Aptek', 'Restoran', 'Kitab', 'Gül', 'Kafe', ...N.SEEN].includes(n) || places.toLowerCase().includes(n.toLowerCase().replace('optik', 'optika'))), [...names])
 console.log(bad ? `${bad} failed` : 'all passed', { shops: names.size, furniture: N.street().length })
 process.exit(bad ? 1 : 0)

@@ -61,7 +61,88 @@ export const HOUSES = [
 			{ a: [143.1, 186.8], b: [167.4, 199.7], bays: [shop('pharmacy', 'Aptek', 0, 'green'), shop('pharmacy', 'Aptek', 1, 'green'), P, B, shop('food', 'Restoran', 1, 'wood'), shop('food', 'Restoran', 0, 'wood')] },
 			{ a: [167.4, 199.7], b: [161.9, 210], bays: [B, P, B] }],
 	},
+	{ // Nizami west of the crossing: the restaurant with a clock and an awning
+		at: [153.5, 165], h: 17, col: '#d0bd96', win: [1.25, 2.1],
+		faces: [{ at: [151.3, 172.6], alone: 1, rows: ['....', 'rffr', 'rffr', 'rrrr'], hang: [['balcony', 1, 1, 3], ['balcony', 2, 1, 2], ['balcony', 2, 2, 3]] }],
+		walls: [{ a: [159, 176.9], b: [143.6, 168.4], bays: [shop('food', 'Buona Sera', 0, 'wood'), P, shop('food', 'Buona Sera', 1, 'wood'), shop('food', 'Buona Sera', 0, 'wood')] }],
+	},
+	{ // the Sapphire Hotel, a glass storey on its roof
+		at: [137, 157], h: 17, col: '#cfc0a0', win: [1.2, 2.1], roof: 2.8,
+		faces: [{ at: [136.3, 164.4], alone: 1, rows: ['....', 'rffr', 'rffr', 'rffr'], hang: [['balcony', 1, 1, 3], ['balcony', 2, 1, 2], ['balcony', 2, 2, 3], ['balcony', 3, 1, 2]] }],
+		walls: [{ a: [143.6, 168.4], b: [129.1, 160.4], bays: [shop('food', 'Sapphire Hotel', 0), { ...P, name: 'Sapphire Hotel' }, B, shop('food', '', 0)] }],
+	},
+	{ // a narrow front with glazed balconies one above the other
+		at: [130, 152], h: 12, col: '#d4c8ac', win: [1.1, 2.1],
+		faces: [{ at: [125.7, 158.6], alone: 1, rows: ['..', 'ff', 'ff'], hang: [['box', 1, 0, 1], ['box', 2, 0, 1]] }],
+		walls: [{ a: [129.1, 160.4], b: [122.3, 156.8], bays: [shop('food', 'Casual Brasserie', 1), shop('food', 'Casual Brasserie', 0)] }],
+	},
+	{ // two storeys and a glass one: burgers below, the Khan restaurant above (both seen in May 2026)
+		at: [119, 141], h: 9.6, col: '#d9d2be', win: [1.3, 2.4], roof: 3.4, roofSign: 'Khan',
+		faces: [
+			{ at: [113.9, 152.2], alone: 1, rows: ['....', 'rppr'] },
+			{ at: [113, 133], alone: 1, rows: ['.......', 'rprprpr'] }],
+		walls: [
+			{ a: [122.3, 156.8], b: [105.4, 147.5], bays: [0, 1, 2, 3].map(i => ({ t: 'arch', kind: 'food', name: 'Down Burger', look: 'red', door: i === 1 })) },
+			{ a: [105.4, 147.5], b: [120.5, 118.4], bays: [0, 1, 2, 3, 4, 5, 6].map(i => i === 3 ? P : { t: 'arch', kind: 'food', name: '', look: 'dark' }) }],
+	},
+	{ // across from them: a tall block, its own walls kept, a café with a blue awning below
+		at: [124.5, 200], keep: 1,
+		walls: [{ a: [119.7, 191.8], b: [133.4, 196.3], bays: [shop('food', 'Kafe', 0, 'green'), shop('food', 'Kafe', 1, 'green'), shop('food', '', 0, 'green')] }],
+	},
 ]
+// café terraces before a front: which wall (a, b as above), from and to along it, how deep, the awning's colour
+export const TERRACES = [
+	{ a: [122.3, 156.8], b: [105.4, 147.5], from: 0.6, to: 18.6, depth: 4.2, awning: 0x138f86, name: 'Down Burger', box: 0xe8e6df, chair: 0xc4551e },
+	{ a: [129.1, 160.4], b: [122.3, 156.8], from: 0.3, to: 7.2, depth: 4, awning: 0xa8917c, name: 'Casual Brasserie', box: 0xcdbf9f, chair: 0xd9a21f },
+	{ a: [159, 176.9], b: [143.6, 168.4], from: 8.6, to: 17.2, depth: 3.6, awning: 0xe3dccb, name: 'Buona Sera', box: 0x8d5a38, chair: 0x6b3f24 },
+	{ a: [119.7, 191.8], b: [133.4, 196.3], from: 0.6, to: 13.8, depth: 3.8, awning: 0x2589a8, name: '', box: 0x4fa8a0, chair: 0x2f6f8f },
+]
+// the tiered fountain at the head of the street: lion masks and garlands round its bowl, four dolphins under it
+export const LIONS = { at: [120.2, 171.6], r: 4.6 }
+// Nərgiz Mall: tall glass between stone piers, a pediment in the middle of many bays, a glazed storey over the cornice.
+// top: metres to the cornice and to the roof, read from the photos; bays: w a doorway's width in bays
+const glass = (kind, name = '', look = 'dark', more = {}) => ({ kind, name, look, ...more })
+export const MALL = {
+	at: [62, 117], h: 18.5, ground: 4.9, cornice: 13.2,
+	walls: [
+		{ a: [35.4, 88.9], b: [100.5, 108.8], bays: [glass('clothes', 'Bershka'), glass('clothes', 'Bershka', 'dark', { ped: 1 }), glass('clothes', '', 'dark', { ped: 1 }), glass('clothes', 'Zara', 'bare', { ped: 1, door: 1 }), glass('clothes', 'Zara', 'bare', { ped: 1, door: 1 }), glass('clothes', '', 'dark', { ped: 1 }), glass('houseware', 'Nərgiz Mall', 'dark', { ped: 1, door: 1 }), glass('food', 'Costa', 'red', { awn: 1 }), glass('food', "McDonald's", 'bare', { awn: 1, up: "Happy Moon's" }), glass('food', "McDonald's", 'bare', { awn: 1, up: "Happy Moon's", top: "Frankie's" })] },
+		{ a: [100.5, 108.8], b: [89.4, 144.9], bays: [glass('food', "McDonald's", 'bare', { awn: 1 }), glass('food', "McDonald's", 'bare', { awn: 1 }), glass('clothes'), glass('clothes', '', 'dark', { ped: 1 }), glass('shoes'), glass('houseware', 'Nərgiz Mall', 'dark', { ped: 1, door: 1 })] },
+		{ a: [89.4, 144.9], b: [24.3, 124.9], bays: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => i === 4 ? glass('houseware', 'Nərgiz Mall', 'dark', { ped: 1, door: 1 }) : glass(['clothes', 'shoes', 'houseware'][i % 3], '', 'dark', i % 2 ? {} : { ped: 1 })) }],
+}
+// the raised terrace before the mall, in metres along its south wall (u, from the left), out from it (d) and up from
+// the wall's foot: the wide flight to the square faces east, a ramp beside it and a marble parapet along the south edge
+// (photos of 2017 to 2026; both flights are mapped as steps in OpenStreetMap)
+export const TERRACE = { top: 0.6, riser: 0.17, tread: 0.36, west: -1.5, east: 48, d: [5.5, 14.2], ramp: [14.2, 15.2], edge: 15.7,
+	shop: { u: [13.6, 40.6], d: 2.6, top: 0.96, doors: [[21.6, 26], [28.4, 32.8]] }, // Zara stands three steps higher
+	food: { u: [54.5, 68], d: 4, stairs: [[56.6, 58.6], [62.2, 64.2]] } }           // McDonald's: narrow stairs between hedges
+const south = () => { const { a, b } = MALL.walls[0], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return { a, r: [(b[0] - a[0]) / L, (b[1] - a[1]) / L], L } }
+export const onTerrace = (u, d) => { const { a, r } = south(); return [a[0] + r[0] * u + r[1] * d, a[1] + r[1] * u - r[0] * d] }
+export const terraceUV = p => { const { a, r } = south(), x = p[0] - a[0], y = p[1] - a[1]; return [x * r[0] + y * r[1], x * r[1] - y * r[0]] }
+// its parts as boxes: [u0, u1, d0, d1, top, what]; the ramp in ten slices for the walker (drawn whole)
+export function terrace() {
+	const T = TERRACE, t = T.top, k = T.riser, w = T.tread, out = [[T.west, T.east, 0, T.edge, t, 'floor'], [T.east, T.food.u[0], 0, T.d[0], t, 'floor'], [T.food.u[0], T.food.u[1], 0, T.food.d, t, 'floor']]
+	for (let i = 1; i <= 4; i++) out.push([T.east + (i - 1) * w, T.east + i * w, ...T.d, t - i * k, 'step'], [T.west - i * w, T.west - (i - 1) * w, 0, T.edge, t - i * k, 'step'])
+	for (let i = 0; i < 10; i++) out.push([T.east + i * 0.6, T.east + (i + 1) * 0.6, ...T.ramp, t - (i + 1) * 0.085, 'ramp'])
+	out.push([T.west, T.east, T.edge - 0.5, T.edge, t + 0.75, 'parapet'])
+	const S = T.shop; out.push([...S.u, 0, S.d, S.top, 'floor']); for (const [a, b] of S.doors) out.push([a, b, S.d, S.d + 0.35, t + 0.18, 'step'])
+	for (const [a, b] of T.food.stairs) { for (let i = 1; i <= 4; i++) out.push([a, b, T.food.d + (i - 1) * w, T.food.d + i * w, t - i * k, 'step']); for (const x of [a - 0.45, b]) out.push([x, x + 0.45, T.food.d, T.food.d + 1.7, t + 0.15, 'cheek']) }
+	return out
+}
+// how high one stands there above the wall's foot, or null off the terrace
+export function terraceTop(p) {
+	const [u, d] = terraceUV(p); if (u < -4 || u > 69 || d < 0 || d > 16) return null
+	let h = null; for (const [a, b, c, e, t, k] of terrace()) if (k !== 'parapet' && k !== 'cheek' && u >= a && u <= b && d >= c && d <= e) h = Math.max(h ?? -9, t)
+	return h
+}
+// a tree of the register that would stand in the wall or on the steps, moved out into the open
+export function offSteps(p) {
+	const [u, d] = terraceUV(p), T = TERRACE; if (u < -3 || u > 70 || d < -4 || d > 16.5) return p
+	if (u > T.food.u[0] - 1) return d < 9 ? onTerrace(u, 9) : p
+	if (u > T.east - 1) return d < 16 ? onTerrace(Math.max(u, T.east + 7.5), Math.max(d, 8)) : p
+	return onTerrace(Math.max(0, u), Math.min(13.5, Math.max(4.6, d)))
+}
+// names read off public street photos of 2021 to 2026, not in OpenStreetMap at the time
+export const SEEN = ['Down Burger', 'Khan', "Happy Moon's", "Frankie's"]
 // the arcade house's own frame: u along its Nizami front from the west corner, v into the house
 export const ARC = { o: [179.5, 198.5], to: [208.4, 208.7], len: 30.65, end: 29.8, depth: 4, arches: 7, wall: 0.5, room: [7.7, 11.4], door: [1.4, 2.7], window: [3.5, 7] }
 const R = [(208.4 - 179.5) / 30.65, (208.7 - 198.5) / 30.65]
@@ -79,20 +160,29 @@ export function solids() {
 	add([uv(west(p), p), uv(ARC.door[0], p), uv(ARC.door[0], p + 0.2), uv(west(p), p + 0.2)], GH); add(quad(ARC.door[1], p, ARC.room[0], p + 0.2), GH)
 	add(quad(...COUNTER), 1.1)
 	for (const [u, v] of TABLES) add(quad(u - 0.35, v - 0.35, u + 0.35, v + 0.35), 0.75)
+	add(Array.from({ length: 16 }, (_, i) => [LIONS.at[0] + Math.cos(i * Math.PI / 8) * LIONS.r, LIONS.at[1] + Math.sin(i * Math.PI / 8) * LIONS.r]), 0.95)
+	for (const t of TERRACES) add(planters(t), 0.95)
+	for (const [a, b, c, d, t] of terrace()) out.push({ P: [onTerrace(a, c), onTerrace(b, c), onTerrace(b, d), onTerrace(a, d)], bottom: -1.5, top: t, on: onTerrace(south().L / 2, 0) })
 	for (const s of street()) add([[-s.r, -s.r], [s.r, -s.r], [s.r, s.r], [-s.r, s.r]].map(([x, y]) => [s.p[0] + x, s.p[1] + y]), s.h)
 	return out
 }
+// the row of planters along a terrace's front, as one outline
+export function planters({ a, b, from, to, depth }) {
+	const L = Math.hypot(b[0] - a[0], b[1] - a[1]), r = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [r[1], -r[0]], at = (u, d) => [a[0] + r[0] * u + n[0] * d, a[1] + r[1] * u + n[1] * d]
+	return [at(from, depth), at(to, depth), at(to, depth + 0.6), at(from, depth + 0.6)]
+}
 // what stands in the street: lamps in planter boxes, back-to-back benches, the poster column, the fingerpost
 export function street() {
-	const on = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], out = [], E = [[186, 195.2], [240, 213.8]], S = [[181.5, 180.8], [199, 153.2]], W = [[164, 190.5], [146, 181.6]], N = [[166.5, 206.5], [156.5, 223]]
+	const on = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], out = [], E = [[186.7, 193.3], [240.7, 211.9]], S = [[180.1, 179.9], [197.6, 152.3]], W = [[164, 190.5], [146, 181.6]], N = [[166.5, 206.5], [156.5, 223]]
 	for (const [[a, b], n] of [[E, 4], [S, 2], [W, 2], [N, 1]]) for (let i = 0; i < n; i++) {
 		const yaw = Math.atan2(b[1] - a[1], b[0] - a[0])
 		out.push({ k: 'lamp', p: on(a, b, (i + 0.25) / n), yaw, r: 0.32, h: 4.4 }); if (n > 1) out.push({ k: 'bench', p: on(a, b, (i + 0.7) / n), yaw, r: 0.7, h: 0.8 })
 	}
-	return [...out, { k: 'column', p: [170, 194.5], yaw: 0, r: 0.75, h: 3.4 }, { k: 'post', p: [181.2, 187.2], yaw: 0, r: 0.12, h: 3.6 }]
+	return [...out, { k: 'column', p: [170, 194.5], yaw: 0, r: 0.75, h: 3.4 }, { k: 'post', p: [181.2, 187.2], yaw: 0, r: 0.12, h: 3.6 },
+		...[[108, 163.5], [107.5, 180], [131, 184.5], [108, 138], [101, 125]].map(p => ({ k: 'lamp', p, yaw: 0.33, r: 0.32, h: 4.4 }))]
 }
 // the street's own paving, wall to wall round the crossing: scales like the square's
-export const PAVED = [[143.1, 186.8], [167.4, 199.7], [161.9, 210], [158.8, 208.4], [150.2, 224.4], [161.6, 224.4], [176, 199.3], [179.5, 198.5], [208.4, 208.7], [238, 219], [243, 207.3], [190.1, 190.1], [187.1, 188.3], [187.1, 184.6], [195.7, 169.8], [204.6, 153.8], [196.8, 147.3], [175.2, 181.7], [169.7, 182.8], [159, 176.9], [143.6, 168.4]]
+export const PAVED = [[97.4, 178], [98.6, 188.6], [115.1, 194.1], [119.7, 191.8], [133.4, 196.3], [138.7, 195.1], [143.1, 186.8], [167.4, 199.7], [161.9, 210], [158.8, 208.4], [150.2, 224.4], [161.6, 224.4], [176, 199.3], [179.5, 198.5], [208.4, 208.7], [238, 219], [243, 207.3], [190.1, 190.1], [187.1, 188.3], [187.1, 184.6], [195.7, 169.8], [204.6, 153.8], [196.8, 147.3], [175.2, 181.7], [169.7, 182.8], [159, 176.9], [143.6, 168.4], [129.1, 160.4], [122.3, 156.8], [105.4, 147.5], [120.5, 118.4], [118, 111], [113.8, 107.8], [101.3, 109.1], [90.2, 145.2], [93.5, 156], [97, 160]]
 
 // Changes the city's documents before anything is built from them: the five houses' upper storeys are laid out like the
 // other houses copied from photos (b.ph, fronts), and the arcade house is cut in two, its ground floor without the
@@ -103,6 +193,7 @@ export function prepare(buildings, fronts) {
 		const b = buildings.find(b => !b.mh && Math.abs(b.r[0][0] - 49.8388) < 0.002 && Math.abs(b.r[0][1] - 40.3726) < 0.002 && inside(H.at, b.r.slice(0, -1).map(toLocal)))
 		if (!b) continue
 		n++
+		if (H.keep) continue
 		if (H.h) b.h = H.h
 		b.ph = 1
 		fronts.push({ name: 'Nizami', at: toLonLat(H.at), kind: 'ashlar', col: H.col, frame: 'white', even: 1, bay: 4, win: H.win, arched: false, faces: H.faces.map(f => ({ ...f, at: toLonLat(f.at) })) })
@@ -114,6 +205,8 @@ export function prepare(buildings, fronts) {
 		buildings.push({ h: GH, k: 8, r: [...low, low[0]].map(toLonLat) })
 		b.mh = GH
 	}
+	const mall = buildings.find(b => !b.mh && Math.hypot(...toLocal(b.r[0]).map((v, i) => v - [35.4, 88.9][i])) < 1)
+	if (mall) { mall.h = MALL.h; n++ }
 	return n
 }
 export { toLonLat, toLocal, inside, edgeDist }

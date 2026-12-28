@@ -66,6 +66,10 @@ export function paving(O) { // zones and pattern by place; v is in metres east a
 				if (sr < 7.4 || (sr < 13.5 && p.x > 4.5 && p.y > 13.0)) { // coloured rings round the onyx steps
 					t = fsRings(st, 0.2, 0.22, px);
 					c = sr < 7.4 ? ${c(0xc79d58)} : sr < 7.65 ? ${c(0xd8d2c2)} : sr < 9.8 ? ${c(0x7e9fb4)} : sr < 10.0 ? ${c(0xd8d2c2)} : ${c(0xb9827c)};
+				} else if (length(p - vec2(120.2, 171.6)) < 33.0) { // the head of Nizami: plain grey setts, pale rings round its fountain
+					float r = length(p - vec2(120.2, 171.6)); t = r < 12.0 ? fsRings(p - vec2(120.2, 171.6), 0.2, 0.3, px) : fsBrick(p, vec2(0.3, 0.2), px);
+					float ring = max(step(abs(r - 7.4), 0.2), max(step(abs(r - 11.8), 0.25), step(abs(length(p - vec2(143.0, 180.0)) - 4.5), 0.15)));
+					c = mix(${c(0x7b756e)}, ${c(0xc4bcae)}, ring);
 				} else if (ne) {
 					t = fsBrick(p, vec2(0.22, 0.11), px); float d = length(p - vec2(${S.PALM_DRUM.at.map(v => v.toFixed(1))})), e = length(p - vec2(61.5, 70.5));
 					c = e < 9.0 ? ${c(0xa892a6)} : d < 5.6 ? ${c(0x8f9468)} : ${c(0xd6c6ab)};

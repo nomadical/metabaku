@@ -277,7 +277,8 @@ function buildNetwork({ paths, parks, rail = [], sea = null, proj }) {
 	return { nodes, adj, edges, live, mine: (x, z) => inside(x, z) || nearRail(x, z, 30), length: edges.reduce((a, E, i) => a + (live[i] ? E.L : 0), 0) }
 }
 
-export function buildPedestrians({ paths, parks, rail, sea, proj, small = false, seed = 7, regularUrl = null, crowdUrl = null, city = null }) {
+export function buildPedestrians({ paths, parks, rail, sea, proj, small = false, seed = 7, regularUrl = null, crowdUrl = null, city = null, lift = null }) // lift(x, z): metres above the ground there, on steps and terraces
+	 {
 	const net = buildNetwork({ paths, parks, rail, sea, proj })
 	const { edges, live } = net
 	net.open = e => live[e]
@@ -502,7 +503,7 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 				const mesh = meshes[kind], j = n[kind]
 				if (j >= caps[kind]) return
 				n[kind]++
-				mesh.setMatrixAt(j, m4.compose(v3.set(m.x, E.y ?? y, m.z), q.setFromAxisAngle(up, m.h), sc.set(m.scale * m.wide, m.scale, m.scale * (0.4 + 0.6 * m.wide))))
+				mesh.setMatrixAt(j, m4.compose(v3.set(m.x, (E.y ?? y) + (lift ? lift(m.x, m.z) : 0), m.z), q.setFromAxisAngle(up, m.h), sc.set(m.scale * m.wide, m.scale, m.scale * (0.4 + 0.6 * m.wide))))
 				mesh.setColorAt(j, col.setHex(m.top))
 				col.setHex(m.low)
 				mesh.userData.low.setXYZW(j, col.r, col.g, col.b, m.tone)

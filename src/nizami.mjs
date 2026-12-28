@@ -12,14 +12,14 @@ import { ORIGIN } from './fountainsSquareCore.mjs?v=1'
 import * as N from './nizamiCore.mjs?v=1'
 
 const STONE = 0xc9b48c, STONE2 = 0xd3c09a, TRIM = 0xdccba6, PLINTH = 0x9b8b70, IRON = 0x1d1d1e, WOOD = 0x5a3a22, UP = 0.2
-const LOOKS = { dark: ['#1c1c1f', '#f4f1e8'], grey: ['#4b4d52', '#ffffff'], white: ['#f3f0e8', '#22201d'], green: ['#1f6b43', '#ffffff'], red: ['#a5231f', '#ffffff'], wood: ['#4a2d1a', '#f0d9a6'] }
+const LOOKS = { dark: ['#1c1c1f', '#f4f1e8'], grey: ['#4b4d52', '#ffffff'], white: ['#f3f0e8', '#22201d'], green: ['#1f6b43', '#ffffff'], red: ['#a5231f', '#ffffff'], wood: ['#4a2d1a', '#f0d9a6'], bare: [null, '#ffffff'] } // bare: letters straight on the wall
 
 function lettering(list) { // every sign once, in one picture: cells of 512 x 96
 	const c = document.createElement('canvas'); c.width = 1024; c.height = 2 ** Math.ceil(Math.log2(Math.ceil(list.length / 2) * 96))
 	const g = c.getContext('2d'), cells = {}; g.textAlign = 'center'; g.textBaseline = 'middle'
 	list.forEach(([text, look], i) => {
 		const x = (i % 2) * 512, y = Math.floor(i / 2) * 96, [back, ink] = LOOKS[look]
-		g.fillStyle = back; g.fillRect(x, y, 512, 96); g.fillStyle = ink
+		if (back) { g.fillStyle = back; g.fillRect(x, y, 512, 96) } g.fillStyle = ink
 		let px = 58; do g.font = `600 ${px}px "Helvetica Neue", Arial, sans-serif`; while (g.measureText(text).width > 460 && px-- > 12)
 		g.fillText(text, x + 256, y + 50)
 		cells[text + look] = [(x + 1) / 1024, 1 - (y + 95) / c.height, (x + 511) / 1024, 1 - (y + 1) / c.height]
@@ -29,14 +29,14 @@ function lettering(list) { // every sign once, in one picture: cells of 512 x 96
 }
 
 // the glass: what is seen through it is worked out per pixel, in metres of the room behind
-function glassMaterial(uGlow) {
+function glassMaterial(uGlow, uUp) {
 	const m = new THREE.MeshStandardMaterial({ color: 0x050607, roughness: 0.06, metalness: 0, envMapIntensity: 0.55 })
 	m.onBeforeCompile = sh => {
-		sh.uniforms.uGlow = uGlow
+		sh.uniforms.uGlow = uGlow; sh.uniforms.uUp = uUp
 		sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aO; attribute vec4 aD; attribute vec2 aK; varying vec3 vO, vW; varying vec4 vD; varying vec2 vK;')
 			.replace('#include <begin_vertex>', '#include <begin_vertex>\nvO = aO; vD = aD; vK = aK; vW = (modelMatrix * vec4(position, 1.0)).xyz;')
 		sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-			varying vec3 vO, vW; varying vec4 vD; varying vec2 vK; uniform float uGlow;
+			varying vec3 vO, vW; varying vec4 vD; varying vec2 vK; uniform float uGlow, uUp;
 			float nzH(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1)) + vK.y * 17.0) * 43758.5453); }
 			float nzIn(vec2 p, vec2 a, vec2 b, float e) { vec2 q = smoothstep(a - e, a + e, p) * (1.0 - smoothstep(b - e, b + e, p)); return q.x * q.y; }
 			vec3 nzHue(float h, int k) { // the goods' colours, by kind of shop
@@ -84,7 +84,7 @@ function glassMaterial(uGlow) {
 			}`)
 			.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 			{
-				vec3 V = normalize(vW - cameraPosition), P = vW - vO; vec3 r = vec3(vD.x, 0.0, vD.y), n = vec3(-vD.y, 0.0, vD.x); int k = int(vK.x + 0.5); float w = vD.z, d = vD.w, e = max(length(fwidth(P)) * 0.7, 0.001);
+				vec3 V = normalize(vW - cameraPosition), P = vW - vO; vec3 r = vec3(vD.x, 0.0, vD.y), n = vec3(-vD.y, 0.0, vD.x); int k = int(mod(vK.x, 20.0) + 0.5); float up = step(10.0, vK.x); float w = vD.z, d = vD.w, e = max(length(fwidth(P)) * 0.7, 0.001);
 				vec3 p = vec3(dot(P, r), P.y, 0.0), v = vec3(dot(V, r), V.y, max(-dot(V, n), 1e-3)); v.xy += step(abs(v.xy), vec2(1e-4)) * 1e-4;
 				const float H = 3.7; float x0 = -0.35, x1 = w + 0.35;
 				float tx = ((v.x > 0.0 ? x1 : x0) - p.x) / v.x, ty = ((v.y > 0.0 ? H : 0.0) - p.y) / v.y, tz = d / v.z, t = min(tz, min(tx, ty)); vec3 q = p + v * t; float far = e * (1.0 + t * 0.5);
@@ -95,7 +95,8 @@ function glassMaterial(uGlow) {
 				else c = (k == 3 || k == 4 || k == 2 ? vec3(0.7) : vec3(0.45, 0.31, 0.2) * (0.85 + 0.3 * nzH(floor(q.xz * vec2(7.0, 0.9)))));
 				c *= mix(1.0, 0.62, q.z / d) * (0.75 + 0.25 * smoothstep(0.0, 1.0, q.y));
 				float ts = 0.7 / v.z; if (ts < t) { vec4 s = nzShow((p + v * ts).xy, w, k, e * (1.0 + ts * 0.5)); c = mix(c, s.rgb * (0.8 + 0.25 * smoothstep(0.3, 1.6, p.y + v.y * ts)), s.a); }
-				totalEmissiveRadiance += c * c * uGlow * (k == 6 ? vec3(1.0, 0.85, 0.66) : vec3(1.0, 0.96, 0.9)); // squared: the colours above are as seen, not linear
+				c = mix(c, min(c, vec3(1.7)), up); // no glare from the ceilings one looks up at
+				totalEmissiveRadiance += c * c * uGlow * mix(1.0, uUp, up) * (k == 6 ? vec3(1.0, 0.85, 0.66) : vec3(1.0, 0.96, 0.9)); // squared: the colours above are as seen, not linear
 			}`)
 	}
 	m.customProgramCacheKey = () => 'nizami-glass'
@@ -105,8 +106,8 @@ function glassMaterial(uGlow) {
 // -> { group, flat (to be draped), solids, lamps, update(seconds, night 0..1, hour 0..24) }
 export function buildNizami(proj, ground, { small = false } = {}) {
 	const at = p => proj(...N.toLonLat(p)), group = new THREE.Group(), flat = new THREE.Group(), level = new THREE.Group(); group.name = 'nizami'
-	const parts = [], inner = [], panes = [], signs = [], heads = [], clear = [], lines = [], solids = [], lamps = []
-	const M = new THREE.Matrix4(), uGlow = { value: 0.6 }
+	const parts = [], inner = [], panes = [], signs = [], heads = [], clear = [], pools = [], spray = [], lines = [], solids = [], lamps = []
+	const M = new THREE.Matrix4(), uGlow = { value: 0.6 }, uUp = { value: 0.12 }
 	// a wall's own axes: x along it to the right as one faces it, y up from the paving, z out into the street
 	const frame = (a, b) => { const [p, q] = [at(a), at(b)], L = Math.hypot(q[0] - p[0], q[1] - p[1]), r = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], y = ground((p[0] + q[0]) / 2, (p[1] + q[1]) / 2) + UP; return { L, r, p, y, m: new THREE.Matrix4().set(r[0], 0, -r[1], p[0], 0, 1, 0, y, r[1], 0, r[0], p[1], 0, 0, 0, 1) } }
 	const put = (list, F, g) => list.push(g.applyMatrix4(F.m))
@@ -119,20 +120,24 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 		put(parts, F, paint(new THREE.BoxGeometry(0.34, 0.5, 0.12).translate(c, top + 0.16, z1 + 0.04), TRIM)) // the keystone
 	}
 	const pier = (F, x0, x1, h, z = 0.28) => { block(F, x0, x1, -0.6, 0.42, 0, z + 0.06, PLINTH); if (x1 - x0 < 0.12) return; for (let y = 0.42; y < h - 0.05; y += 0.52) { const t = Math.min(h, y + 0.52); block(F, x0, x1, y, t - 0.05, 0, z, (y * 7 | 0) % 2 ? STONE : STONE2, 0.05); block(F, x0 + 0.02, x1 - 0.02, t - 0.05, t, 0, z - 0.04, PLINTH) } }
-	const names = new Map(); for (const H of N.HOUSES) for (const w of H.walls) for (const b of w.bays) if (b.name) names.set(b.name + b.look, [b.name, b.look])
+	const names = new Map(); for (const H of N.HOUSES) for (const w of H.walls) for (const b of w.bays) if (b.name) { const look = b.look || 'dark'; names.set(b.name + look, [b.name, look]) }
+	for (const t of N.TERRACES) if (t.name) names.set(t.name + 'white', [t.name, 'white'])
+	for (const w of N.MALL.walls) for (const b of w.bays) for (const [n, l] of [[b.name, b.look], [b.up, 'bare'], [b.top, 'red']]) if (n) names.set(n + l, [n, l])
+	for (const H of N.HOUSES) if (H.roofSign) names.set(H.roofSign + 'wood', [H.roofSign, 'wood'])
 	names.set('Çörək · Qəhvəwood', ['Çörək · Qəhvə', 'wood']); names.set('Fast fudred', ['Fast fud', 'red'])
 	const type = lettering([...names.values()])
 	const sign = (F, x0, x1, y0, y1, z, name, look) => { // lettering keeps its shape: 512 x 96
-		block(F, x0, x1, y0, y1, 0.05, z, new THREE.Color(LOOKS[look][0]).getHex(), 0); if (!name) return
+		if (LOOKS[look][0]) block(F, x0, x1, y0, y1, 0.05, z, new THREE.Color(LOOKS[look][0]).getHex(), 0); if (!name) return
 		const w = Math.min(x1 - x0, (y1 - y0) * 512 / 96), c = (x0 + x1) / 2, g = new THREE.PlaneGeometry(w, w * 96 / 512).translate(c, (y0 + y1) / 2, z + 0.012), [u0, v0, u1, v1] = type.cells[name + look], uv = g.attributes.uv
 		for (let i = 0; i < 4; i++) uv.setXY(i, u0 + (u1 - u0) * uv.getX(i), v0 + (v1 - v0) * uv.getY(i))
 		put(signs, F, g)
 	}
 	let seed = 0
-	const pane = (F, x0, x1, y0, y1, z, kind, depth, shape = null) => {
+	const pane = (F, x0, x1, y0, y1, z, kind, depth, shape = null, up = 0) => // up: an upper floor, dark behind its reflections by day
+		 {
 		const g = (shape || new THREE.PlaneGeometry(x1 - x0, y1 - y0).translate((x0 + x1) / 2, (y0 + y1) / 2, 0)).translate(0, 0, z).toNonIndexed(), n = g.attributes.position.count, fill = (k, v) => g.setAttribute(k, new THREE.Float32BufferAttribute(Array.from({ length: n }, () => v).flat(), v.length))
 		g.deleteAttribute('uv'); const o = new THREE.Vector3(x0, 0, z).applyMatrix4(F.m)
-		fill('aO', [o.x, o.y, o.z]); fill('aD', [F.r[0], F.r[1], x1 - x0, depth]); fill('aK', [N.KINDS.indexOf(kind), (++seed * 0.618) % 1]); put(panes, F, g)
+		fill('aO', [o.x, o.y, o.z]); fill('aD', [F.r[0], F.r[1], x1 - x0, depth]); fill('aK', [N.KINDS.indexOf(kind) + 20 * up, (++seed * 0.618) % 1]); put(panes, F, g)
 	}
 	const bars = (F, x0, x1, y0, y1, z, hex = IRON) => { for (const [a, b, c, d] of [[x0, x1, y0, y0 + 0.07], [x0, x1, y1 - 0.07, y1], [x0, x0 + 0.06, y0, y1], [x1 - 0.06, x1, y0, y1]]) block(F, a, b, c, d, z, z + 0.07, hex, 0) }
 	const shopfront = (F, x0, x1, b, h, z, depth = 5) => { // glass set back between the piers, its sign over it
@@ -150,9 +155,14 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 		w.bays.forEach((b, i) => {
 			const x0 = i * D, x1 = x0 + D, c = (x0 + x1) / 2
 			if (b.t === 'shop') shopfront(F, x0, x1, b, h - 0.3, 0.28)
-			else if (b.t === 'portal') { // a carved doorway, dark wood within
+			else if (b.t === 'arch') { // glass under an arch, the name across its head
+				const o = D - 1.3; arched(F, x0, x1, h - 0.3, o, 3.75, 0, 0.28, i % 2 ? STONE2 : STONE); if (!b.door) block(F, c - o / 2, c + o / 2, -0.6, 0.5, 0, 0.2, PLINTH)
+				pane(F, c - o / 2, c + o / 2, b.door ? 0.06 : 0.5, 3.75, 0.05, b.kind, 5); for (const x of [c - o / 6, c + o / 6]) block(F, x - 0.03, x + 0.03, 0, 3.7, 0.05, 0.12, IRON, 0); block(F, c - o / 2, c + o / 2, 2.52, 2.6, 0.05, 0.12, IRON, 0)
+				if (b.name) sign(F, c - o / 2 + 0.25, c + o / 2 - 0.25, 2.62, 3.12, 0.16, b.name, b.look)
+			} else if (b.t === 'portal') { // a carved doorway, dark wood within
 				const o = Math.min(1.9, D - 0.9); arched(F, x0, x1, h - 0.3, o, 3.35, 0, 0.28, STONE2); block(F, x0 + 0.1, c - o / 2 - 0.15, -0.6, 0.42, 0.28, 0.36, PLINTH); block(F, c + o / 2 + 0.15, x1 - 0.1, -0.6, 0.42, 0.28, 0.36, PLINTH)
 				block(F, c - o / 2, c + o / 2, 0.02, 3.35, 0, 0.06, WOOD, 0); for (const s of [-1, 1]) for (const [y0, y1] of [[0.25, 1.05], [1.2, 2.3]]) block(F, c + s * o / 4 - o / 6, c + s * o / 4 + o / 6, y0, y1, 0.05, 0.1, 0x6d4729, 0)
+				if (b.name) sign(F, c - o / 2 - 0.3, c + o / 2 + 0.3, 3.5, 3.95, 0.36, b.name, 'dark')
 				for (const s of [-1, 1]) block(F, c + s * (o / 2 + 0.18) - 0.13, c + s * (o / 2 + 0.18) + 0.13, 0.42, 3.0, 0.28, 0.38, TRIM)
 			} else if (b.t === 'blank') { // a barred window in rusticated stone
 				const o = 1.25; pier(F, x0, c - o / 2, h - 0.3); pier(F, c + o / 2, x1, h - 0.3); block(F, c - o / 2, c + o / 2, -0.6, 1.0, 0, 0.26, STONE); block(F, c - o / 2, c + o / 2, 3.05, h - 0.3, 0, 0.26, STONE2)
@@ -164,6 +174,79 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 			if (b.rail) { for (const z of [1.25]) { for (const y of [0.12, 0.95]) block(F, x0 + 0.3, x1 - 0.3, y, y + 0.05, z, z + 0.05, IRON, 0); for (let x = x0 + 0.3; x <= x1 - 0.28; x += 0.16) block(F, x, x + 0.025, 0, 0.98, z + 0.01, z + 0.035, IRON, 0) } for (const x of [x0 + 0.3, x1 - 0.35]) block(F, x, x + 0.05, 0.9, 0.95, 0.3, 1.25, IRON, 0) }
 		})
 		cornice(F, 0, F.L, h, 0.28)
+	}
+	// a glazed storey on a roof: set in a little, black mullions, a flat top
+	for (const H of N.HOUSES) if (H.roof) for (const [k, w] of H.walls.entries()) {
+		const F = frame(w.a, w.b), y = H.h, n = Math.max(2, Math.round(F.L / 2.2)), G = { ...F, m: F.m.clone().multiply(new THREE.Matrix4().makeTranslation(0, y, 0)) }
+		pane(G, 0.4, F.L - 0.4, 0.05, H.roof, -0.6, 'food', 6, null, 1); block(G, 0.1, F.L - 0.1, H.roof, H.roof + 0.25, -5, -0.35, 0x3a3a3c, 0)
+		for (let i = 0; i <= n; i++) { const x = 0.4 + (F.L - 0.8) * i / n; block(G, x - 0.04, x + 0.04, 0, H.roof, -0.62, -0.5, IRON, 0) }
+		if (H.roofSign && !k) sign(G, F.L - 7, F.L - 1, H.roof - 1, H.roof, -0.4, H.roofSign, 'wood')
+	}
+	// ---- the café terraces: an awning on posts, a row of planters, tables and chairs ----
+	const row = (F, x0, x1, z, hex, seedy) => { const n = Math.max(1, Math.round((x1 - x0) / 1.5)); for (let i = 0; i < n; i++) { const a = x0 + (x1 - x0) * i / n + 0.04, b = x0 + (x1 - x0) * (i + 1) / n - 0.04; block(F, a, b, -0.1, 0.55, z, z + 0.55, hex, 0.05); for (let k = 0; k < 5; k++) put(parts, F, paint(ball(0.24, a + (b - a) * (k + 0.5) / 5, 0.62 + 0.08 * ((k * 3 + i) % 3), z + 0.28, 1, 0.9, 1, 6), 0x4c7a34, 0.25)); if ((i + seedy) % 2) for (let k = 0; k < 7; k++) put(parts, F, paint(ball(0.07, a + (b - a) * (k + 0.5) / 7, 0.84 + 0.05 * (k % 3), z + 0.42 - 0.1 * (k % 2), 1, 1, 1, 5), [0xd8b12e, 0xc22a34, 0xe9e4da][k % 3])) } }
+	N.TERRACES.forEach((t, ti) => {
+		const F = frame(t.a, t.b), { from: x0, to: x1, depth: d } = t; row(F, x0, x1, d, t.box, ti)
+		const A = new THREE.BoxGeometry(x1 - x0, 0.05, Math.hypot(d - 0.4, 0.55)).rotateX(Math.atan2(0.55, d - 0.4)).translate((x0 + x1) / 2, 2.82, (d + 0.4) / 2); put(parts, F, paint(A, t.awning, 0.03)); block(F, x0, x1, 2.28, 2.56, d - 0.02, d + 0.02, t.awning, 0.02)
+		if (t.name) sign(F, (x0 + x1) / 2 - 1.6, (x0 + x1) / 2 + 1.6, 2.26, 2.58, d + 0.03, t.name, 'white')
+		for (let x = x0 + 0.05; x <= x1; x += (x1 - x0 - 0.1) / Math.max(1, Math.round((x1 - x0) / 5))) block(F, x - 0.04, x + 0.04, 0, 2.55, d - 0.1, d - 0.02, 0xe6e2d8, 0)
+		const nx = Math.floor((x1 - x0) / 2.1); for (let i = 0; i < nx; i++) for (let j = 0; j < 2; j++) {
+			const x = x0 + (x1 - x0) * (i + 0.5) / nx, z = 1.15 + j * (d - 2), g = [paint(box(0.75, 0.04, 0.75, 0, 0.72), 0xe4ded0), paint(new THREE.CylinderGeometry(0.03, 0.03, 0.72, 6).translate(0, 0.36, 0), IRON), paint(box(0.4, 0.03, 0.4), IRON), ...[-1, 1].flatMap(s => [paint(box(0.44, 0.05, 0.44, s * 0.68, 0.42), t.chair), paint(box(0.05, 0.42, 0.44, s * 0.9, 0.46), t.chair), ...[[0.5, -0.18], [0.5, 0.18], [0.86, -0.18], [0.86, 0.18]].map(([a, b]) => paint(box(0.03, 0.42, 0.03, s * a, 0, b), IRON))])]
+			for (const q of g) put(parts, F, q.rotateY(0.15 * Math.sin(i * 5 + j * 3)).translate(x, 0, z))
+		}
+	})
+	{ // the lion fountain
+		const [x, z] = at(N.LIONS.at), y = ground(x, z) + UP, R = N.LIONS.r, OCHRE = 0xc09a5e, DARK = 0x8d7a5c, L = (g, hex, v = 0.06) => parts.push(paint(g, hex, v).translate(x, y, z))
+		L(lathe([[R - 0.95, -0.3], [R - 0.95, 0.72], [R - 0.9, 0.8], [R, 0.8], [R + 0.05, 0.72], [R - 0.08, 0.62], [R - 0.2, 0.55], [R - 0.2, 0.2], [R - 0.05, 0.12], [R, 0.02], [R, -0.5]].reverse(), 72), OCHRE)
+		for (let i = 0; i < 60; i++) L(ball(0.17, 0, 0.37, R - 0.16, 0.75, 1.1, 0.7, 7).rotateY(i / 60 * Math.PI * 2), OCHRE, 0.12)
+		L(new THREE.CylinderGeometry(1.15, 1.15, 0.6, 8).translate(0, 0.7, 0), 0x4a5058); L(new THREE.CylinderGeometry(1.25, 1.25, 0.16, 8).translate(0, 1.08, 0), DARK)
+		L(lathe([[0.62, 1.1], [0.55, 1.3], [0.5, 1.8], [0.6, 2.15], [1.0, 2.3], [1.5, 2.55], [1.7, 2.8], [1.85, 2.88], [1.88, 3.25], [2.0, 3.34], [2.02, 3.46], [1.85, 3.5], [1.7, 3.4], [0.3, 3.35]], 48), DARK)
+		for (let i = 0; i < 24; i++) L(ball(0.2, 0, 2.5, 1.3, 0.8, 1.3, 0.7, 7).rotateY(i / 24 * Math.PI * 2), DARK)
+		for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; for (const g of [ball(0.2, 0, 3.08, 1.95, 1, 1.1, 0.8, 9), ball(0.09, 0, 2.99, 2.13), ball(0.06, 0.14, 3.24, 1.95), ball(0.06, -0.14, 3.24, 1.95)]) L(g.rotateY(a), OCHRE); L(tube([[-0.55, 3.2, 1.8], [-0.3, 3, 1.92], [0, 2.92, 1.97], [0.3, 3, 1.92], [0.55, 3.2, 1.8]], 0.07, 10, 5).rotateY(a + Math.PI / 8), OCHRE, 0.12) }
+		for (let i = 0; i < 4; i++) { const a = (i + 0.5) / 4 * Math.PI * 2; L(tube([[0, 1.3, 1.12], [0, 1.28, 0.85], [0, 1.55, 0.7], [0, 1.9, 0.85], [0, 2.12, 1.05], [0, 2.3, 0.85], [0, 2.2, 0.68]], 0.13, 16, 7).rotateY(a), OCHRE); L(ball(0.2, 0, 1.32, 1.1, 0.9, 0.85, 1.2).rotateY(a), OCHRE) }
+		L(lathe([[0.32, 3.35], [0.26, 3.6], [0.26, 4], [0.36, 4.12], [0.75, 4.3], [0.86, 4.42], [0.8, 4.5], [0.95, 4.56], [0.93, 4.64], [0.4, 4.72], [0.2, 4.85], [0.28, 4.98], [0.2, 5.1], [0.12, 5.16], [0.17, 5.28], [0.02, 5.32]], 32), DARK)
+		const disc = (r, h) => pools.push(new THREE.CircleGeometry(r, 48).rotateX(-Math.PI / 2).translate(x, y + h, z)); disc(R - 0.95, 0.6); disc(1.75, 3.42)
+		for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2, P = []; for (let k = 0; k <= 6; k++) { const u = k / 6, r = R - 1.05 - 1.5 * u; P.push([Math.cos(a) * r, 0.62 + 3.4 * u * (1 - u), Math.sin(a) * r]) } spray.push(tube(P, 0.014, 8, 3).translate(x, y, z)) }
+		for (let i = 0; i < 8; i++) spray.push(tube([[0, 2.98, 2.18], [0, 2.8, 2.5], [0, 2, 2.8], [0, 0.62, 2.95]], 0.025, 8, 4).rotateY(i / 8 * Math.PI * 2).translate(x, y, z))
+	}
+	{ // Nərgiz Mall
+		const Q = N.MALL, CREAM = 0xd3c5a8, CREAM2 = 0xddd1b7, AWN = 0x7a2430, g0 = Q.ground, hc = Q.cornice, h = Q.h
+		for (const w of Q.walls) {
+			const F = frame(w.a, w.b), D = F.L / w.bays.length, over = y => ({ ...F, m: F.m.clone().multiply(new THREE.Matrix4().makeTranslation(0, y, 0)) }), F1 = over(g0 + 0.3), F2 = over(g0 + 4.2), F3 = over(hc + 0.7)
+			w.bays.forEach((b, i) => {
+				const x0 = i * D, x1 = x0 + D, c = (x0 + x1) / 2, a = x0 + 0.5, e = x1 - 0.5
+				// on the terrace the ground floor starts higher
+				const S = N.TERRACE.shop, up = w !== Q.walls[0] ? 0 : c > S.u[0] && c < S.u[1] ? S.top : N.TERRACE.top, F0 = over(up)
+				pane(F0, a, e, b.door ? 0.05 : 0.35, 3.75 - up, 0.05, b.kind, 7); if (!b.door) block(F, a, e, -0.6, up + 0.35, 0, 0.3, PLINTH)
+				for (const x of [a + (e - a) / 3, a + (e - a) * 2 / 3]) block(F, x - 0.03, x + 0.03, 0, 3.75, 0.05, 0.13, IRON, 0)
+				if (b.name) sign(F, c - 2.2, c + 2.2, 3.8, 4.6, 0.35, b.name, b.look); 
+				if (!b.name || b.look === 'bare') block(F, a, e, 3.75, 4.6, 0, 0.3, 0x2a2b2e, 0)
+				// two dark storeys of glass in one frame
+				pane(F1, a, e, 0, 3.7, 0.05, b.up ? 'food' : b.kind, 7, null, 1); pane(F2, a, e, 0, hc - g0 - 4.5, 0.05, b.up ? 'food' : b.kind, 7, null, 1); block(F, a, e, g0 + 3.95, g0 + 4.2, 0, 0.14, 0x1d2024, 0)
+				for (let k = 1; k < 4; k++) block(F, a + (e - a) * k / 4 - 0.025, a + (e - a) * k / 4 + 0.025, g0 + 0.3, hc - 0.3, 0.05, 0.12, 0x1d2024, 0)
+				if (b.ped) { const o = 1.5, y1 = g0 + 5.6; for (const s of [-1, 1]) block(F, c + s * (o + 0.18) - 0.2, c + s * (o + 0.18) + 0.2, g0, y1, 0.1, 0.42, CREAM2); block(F, c - o - 0.5, c + o + 0.5, y1, y1 + 0.35, 0.1, 0.5, CREAM2); const s = new THREE.Shape(); s.moveTo(c - o - 0.6, y1 + 0.35); s.lineTo(c + o + 0.6, y1 + 0.35); s.lineTo(c, y1 + 1.35); put(parts, F, paint(new THREE.ExtrudeGeometry(s, { depth: 0.4, bevelEnabled: false }).translate(0, 0, 0.12), CREAM2)) }
+				if (b.awn) for (const y of [g0 + 3.9, hc - 0.5]) for (let k = 0; k < 10; k++) put(parts, F, paint(new THREE.BoxGeometry((e - a) / 10, 0.04, 0.95).rotateX(0.55).translate(a + (e - a) * (k + 0.5) / 10, y, 0.55), k % 2 ? AWN : 0xc9b7a6, 0))
+				if (b.up && (i === w.bays.length - 1 || w.bays[i + 1]?.up !== b.up)) sign(F, x0 - 5, x0 + 5, hc - 0.2, hc + 0.85, 1, b.up, 'bare')
+				if (b.top) sign(F, c - 2, c + 2, h - 1.2, h - 0.45, 0.4, b.top, 'red')
+				pane(F3, a, e, 0, h - hc - 1.6, 0.12, 'food', 7, null, 1); for (const [y0, y1] of [[g0, g0 + 0.32], [hc - 0.32, hc], [h - 0.92, h - 0.8]]) block(F, a, e, y0, y1, 0, 0.2, CREAM2, 0); for (let k = 1; k < 4; k++) block(F, a + (e - a) * k / 4 - 0.03, a + (e - a) * k / 4 + 0.03, hc + 0.7, h - 0.8, 0.12, 0.2, 0x6f7a7c, 0)
+			})
+			for (let i = 0; i <= w.bays.length; i++) { const x = i * D, a = Math.max(0, x - 0.5), e = Math.min(F.L, x + 0.5); block(F, a, e, -0.6, 0.7, 0, 0.75, PLINTH); block(F, a, e, 0.7, hc, 0, 0.62, CREAM); block(F, a, e, hc - 0.7, hc - 0.35, 0, 0.75, CREAM2); block(F, a, e, hc + 0.7, h + 0.5, 0, 0.3, CREAM); if (i % 3 === 0) block(F, a, e, h + 0.5, h + 1.1, 0, 0.42, CREAM2) }
+			block(F, 0, F.L, g0 - 0.3, g0, 0, 0.8, CREAM2); block(F, 0, F.L, hc, hc + 0.45, 0, 0.8, CREAM2); block(F, 0, F.L, hc + 0.45, hc + 0.7, 0, 0.98, CREAM2); block(F, 0, F.L, h - 0.8, h - 0.4, 0, 0.45, CREAM2)
+		}
+		// the terrace before it: stone sides and steps, the square's own paving on top, hedges
+		const F = frame(Q.walls[0].a, Q.walls[0].b), T = N.TERRACE, GREY = 0xb3aea2, PALE = 0xcfcabd, tops = []
+		for (const [u0, u1, d0, d1, t, k] of N.terrace()) {
+			if (k === 'ramp') continue
+			block(F, u0, u1, -1.5, t - (k === 'floor' ? 0.06 : 0), d0, d1, k === 'step' ? (Math.round((T.top - t) / T.riser) % 2 ? 0x8f897c : GREY) : k === 'floor' ? 0x9d978a : 0xa9a498, 0.05)
+			if (k === 'step') continue
+			if (k === 'floor') { const g = new THREE.PlaneGeometry(u1 - u0, d1 - d0).rotateX(-Math.PI / 2).translate((u0 + u1) / 2, t, (d0 + d1) / 2); put(tops, F, g); continue }
+			block(F, u0 - 0.05, u1 + 0.05, t, t + 0.07, d0 - 0.05, d1 + 0.05, PALE, 0.06) // a marble cap
+		}
+		const edge = (u0, u1, d0, d1, t) => block(F, u0, u1, t - 0.07, t + 0.012, d0, d1, PALE, 0.04); edge(T.east - 0.4, T.east + 0.02, ...T.d, T.top); edge(T.west - 0.02, T.west + 0.4, 0, T.edge - 0.5, T.top); edge(T.east, T.food.u[0], T.d[0] - 0.35, T.d[0] + 0.02, T.top); edge(...T.food.u, T.food.d - 0.35, T.food.d + 0.02, T.top); edge(...T.shop.u, T.shop.d - 0.35, T.shop.d + 0.02, T.shop.top)
+		{ const s = new THREE.Shape(); s.moveTo(T.east, -1.5); s.lineTo(T.east + 6, -1.5); s.lineTo(T.east + 6, T.top - 0.9); s.lineTo(T.east, T.top); put(parts, F, paint(new THREE.ExtrudeGeometry(s, { depth: T.ramp[1] - T.ramp[0], bevelEnabled: false }).translate(0, 0, T.ramp[0]), PALE, 0.03)) }
+		const hedge = (u0, u1, d0, y, dw = 0.75, h = 0.6) => { block(F, u0, u1, y - 0.6, y + h * 0.7, d0 + 0.08, d0 + dw - 0.08, 0x3f6a2c, 0.12); const n = Math.max(1, Math.round((u1 - u0) / 0.42)); for (let i = 0; i < n; i++) put(parts, F, paint(ball(dw * 0.52, u0 + (u1 - u0) * (i + 0.5) / n, y + h * 0.62, d0 + dw / 2, 0.8, 0.62, 1, 6), 0x47762f, 0.22)) }
+		{ let u = T.shop.u[0] + 0.3; for (const [a, b] of [...T.shop.doors, [T.shop.u[1] - 0.3]]) { hedge(u, a - 0.35, T.shop.d + 0.05, T.top + 0.1); u = b + 0.35 } } // under Zara's windows
+		{ let u = T.food.u[0] + 0.2; for (const [a, b] of [...T.food.stairs, [T.food.u[1]]]) { hedge(u, a - 0.6, T.food.d + 0.05, 0.25, 1.5, 0.75); u = b + 0.6 } } // and before McDonald's
+		const m = new THREE.Mesh(mergeGeometries(tops), paving(proj(...ORIGIN))); m.receiveShadow = true; surfaceKind(m.material, 'pave'); level.add(m)
 	}
 	{ // the arcade: arches, a lit vault, shops at its back; the bakery beyond its west end
 		const A = N.ARC, F = frame(A.o, A.to), W = A.end / A.arches, h = N.GH, rA = [F.r[0], F.r[1]]
@@ -238,19 +321,26 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, envMapIntensity: 0.15, side: THREE.DoubleSide }), uIn = { value: 0.4 } // the bakery is lit by its own lamps, day and night
 	lit.onBeforeCompile = sh => { sh.uniforms.uIn = uIn; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uIn;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.86, 0.68) * uIn * (0.75 + 0.25 * abs(normalize(vNormal).y));') }
 	lit.customProgramCacheKey = () => 'nizami-room'
-	const headMat = new THREE.MeshStandardMaterial({ color: 0xf6eedc, emissive: 0xffd9a0, emissiveIntensity: 0.3 }), signMat = new THREE.MeshStandardMaterial({ map: type.t, emissive: 0xffffff, emissiveMap: type.t, emissiveIntensity: 0, roughness: 0.6 })
+	const headMat = new THREE.MeshStandardMaterial({ color: 0xf6eedc, emissive: 0xffd9a0, emissiveIntensity: 0.3 }), signMat = new THREE.MeshStandardMaterial({ map: type.t, alphaTest: 0.45, emissive: 0xffffff, emissiveMap: type.t, emissiveIntensity: 0, roughness: 0.6 })
 	const glass = new THREE.MeshStandardMaterial({ color: 0xdfe8ea, transparent: true, opacity: 0.16, roughness: 0.05, envMapIntensity: 1, depthWrite: false, side: THREE.DoubleSide }), wire = new THREE.LineBasicMaterial({ color: 0xc9c4b4 })
 	surfaceKind(glass, 'off'); surfaceKind(lit, 'off')
-	merge(parts, stone); merge(inner, lit); merge(panes, glassMaterial(uGlow), false); merge(signs, signMat, false); merge(heads.map(plain), headMat, false); merge(clear.map(plain), glass, false)
+	merge(parts, stone); merge(inner, lit); merge(panes, glassMaterial(uGlow, uUp), false); merge(signs, signMat, false); merge(heads.map(plain), headMat, false); merge(clear.map(plain), glass, false)
+	const sprayMat = new THREE.MeshStandardMaterial({ color: 0xf2f8fc, emissive: 0xffd9a0, emissiveIntensity: 0, transparent: true, opacity: 0.55, roughness: 0.2, depthWrite: false }); surfaceKind(sprayMat, 'off')
+	{ const m = new THREE.MeshStandardMaterial({ color: 0x5fa3a6, roughness: 0.08, metalness: 0.15, envMapIntensity: 0.9 }); surfaceKind(m, 'off'); merge(pools.map(plain), m, false); merge(spray.map(plain), sprayMat, false) }
+	// the stone is floodlit at night, as the storeys above it are (oldHouses.mjs)
+	const uFl = { value: 0 }; stone.onBeforeCompile = sh => { sh.uniforms.uFl = uFl; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFl;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.7, 0.36) * uFl;') }; stone.customProgramCacheKey = () => 'nizami-stone'
 	{ const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3)); level.add(new THREE.LineSegments(g, wire)) }
 	terrainMode(level, 'off'); group.add(level)
-	for (const s of N.solids()) { const Q = s.P.map(at), y = ground(...Q[0]) + UP; solids.push({ P: Q, holes: [], bottom: y + s.bottom, top: y + s.top }) }
+	for (const s of N.solids()) { const Q = s.P.map(at), y = ground(...(s.on ? at(s.on) : Q[0])) + UP; solids.push({ P: Q, holes: [], bottom: y + s.bottom, top: y + s.top }) }
+	const O0 = at([0, 0]), [ax] = at([1, 0]), [, bz] = at([0, 1]), toLocalXZ = (x, z) => [(x - O0[0]) / (ax - O0[0]), (z - O0[1]) / (bz - O0[1])], mallY = frame(N.MALL.walls[0].a, N.MALL.walls[0].b).y
 	const day = new THREE.Color(0xc9c4b4), gold = new THREE.Color(3, 2.1, 0.9)
 	return {
 		group, flat, solids, lamps,
+		// how far above the ground one stands at x, z on the mall's terrace and steps; 0 elsewhere
+		lift: (x, z) => { const [ox, oz] = O0; if (Math.abs(x - ox - 65) > 90 || Math.abs(z - oz + 95) > 60) return 0; const p = toLocalXZ(x, z), t = N.terraceTop(p); return t === null ? 0 : Math.max(0, mallY + t - ground(x, z)) },
 		update(night, hour) { // shops shut at 22 and open at 9: a few lamps stay on
 			const open = hour >= 9 && hour < 22 ? 1 : 0.18
-			uGlow.value = (0.5 + 0.55 * night) * open; uIn.value = 0.36 + 0.2 * night; headMat.emissiveIntensity = 0.4 + 2 * night; signMat.emissiveIntensity = 0.75 * night; wire.color.copy(day).lerp(gold, night)
+			uGlow.value = (0.5 + 0.55 * night) * open; uUp.value = 0.12 + 0.2 * night; uIn.value = 0.36 + 0.2 * night; headMat.emissiveIntensity = 0.4 + 2 * night; signMat.emissiveIntensity = 0.75 * night; wire.color.copy(day).lerp(gold, night); uFl.value = 0.2 * night; sprayMat.emissiveIntensity = 0.5 * night
 		},
 	}
 }
