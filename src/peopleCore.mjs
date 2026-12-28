@@ -3,10 +3,28 @@
 // knee and ankle through one step cycle, the lowest foot on the ground, the pelvis turning, tipping and rising with
 // it, arms against the legs. The distance one cycle covers is read off the moving foot, so no one skates.
 export const LEVELS = 3
-const TYPES = { position: [Uint16Array, 4], uv: [Uint16Array, 2], normal: [Int8Array, 4], bone: [Uint8Array, 4], weight: [Uint8Array, 4], color: [Uint8Array, 4], index: [Uint16Array, 1] }
+// what a point has, in the file's order: how kept, numbers a point, whether as it is or as changes (squeeze.mjs)
+export const PARTS = { position: [Uint16Array, 4], uv: [Uint16Array, 2], normal: [Int8Array, 4], bone: [Uint8Array, 4, true], weight: [Uint8Array, 4, true], color: [Uint8Array, 4] }
+// a file of scripts/people/squeeze.mjs -> its head and its levels of detail, each { position: { array, size }, ..., index }
 export function parsePerson(buf) {
-	const n = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), at = 4 + n
-	const levels = head.levels.map(l => Object.fromEntries(Object.entries(l.at).map(([k, [o, c]]) => [k, { array: new TYPES[k][0](buf, at + o, c), size: TYPES[k][1] }])))
+	const u8 = new Uint8Array(buf), len = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(u8.subarray(4, 4 + len)))
+	let o = 4 + len
+	const levels = head.levels.map(([n, m]) => {
+		const l = {}
+		for (const [k, [T, size, plain]] of Object.entries(PARTS)) {
+			const a = new T(n * size); l[k] = { array: a, size }
+			if (plain) { a.set(u8.subarray(o, o += n * size)); continue }
+			for (let c = 0; c < size; c++) {
+				let v = 0
+				if (T === Uint16Array) { for (let i = 0; i < n; i++) { const z = u8[o + i] | u8[o + n + i] << 8; a[i * size + c] = v += z >> 1 ^ -(z & 1) } o += 2 * n }
+				else { for (let i = 0; i < n; i++) a[i * size + c] = v += u8[o + i]; o += n }
+			}
+		}
+		const index = new Uint16Array(m); let next = 0
+		for (let i = 0; i < m; i++) { const back = u8[o + i] | u8[o + m + i] << 8; index[i] = back ? next - back : next++ }
+		o += 2 * m; l.index = { array: index, size: 1 }
+		return l
+	})
 	return { ...head, levels }
 }
 

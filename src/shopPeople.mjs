@@ -47,11 +47,11 @@ export function buildShopPeople(F, uIn, { STAFF, STANDING, SITTING, ROUNDS, mid:
 	}
 	return {
 		group,
-		// t: seconds; folk: people.mjs' drawer for rooms, once loaded
+		// t: seconds; folk: people.mjs' drawer for rooms, once loaded; false: on its way
 		update(t, hour, camera, folk) {
 			const near = open(hour) && camera.position.distanceTo(mid) * Math.tan(camera.fov * Math.PI / 360) / 0.466 < NEAR
-			group.visible = near && !folk
-			if (!near) { last = null; return }
+			group.visible = near && folk === undefined
+			if (!near || folk === false) { last = null; return }
 			const dt = last === null ? 0 : Math.min(0.2, Math.max(0, t - last)), turn = last === null ? 1 : 1 - Math.exp(-6 * Math.min(0.2, Math.max(0, t - last))), here = share(hour), n = [0, 0, 0]; last = t
 			for (const p of all) {
 				if (!p.staff && p.rank >= here) continue

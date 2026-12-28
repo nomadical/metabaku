@@ -8,7 +8,10 @@ const cast = [...fs.readFileSync(new URL('./people/cast.py', import.meta.url), '
 const page = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8').match(/people: \[([^\]]*)\]/)[1].match(/\w+/g)
 assert.ok(cast.length >= 12); assert.deepEqual(cast.map(c => c[0]), page, 'the page loads the whole cast')
 for (const [name, tall, soft] of cast) {
-	const b = fs.readFileSync(new URL(`../data/models/people/${name}.bin`, import.meta.url)), p = parsePerson(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), nb = p.bones.length
+	const read = f => { const b = fs.readFileSync(new URL(`../data/models/people/${f}`, import.meta.url)); return parsePerson(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)) }
+	const p = read(name + '.bin'), nb = p.bones.length
+	assert.ok(fs.statSync(new URL(`../data/models/people/${name}.bin`, import.meta.url)).size < 80e3, name + ': what loads with the page stays small')
+	p.levels.unshift(...read(name + '.near.bin').levels) // the full detail, loaded close by
 	assert.ok(Math.abs(p.height - tall) < 0.01, name + ' is as tall as made')
 	assert.equal(p.levels.length, LEVELS)
 	p.parent.forEach((q, i) => assert.ok(q < i, 'parents come first'))

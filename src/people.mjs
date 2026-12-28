@@ -66,25 +66,29 @@ function depthMaterial(U) {
 }
 const linear = c => c.map(v => v < 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
 
-// who: [{ mesh, face (urls) }] -> { group, begin, add, end }, once loaded
+const shape = l => {
+	const g = new THREE.BufferGeometry(), at = (k, norm) => new THREE.BufferAttribute(l[k].array, l[k].size, norm)
+	g.setAttribute('position', at('position', true)); g.setAttribute('normal', at('normal', true)); g.setAttribute('uv', at('uv', true))
+	g.setAttribute('bone', at('bone', false)); g.setAttribute('weight', at('weight', true)); g.setAttribute('tint', at('color', true)); g.setIndex(at('index', false))
+	return g
+}
+const file = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); return parsePerson(await r.arrayBuffer()) }
+
+// who: [{ mesh, near, face (urls) }] -> { group, begin, add, end }, once loaded. near: the full detail, asked for when
+// one of them is first close by; until then, and if it fails, the next level stands in
 export async function loadPeople(who) {
 	const all = (await Promise.allSettled(who.map(async w => {
-		const [r, map] = await Promise.all([fetch(w.mesh), new THREE.TextureLoader().loadAsync(w.face)])
-		if (!r.ok) throw new Error(w.mesh + ' ' + r.status)
+		const [p, map] = await Promise.all([file(w.mesh), new THREE.TextureLoader().loadAsync(w.face)])
 		map.colorSpace = THREE.SRGBColorSpace; map.flipY = false; map.anisotropy = 4
-		const p = parsePerson(await r.arrayBuffer())
-		const shapes = p.levels.map(l => {
-			const g = new THREE.BufferGeometry(), at = (k, norm) => new THREE.BufferAttribute(l[k].array, l[k].size, norm)
-			g.setAttribute('position', at('position', true)); g.setAttribute('normal', at('normal', true)); g.setAttribute('uv', at('uv', true))
-			g.setAttribute('bone', at('bone', false)); g.setAttribute('weight', at('weight', true)); g.setAttribute('tint', at('color', true)); g.setIndex(at('index', false))
-			return g
-		})
-		return { ...w, map, shapes, sex: p.sex, child: p.child, phone: p.phone, low: p.low, height: p.height, skin: linear(p.skin), hair: linear(p.hair), min: p.min, size: p.size, clips: clips(p, { skirt: 0.78, longskirt: 0.62 }[p.low] ?? 1) }
+		return { ...w, map, shapes: [null, ...p.levels.map(shape)], sex: p.sex, child: p.child, phone: p.phone, low: p.low, height: p.height, skin: linear(p.skin), hair: linear(p.hair), min: p.min, size: p.size, clips: clips(p, { skirt: 0.78, longskirt: 0.62 }[p.low] ?? 1) }
 	}))).filter(r => r.value || console.warn('people:', r.reason?.message)).map(r => r.value) // a file that fails costs one person, not all
 	if (!all.length) throw new Error('none loaded')
 	const street = drawer(all, ROWS, [48, 128, 256])
 	return { ...street, indoors: uIn => drawer(all, 128, [24, 48, 64], uIn) } // the same people once more, in rooms: lit by uIn, their y as given
 }
+
+// their y is the height itself (terrain.mjs; its terrainMode would take the shadows' poses)
+const offGround = list => { for (const m of list) m.defines = { ...m.defines, TERRAIN_OFF: '' } }
 
 // draws up to rows of them at once, caps in each level of detail
 function drawer(all, rows, caps, uIn) {
@@ -94,7 +98,8 @@ function drawer(all, rows, caps, uIn) {
 	const meshesOf = all.map(p => {
 		const U = { uSkin: { value: new THREE.Vector3(...p.skin) }, uHair: { value: new THREE.Vector3(...p.hair) }, uBones, uMin: { value: new THREE.Vector3(...p.min) }, uSize: { value: new THREE.Vector3(...p.size) } }
 		const mat = skinMaterial(p.map, U, uIn), depth = depthMaterial(U)
-		return p.shapes.map((shape, i) => {
+		const make = i => {
+			const shape = p.shapes[i]
 			const g = new THREE.BufferGeometry(), cap = caps[i]
 			for (const k in shape.attributes) g.setAttribute(k, shape.attributes[k])
 			g.setIndex(shape.index)
@@ -104,9 +109,11 @@ function drawer(all, rows, caps, uIn) {
 			m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, new THREE.Color()); m.instanceColor.setUsage(THREE.DynamicDrawUsage)
 			m.customDepthMaterial = depth; m.count = 0; m.visible = false; m.frustumCulled = false; m.castShadow = i < 2; m.receiveShadow = true
 			m.name = `person-${p.sex}-${p.height.toFixed(2)}-${i}`
+			if (uIn) offGround([mat, depth])
 			group.add(m)
 			return m
-		})
+		}
+		return { make, list: p.shapes.map((s, i) => s && make(i)) }
 	})
 	// the soft dark patch where someone stands: the sun's shadow map is too coarse for feet
 	const N = 32, px = new Uint8Array(N * N * 4)
@@ -115,19 +122,21 @@ function drawer(all, rows, caps, uIn) {
 	const feet = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.95, 0.8).rotateX(-Math.PI / 2).translate(0, 0.02, 0.03), new THREE.MeshBasicMaterial({ map: soft, transparent: true, opacity: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), rows)
 	feet.instanceMatrix.setUsage(THREE.DynamicDrawUsage); feet.frustumCulled = false; feet.count = 0; feet.name = 'people-feet'; group.add(feet)
 
-	if (uIn) for (const m of [...meshesOf.flat().flatMap(m => [m.material, m.customDepthMaterial]), feet.material]) m.defines = { ...m.defines, TERRAIN_OFF: '' } // terrain.mjs; its terrainMode would take the shadows' poses
+	if (uIn) offGround([feet.material])
 	const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color()
 	let row = 0, now = 0
 	return {
 		group, who: all,
 		// one of them for a walker: own (0..1) says which
 		pick(sex, child, own) { const L = all.map((w, i) => i).filter(i => all[i].sex === sex && all[i].child === child); return L.length ? L[Math.floor(own * L.length)] : -1 },
-		begin(dt) { row = 0; feet.count = 0; now += dt; for (const M of meshesOf) for (const m of M) m.count = 0 },
+		begin(dt) { row = 0; feet.count = 0; now += dt; for (const { list } of meshesOf) for (const m of list) if (m) m.count = 0 },
 		// m: { x, y, z, h (heading), size, wide, top, low, tone, ph (phase, radians), go (0 standing .. 1 walking), talks, own (0..1), does (a clip, instead of idle or talk), sits, lit (indoors: 0..1) }; d: m from the camera
 		add(i, m, d) {
-			const w = all[i], M = meshesOf[i], lv = d < DETAIL[0] ? 0 : d < DETAIL[1] ? 1 : 2
+			const w = all[i], { make, list: M } = meshesOf[i], lv = d < DETAIL[0] ? 0 : d < DETAIL[1] ? 1 : 2
 			let l = lv
-			while (l < LEVELS && M[l].count >= M[l].instanceMatrix.count) l++
+			if (d < DETAIL[1] && !w.asked) { w.asked = true; file(w.near).then(p => { w.shapes[0] = shape(p.levels[0]) }).catch(e => console.warn('people:', e.message)) }
+			if (!M[0] && w.shapes[0]) M[0] = make(0)
+			while (l < LEVELS && (!M[l] || M[l].count >= M[l].instanceMatrix.count)) l++
 			if (row >= rows || l >= LEVELS) return false
 			const mesh = M[l], j = mesh.count++, o = row * NB * 12, still = m.does ?? (w.phone && !m.talks ? 'phone' : m.talks ? 'talk' : 'idle')
 			if (m.go < 1) sample(w.clips[still], now / CLIPS[still][1] * (0.85 + 0.3 * m.own) + m.own * 7, NB, bones, o)
@@ -140,7 +149,7 @@ function drawer(all, rows, caps, uIn) {
 			return true
 		},
 		end() {
-			for (const M of meshesOf) for (const m of M) { m.visible = m.count > 0; if (m.visible) { m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; for (const k of ['aRow', 'aLow', 'aIn']) if (m.geometry.attributes[k]) m.geometry.attributes[k].needsUpdate = true } }
+			for (const { list } of meshesOf) for (const m of list) if (m) { m.visible = m.count > 0; if (m.visible) { m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; for (const k of ['aRow', 'aLow', 'aIn']) if (m.geometry.attributes[k]) m.geometry.attributes[k].needsUpdate = true } }
 			feet.visible = feet.count > 0; feet.instanceMatrix.needsUpdate = true
 			if (row) tex.needsUpdate = true
 			return row

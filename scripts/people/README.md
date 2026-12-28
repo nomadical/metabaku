@@ -11,7 +11,7 @@ blender -b -P scripts/people/drape.py -- man   # body, clothes draped: $PEOPLE/m
 blender -b -P scripts/people/pack.py -- man    # $PEOPLE/man.person, man.png (the face)
 ```
 
-Then `man.person` goes to `data/models/people/man.bin`, and `man.png`, turned upside down (texture rows from the bottom), to `man.webp`. Raise their `?v=` in `index.html`; a new person's name goes in the `people` list there too.
+Then `node scripts/people/squeeze.mjs $PEOPLE/man.person` writes `man.bin` (loaded with the page) and `man.near.bin` (full detail, loaded when someone comes close) in `data/models/people`. `man.png`, turned upside down (texture rows from the bottom), goes there as `man.webp`. Raise their `?v=` in `index.html`; a new person's name goes in the `people` list there too.
 
 | File | What it does |
 |---|---|

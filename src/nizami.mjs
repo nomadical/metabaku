@@ -409,10 +409,10 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const edge = [...N.PAVED.map(at), [O0[0] - 25, O0[1] - 155], [O0[0] + 155, O0[1] - 35]], X = edge.map(p => p[0]), Z = edge.map(p => p[1]), box0 = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], WALK = 0.08
 	return {
 		group, flat, solids, lamps,
-		people: (t, hour, camera, real) => { // t in seconds; real: the people of people.mjs, once loaded
+		people: (t, hour, camera, real) => { // t in seconds; real: the people of people.mjs, once loaded; false: on their way
 			if (real && !folk) { folk = real.indoors(uIn); folk.group.name = 'shop people close by'; group.add(folk.group) }
 			folk?.begin(Math.min(0.25, Math.max(0, t - clock))); clock = t
-			for (const c of crowds) c.update(t, hour, camera, folk)
+			for (const c of crowds) c.update(t, hour, camera, real === false ? false : folk ?? undefined)
 			folk?.end()
 		},
 		// how far above the ground one stands at x, z on the mall's terrace and steps; 0 elsewhere

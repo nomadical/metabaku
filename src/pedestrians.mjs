@@ -388,9 +388,9 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 	}
 
 	// people close by as people (people.mjs), not on phones; box figures until they have loaded, and if they fail
-	let real = null
+	let real = null, coming = !!(persons && !small) // on their way: no box figures close by meanwhile, they would only flash up
 	const guests = [] // people put somewhere by hand: what people.mjs' add takes, and who
-	if (persons && !small) loadPeople(persons).then(r => { real = r; group.add(r.group) }).catch(e => console.warn('people:', e.message))
+	if (coming) loadPeople(persons).then(r => { real = r; group.add(r.group) }).catch(e => console.warn('people:', e.message)).finally(() => { coming = false })
 
 	// the regular in full (regularUrl): his own mesh sharing his instance (matrix, colour, gait); the box
 	// figure stands in until it has loaded. In the figure's units already, with a part attribute for the gait.
@@ -485,7 +485,7 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 	const FACE2 = FACE * FACE
 	let drawn = 0
 
-	function update(dt, { cam, hour, y = 0.08 }) {
+	function update(dt, { cam, hour, y = 0.08, above = 0 }) { // above: the camera over the ground, m
 		dt = Math.min(Math.max(dt, 0), 0.25)
 		const share = at24(DAY, hour)
 		const cx = cam.x, cz = cam.z, far = cam.y > NEAR * 1.5 // too high up to see anyone
@@ -538,7 +538,7 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 					} else if (mx * mx + mz * mz > 1e-6) th = Math.atan2(mx, mz)
 					if (th !== null) { const dh = mod(th - m.h + Math.PI, 2 * Math.PI) - Math.PI; m.h += dh * Math.min(1, dt * (still || w.next ? 1.5 : 6)) }
 				}
-				const d = Math.sqrt((m.x - cx) ** 2 + (m.z - cz) ** 2), child = m.face > 4, own = m.tone * 97.31 % 1
+				const d = Math.hypot(m.x - cx, m.z - cz, above), child = m.face > 4, own = m.tone * 97.31 % 1
 				let who = -1
 				if (real && !faces && m.kind < 2 && d < REACH) who = m.who ??= real.pick(m.kind ? 'woman' : 'man', child, m.tone * 613.7 % 1)
 				const size = child ? 0.86 + (m.scale - 0.55) * 1.6 : 0.95 + (m.scale * 7.3 % 1) * 0.09
@@ -548,6 +548,7 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 					const worn = k => wornBy(real.who[who], k, own)
 					if (real.add(who, { x: m.x, y: (E.y ?? y) + (lift ? lift(m.x, m.z) : 0), z: m.z, h: m.h, size, wide: 0.97 + (m.wide - 0.86) * 0.12, top: child ? m.top : worn(0), low: worn(1), tone: m.tone, ph: m.ph, go: Math.min(1, w.v / 0.7), talks: still && w.n > 1 && i % 2 === 0, own }, d)) return
 				}
+				if (coming && !faces && d < REACH) return
 				m.near = d2 < (m.near ? FACE2 * 1.1 : FACE2 * 0.9) // a margin, so no one flickers between the two at FACE
 				let kind = faces && m.face > 2 && m.near ? m.face : m.kind
 				if (n[kind] >= caps[kind]) kind = m.kind // the face builds full: a box figure
@@ -567,14 +568,14 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 			m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true
 			m.userData.low.needsUpdate = true; m.userData.walk.needsUpdate = true
 		})
-		if (real) for (const g of guests) real.add(g.who, g, Math.hypot(g.x - cx, g.z - cz))
+		if (real) for (const g of guests) real.add(g.who, g, Math.hypot(g.x - cx, g.z - cz, above))
 		const seen = real?.end() ?? 0
 		own.count = n[2]; own.visible = n[2] > 0 && own.userData.ready === true
 		drawn = n.reduce((a, b) => a + b, seen)
 		return drawn
 	}
 	return {
-		group, update, net, guests, get real() { return real }, setFaces, addHouses, addDraws,
+		group, update, net, guests, get real() { return real }, get coming() { return coming }, setFaces, addHouses, addDraws,
 		get city() { return { net: cityNet, people: nCity, strollers } },
 		get faces() { return wantFaces },
 		get count() { return walkers.reduce((a, w) => a + (w.on ? w.n : 0), 0) },
