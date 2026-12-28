@@ -225,10 +225,10 @@ const out = {
 			[49.835978, 40.360898, 6.8, 12.5], [49.835938, 40.360713, 8, 15.9], [49.835898, 40.360549, 6.8, 13.7], [49.835643, 40.36061, 17.1, 23.9]],
 		bridges: [[[49.835951, 40.361541], [49.83626, 40.361541]], [[49.835764, 40.360812], [49.836112, 40.360804]]] },
 	boulevardRail: boulevardRail(),
-	// the old railway station (1880, the Tiflis building) on 28 May square: a downloaded model (Karpulya, Sketchfab,
-	// CC BY 4.0) set on the row of OSM outlines it replaces; its long axis runs at 38 degrees, the front faces the square
+	// the old railway station (the Tiflis building, 1880s) on 28 May square: the row of five OSM outlines it stands on; along the
+	// front and back from it in metres, heights scaled from a photo taken square to the front (src/oldStation.mjs)
 	oldStation: { ring: [[49.849939, 40.379985], [49.8506, 40.380634], [49.850902, 40.380452], [49.850241, 40.379804], [49.849939, 40.379985]],
-		at: [49.85042, 40.380219], bearing: 128, scale: 0.9, pivot: [26.31, -42.02], front: [1, 1] },
+		at: [49.850169, 40.379862], turn: 43, hand: -1, level: [43.7, -3], length: 86.9, deep: 22.7, wing: {h: 10.1}, end: {wide: 14.9, h: 12.9, top: 14.6, tower: 6.4}, middle: {at: [32.8, 54.6], h: 13.3, turret: 15.4, dome: 19, gate: 5.5}, clear: [[49.850488, 40.380005], [49.850705, 40.380184], [49.850627, 40.380239], [49.85041, 40.38006]] },
 	// National Gymnastics Arena: OSM's outline; wall and dome heights from the Commons photos (5 levels in OSM)
 	gymnasticsArena: { ring: outer(pick('way', 337131956, 'MultiPolygon')), h: 22, rise: 7 },
 	// Təzəpir Mosque: OSM's outline is the domed hall; the portal and minarets face the courtyard (its fountain,
