@@ -107,7 +107,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
   - AZINKO: [model](https://3dwarehouse.sketchup.com/model/32f46273a19bd4f428d9312cf8e19ede) by Teymur H.
   - Дом возле Гагаринсокого моста: [model](https://3dwarehouse.sketchup.com/model/c894cb02c8f17ea62a3a2d6c0c07d411) by Teymur H.
   - ARAL GROUP  ,ESRA PLAZA,   BAKI  AZERBAY: [model](https://3dwarehouse.sketchup.com/model/aec702aeb0476f997ea30b45d1e6f8c4) by Tural C.
-  - Lutheran Church of the Saviour: [model](https://3dwarehouse.sketchup.com/model/55fa18010af0e7092a3a2d6c0c07d411) by Teymur H.
   - Residential block: [model](https://3dwarehouse.sketchup.com/model/10ed808d6b2ebd962a3a2d6c0c07d411) by Teymur H.
   - Boulevard carousel: [model](https://3dwarehouse.sketchup.com/model/a24b5f02dfb59d092a3a2d6c0c07d411) by Teymur H.
   - Heydar Aliyev Center: [model](https://3dwarehouse.sketchup.com/model/09448072-d32f-4e94-8401-20454470de9c) by R'chitectural D'
