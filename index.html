@@ -515,7 +515,7 @@
 		import { headwayOf, keepTrip } from './src/busService.mjs?v=1'
 		import { buildNetwork, busesAt, attachSignals, attachLanes } from './src/busSim.mjs?v=24'
 		import earcut from 'https://esm.sh/earcut@2.2.4'
-		import { buildGbaTiles, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=15'
+		import { gbaTiler, GBA_TILE, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=16'
 		import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
 		import { buildMetro, trainsAt } from './src/metroSim.mjs?v=6'
 		import { createMetroCars } from './src/metroCars.mjs?v=24'
@@ -529,7 +529,8 @@
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=2'
 		import { createNav } from './src/nav.mjs?v=1'
 		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=15'
-		import { tileMesh, adoptTiles, tileInstances, distanceLod } from './src/tiles.mjs?v=10'
+		import { houseStream } from './src/houseStream.mjs?v=1'
+		import { tileMesh, adoptTiles, tileInstances } from './src/tiles.mjs?v=11'
 		import { batchTiles, batching } from './src/batch.mjs?v=4'
 		const BATCH = !new URLSearchParams(location.search).has('nobatch') // ?nobatch: one draw per tile, for comparison
 		import { stoneStyle, stoneSeen, stonePale, stoneGrid, STALIN } from './src/stoneStyle.mjs?v=3'
@@ -537,9 +538,9 @@
 		import { buildRailPlatforms } from './src/railPlatforms.mjs?v=1'
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
 		import { buildTerrainLod } from './src/terrainLod.mjs?v=7'
-		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=32'
-		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=23'
-		import { buildTraffic } from './src/traffic.mjs?v=27'
+		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=33'
+		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=24'
+		import { buildTraffic } from './src/traffic.mjs?v=28'
 		import { buildPedestrians } from './src/pedestrians.mjs?v=29'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
@@ -547,7 +548,7 @@
 		import { buildCats } from './src/cats.mjs?v=7'
 		import { buildMehelle } from './src/mehelle.mjs?v=8'
 		import { buildTirtir } from './src/tirtir.mjs?v=7'
-		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=18'
+		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=19'
 		import { buildScenes } from './src/streetScenes.mjs?v=8'
 		import { buildGhostTram } from './src/ghostTram.mjs?v=6'
 		import { buildPumpjacks } from './src/pumpjacks.mjs?v=6'
@@ -563,7 +564,7 @@
 		import { toonU, grade, paintSky } from './src/toon.mjs?v=6'
 		import { LOOK, installCelShading, inkLines } from './src/look.mjs?v=2'
 		import { crownTrees } from './src/crownSpecies.mjs?v=1'
-		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=23'
+		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=24'
 		import { buildFountains } from './src/fountains.mjs?v=6'
 		import { buildMonuments } from './src/monuments.mjs?v=24'
 		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=18'
@@ -962,7 +963,7 @@
 		// the GBA houses: downloaded, parsed and built into tiles by a worker (gbaWorker.mjs), started now
 		const GBA_URL = new URL('./data/buildings_gba.json?v=25', location.href).href
 		let gbaWorker = null
-		if (!LITE) try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=22', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
+		if (!LITE) try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=23', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
 		// the bus lane worker (laneWorker.mjs), started now so it has loaded by the time it gets the roads: a
 		// worker's script loads through this thread, which is then busy building the city for seconds
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
@@ -1021,11 +1022,22 @@
 			const pitched = !SMALL
 			// on this thread, the same code, if there's no worker (or it fails)
 			const here = () => fetchGba(GBA_URL)
-				.then(doc => doc && buildGbaTiles(doc, proj, ground, makePalette(THREE.Color), pitched))
+				.then(doc => doc && gbaTiler(doc, proj, ground, makePalette(THREE.Color), pitched))
 			if (!gbaWorker) return here()
 			return new Promise(resolve => {
-				gbaWorker.onmessage = e => { resolve(e.data); gbaWorker.terminate() }
-				gbaWorker.onerror = e => { e.preventDefault(); gbaWorker.terminate(); resolve(here()) }
+				// first the houses and their far tiles, then a detailed tile for each key asked for: the worker stays, with the houses
+				const asked = new Map(), near = key => new Promise((res, rej) => { asked.set(key, { res, rej }); gbaWorker.postMessage({ near: key }) })
+				gbaWorker.onmessage = ({ data: d }) => {
+					if (d && 'tile' in d) { asked.get(d.key)?.res(d.tile); asked.delete(d.key); return }
+					if (!d) gbaWorker.terminate()
+					resolve(d && { ...d, near })
+				}
+				gbaWorker.onerror = e => {
+					e.preventDefault()
+					for (const a of asked.values()) a.rej(new Error('the house worker failed'))
+					asked.clear()
+					if (!gbaHouses) { gbaWorker.terminate(); resolve(here()) }
+				}
 				gbaWorker.postMessage({ proj: { KX, KY, LON0, LAT0 }, terrain: terrain.on ? { grid: terrain.grid, data: terrain.data } : null, pitched })
 			})
 		}
@@ -2444,7 +2456,6 @@
 			terrainMode(gbaMesh, 'base')
 			gbaMesh.castShadow = !SMALL
 			gbaMesh.receiveShadow = true
-			const near = adoptTiles(gbaMesh, r.near, { free: true })
 			// far off, each roof stands in for its house (gbaFarMaterial): ~5x fewer triangles
 			const farMat = gbaFarMaterial({ roughness: buildingMat.roughness, metalness: buildingMat.metalness, emissive: buildingMat.emissive, envMapIntensity: buildingMat.envMapIntensity }, uNight)
 			Object.defineProperty(farMat, 'emissiveIntensity', { get: () => buildingMat.emissiveIntensity, set() {} }) // follows day/night
@@ -2452,12 +2463,19 @@
 			terrainMode(gbaFar, 'base')
 			gbaFar.castShadow = gbaMesh.castShadow
 			gbaFar.receiveShadow = true
-			gbaLod = distanceLod(near, adoptTiles(gbaFar, r.far, { free: true }), { size: 2000, dist: GBA_FAR })
-			r.near = r.far = null // the promise keeps r for good, and with it 266 MB of arrays long since on the GPU
-			if (terrain.on) { liftBounds(gbaMesh, ground); liftBounds(gbaFar, ground) }
-			if (BATCH) batchTiles([...gbaMesh.children, ...gbaFar.children])
+			const farTiles = adoptTiles(gbaFar, r.far, { free: true })
+			r.far = null // the promise keeps r for good, and with it 44 MB of arrays long since on the GPU
+			gbaLod = houseStream(farTiles, r.keys, {
+				size: GBA_TILE, dist: GBA_FAR, build: r.near,
+				show: tile => { const T = adoptTiles(gbaMesh, [tile], { free: true }); for (const m of T) { m.visible = false; if (terrain.on) liftBounds(m, ground) } return T },
+				drop: m => { m.removeFromParent(); m.geometry.dispose() },
+			})
+			if (terrain.on) liftBounds(gbaFar, ground)
+			if (BATCH) batchTiles([...gbaFar.children]) // the detailed ones come and go, each a draw of its own
 			const both = new THREE.Group().add(gbaMesh, gbaFar)
-			compileLater(both).catch(() => {}).then(() => {
+			// with the detail round the camera, so that it doesn't grow out of the roofs before one's eyes; no longer than 3 s, though
+			const detail = Promise.race([gbaLod.settled(), new Promise(r => setTimeout(r, 3000))])
+			Promise.all([compileLater(both).catch(() => {}), detail]).then(() => {
 				scene.add(gbaMesh, gbaFar)
 				freeze(gbaMesh, gbaFar)
 				walk.resetColliders()
@@ -2611,7 +2629,7 @@
 		}
 		const roadBuses = [], nearBuses = [], followBuses = createBusFollow(proj) // near the camera they keep behind one another
 		const soundFwd = new THREE.Vector3()
-		const pace = framePace(), left = TOUCH ? letGoOnLeave(() => ({ scene, renderer, workers: [streetWorker, laneWorker] })) : null
+		const pace = framePace(), left = TOUCH ? letGoOnLeave(() => ({ scene, renderer, workers: [streetWorker, laneWorker, gbaWorker] })) : null
 		function tick(now) {
 			if (left?.gone) return
 			if (LITE && !pace.draw(now, dpr.stats.workMs)) return requestAnimationFrame(tick) // 30 a second (framePace.mjs)
@@ -2913,7 +2931,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { prof, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { prof, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), houseTiles: () => gbaLod && gbaLod.stats(), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>

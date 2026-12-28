@@ -65,10 +65,10 @@ function inOldCity(x, z) {
 	return c
 }
 
-export function buildGbaArrays(g, { wallColour, roofColour, tinColour: tin }, { pitched = true, far = false } = {}) {
+export function buildGbaArrays(g, { wallColour, roofColour, tinColour: tin }, { pitched = true, far = false, only = null } = {}) {
 	const tinColour = pitched ? tin : null
-	const { n: N, h: H, start, xz } = g
-	const nIn = start[N] // footprint vertices
+	const { h: H, start, xz } = g, N = only ? only.length : g.n // only: the numbers of the houses to build, all if null
+	const nIn = only ? only.reduce((a, b) => a + start[b + 1] - start[b], 0) : start[N] // footprint vertices
 	const nv = far ? nIn : nIn * 5 + (tinColour ? N * 14 : 0), ni = (far ? 0 : nIn * 6) + Math.max(0, nIn - 2 * N) * 3 + (tinColour && !far ? N * 18 : 0)
 	const aw = far ? new Uint8Array(nv * 3) : null, ac = far ? new Int8Array(nv * 2) : null, as = far ? new Float32Array(nv) : null
 	const pos = new Float32Array(nv * 3), nrm = new Int8Array(nv * 3), col = new Uint8Array(nv * 3), ab = new Float32Array(nv * 3), tb = new Float32Array(nv)
@@ -120,8 +120,8 @@ export function buildGbaArrays(g, { wallColour, roofColour, tinColour: tin }, { 
 	}
 	const c8 = (c, s = 1) => [Math.min(255, c.r * s * 255) | 0, Math.min(255, c.g * s * 255) | 0, Math.min(255, c.b * s * 255) | 0]
 	const b = { h: 0, k: 1 }
-	for (let bi = 0; bi < N; bi++) {
-		const s0 = start[bi], n = start[bi + 1] - s0, h = H[bi]
+	for (let k = 0; k < N; k++) {
+		const bi = only ? only[k] : k, s0 = start[bi], n = start[bi + 1] - s0, h = H[bi]
 		curBase = g.base ? g.base[bi] : 0
 		const fy = g.foot ? g.foot[bi] : 0
 		const X = i => xz[(s0 + i) * 2], Z = i => xz[(s0 + i) * 2 + 1]
@@ -183,12 +183,18 @@ export function buildGbaArrays(g, { wallColour, roofColour, tinColour: tin }, { 
 }
 
 
-// Everything between the JSON and the meshes: footprints decoded and projected, then the near and the far
-// version built and split into the 2 km tiles the page draws (tiles.mjs adoptTiles). Runs in gbaWorker.mjs,
-// or on the page if a worker can't.
-export function buildGbaTiles(doc, proj, ground, palette, pitched) {
-	const houses = decodeGba(doc, proj, ground)
-	const near = splitTiles(buildGbaArrays(houses, palette, { pitched }), { size: 2000 })
-	const far = splitTiles(buildGbaArrays(houses, palette, { pitched, far: true }), { size: 2000 })
-	return { houses, near, far }
+// Everything between the JSON and the meshes: footprints decoded and projected, the far version built and split into
+// the 2 km tiles the page draws (tiles.mjs adoptTiles), and near(key), which builds one tile of the detailed version
+// when asked (houseStream.mjs), or null if nothing falls in it. Runs in gbaWorker.mjs, or on the page if a worker can't.
+export const GBA_TILE = 2000
+export function gbaTiler(doc, proj, ground, palette, pitched) {
+	const houses = decodeGba(doc, proj, ground), { start, xz } = houses, lists = new Map(), PAD = 10 // m a tin roof's box may stand out of its outline
+	for (let b = 0; b < houses.n; b++) {
+		let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity
+		for (let i = start[b]; i < start[b + 1]; i++) { const x = xz[i * 2], z = xz[i * 2 + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z }
+		const T = v => Math.floor(v / GBA_TILE)
+		for (let i = T(x0 - PAD); i <= T(x1 + PAD); i++) for (let j = T(z0 - PAD); j <= T(z1 + PAD); j++) { const k = i + ',' + j, l = lists.get(k); if (l) l.push(b); else lists.set(k, [b]) }
+	}
+	const near = key => lists.has(key) ? splitTiles(buildGbaArrays(houses, palette, { pitched, only: lists.get(key) }), { size: GBA_TILE }).find(t => t.key === key) || null : null
+	return { houses, far: splitTiles(buildGbaArrays(houses, palette, { pitched, far: true }), { size: GBA_TILE }), keys: [...lists.keys()], near }
 }

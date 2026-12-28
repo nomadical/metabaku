@@ -6,7 +6,7 @@
 import * as THREE from 'three'
 import { rim } from './toon.mjs?v=6'
 import { travelHwOf, sideOf, hwOf } from './streets.mjs?v=37'
-import { lodOf, updateLod } from './tiles.mjs?v=10'
+import { lodOf, updateLod } from './tiles.mjs?v=11'
 
 const SLOT = 6.0, PARK_MIN = 2, CELL = 24
 const TILE = 500, LOD = 300, FAR = 900, SHADOW = 320
