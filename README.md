@@ -83,7 +83,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
   - 225 school: [model](https://3dwarehouse.sketchup.com/model/f39c75c0a49eda76b5b21fc4e69ab2b4) by Huseyn
   - B.Nuriyev 16a: [model](https://3dwarehouse.sketchup.com/model/915278828ade16cc23df0e0c2781f4d6) by Nanit
   - Neftqaztikinti tresti: [model](https://3dwarehouse.sketchup.com/model/4494a651-434e-4635-a906-f597b93fc244) by Qorkhmaz Jav
-  - School #6, Baku: [model](https://3dwarehouse.sketchup.com/model/6485e67ac39d87dff93fac323458d3d5) by Murad A.
   - House 2: [model](https://3dwarehouse.sketchup.com/model/a0d99ec9f63b0fdcf4f80fe701a4967c) by Alili Ramiz
   - DEDRX: [model](https://3dwarehouse.sketchup.com/model/accec840b35dd7e3c8bfb224ac35a952) by Rustam Kazim
   - Residential complex: [model](https://3dwarehouse.sketchup.com/model/17f17a81ccc532ee28d9312cf8e19ede) by Teymur H.
