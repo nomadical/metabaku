@@ -557,7 +557,7 @@
 		import { podiumTop } from './src/flamePodium.mjs?v=13'
 		import { buildFunicular } from './src/funicular.mjs?v=12'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=10'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=125'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=127'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=11'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=14'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=23'
@@ -601,7 +601,7 @@
 		import { landmarkSolids } from './src/oldLandmarksCore.mjs?v=4'
 		import { buildFountainsSquare } from './src/fountainsSquare.mjs?v=1'
 		import { buildNizami } from './src/nizami.mjs?v=1'
-		import { prepare as prepareNizami, LIONS, offSteps } from './src/nizamiCore.mjs?v=1'
+		import { prepare as prepareNizami, clearPaving, LIONS, offSteps } from './src/nizamiCore.mjs?v=1'
 		import { inSquare, plant, toLocal, toLonLat } from './src/fountainsSquareCore.mjs?v=1'
 		import { oldCitySteps } from './src/oldCitySteps.mjs?v=6'
 		import { loadTerrain, installTerrain, terrainMode, baseOf, FootprintIndex, baseFromFootprints, baseConstant, drapeFine, liftBounds } from './src/terrain.mjs?v=16'
@@ -938,7 +938,7 @@
 		const CITY_R = nearChoice({ search: location.search, phone: TOUCH }), CITY_AT = proj(49.8367, 40.3708)
 		const streetsReq = new Promise(res => {
 			try {
-				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=14', location.href), { type: 'module' })
+				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=16', location.href), { type: 'module' })
 				const done = d => { clearTimeout(late); res(d); w.terminate() }, late = setTimeout(() => done({ error: 'no answer in 30 s' }), 30000)
 				w.onmessage = e => done(e.data)
 				w.onerror = e => { e.preventDefault(); done({ error: e.message || 'worker error' }) }
@@ -997,7 +997,7 @@
 		// every footprint's base (its floor: the lowest ground under it, lifted on a slope so the roof clears
 		// the hill, with a plinth below; stand.mjs), indexed so models and detail meshes on a footprint
 		// stand on the same level as the building; parts above another building take its base
-		prepareNizami(buildingsDoc.buildings, detailDoc.fronts ||= []) // the crossing of Nizami and Rəsul Rza: five houses, shop by shop (nizami.mjs)
+		prepareNizami(buildingsDoc.buildings, detailDoc.fronts ||= []); clearPaving(roadsDoc) // the crossing of Nizami and Rəsul Rza: five houses, shop by shop (nizami.mjs)
 		const fpIndex = new FootprintIndex()
 		{
 			const ringOf = b => { const R = b.r.map(([lon, lat]) => proj(lon, lat)); R.pop(); return R }
@@ -1214,7 +1214,7 @@
 		if (isFinite(CITY_R)) treeDoc = nearTrees(treeDoc, CITY_AT, CITY_R)
 		const copied = buildingsDoc.buildings.filter(b => b.ph), byFront = b => copied.some(c => Math.abs(b.r[0][0] - c.r[0][0]) < 0.0025 && Math.abs(b.r[0][1] - c.r[0][1]) < 0.002) // and the neighbours of those outside it
 		const oldTown = buildOldHouses(oldHouses, buildingsDoc.buildings.filter(b => b.base != null && (b.k === 9 || byFront(b))).map(b => { const P = b.r.map(([lon, lat]) => proj(lon, lat)); P.pop(); return { id: b, P, top: b.base + b.h } }), ground, {
-			uNight, uLit, small: SMALL, flood: [...proj(...toLonLat([205, 190])), 145], // m round it, lit from below at night
+			uNight, uLit, small: SMALL, flood: [...proj(...toLonLat([235, 205])), 180], // m round it, lit from below at night
 			// and what stands in the lanes: signs, café tables, goods, more lamps (oldLifeCore.mjs)
 			more: detailDoc.venues && !LITE ? ({ houses, roofs }) => {
 				const O = proj(49.85, 40.375), pt = p => proj(...p), ring = detailDoc.oldCity.map(pt)

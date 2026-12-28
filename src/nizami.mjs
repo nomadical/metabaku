@@ -12,11 +12,12 @@ import { ORIGIN } from './fountainsSquareCore.mjs?v=1'
 import * as N from './nizamiCore.mjs?v=1'
 import { drawRooms } from './mallRooms.mjs?v=1'
 import { buildEast } from './nizamiEast.mjs?v=1'
+import { buildGogol } from './nizamiGogol.mjs?v=1'
 import { buildShopPeople } from './shopPeople.mjs?v=1'
-import { MALL, MINISO } from './shopPeopleCore.mjs?v=1'
+import { MALL, MINISO, URFA } from './shopPeopleCore.mjs?v=1'
 
 const STONE = 0xc9b48c, STONE2 = 0xd3c09a, TRIM = 0xdccba6, PLINTH = 0x9b8b70, IRON = 0x1d1d1e, WOOD = 0x5a3a22, UP = 0.2
-const LOOKS = { ink: [null, '#2b2a28'], dark: ['#1c1c1f', '#f4f1e8'], grey: ['#4b4d52', '#ffffff'], white: ['#f3f0e8', '#22201d'], green: ['#1f6b43', '#ffffff'], red: ['#a5231f', '#ffffff'], wood: ['#4a2d1a', '#f0d9a6'], mini: ['#c8202f', '#ffffff'], blue: ['#f3f0e8', '#1b4f9c'], bare: [null, '#ffffff'] } // bare: letters straight on the wall
+const LOOKS = { ink: [null, '#2b2a28'], dark: ['#1c1c1f', '#f4f1e8'], grey: ['#4b4d52', '#ffffff'], white: ['#f3f0e8', '#22201d'], green: ['#1f6b43', '#ffffff'], red: ['#a5231f', '#ffffff'], wood: ['#4a2d1a', '#f0d9a6'], urfa: ['#2a1d17', '#ff3a2a'], rozel: ['#a3174f', '#ffffff'], mini: ['#c8202f', '#ffffff'], blue: ['#f3f0e8', '#1b4f9c'], bare: [null, '#ffffff'] } // bare: letters straight on the wall
 
 function lettering(list) { // every sign once, in one picture: cells of 512 x 96
 	const c = document.createElement('canvas'); c.width = 1024; c.height = 2 ** Math.ceil(Math.log2(Math.ceil(list.length / 2) * 96))
@@ -165,7 +166,8 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 		w.bays.forEach((b, i) => {
 			const x0 = i * D, x1 = x0 + D, c = (x0 + x1) / 2
 			if (b.t === 'shop') shopfront(F, x0, x1, b, h - 0.3, 0.28)
-			else if (b.t === 'real') return // Miniso (nizamiEast.mjs)
+			else if (b.t === 'real') return // Miniso and Urfa Sofrası (nizamiEast.mjs, nizamiGogol.mjs)
+			else if (b.t === 'gate') return // nizamiGogol.mjs
 			else if (b.t === 'arch') archfront(F, x0, x1, b, h - 0.3, 0.28, i)
 			else if (b.t === 'portal') { // a carved doorway, dark wood within
 				const o = Math.min(1.9, D - 0.9); arched(F, x0, x1, h - 0.3, o, 3.35, 0, 0.28, STONE2); block(F, x0 + 0.1, c - o / 2 - 0.15, -0.6, 0.42, 0.28, 0.36, PLINTH); block(F, c + o / 2 + 0.15, x1 - 0.1, -0.6, 0.42, 0.28, 0.36, PLINTH)
@@ -327,6 +329,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 		for (let i = 0; i < A.arches; i++) { put(parts, F, paint(new THREE.CylinderGeometry(0.01, 0.01, 0.6, 5).translate((i + 0.5) * W, 3.9, -2.2), IRON)); put(heads, F, ball(0.13, (i + 0.5) * W, 3.55, -2.2, 1, 1.2, 1, 10)); if (i % 2 === 0) { const q = at(N.uv((i + 0.5) * W, 2.2)); lamps.push([q[0], F.y - UP, q[1], 3.6, 0.75, 1]) } }
 	}
 	buildEast({ at, frame, block, arched, pier, pane, bars, sign, archfront, put, parts, inner, heads, clear, lamps, colors: { STONE, STONE2, TRIM, PLINTH, IRON, UP } })
+	buildGogol({ frame, block, arched, pier, bars, sign, cornice, put, parts, inner, heads, clear, colors: { STONE, STONE2, TRIM, PLINTH, IRON, WOOD } })
 	// ---- the street ----
 	const stand = (s, list, gs) => { const [x, z] = at(s.p), y = ground(x, z) + UP; for (const g of gs) list.push(g.rotateY(s.yaw).translate(x, y, z)) }
 	for (const s of N.street()) {
@@ -336,13 +339,17 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 		} else if (s.k === 'bench') for (const e of [-1, 1]) { // red slats bent into an S, two back to back
 			const P = [[0.02, 0.9], [0.08, 0.66], [0.2, 0.46], [0.42, 0.4], [0.66, 0.44], [0.8, 0.5]]; for (let i = 0; i < 12; i++) { const t = i / 11 * 5, k = Math.min(4, Math.floor(t)), f = t - k; stand(s, parts, [paint(box(1.7, 0.03, 0.055, 0, P[k][1] + (P[k + 1][1] - P[k][1]) * f, e * (P[k][0] + (P[k + 1][0] - P[k][0]) * f)), 0x7a2c1e, 0.08)]) }
 			stand(s, parts, [-0.75, 0.75].map(x => paint(tube([[x, 0.02, e * 0.7], [x, 0.36, e * 0.45], [x, 0.42, e * 0.2], [x, 0.86, 0]], 0.022, 8, 5), IRON)))
+		} else if (s.k === 'trough') { // a white stone trough with a clipped bush
+			stand(s, parts, [paint(box(1.7, 0.42, 0.6), 0xd9d5ca, 0.04), paint(box(1.78, 0.08, 0.68, 0, 0.42), 0xe6e2d8), ...[-0.55, -0.18, 0.18, 0.55].map((x, i) => paint(ball(0.27, x, 0.62, 0, 1, 0.75 + 0.1 * (i % 2), 0.95, 7), 0x3f6b30, 0.2))])
+		} else if (s.k === 'urn') { // a white urn, a small round tree in it
+			stand(s, parts, [paint(lathe([[0.2, 0], [0.2, 0.08], [0.1, 0.14], [0.1, 0.28], [0.26, 0.42], [0.33, 0.62], [0.36, 0.66], [0.3, 0.68]], 14), 0xeae6dc), paint(ball(0.33, 0, 0.98, 0, 1, 1.1, 1, 8), 0x3a6630, 0.2)])
 		} else if (s.k === 'column') { // the poster column under its cap
 			stand(s, parts, [paint(new THREE.CylinderGeometry(0.68, 0.74, 0.85, 24).translate(0, 0.42, 0), 0x4a2a1e), ...Array.from({ length: 18 }, (_, i) => paint(box(0.06, 0.75, 0.05, 0, 0.05, 0.72).rotateY(i / 18 * Math.PI * 2), 0x5b3626)), paint(lathe([[0.8, 2.75], [0.78, 2.95], [0.6, 3.1], [0.5, 3.42], [0.3, 3.6], [0.06, 3.68], [0.02, 3.8]], 28), 0x4a2a1e)])
 			for (let i = 0; i < 6; i++) stand(s, parts, [paint(new THREE.CylinderGeometry(0.62, 0.62, 1.9, 5, 1, true, i / 6 * Math.PI * 2, Math.PI / 3 - 0.05).translate(0, 1.8, 0), [0xd8d2c4, 0x2f6f8f, 0xb8432f, 0xe0b84a, 0x4c7a4a, 0x6a4a80][i])])
 		} else stand(s, parts, [paint(new THREE.CylinderGeometry(0.05, 0.06, 3.6, 10).translate(0, 1.8, 0), IRON), paint(ball(0.08, 0, 3.64, 0), IRON), ...[[0.35, 3.3], [1.95, 3.02], [3.5, 2.74], [5.1, 2.46]].map(([a, y]) => paint(box(1.05, 0.2, 0.03, 0.6, y).rotateY(a), 0x1f2f4a))])
 	}
 	// chandeliers of lights over Nizami, garlands from house to house
-	for (const [a, b] of [[[195, 191.7], [189, 202]], [[211, 196.9], [205, 207.5]], [[227, 202.1], [222, 213.4]], [[244, 207.7], [240, 220]], [[262, 213.3], [257.5, 226.2]], [[280.5, 219.3], [272.6, 233]], [[299, 225.6], [292, 244.7]], [[162, 178.6], [153.5, 192.4]]]) {
+	for (const [a, b] of [[[195, 191.7], [189, 202]], [[211, 196.9], [205, 207.5]], [[227, 202.1], [222, 213.4]], [[244, 207.7], [240, 220]], [[262, 213.3], [257.5, 226.2]], [[280.5, 219.3], [272.6, 233]], [[299, 225.6], [292, 244.7]], [[334, 238.2], [329.6, 250.4]], [[352, 244.8], [347.6, 256.2]], [[372, 251.8], [367.6, 262.7]], [[162, 178.6], [153.5, 192.4]]]) {
 		const [p, q] = [at(a), at(b)], c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], y = ground(...c), L = (u, v) => lines.push(...u, ...v), H = 9.2
 		const shape = [[0.12, 0], [0.16, -0.7], [0.4, -1.5], [0.95, -2.1], [0.9, -2.6], [0.55, -3], [0.1, -3.15]]
 		for (let i = 0; i < 16; i++) { const t = i / 16 * Math.PI * 2, t2 = (i + 1) / 16 * Math.PI * 2, P = (t, [r, h]) => [c[0] + Math.cos(t) * r, y + H + h, c[1] + Math.sin(t) * r]; for (let k = 1; k < shape.length; k++) L(P(t, shape[k - 1]), P(t, shape[k])); for (const k of [3, 4]) L(P(t, shape[k]), P(t2, shape[k])) }
@@ -372,7 +379,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	terrainMode(level, 'off'); group.add(level)
 	for (const s of N.solids()) { const Q = s.P.map(at), y = ground(...(s.on ? at(s.on) : Q[0])) + UP; solids.push({ P: Q, holes: [], bottom: y + s.bottom, top: y + s.top }) }
 	const O0 = at([0, 0]), [ax] = at([1, 0]), [, bz] = at([0, 1]), toLocalXZ = (x, z) => [(x - O0[0]) / (ax - O0[0]), (z - O0[1]) / (bz - O0[1])], mallY = frame(N.MALL.walls[0].a, N.MALL.walls[0].b).y
-	const crowds = [[frame(N.MALL.walls[0].a, N.MALL.walls[0].b), MALL], [frame(N.MINI.a, N.MINI.b), MINISO]].map(([F, who]) => buildShopPeople(F, uIn, who)); for (const c of crowds) { terrainMode(c.group, 'off'); group.add(c.group) }
+	const crowds = [[frame(N.MALL.walls[0].a, N.MALL.walls[0].b), MALL], [frame(N.MINI.a, N.MINI.b), MINISO], [frame(N.URFA.a, N.URFA.b), URFA]].map(([F, who]) => buildShopPeople(F, uIn, who)); for (const c of crowds) { terrainMode(c.group, 'off'); group.add(c.group) }
 	const mid = at([125, 155]), midY = ground(...mid)
 	const day = new THREE.Color(0xc9c4b4), gold = new THREE.Color(3, 2.1, 0.9)
 	return {

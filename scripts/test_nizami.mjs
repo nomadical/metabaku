@@ -8,7 +8,7 @@ const B = read('buildings.json').buildings, count = B.length, fronts = []
 const before = B.map(b => b.r.slice(0, -1).map(N.toLocal))
 const found = N.prepare(B, fronts), laid = N.HOUSES.filter(H => !H.keep).length
 ok('all the houses and the mall are on the map', found === N.HOUSES.length + 1 && fronts.length === laid, [found, fronts.length])
-ok('the arcade house and the mall have ground floors of their own', B.length === count + 4)
+ok('the arcade house and the mall have ground floors of their own', B.length === count + 5)
 const area = P => Math.abs(P.reduce((s, a, i) => { const b = P[(i + 1) % P.length]; return s + a[0] * b[1] - b[0] * a[1] }, 0) / 2)
 const low = B[count].r.slice(0, -1).map(N.toLocal), whole = before.find(P => N.inside(N.HOUSES.find(H => H.arcade).at, P))
 ok('with the arcade and bakery cut out of it', area(whole) - area(low) > 170 && area(whole) - area(low) < 260, [area(whole), area(low)])
@@ -28,18 +28,21 @@ ok('and along the arcade', reach([176, 192], N.uv(27, 2.5)))
 ok('but not through its walls', !reach([176, 192], N.uv(12, 9)))
 // the same walker goes on along the arcade to the open corner, and into Miniso up to its counter
 {
-	const long = N.HOUSES.find(H => H.long).at, mini = N.HOUSES.find(H => H.walls.some(w => w.bays.some(b => b.t === 'real'))).at, cut = B.slice(count).map(b => b.r.slice(0, -1).map(N.toLocal)), own = before.filter(P => N.inside(long, P) || N.inside(mini, P) || P === whole)
+	const long = N.HOUSES.find(H => H.long).at, mini = N.HOUSES.find(H => H.walls.some(w => w.bays.some(b => b.t === 'real'))).at, cut = B.slice(count).map(b => b.r.slice(0, -1).map(N.toLocal)), own = before.filter(P => N.inside(long, P) || N.inside(mini, P) || N.inside([381, 249], P) || P === whole)
 	const near = [...before.filter(P => Math.hypot(P[0][0] - 240, P[0][1] - 215) < 130 && !own.includes(P)), ...cut], T = S.filter(s => s.bottom < 1 && s.top > 0.3), hits = p => T.some(s => N.inside(p, s.P) || N.edgeDist(p, s.P) < 0.3) || near.some(P => N.inside(p, P) || N.edgeDist(p, P) < 0.3)
 	const walk = (from, to, reachOut) => { const key = p => p.map(v => Math.round(v * 5)).join(), seen = new Set([key(from)]), q = [from]; for (let i = 0; i < q.length && i < 60000; i++) { const p = q[i]; if (Math.hypot(p[0] - to[0], p[1] - to[1]) < 0.4) return true; for (const [x, y] of [[0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]]) { const r = [p[0] + x, p[1] + y]; if (reachOut(r) || seen.has(key(r)) || hits(r)) continue; seen.add(key(r)); q.push(r) } } return false }
 	const [R0, R1] = [N.longUV(0, 0), N.longUV(1, 0)], v = p => -(p[0] - R0[0]) * (R1[1] - R0[1]) + (p[1] - R0[1]) * (R1[0] - R0[0]) // how far in from the street front
 	ok('one can walk the whole arcade under both houses', walk(N.uv(20, 2.2), N.longUV(N.LONG.len + 1.5, 2.2), p => v(p) < 0.6 || v(p) > 4))
 	const out = N.inMini(11.4, 2), off = p => Math.hypot(p[0] - out[0], p[1] - out[1]) > 13
 	ok('and from the street to the counter in Miniso', walk(out, N.inMini(7, -7.4), off)); ok('but not into its walls', !walk(out, N.inMini(9.05, -6.6), off))
+	const U = (x, z) => N.roomAt(N.URFA, x, z), away = p => Math.hypot(p[0] - U(7.3, 2)[0], p[1] - U(7.3, 2)[1]) > 13
+	near.push(...before.filter(P => Math.hypot(P[0][0] - 380, P[0][1] - 250) < 60 && !N.inside([381, 249], P) && !near.includes(P)))
+	ok('and into Urfa Sofrası up to its grill', walk(U(7.3, 2), U(9.6, -7.1), away)); ok('and between its tables', walk(U(7.3, 2), U(11.85, -3), away)); ok('but not behind the grill', !walk(U(7.3, 2), U(11.5, -8.9), away))
 }
 ok('street furniture stands clear of the houses', N.street().every(s => !house.some(P => N.inside(s.p, P) || N.edgeDist(s.p, P) < 1)), N.street().filter(s => house.some(P => N.inside(s.p, P) || N.edgeDist(s.p, P) < 1)))
 ok('and on the paving', N.street().every(s => N.inside(s.p, N.PAVED)), N.street().filter(s => !N.inside(s.p, N.PAVED)))
-ok('the paving keeps out of the houses', !before.some(P => Math.hypot(P[0][0] - 180, P[0][1] - 190) < 120 && N.PAVED.some(p => N.inside(p, P) && N.edgeDist(p, P) > 0.5)))
-const walks = read('roads.json').paths.flatMap(w => { const P = w.p.map(N.toLocal); return P.slice(1).flatMap((b, i) => { const a = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return L > 400 ? [] : Array.from({ length: Math.ceil(L * 2) + 1 }, (_, k) => [a[0] + (b[0] - a[0]) * k / Math.ceil(L * 2), a[1] + (b[1] - a[1]) * k / Math.ceil(L * 2)]) }) }).filter(p => p[0] > 80 && p[0] < 330 && p[1] > 100 && p[1] < 260)
+ok('the paving keeps out of the houses', !before.some(P => Math.hypot(P[0][0] - 250, P[0][1] - 200) < 250 && N.PAVED.some(p => N.inside(p, P) && N.edgeDist(p, P) > 0.5)))
+const walks = read('roads.json').paths.flatMap(w => { const P = w.p.map(N.toLocal); return P.slice(1).flatMap((b, i) => { const a = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return L > 400 ? [] : Array.from({ length: Math.ceil(L * 2) + 1 }, (_, k) => [a[0] + (b[0] - a[0]) * k / Math.ceil(L * 2), a[1] + (b[1] - a[1]) * k / Math.ceil(L * 2)]) }) }).filter(p => p[0] > 80 && p[0] < 425 && p[1] > 100 && p[1] < 300)
 for (const t of N.TERRACES) { const P = N.planters(t); ok(`terrace at ${t.a} clear of the footpaths and houses`, !walks.some(p => N.inside(p, P) || N.edgeDist(p, P) < 0.5) && !before.some(H => P.some(p => N.inside(p, H)))) }
 ok('no footpath through the lion fountain', !walks.some(p => Math.hypot(p[0] - N.LIONS.at[0], p[1] - N.LIONS.at[1]) < N.LIONS.r + 0.3))
 ok('no lamp or bench in a terrace or on a footpath', N.street().every(s => !N.TERRACES.some(t => N.edgeDist(s.p, N.planters(t)) < s.r + 0.2) && !(s.k !== 'post' && walks.some(p => Math.hypot(p[0] - s.p[0], p[1] - s.p[1]) < 0.4))), N.street().filter(s => walks.some(p => Math.hypot(p[0] - s.p[0], p[1] - s.p[1]) < 0.4)))
@@ -63,6 +66,7 @@ ok('no lamp or bench in a terrace or on a footpath', N.street().every(s => !N.TE
 	ok('but not into the rest of the mall', !go([30, 3], [47, -10]))
 	const all = [...R.food.tables, ...R.food.kiosks]; ok('tables stand apart', all.every((a, i) => all.every((b, k) => i === k || Math.hypot(a[0] - b[0], a[1] - b[1]) > 1.05)))
 }
+{ const R = read('roads.json'), was = R.minor.map(w => w.p.length), n = N.clearPaving(R); ok('the side street stops at the paving', n > 0 && n < 6 && R.minor.every((w, i) => w.p.length > 1 && w.p.length <= was[i] && !w.p.some(p => { const q = N.toLocal(p); return Math.abs(q[0] - 378) < 30 && Math.abs(q[1] - 272) < 15 && N.inside(q, N.PAVED) && N.edgeDist(q, N.PAVED) > 0.1 })), n) }
 const places = fs.readFileSync(new URL('./nizami_places.csv', import.meta.url), 'utf8'), names = new Set(N.HOUSES.flatMap(H => H.walls.flatMap(w => w.bays.map(b => b.name).filter(Boolean))))
 ok('every named shop is on the list of places', [...names].every(n => ['Aptek', 'Restoran', 'Kitab', 'Gül', 'Kafe', ...N.SEEN].includes(n) || places.toLowerCase().includes(n.toLowerCase().replace('optik', 'optika'))), [...names])
 console.log(bad ? `${bad} failed` : 'all passed', { shops: names.size, furniture: N.street().length })

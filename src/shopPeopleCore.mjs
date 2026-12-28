@@ -2,7 +2,7 @@
 // guests at the tables, and shoppers who go round the racks, stand a while at each, pay and step out before the door.
 // In the axes of the mall's south wall: u along it, d out from it. Everyone follows from the clock alone, so
 // scripts/test_shop_people.mjs can check that no one walks through a rack or another person. No three.js.
-import { ROOMS, COSTA, MINI } from './nizamiCore.mjs?v=1'
+import { ROOMS, COSTA, MINI, URFA as GRILL } from './nizamiCore.mjs?v=1'
 
 const { food, shop, young } = ROOMS, IN = Math.PI, OUT = 0 // facing the back wall, facing the street
 export const PACE = 0.85 // m/s
@@ -60,6 +60,13 @@ export const MINISO = {
 	STANDING: [{ u: 8.25, d: -4.9, h: LEFT, y: MINI.floor }], SITTING: [],
 	ROUNDS: [{ n: 4, y: MINI.floor, pts: [[11.6, 1.5, 7, OUT], [11.6, -1.4], [12.3, -2.7, 10, RIGHT], [12, -4], [11.9, -5.7], [10.9, -6.2], [10.9, -7.1], [12.3, -7.7, 12, RIGHT], [10.7, -7.55], [8.8, -7.3], [7.5, -7.35, 13, IN], [6.6, -7.2], [6.7, -6.1], [6, -5.7], [5.85, -3.9, 11, LEFT], [6, -1.6], [8.7, -1.5], [10.95, -0.9], [11, 1.2]] }].map(timed),
 	mid: [9, 2, -5],
+}
+// Urfa Sofrası, in the axes of its front: two cooks, a waiter, guests at the tables, and those who come for something to take away
+export const URFA = {
+	STAFF: post([[10.6, -8.85, OUT], [13.3, -8.85, OUT], [8.95, -5.15, RIGHT]], GRILL.floor, 0xf0ede4, 0x23262b),
+	STANDING: [], SITTING: [[0, 1], [0, -1], [1, 1], [2, 1], [2, -1], [3, 1], [3, -1], [5, -1], [6, 1], [6, -1]].map(([i, s]) => seat(GRILL.tables[i], GRILL.turn(i), s, GRILL.floor)),
+	ROUNDS: [{ n: 2, y: GRILL.floor, pts: [[7, 1.6, 6, OUT], [7, -0.9], [7.3, -2], [7.3, -5.5], [8.2, -7], [9.6, -7.15, 16, IN], [8.9, -6.4], [8.1, -5.4], [8.05, -2], [7.7, -0.9], [7.7, 1.2]] }].map(timed),
+	mid: [10, 2, -5],
 }
 export const open = hour => hour >= 9 && hour < 22
 // the share of the customers who are in, by the hour

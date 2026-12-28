@@ -3,7 +3,7 @@ import * as N from '../src/nizamiCore.mjs'
 import * as P from '../src/shopPeopleCore.mjs'
 let bad = 0; const ok = (what, yes, more = '') => { if (!yes) { bad++; console.error('FAILED', what, more) } }
 const { food } = N.ROOMS, mall = [...food.tables.map((t, i) => [t, P.foodTurn(i)]), ...food.porch.map(t => [t, P.porchTurn(t[0])]), ...N.COSTA.tables.map(t => [t, P.COSTA_TURN])].flatMap(([[u, d], a]) => [-1, 1].map(s => [u + Math.sin(a) * s * 0.68, d + Math.cos(a) * s * 0.68]))
-for (const [where, who, fixtures, chairs] of [['mall', P.MALL, N.roomSolids(), mall], ['Miniso', P.MINISO, N.miniSolids(), []]]) {
+for (const [where, who, fixtures, chairs] of [['mall', P.MALL, N.roomSolids(), mall], ['Miniso', P.MINISO, N.miniSolids(), []], ['Urfa Sofrası', P.URFA, N.urfaSolids().filter(q => q[4] !== 0.76), N.URFA.tables.flatMap(([u, d], i) => [-1, 1].map(s => [u + Math.sin(N.URFA.turn(i)) * s * 0.68, d + Math.cos(N.URFA.turn(i)) * s * 0.68]))]]) {
 const solids = fixtures.filter(([, , , , top, bottom]) => top > (where === 'mall' ? 1.3 : 0.5) && bottom < 2)
 const inSolid = (u, d, r) => solids.find(([a, b, c, e]) => Math.hypot(Math.max(a - u, 0, u - b), Math.max(c - d, 0, d - e)) < r)
 const still = [...who.STAFF, ...who.STANDING], at = p => `${p.u.toFixed(2)}, ${p.d.toFixed(2)}`
@@ -22,5 +22,5 @@ for (const [k, R] of who.ROUNDS.entries()) {
 }
 }
 ok('shut at night', P.share(3) === 0 && P.share(22) === 0 && P.share(18) === 1)
-console.log(bad ? `${bad} failed` : 'all passed', Object.fromEntries([['mall', P.MALL], ['Miniso', P.MINISO]].map(([k, w]) => [k, { staff: w.STAFF.length, customers: w.STANDING.length + w.SITTING.length + w.ROUNDS.reduce((n, R) => n + R.n, 0), rounds: w.ROUNDS.map(R => Math.round(R.T)) }])))
+console.log(bad ? `${bad} failed` : 'all passed', Object.fromEntries([['mall', P.MALL], ['Miniso', P.MINISO], ['Urfa Sofrası', P.URFA]].map(([k, w]) => [k, { staff: w.STAFF.length, customers: w.STANDING.length + w.SITTING.length + w.ROUNDS.reduce((n, R) => n + R.n, 0), rounds: w.ROUNDS.map(R => Math.round(R.T)) }])))
 process.exit(bad ? 1 : 0)

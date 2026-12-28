@@ -44,7 +44,7 @@ export function buildEast({ at, frame, block, arched, pier, pane, bars, sign, ar
 			block(F, c - 0.36, c + 0.36, -0.6, 0.44, 0, 0.16, PLINTH); block(F, c - 0.38, c + 0.38, 3.45, 3.6, 0, 0.24, TRIM); put(heads, F, box(0.42, 0.1, 0.14, c, 3.62, 0.16))
 			if (i && i < A.arches) { const K = frame(N.longUV(i * W, 0), N.longUV(i * W, p)); arched({ ...K, m: K.m.clone().setPosition(K.p[0], F.y, K.p[1]) }, t - 0.5, p, 4.25, 3.5 - t, 3.7, -0.3, 0.3, STONE) }
 		}
-		block(F, 0, F.L, -0.5, 0.02, -p, 0, 0xcdb994, 0.03); block(F, 0, F.L, 4.2, 4.3, -p, -t, 0xe0cfa6, 0.02, inner)
+		block(F, 0, F.L, -0.5, 0.02, -p, 0, 0xcdb994, 0.03); block(F, 0, F.L, 3.95, 4.05, -p, -t, 0xe0cfa6, 0.02, inner)
 		block(F, 0, F.L, h - 0.3, h - 0.12, 0, 0.13, TRIM); block(F, 0, F.L, h - 0.12, h, 0, 0.25, TRIM)
 		{ const G = { ...E, m: E.m.clone().setPosition(E.p[0], F.y, E.p[1]) }; arched(G, t - 0.5, p, h - 0.3, 3.5 - t, 3.6, -t, 0, STONE2); block(G, p, E.L, -0.6, h - 0.3, 0, 0.06, STONE); block(G, 0, E.L, h - 0.3, h, 0, 0.2, TRIM) } // its end on the open corner
 	}
