@@ -1,5 +1,6 @@
 // lite.mjs: the link wins over the saved choice, which wins over what the graphics card says
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import { isSoftware, liteChoice } from '../src/lite.mjs'
 const M4 = 'ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)'
 const INTEL = 'ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)'
@@ -17,4 +18,7 @@ assert.equal(on({ gpu: M4, saved: '1', search: '?bench&lite=0' }), false)
 assert.equal(on({ gpu: 'Apple GPU', phone: true }), true, 'phones')
 assert.equal(on({ gpu: 'Apple GPU', phone: true, saved: '0' }), false, 'switched off by hand on a phone')
 assert.equal(on({ gpu: 'Apple GPU', phone: true, search: '?lite=0' }), false)
+// the page's first script asks the same question before any module has loaded, with a copy of the pattern
+const names = f => fs.readFileSync(new URL(f, import.meta.url), 'utf8').match(/\/swiftshader[^/]*\/i/)[0]
+assert.equal(names('../index.html'), names('../src/lite.mjs'))
 console.log('ok')

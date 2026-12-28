@@ -28,7 +28,7 @@ MetaBaku is a 3D model of Baku on the real clock and the real weather: sun, sky,
 - **Notes:** `P` (or the ✎ button) pins a remark to a spot, with the view and a picture. They stay in your browser; copy them as text or download them with the pictures. A note's link (`#view=…`) reopens its view at its time of day.
 - **Cameras:** free orbit (`1`), drone (`2`), ride the metro (`3`), walk (`4`, from the nearest street), fly (`5`; on a touch screen the left thumb moves, the right looks), and a sightseeing tour of 30 landmarks. `L` shows all controls.
 - **Light mode:** the *light* button (or `?lite`; `?lite=0` for off) leaves out shadows, glow, street clutter, parked cars and the houses only satellites saw, and draws at most 30 frames a second. For slow computers; on by itself on phones and tablets, and where the browser draws without a graphics card (`src/lite.mjs`).
-- **Phones and tablets** build only the city within 6 km of the centre, as their browsers close a page that takes too much memory (`src/nearCity.mjs`; `?near=4` for another distance in km, `?near=0` for all of it).
+- **Phones, tablets and light mode** build only the city within 6 km of the centre in full, and the rest as plain boxes and main roads (`src/farCity.mjs`), as their browsers close a page that takes too much memory (`src/nearCity.mjs`; `?near=4` for another distance in km, `?near=0` for all of it).
 
 ## Run it
 
@@ -41,7 +41,7 @@ python3 -m http.server 8000
 
 three.js, SunCalc and earcut load from CDNs.
 
-Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens the city in headless Chrome and lists places where two surfaces overlap and flicker, with links; `--at lat,lon --radius 300` for one area) `node scripts/test_flicker.mjs` (the scan's own rules) `node scripts/test_lite.mjs` (when light mode is on) `node scripts/test_near_city.mjs` (what phones leave out) `node scripts/check_versions.mjs` (the `?v=` numbers on module imports; `--fix` corrects them) `node scripts/test_traffic.mjs` (drives the cars and fails if they overlap, snap round or jam) `node scripts/test_surface_weather.mjs` (how wet the ground is on made-up days) `node scripts/test_sound.mjs` (what is heard where) `node scripts/test_station_labels.mjs` (which metro names show) `node scripts/test_photo1898.mjs` (an old photo lies where it should) `node scripts/test_embankment1898.mjs` (nobody on the 1898 embankment drives into anything) `node scripts/test_trees.mjs` (trees registered at one point stand apart) `node scripts/test_city_walk.mjs` (people keep to the pavements, off the roads and out of the houses) `node scripts/test_crossings.mjs` (people cross at the zebras, cars stop for them, nobody is run over) `node scripts/test_bus_service.mjs` (when each route runs and how often) `node scripts/test_buses.mjs` (buses queue behind one another, without overlaps, jumps or red lights run) `node scripts/test_walk_start.mjs` (a walk starts on a street, not in a yard) `node scripts/test_notes.mjs` (the notes' links, text and .zip) and `node scripts/test_tower.mjs` (the Maiden Tower's stairs can be climbed and its door walked through).
+Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens the city in headless Chrome and lists places where two surfaces overlap and flicker, with links; `--at lat,lon --radius 300` for one area) `node scripts/test_flicker.mjs` (the scan's own rules) `node scripts/test_lite.mjs` (when light mode is on) `node scripts/test_frame_pace.mjs` (light mode's frame rate) `node scripts/test_let_go.mjs` (phones free the city on leaving) `node scripts/test_near_city.mjs` (what phones leave out) `node scripts/test_far_city.mjs` (the boxes and strips drawn instead) `node scripts/check_versions.mjs` (the `?v=` numbers on module imports; `--fix` corrects them) `node scripts/test_traffic.mjs` (drives the cars and fails if they overlap, snap round or jam) `node scripts/test_surface_weather.mjs` (how wet the ground is on made-up days) `node scripts/test_sound.mjs` (what is heard where) `node scripts/test_station_labels.mjs` (which metro names show) `node scripts/test_photo1898.mjs` (an old photo lies where it should) `node scripts/test_embankment1898.mjs` (nobody on the 1898 embankment drives into anything) `node scripts/test_trees.mjs` (trees registered at one point stand apart) `node scripts/test_city_walk.mjs` (people keep to the pavements, off the roads and out of the houses) `node scripts/test_crossings.mjs` (people cross at the zebras, cars stop for them, nobody is run over) `node scripts/test_bus_service.mjs` (when each route runs and how often) `node scripts/test_buses.mjs` (buses queue behind one another, without overlaps, jumps or red lights run) `node scripts/test_walk_start.mjs` (a walk starts on a street, not in a yard) `node scripts/test_notes.mjs` (the notes' links, text and .zip) and `node scripts/test_tower.mjs` (the Maiden Tower's stairs can be climbed and its door walked through).
 
 ## Rebuilding the data
 
@@ -67,24 +67,18 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
 - Eyyub Yaqubov walking the boulevard: ["Eyyub Yaqubov's head"](https://sketchfab.com/3d-models/eyyub-yaqubovs-head-0bcd15da9900446aa42b52e5712b4c8d) by Murad Nabiyev, Sketchfab Standard licence; simplified, glasses lenses removed, texture reduced, with a body grown from it (`scripts/build_eyyub.mjs`); the same head, cut at the neck, is on every walker near the camera (`scripts/build_crowd.mjs`) once the cheat code `eyyubyagubovich` is typed on the map (again to undo).
 - Buildings from [SketchUp 3D Warehouse](https://3dwarehouse.sketchup.com/), used under its [General Model License](https://3dwarehouse.sketchup.com/tos), geolocated by their authors; ground plates (old Google Earth snapshots) removed, compressed by `scripts/import_warehouse.mjs`; their photo facades redrawn as flat colours of their own by `scripts/restyle_warehouse.mjs` (geometry unchanged):
   - Baku Business Centre: [model](https://3dwarehouse.sketchup.com/model/d79a1d0f7fad628c3b57208c4baa6192) by Tural C.
-  - ISR Plaza: [model](https://3dwarehouse.sketchup.com/model/10be70c04927ec5f678d1c31d6fc8b20) by Tural C.
-  - Kapital Bank: [model](https://3dwarehouse.sketchup.com/model/e5897266b193c0a7678d1c31d6fc8b20) by Tural C.
   - 28 May metro station: [model](https://3dwarehouse.sketchup.com/model/b345e901084a729d02961446ff0cd83) by Tural C.
   - Hajibeyov Baku Music Academy: [model](https://3dwarehouse.sketchup.com/model/6dee648e05bcb68d2a3a2d6c0c07d411) by Teymur H.
   - State Property Committee: [model](https://3dwarehouse.sketchup.com/model/3d257bb40f9c684c28d9312cf8e19ede) by Teymur H.
   - Supreme Court: [model](https://3dwarehouse.sketchup.com/model/6e99f3cadab3c3f82a3a2d6c0c07d411) by Teymur H.
   - State Russian Drama Theatre: [model](https://3dwarehouse.sketchup.com/model/2c2c8c33375a462c2a3a2d6c0c07d411) by Teymur H.
-  - Central Bank of Azerbaijan: [model](https://3dwarehouse.sketchup.com/model/22c8812f37b5689354bb66a999543af2) by Alili Ramiz
   - Chirag Plaza: [model](https://3dwarehouse.sketchup.com/model/46e7dd92804c082a2a3a2d6c0c07d411) by Teymur H.
   - Baku City Police Department: [model](https://3dwarehouse.sketchup.com/model/b27e1a4df26a0b6728d9312cf8e19ede) by Teymur H.
-  - Azerbaijan Railways headquarters: [model](https://3dwarehouse.sketchup.com/model/6d3bdec6085a02d72a3a2d6c0c07d411) by Teymur H.
   - Altes Plaza: [model](https://3dwarehouse.sketchup.com/model/90e58a8b45003f1dce9383f68b37e018) by Tural C.
-  - Museum Center: [model](https://3dwarehouse.sketchup.com/model/419dc42cd9c2a1d128d9312cf8e19ede) by Teymur H.
   - RESPUBLIKA Hotel: [model](https://3dwarehouse.sketchup.com/model/44cb4fdc6ae41ef42a3a2d6c0c07d411) by Teymur H.
   - 225 school: [model](https://3dwarehouse.sketchup.com/model/f39c75c0a49eda76b5b21fc4e69ab2b4) by Huseyn
   - B.Nuriyev 16a: [model](https://3dwarehouse.sketchup.com/model/915278828ade16cc23df0e0c2781f4d6) by Nanit
   - Neftqaztikinti tresti: [model](https://3dwarehouse.sketchup.com/model/4494a651-434e-4635-a906-f597b93fc244) by Qorkhmaz Jav
-  - School #6, Baku: [model](https://3dwarehouse.sketchup.com/model/6485e67ac39d87dff93fac323458d3d5) by Murad A.
   - House 2: [model](https://3dwarehouse.sketchup.com/model/a0d99ec9f63b0fdcf4f80fe701a4967c) by Alili Ramiz
   - DEDRX: [model](https://3dwarehouse.sketchup.com/model/accec840b35dd7e3c8bfb224ac35a952) by Rustam Kazim
   - Residential complex: [model](https://3dwarehouse.sketchup.com/model/17f17a81ccc532ee28d9312cf8e19ede) by Teymur H.

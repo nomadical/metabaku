@@ -1,14 +1,14 @@
-// Phones: only the city within a few km of the centre. A phone's browser closes a page that takes too much memory, and
+// Phones and light mode: only the city within a few km of the centre. A phone's browser closes a page that takes too much memory, and
 // the whole of Baku peaks at 2-3 GB while it is being built. What lies outside is taken out of the documents before
 // anything is built from them, so every layer agrees on where the city ends; the sea, the ground, the metro and the
 // bus routes stay whole. No three.js: the street worker cuts the roads the same way (streetWorker.mjs).
 
 // how far from the centre, in metres; ?near=<km> to try others, ?near=0 for the whole city
 export const NEAR = 6000
-export function nearChoice({ search = '', phone = false }) {
+export function nearChoice({ search = '', small = false }) {
 	const asked = new URLSearchParams(search).get('near'), km = Number(asked)
 	if (asked !== null && asked !== '' && Number.isFinite(km) && km >= 0) return km * 1000 || Infinity
-	return phone ? NEAR : Infinity
+	return small ? NEAR : Infinity
 }
 
 // is any of a line's or outline's points within r of the centre? A road is kept whole or left out whole: cut, it
