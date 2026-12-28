@@ -38,7 +38,7 @@ export const HOUSES = [
 			{ at: [187.1, 186.5], alone: 1, rows: ['.', 'p', 'p', 'p'] },
 			{ at: [191.4, 177.2], alone: 1, rows: ['....', 'rfrr', 'rfrr', 'rrrr'], hang: [['balcony', 1, 1, 2], ['balcony', 2, 1, 2]] }],
 		walls: [
-			{ a: [246.4, 208.4], b: [190.1, 190.1], bays: [B, shop('clothes', '', 0), P, B, { ...shop('clothes', '', 0), rail: 1 }, shop('clothes', '', 1), P, shop('clothes', "Colin's", 1, 'grey'), shop('clothes', "Colin's", 0, 'grey'), shop('clothes', "Levi's", 1, 'grey'), shop('clothes', "Levi's", 0, 'grey'), shop('optician', 'Falez Optik'), B] },
+			{ a: [246.4, 208.4], b: [190.1, 190.1], bays: [{ ...P, name: 'Nizami Center Hostel' }, { t: 'real', name: 'MINISO', look: 'mini' }, { t: 'real', name: 'MINISO', look: 'mini', door: 1 }, B, { ...shop('clothes', '', 0), rail: 1 }, shop('clothes', '', 1), P, shop('clothes', "Colin's", 1, 'grey'), shop('clothes', "Colin's", 0, 'grey'), shop('clothes', "Levi's", 1, 'grey'), shop('clothes', "Levi's", 0, 'grey'), shop('optician', 'Falez Optik'), B] },
 			{ a: [190.1, 190.1], b: [187.1, 188.3], bays: [shop('optician', 'Falez Optik', 1)] },
 			{ a: [187.1, 188.3], b: [187.1, 184.6], bays: [B] },
 			{ a: [187.1, 184.6], b: [195.7, 169.8], bays: [B, P, { ...B }, B] }],
@@ -85,6 +85,36 @@ export const HOUSES = [
 			{ a: [122.3, 156.8], b: [105.4, 147.5], bays: [0, 1, 2, 3].map(i => ({ t: 'arch', kind: 'food', name: 'Down Burger', look: 'red', door: i === 1 })) },
 			{ a: [105.4, 147.5], b: [120.5, 118.4], bays: [0, 1, 2, 3, 4, 5, 6].map(i => i === 3 ? P : { t: 'arch', kind: 'food', name: '', look: 'dark' }) }],
 	},
+	// ---- the block east to Gogol Street (Mardanov Brothers' south of it), from public 360° photos of 2018, 2021 and 2026 ----
+	{ // LC Waikiki: five tall arches between rusticated piers, a gable over each (nizamiEast.mjs draws the upper part)
+		at: [263, 196], keep: 1, grand: 14.6,
+		walls: [{ a: [275.5, 217.5], b: [246.4, 208.4], bays: [0, 1, 2, 3, 4].map(i => ({ t: 'arch', kind: 'clothes', name: 'LC WAIKIKI', look: 'blue', door: i === 2 })) }],
+	},
+	{ // the corner house of 1890: three storeys, iron balconies
+		at: [293, 207], h: 14.5, col: '#d9cfb8', win: [1.25, 2.3],
+		faces: [
+			{ at: [291.1, 222.9], alone: 1, rows: ['.........', 'rfrrfrrfr', 'rfrrfrrfr'], hang: [['balcony', 1, 1, 2], ['balcony', 1, 4, 5], ['balcony', 1, 7, 8], ['balcony', 2, 1, 2], ['balcony', 2, 4, 5], ['balcony', 2, 7, 8]] },
+			{ at: [310.7, 215.4], alone: 1, rows: ['.......', 'rfrfrfr', 'rfrrrfr'], hang: [['balcony', 1, 1, 2], ['balcony', 1, 3, 4], ['balcony', 1, 5, 6], ['balcony', 2, 1, 2], ['balcony', 2, 5, 6]] }],
+		walls: [
+			{ a: [306.7, 228.2], b: [275.5, 217.5], bays: [shop('shoes', 'DERIMOD', 0), shop('clothes', 'RR Butik', 1), P, shop('jewelry', 'Biju Mall', 1), B, shop('food', 'Central Bazaar', 0, 'wood'), shop('food', 'Central Bazaar', 1, 'wood')] },
+			{ a: [314.7, 202.6], b: [306.7, 228.2], bays: [shop('food', 'Namlı Kebap', 0, 'red'), shop('food', 'Namlı Kebap', 1, 'red'), P, B, shop('shoes', 'DERIMOD', 1), shop('shoes', 'DERIMOD', 0)] }],
+	},
+	{ // the grey house across the open corner, four storeys
+		at: [288, 252], h: 17, col: '#8f8d88', win: [1.25, 2.1],
+		faces: [
+			{ at: [285.2, 242.4], alone: 1, rows: ['........', 'rfrrrfrr', 'rfrrrfrr', 'rrrrrrrr'], hang: [['balcony', 1, 1, 2], ['balcony', 1, 5, 6], ['balcony', 2, 1, 2], ['balcony', 2, 5, 6]] },
+			{ at: [295.6, 258.4], alone: 1, rows: ['......', 'rfrrfr', 'rfrrfr', 'rrrrrr'], hang: [['balcony', 1, 1, 2], ['balcony', 1, 4, 5], ['balcony', 2, 1, 2]] }],
+		walls: [
+			{ a: [271.1, 237.7], b: [299.3, 247.2], bays: [P, shop('food', 'Caravan Baku', 0, 'wood'), shop('food', 'Caravan Baku', 1, 'wood'), shop('food', 'Caravan Baku', 0, 'wood'), shop('clothes', '', 1), shop('clothes', '', 0)] },
+			{ a: [299.3, 247.2], b: [291.9, 269.6], bays: [shop('clothes', '', 0), shop('clothes', '', 1), P, shop('food', 'Royal Love', 1, 'red'), shop('food', 'Royal Love', 0, 'red')] }],
+	},
+	{ // the long two-storey house over the arcade: nothing at the street's edge but its arches (nizamiEast.mjs)
+		at: [240, 235], col: '#d9c7a0', win: [1.15, 2.2], long: 1,
+		faces: [
+			{ at: [240.8, 220.2], alone: 1, rows: ['.'.repeat(26), 'rrrffrrrrfffrrrrrffrrrrffr'], hang: [['balcony', 1, 3, 5], ['balcony', 1, 9, 12], ['balcony', 1, 17, 19], ['balcony', 1, 23, 25]] },
+			{ at: [272.1, 234.7], alone: 1, rows: ['..', 'rr'] }],
+		walls: [],
+	},
 	{ // across from them: a tall block, its own walls kept, a café with a blue awning below
 		at: [124.5, 200], keep: 1,
 		walls: [{ a: [119.7, 191.8], b: [133.4, 196.3], bays: [shop('food', 'Kafe', 0, 'green'), shop('food', 'Kafe', 1, 'green'), shop('food', '', 0, 'green')] }],
@@ -95,6 +125,7 @@ export const TERRACES = [
 	{ a: [122.3, 156.8], b: [105.4, 147.5], from: 0.6, to: 18.6, depth: 4.2, awning: 0x138f86, name: 'Down Burger', box: 0xe8e6df, chair: 0xc4551e },
 	{ a: [129.1, 160.4], b: [122.3, 156.8], from: 0.3, to: 7.2, depth: 4, awning: 0xa8917c, name: 'Casual Brasserie', box: 0xcdbf9f, chair: 0xd9a21f },
 	{ a: [159, 176.9], b: [143.6, 168.4], from: 8.6, to: 17.2, depth: 3.6, awning: 0xe3dccb, name: 'Buona Sera', box: 0x8d5a38, chair: 0x6b3f24 },
+	{ a: [271.1, 237.7], b: [299.3, 247.2], from: 8, to: 20, depth: 3.8, awning: 0x9c2b2e, name: 'Caravan Baku', box: 0x3c4a44, chair: 0x4a2d1a },
 	{ a: [119.7, 191.8], b: [133.4, 196.3], from: 0.6, to: 13.8, depth: 3.8, awning: 0x2589a8, name: '', box: 0x4fa8a0, chair: 0x2f6f8f },
 ]
 // the tiered fountain at the head of the street: lion masks and garlands round its bowl, four dolphins under it
@@ -177,13 +208,34 @@ export function offSteps(p) {
 	if (u > T.east - 1) return d < 16 ? onTerrace(Math.max(u, T.east + 7.5), Math.max(d, 8)) : p
 	return onTerrace(Math.max(0, u), Math.min(13.5, Math.max(u > COSTA.u[0] - 1 ? COSTA.d + 1.3 : 4.6, d)))
 }
-// names read off public street photos of 2021 to 2026, not in OpenStreetMap at the time
-export const SEEN = ['NARGIZ MALL', 'COSTA COFFEE', 'Down Burger', 'Khan', "Happy Moon's", "Frankie's"]
+// names read off public street photos and maps of 2018 to 2026, not in OpenStreetMap at the time
+export const SEEN = ['LC WAIKIKI', 'MINISO', 'DERIMOD', 'RR Butik', 'Biju Mall', 'Central Bazaar', 'Namlı Kebap', 'Caravan Baku', 'Royal Love', 'Nizami Center Hostel', 'Chinar Sweet', 'By Hollywood', 'Bambi', 'Tokyo Plaza', 'NARGIZ MALL', 'COSTA COFFEE', 'Down Burger', 'Khan', "Happy Moon's", "Frankie's"]
 // the arcade house's own frame: u along its Nizami front from the west corner, v into the house
-export const ARC = { o: [179.5, 198.5], to: [208.4, 208.7], len: 30.65, end: 29.8, depth: 4, arches: 7, wall: 0.5, room: [7.7, 11.4], door: [1.4, 2.7], window: [3.5, 7] }
+export const ARC = { o: [179.5, 198.5], to: [208.4, 208.7], len: 30.65, end: 30.65, depth: 4, arches: 7, wall: 0.5, room: [7.7, 11.4], door: [1.4, 2.7], window: [3.5, 7] }
 const R = [(208.4 - 179.5) / 30.65, (208.7 - 198.5) / 30.65]
 export const uv = (u, v) => [ARC.o[0] + R[0] * u - R[1] * v, ARC.o[1] + R[1] * u + R[0] * v]
 export const west = v => -3.03 - 0.1828 * (v - 1.92) // u of the wall on Rəsul Rza street
+// the arcade goes on under the next house, to an arch on the open corner: sixteen bays, a cross-arch at every pier, shops at
+// the back, each under an arch of its own (photo: "Gallery on Nizami Küçəsi")
+export const LONG = { o: [208.4, 208.7], to: [273.2, 231.8], end: [271.1, 237.7], len: 68.79, arches: 16, depth: 4,
+	shops: [['food', ''], ['clothes', '', 1], ['clothes', ''], ['jewelry', '', 1], ['shoes', '', 1], ['clothes', ''], ['optician', '', 1], ['clothes', '', 1], ['food', 'Chinar Sweet', 0], ['food', 'Chinar Sweet', 1], ['clothes', '', 1], ['food', 'By Hollywood', 0], ['food', 'By Hollywood', 1], ['shoes', 'Bambi', 1], ['houseware', 'Tokyo Plaza', 0], ['houseware', 'Tokyo Plaza', 1]] }
+const LR = [(LONG.to[0] - LONG.o[0]) / LONG.len, (LONG.to[1] - LONG.o[1]) / LONG.len]
+export const longUV = (u, v) => [LONG.o[0] + LR[0] * u - LR[1] * v, LONG.o[1] + LR[1] * u + LR[0] * v]
+// Miniso, to walk into: x along the front from its east end (the left as one faces it), z out from it, so indoors z is negative.
+// White vaulted rooms with red and blue arches between them, toys on every wall (360° photo inside, January 2026)
+export const MINI = { a: [246.4, 208.4], b: [190.1, 190.1], bay: 59.2 / 13, x: [4.75, 13.4], z: [-0.3, -9.4], floor: 0.06, top: 3.9, bays: [1, 2], counter: [5.6, 8.1, -8.5, -7.9],
+	bins: [[7.2, -2.9], [7.2, -4.8], [10.3, -4.8]], shelf: 0.5, wall: [-6.7, -6.5], arches: [[5.9, 8.5], [9.6, 12.2]] } // wall: the one across, with its two arches
+const MR = [(MINI.b[0] - MINI.a[0]) / 59.2, (MINI.b[1] - MINI.a[1]) / 59.2]
+export const inMini = (x, z) => [MINI.a[0] + MR[0] * x + MR[1] * z, MINI.a[1] + MR[1] * x - MR[0] * z]
+export const miniDoor = () => { const x0 = MINI.bays[1] * MINI.bay, c = x0 + MINI.bay / 2; return [c - 0.8, c + 0.8] }
+// what one cannot walk through there: [x0, x1, z0, z1, top, bottom]
+export function miniSolids() {
+	const M = MINI, [x0, x1] = M.x, [z1, z0] = M.z, [d0, d1] = miniDoor(), out = [[x0, x1, z0, 0, M.floor, -0.6]], add = (...q) => out.push(q)
+	add(M.bay, d0, z1, 0, GH, -0.6); add(d1, 3 * M.bay, z1, 0, GH, -0.6); add(x0 - 0.2, x0 + M.shelf, z0, z1 - 1.2, 2.4, 0); add(x1 - M.shelf, x1 + 0.2, z0, z1 - 1.2, 2.4, 0); add(x0, x1, z0 - 0.2, z0 + 0.12, GH, 0)
+	const [[a0, a1], [b0, b1]] = M.arches; for (const [a, b] of [[x0, a0], [a1, b0], [b1, x1]]) add(a, b, ...M.wall, M.top, 0)
+	add(M.counter[1] + 0.45, x1, z0, z0 + M.shelf, 2.4, 0); add(...M.counter, 1.05, 0); for (const [x, z] of M.bins) add(x - 0.55, x + 0.55, z - 0.75, z + 0.75, 0.9, 0)
+	return out
+}
 // the bakery's furniture, [u0, v0, u1, v1, height]
 export const COUNTER = [3.6, 9.3, 7.2, 10], TABLES = [[-1.6, 5.7], [-1.9, 8], [0.7, 9.6], [5.2, 6.1], [2.2, 7.4]]
 const quad = (u0, v0, u1, v1) => [uv(u0, v0), uv(u1, v0), uv(u1, v1), uv(u0, v1)]
@@ -192,6 +244,11 @@ export function solids() {
 	const out = [], W = ARC.end / ARC.arches, add = (q, top, bottom = -0.5) => out.push({ P: q, bottom, top }), d = ARC.wall
 	for (let i = 0; i <= ARC.arches; i++) add(quad(Math.max(0, i * W - 0.78), 0, Math.min(ARC.end, i * W + 0.78), d), GH)
 	add([[176, 199.3], uv(west(ARC.room[1]), ARC.room[1]), uv(west(ARC.room[1]) + 0.4, ARC.room[1]), uv(west(2) + 0.4, 2.2)], GH) // the wall on Rəsul Rza
+	for (const [a, b, c, d, top, bottom] of miniSolids()) out.push({ P: [inMini(a, c), inMini(b, c), inMini(b, d), inMini(a, d)], bottom, top, on: inMini(29.6, 0) }) // the height is that of the wall's middle, as it is drawn
+	{ // the long arcade: its piers, and the feet of the cross-arches at the back
+		const w = LONG.len / LONG.arches, q = (u0, u1, v0, v1) => [longUV(u0, v0), longUV(u1, v0), longUV(u1, v1), longUV(u0, v1)]
+		for (let i = 0; i <= LONG.arches; i++) { const u0 = Math.max(0, i * w - 0.78), u1 = Math.min(LONG.len, i * w + 0.78); add(q(u0, u1, 0, d), GH); if (i) add(q(Math.max(0, i * w - 0.3), Math.min(LONG.len, i * w + 0.3), 3.5, LONG.depth), GH) }
+	}
 	const p = ARC.depth
 	add([uv(west(p), p), uv(ARC.door[0], p), uv(ARC.door[0], p + 0.2), uv(west(p), p + 0.2)], GH); add(quad(ARC.door[1], p, ARC.room[0], p + 0.2), GH)
 	add(quad(...COUNTER), 1.1)
@@ -210,22 +267,22 @@ export function planters({ a, b, from, to, depth }) {
 }
 // what stands in the street: lamps in planter boxes, back-to-back benches, the poster column, the fingerpost
 export function street() {
-	const on = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], out = [], E = [[186.7, 193.3], [240.7, 211.9]], S = [[180.1, 179.9], [197.6, 152.3]], W = [[164, 190.5], [146, 181.6]], N = [[166.5, 206.5], [156.5, 223]]
-	for (const [[a, b], n] of [[E, 4], [S, 2], [W, 2], [N, 1]]) for (let i = 0; i < n; i++) {
+	const on = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], out = [], E = [[186.7, 193.3], [240.7, 211.9]], E2 = [[246, 213.6], [298, 231.5]], S = [[180.1, 179.9], [197.6, 152.3]], W = [[164, 190.5], [146, 181.6]], N = [[166.5, 206.5], [156.5, 223]]
+	for (const [[a, b], n] of [[E, 4], [E2, 4], [S, 2], [W, 2], [N, 1]]) for (let i = 0; i < n; i++) {
 		const yaw = Math.atan2(b[1] - a[1], b[0] - a[0])
 		out.push({ k: 'lamp', p: on(a, b, (i + 0.25) / n), yaw, r: 0.32, h: 4.4 }); if (n > 1) out.push({ k: 'bench', p: on(a, b, (i + 0.7) / n), yaw, r: 0.7, h: 0.8 })
 	}
-	return [...out, { k: 'column', p: [170, 194.5], yaw: 0, r: 0.75, h: 3.4 }, { k: 'post', p: [181.2, 187.2], yaw: 0, r: 0.12, h: 3.6 },
+	return [...out, { k: 'column', p: [170, 194.5], yaw: 0, r: 0.75, h: 3.4 }, { k: 'column', p: [308.5, 232.6], yaw: 0, r: 0.75, h: 3.4 }, { k: 'post', p: [303, 241.5], yaw: 0, r: 0.12, h: 3.6 }, { k: 'post', p: [181.2, 187.2], yaw: 0, r: 0.12, h: 3.6 },
 		...[[108, 163.5], [107.5, 180], [131, 184.5], [108, 138], [101, 125]].map(p => ({ k: 'lamp', p, yaw: 0.33, r: 0.32, h: 4.4 }))]
 }
 // the street's own paving, wall to wall round the crossing: scales like the square's
-export const PAVED = [[97.4, 178], [98.6, 188.6], [115.1, 194.1], [119.7, 191.8], [133.4, 196.3], [138.7, 195.1], [143.1, 186.8], [167.4, 199.7], [161.9, 210], [158.8, 208.4], [150.2, 224.4], [161.6, 224.4], [176, 199.3], [179.5, 198.5], [208.4, 208.7], [238, 219], [243, 207.3], [190.1, 190.1], [187.1, 188.3], [187.1, 184.6], [195.7, 169.8], [204.6, 153.8], [196.8, 147.3], [175.2, 181.7], [169.7, 182.8], [159, 176.9], [143.6, 168.4], [129.1, 160.4], [122.3, 156.8], [105.4, 147.5], [120.5, 118.4], [118, 111], [113.8, 107.8], [101.3, 109.1], [90.2, 145.2], [93.5, 156], [97, 160]]
+export const PAVED = [[97.4, 178], [98.6, 188.6], [115.1, 194.1], [119.7, 191.8], [133.4, 196.3], [138.7, 195.1], [143.1, 186.8], [167.4, 199.7], [161.9, 210], [158.8, 208.4], [150.2, 224.4], [161.6, 224.4], [176, 199.3], [179.5, 198.5], [208.4, 208.7], [273.2, 231.8], [271.1, 237.7], [299.3, 247.2], [312, 251], [321.9, 233.8], [319.7, 230.4], [306.7, 228.2], [275.5, 217.5], [246.4, 208.4], [190.1, 190.1], [187.1, 188.3], [187.1, 184.6], [195.7, 169.8], [204.6, 153.8], [196.8, 147.3], [175.2, 181.7], [169.7, 182.8], [159, 176.9], [143.6, 168.4], [129.1, 160.4], [122.3, 156.8], [105.4, 147.5], [120.5, 118.4], [118, 111], [113.8, 107.8], [101.3, 109.1], [90.2, 145.2], [93.5, 156], [97, 160]]
 
 // Changes the city's documents before anything is built from them: the five houses' upper storeys are laid out like the
 // other houses copied from photos (b.ph, fronts), and the arcade house is cut in two, its ground floor without the
 // arcade and the bakery. -> how many of the five were found
 export function prepare(buildings, fronts) {
-	let n = 0
+	let n = 0; const cut = []
 	for (const H of HOUSES) {
 		const b = buildings.find(b => !b.mh && Math.abs(b.r[0][0] - 49.8388) < 0.002 && Math.abs(b.r[0][1] - 40.3726) < 0.002 && inside(H.at, b.r.slice(0, -1).map(toLocal)))
 		if (!b) continue
@@ -234,11 +291,13 @@ export function prepare(buildings, fronts) {
 		if (H.h) b.h = H.h
 		b.ph = 1
 		fronts.push({ name: 'Nizami', at: toLonLat(H.at), kind: 'ashlar', col: H.col, frame: 'white', even: 1, bay: 4, win: H.win, arched: false, faces: H.faces.map(f => ({ ...f, at: toLonLat(f.at) })) })
+		if (H.long || H.walls.some(w => w.bays.some(b => b.t === 'real'))) cut.push([b, H])
 		if (!H.arcade) continue
 		const ring = b.r.slice(0, -1).map(toLocal), near = q => ring.findIndex(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.6)
 		const i = near(ARC.to), j = near([159.5, 228.1]), rest = []
 		for (let k = j; ; k = (k + (j === (i + 3) % ring.length ? 1 : -1) + ring.length) % ring.length) { rest.push(ring[k]); if (k === i) break }
-		const low = [...rest, uv(ARC.end, 0), uv(ARC.end, ARC.depth), uv(ARC.room[0], ARC.depth), uv(ARC.room[0], ARC.room[1]), uv(west(ARC.room[1]), ARC.room[1])]
+		rest.pop() // the arcade is open to the next house's
+		const low = [...rest, uv(ARC.end, ARC.depth), uv(ARC.room[0], ARC.depth), uv(ARC.room[0], ARC.room[1]), uv(west(ARC.room[1]), ARC.room[1])]
 		buildings.push({ h: GH, k: 8, r: [...low, low[0]].map(toLonLat) })
 		b.mh = GH
 	}
@@ -249,6 +308,15 @@ export function prepare(buildings, fronts) {
 		const low = [a, ...notch(Y), ...notch(Z), ...entry, onTerrace(M.u[0] - 0.4, 0), onTerrace(M.u[0] - 0.4, M.d[1]), onTerrace(L, M.d[1]), c, d]
 		const up = [a, ...entry, b, c, d]; mall.r = [...up, a].map(toLonLat)
 		mall.h = MALL.h; mall.mh = ROOMS.h; buildings.push({ h: ROOMS.h, k: 8, r: [...low, low[0]].map(toLonLat) }); n++
+	}
+	for (const [b, H] of cut) { // ground floors of their own: the long arcade left open, Miniso's room cut out
+		const ring = b.r.slice(0, -1).map(toLocal), near = q => ring.findIndex(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.6), low = []
+		if (H.long) { const o = near(LONG.o), to = near(LONG.to); ring.forEach((p, i) => { if (i === o) low.push(longUV(0, LONG.depth)); else if (i === to) low.push(longUV(LONG.len, LONG.depth)); else low.push(p) }) }
+		else {
+			const i = near(MINI.a), M = MINI, on = near(MINI.b) === (i + 1) % ring.length, notch = [inMini(M.bay, 0), inMini(M.bay, M.z[0]), inMini(M.x[0], M.z[0]), inMini(M.x[0], M.z[1]), inMini(M.x[1], M.z[1]), inMini(M.x[1], M.z[0]), inMini(3 * M.bay, M.z[0]), inMini(3 * M.bay, 0)]
+			ring.forEach((p, k) => { if (k === i && !on) low.push(...[...notch].reverse()); low.push(p); if (k === i && on) low.push(...notch) })
+		}
+		buildings.push({ h: GH, k: 8, r: [...low, low[0]].map(toLonLat) }); b.mh = GH
 	}
 	return n
 }

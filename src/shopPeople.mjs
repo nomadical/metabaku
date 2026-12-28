@@ -2,16 +2,16 @@
 // (pedestrians.mjs), with one more that sits. Indoors they are lit by the room's lamps, as its furniture is.
 import * as THREE from 'three'
 import { figure, material, SUNK } from './pedestrians.mjs?v=30'
-import { STAFF, STANDING, SITTING, ROUNDS, onRound, share, open } from './shopPeopleCore.mjs?v=1'
+import { onRound, share, open } from './shopPeopleCore.mjs?v=1'
 
 const TOPS = [0x2f6f8f, 0x8a1c1c, 0xc9b79c, 0x3f6b4a, 0xd4883a, 0x7c3f7a, 0x9fb8d0, 0x2c3e66, 0xe0c341, 0xb34d6b], LOWS = [0x1f2a44, 0x23262b, 0x6b5b45, 0x2e3a59, 0x8b6f47], DRESS = [0x8a1c1c, 0x2c3e66, 0xc9b79c, 0x3f6b4a, 0xc46a3a, 0xb34d6b]
-const STRIDE = 1.45, NEAR = 170 // m per gait cycle; drawn within this far of the mall
+const STRIDE = 1.45, NEAR = 170 // m per gait cycle; drawn within this far of the shops
 const rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s) }
 // the last number of aLow: what the hands do while standing (pedestrians.mjs: a phone below 0.3, talking to 0.7, then at rest)
 const manner = (i, who) => (Math.floor(rnd(i + 0.5) * 16) + who) / 17.31
 
-// F: the frame of the mall's south wall (nizami.mjs); uIn: how bright its rooms are
-export function buildShopPeople(F, uIn) {
+// F: the frame of the shops' wall (nizami.mjs); uIn: how bright the rooms are; the rest: who is there (MALL, MINISO)
+export function buildShopPeople(F, uIn, { STAFF, STANDING, SITTING, ROUNDS, mid: middle }) {
 	const group = new THREE.Group(); group.name = 'shop people'; group.matrixAutoUpdate = false; group.matrix.copy(F.m)
 	const customers = [...STANDING, ...SITTING, ...ROUNDS.flatMap(R => Array.from({ length: R.n }, (_, i) => ({ R, i, y: R.y })))]
 	const all = [...STAFF, ...customers].map((p, i) => {
@@ -28,9 +28,9 @@ export function buildShopPeople(F, uIn) {
 	const meshes = [0, 1, 3].map((f, kind) => {
 		const n = all.filter(p => p.kind === kind).length, g = figure(f), dyn = (k, size) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * size), size); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); return a }
 		dyn('aLow', 4); dyn('aWalk', 2); dyn('aIn', 1)
-		const m = new THREE.InstancedMesh(g, mat, n); m.setColorAt(0, new THREE.Color()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; group.add(m); return m
+		const m = new THREE.InstancedMesh(g, mat, Math.max(1, n)); m.setColorAt(0, new THREE.Color()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; group.add(m); return m
 	})
-	const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color(), mid = new THREE.Vector3(34, 2, -4).applyMatrix4(F.m)
+	const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color(), mid = new THREE.Vector3(...middle).applyMatrix4(F.m)
 	let last = null
 	return {
 		group,

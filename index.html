@@ -550,14 +550,14 @@
 		import { createRadar } from './src/radar.mjs?v=1'
 		import { createAreas } from './src/areas.mjs?v=1'
 		import { SIGHTS } from './src/sights.mjs?v=7'
-		import { gpuName, isSoftware, liteChoice, readSaved, switchLite } from './src/lite.mjs?v=2'
+		import { gpuName, isSoftware, liteChoice, readSaved, switchLite } from './src/lite.mjs?v=4'
 		import { buildKiosks } from './src/kiosks.mjs?v=2'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
 		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=17'
 		import { podiumTop } from './src/flamePodium.mjs?v=13'
 		import { buildFunicular } from './src/funicular.mjs?v=12'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=10'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=123'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=125'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=11'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=14'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=23'
@@ -609,7 +609,7 @@
 		import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 		import { createShaderQueue } from './src/shaderQueue.mjs?v=3'
 		import { GlowPass, addGlow } from './src/glow.mjs?v=1'
-		import { adaptiveResolution } from './src/adaptiveRes.mjs?v=5'
+		import { adaptiveResolution } from './src/adaptiveRes.mjs?v=7'
 		import { fetchJSON, fetchGba } from './src/packed.mjs?v=4'
 		import { buildBaku1898, createTimeSplit } from './src/baku1898.mjs?v=4'
 		import { PHOTOS, fitPhoto } from './src/photo1898.mjs?v=1'
@@ -1214,7 +1214,7 @@
 		if (isFinite(CITY_R)) treeDoc = nearTrees(treeDoc, CITY_AT, CITY_R)
 		const copied = buildingsDoc.buildings.filter(b => b.ph), byFront = b => copied.some(c => Math.abs(b.r[0][0] - c.r[0][0]) < 0.0025 && Math.abs(b.r[0][1] - c.r[0][1]) < 0.002) // and the neighbours of those outside it
 		const oldTown = buildOldHouses(oldHouses, buildingsDoc.buildings.filter(b => b.base != null && (b.k === 9 || byFront(b))).map(b => { const P = b.r.map(([lon, lat]) => proj(lon, lat)); P.pop(); return { id: b, P, top: b.base + b.h } }), ground, {
-			uNight, uLit, small: SMALL, flood: [...proj(...toLonLat([160, 172])), 95], // m round it, lit from below at night
+			uNight, uLit, small: SMALL, flood: [...proj(...toLonLat([205, 190])), 145], // m round it, lit from below at night
 			// and what stands in the lanes: signs, café tables, goods, more lamps (oldLifeCore.mjs)
 			more: detailDoc.venues && !LITE ? ({ houses, roofs }) => {
 				const O = proj(49.85, 40.375), pt = p => proj(...p), ring = detailDoc.oldCity.map(pt)
