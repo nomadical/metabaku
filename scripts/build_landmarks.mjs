@@ -75,8 +75,9 @@ const out = {
 	bakuEye: { at: point(pick('node', 3745028382)), d: 60 },
 	// Crystal Hall: faceted LED facade, ~25 m
 	crystalHall: { ring: outer(pick('way', 249204041, 'MultiPolygon')), h: 25 },
-	// Heydar Aliyev Center: one flowing shell, ~74 m at its highest
-	heydarAliyevCenter: { ring: outer(pick('relation', 19380164)), h: 74 },
+	// Heydar Aliyev Center: one flowing shell, 74 m at its highest. OSM's outline; the sheet's edge and heights, in metres from
+	// the north corner along the north-west side and across, from published elevations and photos (src/heydarAliyevCenter.mjs)
+	heydarAliyevCenter: { ring: outer(pick('relation', 19380164)), h: 74, at: [49.867642, 40.396951], turn: 221.8, hand: -1, well: [118, 37, 12, 4.5], doors: [[100, 80, 10], [176, 57, 10]], edge: [[0, 0, 40, 0, 0, 72], [1, 0, 72, 0, 7], [8, 0, 73, 0, 7], [17, 0, 70, 0, 7], [25, 0, 63, 0, 7], [35, 0, 51, 0, 7], [45, 0, 41, 0, 7], [60, 0, 30, 0, 7], [70, 0, 25, 0, 7], [78, 0, 22, 3, 7], [98, 0, 16, 5, 6], [120, 0, 16.5, 6, 6], [136, 0, 18, 5.5, 6], [156, 0, 19, 3, 6], [168, 0, 18.5, 0.5, 5], [175, 1, 16, 1, 3], [176, 6, 17, 14.6, 0], [175.5, 15, 15, 12.6, 0], [174.5, 26, 7, 4.6, 0], [173.5, 36, 1.5, 0, 0], [173, 41, 1.2, 0, 0], [174.5, 50, 11, 8, 0], [176.5, 57, 29, 26, 0], [177.5, 63, 39.5, 36.5, 0], [177, 67, 41, 37.5, 0, 41], [175.5, 71, 38.5, 34, 0, 41], [173, 74.5, 31, 24, 0, 40], [170, 76.5, 22, 5, 0, 40], [166, 77.5, 39.5, 5, 8], [150, 77, 39, 5, 8], [138, 76, 34, 5, 8], [125, 73, 27, 5, 8], [112, 67, 20, 6, 7], [103, 62, 16, 9, 3], [101, 68, 15, 12.6, 0], [100, 80, 15, 12.6, 0], [101, 91, 15, 12.6, 0], [104, 98, 14, 8, 3], [115, 99.5, 12, 2, 6], [128, 99, 8, 0, 6], [140, 99, 4, 0, 4], [147, 101, 0.8, 0, 0], [135, 107, 1.2, 0, 0], [122, 113, 2, 0, 0], [112, 118, 5, 3.2, 0], [106, 121, 2, 0, 0], [98, 125, 3, 0, 0], [88, 130, 8, 6, 0], [82, 132.5, 3, 0, 0], [74, 137, 4, 0, 0], [62, 143, 11, 8.8, 0], [55, 146, 5, 0, 2], [46, 150, 9, 0, 4], [36, 152, 16, 3, 6], [26, 153, 19, 1.5, 8], [20, 149, 20, 2.5, 8], [12, 138, 19, 5, 7], [5, 122, 18, 9, 5], [0, 106, 17, 14.6, 0], [0, 92, 18, 15.6, 0], [0, 78, 20, 17.6, 0], [0, 60, 24, 21.6, 0], [0, 46, 29, 26.6, 0], [0, 36, 35, 32.6, 0], [0, 28, 42, 39.6, 0], [0, 22, 50, 47.6, 0], [0, 17, 61, 58.6, 0], [0, 12, 69, 66.6, 0], [0, 8, 73.5, 70.8, 0, 74], [0, 5, 72, 69, 0, 74], [0, 2.5, 66, 61, 0, 74], [0, 0.9, 56, 46, 0, 73]], points: [[10, 20, 56], [10, 45, 31], [25, 10, 61], [25, 30, 43], [25, 60, 30], [30, 90, 29], [30, 120, 27], [28, 140, 22], [50, 30, 34], [50, 60, 30], [55, 90, 29], [60, 120, 22], [60, 135, 13], [80, 20, 20], [80, 50, 23], [80, 80, 25], [85, 105, 19], [85, 120, 9], [100, 15, 15], [100, 40, 17], [110, 108, 13], [125, 108, 7], [120, 20, 14], [120, 50, 21], [120, 66, 27], [140, 20, 13], [140, 45, 19], [140, 66, 37], [152, 67, 41], [166, 66, 41], [155, 40, 11], [165, 20, 12], [150, 20, 12]]},
 	// Crescent Hotel (Crescent Development): OSM has only a square outline; the tower is an upright
 	// crescent facing the bay. OSM height 166 m.
 	// Maiden Tower: the drum centre fitted to the OSM outline (the buttress vertices are left out),
@@ -224,10 +225,10 @@ const out = {
 			[49.835978, 40.360898, 6.8, 12.5], [49.835938, 40.360713, 8, 15.9], [49.835898, 40.360549, 6.8, 13.7], [49.835643, 40.36061, 17.1, 23.9]],
 		bridges: [[[49.835951, 40.361541], [49.83626, 40.361541]], [[49.835764, 40.360812], [49.836112, 40.360804]]] },
 	boulevardRail: boulevardRail(),
-	// the old railway station (1880, the Tiflis building) on 28 May square: a downloaded model (Karpulya, Sketchfab,
-	// CC BY 4.0) set on the row of OSM outlines it replaces; its long axis runs at 38 degrees, the front faces the square
+	// the old railway station (the Tiflis building, 1880s) on 28 May square: the row of five OSM outlines it stands on; along the
+	// front and back from it in metres, heights scaled from a photo taken square to the front (src/oldStation.mjs)
 	oldStation: { ring: [[49.849939, 40.379985], [49.8506, 40.380634], [49.850902, 40.380452], [49.850241, 40.379804], [49.849939, 40.379985]],
-		at: [49.85042, 40.380219], bearing: 128, scale: 0.9, pivot: [26.31, -42.02], front: [1, 1] },
+		at: [49.850169, 40.379862], turn: 43, hand: -1, level: [43.7, -3], length: 86.9, deep: 22.7, wing: {h: 10.1}, end: {wide: 14.9, h: 12.9, top: 14.6, tower: 6.4}, middle: {at: [32.8, 54.6], h: 13.3, turret: 15.4, dome: 19, gate: 5.5}, clear: [[49.850488, 40.380005], [49.850705, 40.380184], [49.850627, 40.380239], [49.85041, 40.38006]] },
 	// National Gymnastics Arena: OSM's outline; wall and dome heights from the Commons photos (5 levels in OSM)
 	gymnasticsArena: { ring: outer(pick('way', 337131956, 'MultiPolygon')), h: 22, rise: 7 },
 	// Təzəpir Mosque: OSM's outline is the domed hall; the portal and minarets face the courtyard (its fountain,

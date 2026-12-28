@@ -268,7 +268,6 @@
 				<li>Terrain: SRTM (NASA) via <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> on AWS Open Data</li>
 				<li>Weather: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</li>
 				<li>Maiden Tower model: <a href="https://github.com/nasraddinzade/maiden-tower-simulator" target="_blank" rel="noopener">Ramin Nəsrəddinzadə</a></li>
-				<li>Old railway station: <a href="https://sketchfab.com/3d-models/baku-sabunchi-surakhani-railway-station-669ed1acd9554f07a4ceb5aa41c46523" target="_blank" rel="noopener">Karpulya</a> (CC BY 4.0)</li>
 				<li>Metro trains (81-717/714): <a href="https://sketchfab.com/3d-models/81-717-numbered-81-717-c89b6fd4794e4e319e40025b7e579928" target="_blank" rel="noopener">gildermanvladimir089</a> (CC BY 4.0)</li>
 				<li>Karabakh horses: <a href="https://sketchfab.com/3d-models/the-horse-ecfe459c6baa4377b487f89c57569d5c" target="_blank" rel="noopener">aaadragon</a> (CC BY 4.0)</li>
 				<li>Eyyub Yaqubov (head scan): <a href="https://sketchfab.com/3d-models/eyyub-yaqubovs-head-0bcd15da9900446aa42b52e5712b4c8d" target="_blank" rel="noopener">Murad Nabiyev</a> (Sketchfab), simplified; also, for those who know the word, every face in the boulevard crowd</li>
@@ -326,7 +325,6 @@
 				<li>ARAL GROUP  ,ESRA PLAZA,   BAKI  AZERBAY: <a href="https://3dwarehouse.sketchup.com/model/aec702aeb0476f997ea30b45d1e6f8c4" target="_blank" rel="noopener">Tural C.</a> (3D Warehouse)</li>
 				<li>Residential block: <a href="https://3dwarehouse.sketchup.com/model/10ed808d6b2ebd962a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Boulevard carousel: <a href="https://3dwarehouse.sketchup.com/model/a24b5f02dfb59d092a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
-				<li>Heydar Aliyev Center: <a href="https://3dwarehouse.sketchup.com/model/09448072-d32f-4e94-8401-20454470de9c" target="_blank" rel="noopener">R&rsquo;chitectural D&rsquo;</a> (3D Warehouse)</li>
 				<li>AFEN Plaza: <a href="https://3dwarehouse.sketchup.com/model/11ef962d202dba0030929c39ef04fbc5" target="_blank" rel="noopener">SH M.</a> (3D Warehouse)</li>
 				<li>Crystal Plaza: <a href="https://3dwarehouse.sketchup.com/model/d8d5584613efe65428d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Azinko residential complex, tower 2: <a href="https://3dwarehouse.sketchup.com/model/ef27eef7d01b1e612a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
@@ -490,9 +488,9 @@
 		import { buildGbaTiles, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=15'
 		import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
 		import { buildMetro, trainsAt } from './src/metroSim.mjs?v=6'
-		import { createMetroCars } from './src/metroCars.mjs?v=22'
+		import { createMetroCars } from './src/metroCars.mjs?v=23'
 		import { createCinematic } from './src/cinematic.mjs?v=17'
-		import { createMetroInterior } from './src/metroInterior.mjs?v=29'
+		import { createMetroInterior } from './src/metroInterior.mjs?v=30'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=15'
 		import { pickNames } from './src/stationLabels.mjs?v=1'
 		import { createWalkStart } from './src/walkStart.mjs?v=1'
@@ -512,7 +510,7 @@
 		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=32'
 		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=23'
 		import { buildTraffic } from './src/traffic.mjs?v=27'
-		import { buildPedestrians } from './src/pedestrians.mjs?v=28'
+		import { buildPedestrians } from './src/pedestrians.mjs?v=29'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
 		import { buildSlip } from './src/slip.mjs?v=7'
@@ -537,7 +535,7 @@
 		import { crownTrees } from './src/crownSpecies.mjs?v=1'
 		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=23'
 		import { buildFountains } from './src/fountains.mjs?v=6'
-		import { buildMonuments } from './src/monuments.mjs?v=22'
+		import { buildMonuments } from './src/monuments.mjs?v=23'
 		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=18'
 		import { buildBusModel, ikarusGeometry } from './src/busModel.mjs?v=3'
 		import { antennaSpots, buildAntennas } from './src/antennas.mjs?v=1'
@@ -553,10 +551,10 @@
 		import { podiumTop } from './src/flamePodium.mjs?v=12'
 		import { buildFunicular } from './src/funicular.mjs?v=12'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=10'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=116'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=118'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=11'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=13'
-		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=21'
+		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=22'
 		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=16'
 		import { jumaMosque } from './src/jumaMosque.mjs?v=4'
 		import { teaGarden } from './src/teaGarden.mjs?v=4'
@@ -946,7 +944,7 @@
 			fetch('./data/metro.json').then(r => r.json()),
 			must(ROADS_URL),
 			must('./data/green.json?v=6'),
-			fetch('./data/landmarks.json?v=39').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=38').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
+			fetch('./data/landmarks.json?v=41').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=39').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
 			must('./data/rail.json?v=2'),
 			fetch('./data/piers.json?v=2').then(r => r.ok ? r.json() : { areas: [], lines: [] }).catch(() => ({ areas: [], lines: [] })),
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),
