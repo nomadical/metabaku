@@ -203,6 +203,10 @@ const out = {
 	// Baku State Circus: OSM's outline (way 95198493); front: the bearing its porch faces, from a street panorama; heights
 	// from photos (reference only; src/circus.mjs)
 	circus: {ring: [[49.839346, 40.383287], [49.839454, 40.383329], [49.839574, 40.383341], [49.839695, 40.383321], [49.839793, 40.383276], [49.839867, 40.38321], [49.839878, 40.383196], [49.839912, 40.383124], [49.83992, 40.383061], [49.839898, 40.38297], [49.839837, 40.382891], [49.839745, 40.38283], [49.839632, 40.382797], [49.83951, 40.382794], [49.839395, 40.382822], [49.839298, 40.382878], [49.839231, 40.382955], [49.839201, 40.383044], [49.839212, 40.383136], [49.839262, 40.38322], [49.839346, 40.383287]], front: 247, rim: 15.5, top: 25},
+	// Baku International Bus Terminal: OSM's deck (way 1514065916), drums, hall and stair houses, in metres along the deck and
+	// across it from its north corner; the podium's edges from aerial imagery, heights from street panoramas (reference
+	// only; src/busTerminal.mjs)
+	busTerminal: {ring: [[49.797678, 40.418298], [49.798222, 40.418487], [49.798691, 40.417695], [49.798972, 40.417793], [49.799208, 40.417394], [49.798927, 40.417296], [49.799416, 40.416469], [49.798367, 40.416104], [49.797251, 40.41799], [49.797756, 40.418166], [49.797678, 40.418298]], at: [49.797678, 40.418298], turn: 155.59, length: 236.4, width: 50.6, deck: 10, terrace: 7, front: 16, end: 245, side: 47, middle: 24.5, drums: [21.2, 56.6, 92.3, 155.4, 189.4, 224.4], drum: [18.2, 6.6, 12.5], mast: 17, gallery: 8.5, chimney: 21, hall: [100.5, 144.3, 1.9, 49.4], bridge: [96.2, 144.6, 76.9], houses: [33.7, 70.0, 100.6, 129.8, 166.0, 201.4]},
 	// Little Venice: OSM's water outline; the planted islands [lon, lat, width, length] (along the canals) and
 	// the two footbridges traced on Esri aerial imagery (reference only)
 	littleVenice: { ring: outer(pick('way', 356483868, 'MultiPolygon')),
