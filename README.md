@@ -66,7 +66,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
 - Eyyub Yaqubov walking the boulevard: ["Eyyub Yaqubov's head"](https://sketchfab.com/3d-models/eyyub-yaqubovs-head-0bcd15da9900446aa42b52e5712b4c8d) by Murad Nabiyev, Sketchfab Standard licence; simplified, glasses lenses removed, texture reduced, with a body grown from it (`scripts/build_eyyub.mjs`); the same head, cut at the neck, is on every walker near the camera (`scripts/build_crowd.mjs`) once the cheat code `eyyubyagubovich` is typed on the map (again to undo).
 - Buildings from [SketchUp 3D Warehouse](https://3dwarehouse.sketchup.com/), used under its [General Model License](https://3dwarehouse.sketchup.com/tos), geolocated by their authors; ground plates (old Google Earth snapshots) removed, compressed by `scripts/import_warehouse.mjs`; their photo facades redrawn as flat colours of their own by `scripts/restyle_warehouse.mjs` (geometry unchanged):
   - Baku Business Centre: [model](https://3dwarehouse.sketchup.com/model/d79a1d0f7fad628c3b57208c4baa6192) by Tural C.
-  - Kapital Bank: [model](https://3dwarehouse.sketchup.com/model/e5897266b193c0a7678d1c31d6fc8b20) by Tural C.
   - 28 May metro station: [model](https://3dwarehouse.sketchup.com/model/b345e901084a729d02961446ff0cd83) by Tural C.
   - Hajibeyov Baku Music Academy: [model](https://3dwarehouse.sketchup.com/model/6dee648e05bcb68d2a3a2d6c0c07d411) by Teymur H.
   - State Property Committee: [model](https://3dwarehouse.sketchup.com/model/3d257bb40f9c684c28d9312cf8e19ede) by Teymur H.
