@@ -19,13 +19,13 @@ const LEAD = 0x7d858b, LEAD_RIB = 0x6b7379, GLASS = 0x33424a, WOOD = 0x5e3222, O
 const PANE = { em: [0.75, 0.55, 0.28] }, DIM = { em: [0.05, 0.045, 0.035] }
 
 // a mosque's own plan: s along the bearing `turn` from `at`, d to its right (hand -1: to its left), in metres
-function plan(spec, proj, ground) {
+export function plan(spec, proj, ground) {
 	const O = proj(...spec.at), a = spec.turn * Math.PI / 180, h = spec.hand ?? 1
 	const xz = (s, d) => [O[0] + Math.sin(a) * s + Math.cos(a) * h * d, O[1] - Math.cos(a) * s + Math.sin(a) * h * d]
 	const lift = ground ? Math.max(0, ground(...xz(...spec.level)) - baseOf(ground, spec.ring.map(p => proj(...p)))) : 0
 	return { xz, y: lift, box: (s0, s1, d0, d1) => [xz(s0, d0), xz(s1, d0), xz(s1, d1), xz(s0, d1)] }
 }
-function tools(xz) {
+export function tools(xz) {
 	const m = new Mesher(), kit = stoneKit(m)
 	// a pointed (or square) opening set on the wall from p to q ([s, d] both), `out` of it on the side away from `inn`
 	const opening = (p, q, inn, k, w, y0, y1, col, o = UNLIT, { out = 0.06, square = false } = {}) => {
