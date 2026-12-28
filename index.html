@@ -592,7 +592,9 @@
 		import { teaGarden } from './src/teaGarden.mjs?v=4'
 		import { oldMonuments } from './src/oldMonuments.mjs?v=9'
 		import { oldLandmarks } from './src/oldLandmarks.mjs?v=10'
-		import { buildFarCity } from './src/farCity.mjs?v=1'
+		import { buildFarCity } from './src/farCity.mjs?v=2'
+		import { letGoOnLeave } from './src/letGo.mjs?v=1'
+		import { framePace } from './src/framePace.mjs?v=1'
 		import { nearChoice, nearTest, nearRoads, nearBuildings, nearGreen, nearTrees } from './src/nearCity.mjs?v=2'
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=3'
 		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=10'
@@ -2611,8 +2613,10 @@
 		}
 		const roadBuses = [], nearBuses = [], followBuses = createBusFollow(proj) // near the camera they keep behind one another
 		const soundFwd = new THREE.Vector3()
+		const pace = framePace(), left = TOUCH ? letGoOnLeave(() => ({ scene, renderer, workers: [streetWorker, laneWorker] })) : null
 		function tick(now) {
-			if (LITE && now - last < 30) return requestAnimationFrame(tick) // every other frame of a 60 Hz screen
+			if (left?.gone) return
+			if (LITE && !pace.draw(now, dpr.stats.workMs)) return requestAnimationFrame(tick) // 30 a second (framePace.mjs)
 			prof.frameBegin()
 			dpr.update(now)
 			const dtSec = (now - last) / 1000
