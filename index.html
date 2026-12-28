@@ -460,16 +460,16 @@
 		import { buildGbaTiles, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=15'
 		import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
 		import { buildMetro, trainsAt } from './src/metroSim.mjs?v=6'
-		import { createMetroCars } from './src/metroCars.mjs?v=23'
+		import { createMetroCars } from './src/metroCars.mjs?v=25'
 		import { createCinematic } from './src/cinematic.mjs?v=17'
-		import { createMetroInterior } from './src/metroInterior.mjs?v=30'
+		import { createMetroInterior } from './src/metroInterior.mjs?v=32'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=15'
 		import { createWalkStart } from './src/walkStart.mjs?v=1'
 		import { createWalk } from './src/walk.mjs?v=13'
 		import { createTouchPad } from './src/touchPad.mjs?v=3'
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=2'
 		import { createNav } from './src/nav.mjs?v=1'
-		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=14'
+		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=16'
 		import { tileMesh, adoptTiles, tileInstances, distanceLod } from './src/tiles.mjs?v=10'
 		import { batchTiles, batching } from './src/batch.mjs?v=4'
 		const BATCH = !new URLSearchParams(location.search).has('nobatch') // ?nobatch: one draw per tile, for comparison
@@ -479,16 +479,16 @@
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
 		import { buildTerrainLod } from './src/terrainLod.mjs?v=7'
 		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=32'
-		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=22'
-		import { buildTraffic } from './src/traffic.mjs?v=26'
-		import { buildPedestrians } from './src/pedestrians.mjs?v=28'
+		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=24'
+		import { buildTraffic } from './src/traffic.mjs?v=28'
+		import { buildPedestrians } from './src/pedestrians.mjs?v=30'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
 		import { buildSlip } from './src/slip.mjs?v=7'
 		import { buildCats } from './src/cats.mjs?v=7'
 		import { buildMehelle } from './src/mehelle.mjs?v=8'
 		import { buildTirtir } from './src/tirtir.mjs?v=7'
-		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=17'
+		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=19'
 		import { buildScenes } from './src/streetScenes.mjs?v=8'
 		import { buildGhostTram } from './src/ghostTram.mjs?v=6'
 		import { buildPumpjacks } from './src/pumpjacks.mjs?v=6'
@@ -501,31 +501,31 @@
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
 		import { fitTrees, fitTreesToHouses } from './src/treeFit.mjs?v=6'
-		import { toonU, grade, paintSky } from './src/toon.mjs?v=5'
-		import { LOOK, installCelShading, inkLines } from './src/look.mjs?v=1'
+		import { toonU, grade, paintSky } from './src/toon.mjs?v=7'
+		import { LOOK, installCelShading, inkLines } from './src/look.mjs?v=3'
 		import { crownTrees } from './src/crownSpecies.mjs?v=1'
-		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=22'
+		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=24'
 		import { buildFountains } from './src/fountains.mjs?v=6'
-		import { buildMonuments } from './src/monuments.mjs?v=23'
+		import { buildMonuments } from './src/monuments.mjs?v=25'
 		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=18'
 		import { buildBusModel, ikarusGeometry } from './src/busModel.mjs?v=3'
 		import { antennaSpots, buildAntennas } from './src/antennas.mjs?v=1'
-		import { lens } from './src/lens.mjs?v=1'
+		import { lens } from './src/lens.mjs?v=3'
 		import { createDirector, crownTest } from './src/director.mjs?v=1'
 		import { createRadar } from './src/radar.mjs?v=1'
 		import { createAreas } from './src/areas.mjs?v=1'
 		import { SIGHTS } from './src/sights.mjs?v=7'
-		import { gpuName, isSoftware, liteChoice, readSaved, switchLite } from './src/lite.mjs?v=1'
+		import { gpuName, isSoftware, liteChoice, mayAuto, readSaved, switchLite } from './src/lite.mjs?v=3'
 		import { buildKiosks } from './src/kiosks.mjs?v=2'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
 		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=17'
 		import { podiumTop } from './src/flamePodium.mjs?v=12'
 		import { buildFunicular } from './src/funicular.mjs?v=12'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=10'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=118'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=121'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=11'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=13'
-		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=22'
+		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=24'
 		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=16'
 		import { jumaMosque } from './src/jumaMosque.mjs?v=4'
 		import { teaGarden } from './src/teaGarden.mjs?v=4'
@@ -534,13 +534,13 @@
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=3'
 		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=10'
 		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=48'
-		import { createWeather } from './src/weather.mjs?v=8'
+		import { createWeather } from './src/weather.mjs?v=10'
 		import { createNightSky } from './src/nightSky.mjs?v=1'
 		import { uLit, setWindowHour } from './src/windowHours.mjs?v=1'
 		import { createNotes } from './src/notes.mjs?v=1'
 		import { parseView } from './src/notesCore.mjs?v=1'
 		import { createPicker } from './src/pickPoint.mjs?v=1'
-		import { createSound } from './src/sound.mjs?v=12'
+		import { createSound } from './src/sound.mjs?v=14'
 		import { rainRate } from './src/surfaceWeatherCore.mjs?v=1'
 		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=1'
 		import { installLightReach } from './src/lightReach.mjs?v=1'
@@ -555,11 +555,11 @@
 		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=21'
 		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=14'
 		import { standOn } from './src/stand.mjs?v=1'
-		import { buildBalconies } from './src/balconies.mjs?v=5'
+		import { buildBalconies } from './src/balconies.mjs?v=7'
 		import { inside as insideRing, parapetSteps } from './src/oldHousesCore.mjs?v=4'
-		import { buildOldHouses } from './src/oldHouses.mjs?v=14'
+		import { buildOldHouses } from './src/oldHouses.mjs?v=16'
 		import { layLife, lifeLines, keptOff, SCENES } from './src/oldLifeCore.mjs?v=3'
-		import { buildOldLife } from './src/oldLife.mjs?v=13'
+		import { buildOldLife } from './src/oldLife.mjs?v=15'
 		import { palaceSolids } from './src/shirvanshahsCore.mjs?v=2'
 		import { monumentSolids, offMonuments } from './src/oldMonumentsCore.mjs?v=3'
 		import { landmarkSolids } from './src/oldLandmarksCore.mjs?v=4'
@@ -569,7 +569,7 @@
 		import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 		import { createShaderQueue } from './src/shaderQueue.mjs?v=3'
 		import { GlowPass, addGlow } from './src/glow.mjs?v=1'
-		import { adaptiveResolution } from './src/adaptiveRes.mjs?v=5'
+		import { adaptiveResolution } from './src/adaptiveRes.mjs?v=6'
 		import { fetchJSON, fetchGba } from './src/packed.mjs?v=4'
 		import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 
@@ -654,7 +654,7 @@
 		// phones and tablets: fewer pixels and a smaller shadow map (a DPR-3 screen at full resolution is 9x the fill)
 		const TOUCH = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600
 		// light mode (lite.mjs): ?lite, the panel's button, or a browser that draws without a graphics card
-		const GPU = gpuName(renderer.getContext()), lite = liteChoice({ search: location.search, saved: readSaved(), gpu: GPU }), LITE = lite.on
+		const GPU = gpuName(renderer.getContext()), lite = liteChoice({ search: location.search, saved: readSaved(), gpu: GPU }), LITE = lite.on, NO_GPU = isSoftware(GPU)
 		const SMALL = TOUCH || LITE
 		renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1 : SMALL ? 1.5 : 2))
 		renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -692,7 +692,17 @@
 		// fewer pixels while frames run long, back up when they don't (adaptiveRes.mjs): at most half the
 		// screen's ratio, never under 0.75
 		const baseDpr = renderer.getPixelRatio()
-		const dpr = adaptiveResolution(renderer, composer, { max: baseDpr, min: Math.max(LITE ? 0.6 : 0.75, baseDpr / 2), ...(LITE && { slowMs: 40, verySlowMs: 45, fastMs: 36 }) }) // light mode's frames are 33 ms by choice
+		const dpr = adaptiveResolution(renderer, composer, { max: baseDpr, min: NO_GPU ? 0.5 : Math.max(LITE ? 0.6 : 0.75, baseDpr / 2), low: NO_GPU,
+			reaches: LITE ? [Infinity, 4000, 1500] : [Infinity, 6000, 2500], reachMs: LITE ? 65 : 50,
+			...(LITE && { slowMs: 40, verySlowMs: 45, fastMs: 36 }), // light mode's frames are 33 ms by choice
+			onHopeless: () => { if (!LITE && mayAuto({ search: location.search, saved: readSaved() })) switchLite(true, true) } })
+		// the view cut short on a slow computer (dpr.reach): farther from higher up, and haze where it ends
+		const FAR = camera.far
+		function cutView(fog) {
+			const far = Math.min(FAR, dpr.reach + 3 * Math.max(camera.position.y, 0))
+			if (far < FAR) fog.density = Math.max(fog.density, 2.3 / far)
+			if (Math.abs(far - camera.far) > camera.far * 0.03 || (far === FAR && camera.far !== FAR)) { camera.far = far; camera.updateProjectionMatrix() }
+		}
 		const labelRenderer = new CSS2DRenderer()
 		const labelView = new Float64Array(34) // the view the labels were last laid out for (labelsStale)
 		// the labels' camera: the view's, with an ordinary projection. With a reversed depth buffer the view camera's
@@ -893,7 +903,7 @@
 		let streetWorker = null
 		const streetsReq = new Promise(res => {
 			try {
-				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=13', location.href), { type: 'module' })
+				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=15', location.href), { type: 'module' })
 				const done = d => { clearTimeout(late); res(d); w.terminate() }, late = setTimeout(() => done({ error: 'no answer in 30 s' }), 30000)
 				w.onmessage = e => done(e.data)
 				w.onerror = e => { e.preventDefault(); done({ error: e.message || 'worker error' }) }
@@ -2322,7 +2332,8 @@
 		const elLite = document.getElementById('lite')
 		elLite.setAttribute('aria-pressed', String(LITE))
 		elLite.addEventListener('click', () => switchLite(!LITE))
-		if (isSoftware(GPU)) {
+		if (lite.why === 'auto') toast('Light mode is on: the full city was too slow here. The light button turns it off')
+		if (NO_GPU) {
 			console.warn(`no graphics card in use: ${GPU}`)
 			toast(`This browser draws without the graphics card${LITE ? ' · light mode is on' : ''}. Turn on graphics acceleration in its settings`)
 		}
@@ -2487,6 +2498,7 @@
 			const date = new Date(virtual)
 			const s = s0 = updateSun(date)
 			weather.update({ sun, hemi, fog: scene.fog, night: s.night, dark: uNight.value })
+			cutView(scene.fog)
 			nightSky.update({ date, dark: s.dark, sun: s.dir, moonDir, moonAlt: s.moonAlt, fraction: s.moonLit, px: renderer.getPixelRatio() })
 			if (now - lastEnv > (speed > 1 ? 400 : 15000)) { refreshEnv(); lastEnv = now } // sky changes fast in time-lapse
 			prof.mark('sun, weather')
@@ -2694,7 +2706,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { dpr, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>

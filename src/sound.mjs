@@ -3,7 +3,7 @@
 // shore, gulls by day, fountains, footsteps, and the metro car from inside. What is how loud: soundCore.mjs.
 // And the music from the Maiden Tower's hall, near it and in it (raveSound.mjs).
 // Off until asked for; browsers allow sound only after a click or a key anyway. The choice is remembered.
-import { levels, trafficEnergy, fountainLevel, loudest, shoreDistance } from './soundCore.mjs?v=1'
+import { levels, trafficEnergy, fountainLevel, loudest, shoreDistance } from './soundCore.mjs?v=3'
 import { createRaveSound } from './raveSound.mjs?v=1'
 import { createTrioSound } from './trioSound.mjs?v=1'
 
