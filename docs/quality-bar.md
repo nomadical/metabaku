@@ -31,14 +31,14 @@ What follows is how to get there, learnt from that house. It is a working method
 The game is a web page with about 200,000 buildings, so this cannot be everywhere at once.
 
 - **By distance:** full detail near the eye, simpler further off, the present look far away.
-- **As kits:** a bracket, a window, a balcony or a coat is made once and used many times. Build the kit before the third copy.
+- **As kits:** stone fronts are put together from `src/reliefKit.mjs` (laid out on the strip of `src/reliefKitCore.mjs`). A bracket, a window, a balcony or a coat is made once and used many times. Build the kit before the third copy.
 - **In order of what is seen:** the walkable centre first, then by share of the view (`scripts/list_buildings.mjs`).
-- **Measured:** frame time and load time before and after each piece, several runs each. Nizami 50 cost 2 to 7 ms a frame close up, in runs that varied a lot, and 385,000 triangles: too much to repeat house by house as it is.
+- **Measured:** frame time and load time before and after each piece, several runs each. Switch the piece on and off many times in one page: separate runs vary by more than a house costs. Nizami 50 costs about 1.5 ms a frame close up at Retina size (within the noise), with 267,000 triangles near and 74,000 beyond about 60 m.
 - **Phones and light mode** keep a lighter version, and are checked.
 
 ## Order of work (proposed)
 
-1. Turn Nizami 50's parts into a kit and make it cheaper.
+1. Turn Nizami 50's parts into a kit and make it cheaper. *Done 2026-12-28.*
 2. The arcade house opposite and the two neighbours.
 3. People.
 4. Shop windows and the rooms one can walk into.

@@ -405,7 +405,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 		far(camera) {
 			const p = camera.position, d = Math.hypot(p.x - mid[0], p.y - midY, p.z - mid[1]) * Math.tan(camera.fov * Math.PI / 360) / 0.466
 			for (const m of level.children) m.visible = d < 1400 || m === windows
-			if (n50) n50.far(d); stones.castShadow = d < 700; room.visible = d < 700
+			if (n50) n50.far(p, Math.tan(camera.fov * Math.PI / 360) / 0.466); stones.castShadow = d < 700; room.visible = d < 700
 		},
 		update(night, hour) { // shops shut at 22 and open at 9: a few lamps stay on
 			const open = hour >= 9 && hour < 22 ? 1 : 0.18

@@ -261,7 +261,7 @@ export function sill(G, x, y, w) { G.as(CARVED, TRIMS); G.mould(x - w / 2 - 0.22
 
 // near, far: the same front from two builders, the second with fine = false; panes: [x0, x1, y0, y1, z, seed, and its
 // window's x0, x1, y0, y1]; at: metres east and north -> [x, z]; y: the paving's height.
-// -> { group, materials, update(night 0..1, hour), far(metres from the eye to the house) }
+// -> { group, materials, update(night 0..1, hour), far(eye, zoom: above 1 for a wide lens, below for a long one) }
 export function finish(strip, { near, far, panes, at, y }) {
 	// a byte a number, four to a corner: -1..1 or 0..1
 	const small = (a, s, signed) => { const n = a.length / s, B = signed ? new Int8Array(n * 4) : new Uint8Array(n * 4), k = signed ? 127 : 255; for (let i = 0; i < n; i++) { B[i * 4 + 3] = k; for (let j = 0; j < s; j++) B[i * 4 + j] = Math.round(a[i * s + j] * k); } return new THREE.BufferAttribute(B, 4, true) }
@@ -277,10 +277,11 @@ export function finish(strip, { near, far, panes, at, y }) {
 	const isIron = k => k === METAL || k === LEAF, body = solid(near, k => !isIron(k)), iron = solid(near, isIron), farBody = solid(far, () => true); body.name = 'stone-near'; iron.name = 'iron-near'; farBody.name = 'stone-far'; farBody.visible = false
 	const P = [], N = [], W = [], Q = []; for (const [x0, x1, y0, y1, z, s, a, b, c, d] of panes) { const X = near.cuts(x0, x1); for (let i = 1; i < X.length; i++) for (const [x, v] of [[X[i - 1], y0], [X[i], y0], [X[i], y1], [X[i - 1], y0], [X[i], y1], [X[i - 1], y1]]) { P.push(x, v, z); N.push(0, 0, 1); W.push(a, b, c, d); Q.push(s) } }
 	const glass = new THREE.Mesh(place(P, N, { aW: new THREE.Float32BufferAttribute(W, 4), aS: new THREE.Float32BufferAttribute(Q, 1) }), glassMaterial(tex, strip.END, uNight, uOn)); glass.receiveShadow = true; group.add(glass)
+	const marks = Array.from({ length: Math.ceil(strip.END / 4) + 1 }, (_, i) => at(strip.bend(Math.min(strip.END, i * 4)).p)) // along the front, to tell how far off the eye is
 	group.userData = { triangles: near.kind.length / 3, afar: far.kind.length / 3 }
 	return {
 		group, materials: [mat, glass.material],
 		update(night, hour) { uFlood.value = night; uNight.value = night; uOn.value = hour < 1 ? 0.3 : hour < 6 ? 0.06 : hour < 8 ? 0.3 : 0.6 },
-		far(d) { const close = d < (body.visible ? 62 : 55); body.visible = iron.visible = close; farBody.visible = !close }, // the gap keeps it from switching to and fro
+		far(eye, zoom = 1) { const d = Math.min(...marks.map(q => Math.hypot(q[0] - eye.x, y + 6 - eye.y, q[1] - eye.z))) * zoom, close = d < (body.visible ? 62 : 55); body.visible = iron.visible = close; farBody.visible = !close }, // the gap keeps it from switching to and fro
 	}
 }
