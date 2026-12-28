@@ -92,7 +92,7 @@ export function tileInstances(mesh, { size = 500, midGeometry = null, midDist = 
 		const k = Math.floor(m.elements[12] / size) + ',' + Math.floor(m.elements[14] / size)
 		let b = buckets.get(k); if (!b) buckets.set(k, b = []); b.push(i)
 	}
-	const list = [], c = new THREE.Color()
+	const list = [], c = new THREE.Color(), full = mesh.geometry
 	for (const [k, idx] of buckets) {
 		const [tx, tz] = k.split(',').map(Number)
 		const near = new THREE.InstancedMesh(mesh.geometry, mesh.material, idx.length)
@@ -131,12 +131,13 @@ export function tileInstances(mesh, { size = 500, midGeometry = null, midDist = 
 			b.lod = lod
 		}
 	}
+	mesh = null // its instances are in the tiles now; update() would keep it, and them, for good
 	let useBlocks = true, useMid = true
 	function update(cam) {
 		let changed = updateLod(list, cam, lodDist, far, shadowDist)
 		if (midGeometry) for (const t of list) {
 			if (!t.near.visible) continue
-			const g = useMid && tileDistance(t, size, cam, t.y ??= ground(t.x, t.z)) > midDist ? midGeometry : mesh.geometry
+			const g = useMid && tileDistance(t, size, cam, t.y ??= ground(t.x, t.z)) > midDist ? midGeometry : full
 			if (t.near.geometry !== g) { t.near.geometry = g; changed ||= t.near.castShadow } // the same instances: only the shape changes
 		}
 		for (const b of blocks.values()) {
