@@ -133,20 +133,6 @@ function nightWindows(m, uNight) {
 	if (prev === THREE.Material.prototype.onBeforeCompile) m.userData.sharedPatch = m.onBeforeCompile
 }
 
-// world placement of a model: its own point `pivot` ([x, z], model units) goes to (x, z); its own direction
-// `front` ([x, z]) turns to the compass bearing `bearing`; uniform `scale`. Base at y = 0 of the holder.
-export function placeModel(holder, model, { pivot = [0, 0], front = [0, 1], bearing = 0, scale = 1 }) {
-	const box = new THREE.Box3().setFromObject(model)
-	model.position.set(-pivot[0], -box.min.y, -pivot[1])
-	const turn = new THREE.Group()
-	const b = bearing * Math.PI / 180
-	turn.rotation.y = Math.atan2(Math.sin(b), -Math.cos(b)) - Math.atan2(front[0], front[1])
-	turn.scale.setScalar(scale)
-	turn.add(model)
-	holder.add(turn)
-	return turn
-}
-
 // one mesh per material: a downloaded model comes as hundreds or thousands of parts (one per SketchUp face
 // group), each its own draw call, in the main view and again in the shadow map. Parts sharing a material (and
 // the same attributes) are baked into the model's own space and joined; instanced, skinned, morphing and

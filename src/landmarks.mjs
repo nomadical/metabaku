@@ -19,12 +19,13 @@ import { circus } from './circus.mjs?v=1'
 import { puppetTheatre } from './puppetTheatre.mjs?v=1'
 import { dalgaPlaza } from './dalgaPlaza.mjs?v=1'
 import { heydarMosque } from './heydarMosque.mjs?v=13'
+import { oldStation } from './oldStation.mjs?v=1'
 import { heydarAliyevCenter } from './heydarAliyevCenter.mjs?v=1'
 import { lutheranChurch } from './lutheranChurch.mjs?v=1'
 import { martyrsMosque, siniqqala, bibiHeybat } from './cityMosques.mjs?v=2'
 import { tazaPir } from './mosques.mjs?v=14'
 import { gymnasticsArena } from './arenas.mjs?v=12'
-import { loadGLB, solidify, cityLike, placeModel, mergeByMaterial, atlasModel, atlasPending, joinAtlases, singlePass } from './glb.mjs?v=22'
+import { loadGLB, solidify, cityLike, mergeByMaterial, atlasModel, atlasPending, joinAtlases, singlePass } from './glb.mjs?v=23'
 import { flagSquare, FLAG_BASE } from './flagSquare.mjs?v=15'
 import { hilton } from './boulevard.mjs?v=16'
 import { buildMaidenInside, uRave, RAVE_GLSL } from './maidenInside.mjs?v=1'
@@ -897,13 +898,8 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	if (doc.siniqqala) group.add(siniqqala(doc.siniqqala, proj, uNight, ground))
 	if (doc.bibiHeybat) group.add(bibiHeybat(doc.bibiHeybat, proj, uNight, ground))
 	if (doc.gymnasticsArena) group.add(gymnasticsArena(doc.gymnasticsArena, proj, uNight))
-	if (doc.oldStation) {
-		// a holder with no geometry yet: the grounding pass lifts it, the model drops in when it has loaded
-		const s = doc.oldStation, holder = new THREE.Group(), [x, z] = proj(...s.at)
-		holder.position.set(x, 0, z)
-		loadGLB(new URL('../data/models/old_station.glb?v=1', import.meta.url)).then(m => { if (m) { placeModel(holder, mergeByMaterial(solidify(m)), s); terrainMode(holder, 'off') } })
-		group.add(holder)
-	}
+	if (doc.oldStation?.middle) group.add(oldStation(doc.oldStation, proj, uNight, ground))
+
 	// 3D Warehouse models: georeferenced (origin at their lon/lat, north -Z, metres), base already at y = 0
 	// 3D Warehouse models stream in nearest the camera first, three at a time, so the page does not wait on
 	// their ~20 MB (the page stands the plain building in for each until it is in: makeLandmarkFilter's modelOf,
