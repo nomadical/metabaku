@@ -285,3 +285,42 @@ export function finish(strip, { near, far, panes, at, y }) {
 		far(eye, zoom = 1) { const d = Math.min(...marks.map(q => Math.hypot(q[0] - eye.x, y + 6 - eye.y, q[1] - eye.z))) * zoom, close = d < (body.visible ? 62 : 55); body.visible = iron.visible = close; farBody.visible = !close }, // the gap keeps it from switching to and fro
 	}
 }
+
+// the wall itself, from the pavement up to `top`: a grid with the openings left out, their sides, and the stone and the
+// moulding over the arched ones. hole: { x0, x1, y0, y1, arch, rise: an arch flatter than half a circle, back: how far in
+// its sides go, open: seen from behind too, kind: 'real' leaves it wholly to someone else }
+export function pierce(G, strip, holes, top) {
+	const uniq = a => a.sort((p, q) => p - q).filter((v, i) => !i || v - a[i - 1] > 1e-4), X = uniq([0, strip.END, ...strip.ARCS.flatMap(a => G.cuts(...a)), ...holes.flatMap(h => [h.x0, h.x1])]), Y = uniq([-0.6, 0.55, top, ...holes.flatMap(h => [h.y0, h.y1])])
+	for (let i = 1; i < X.length; i++) for (let j = 1; j < Y.length; j++) { const cx = (X[i] + X[i - 1]) / 2, cy = (Y[j] + Y[j - 1]) / 2; if (holes.some(h => cx > h.x0 && cx < h.x1 && cy > h.y0 && cy < h.y1)) continue; G.as(WALL, cy < 0.55 ? BASE : STONE); G.quad([X[i - 1], Y[j - 1], SKIN], [X[i], Y[j - 1], SKIN], [X[i], Y[j], SKIN], [X[i - 1], Y[j], SKIN], [0, 0, 1]) }
+	for (const h of holes) { // the sides of the openings, and the stone over the arched ones
+		if (h.kind === 'real') continue; G.as(CARVED, STONE); const { x0, x1, y0 } = h, r = (x1 - x0) / 2, rise = h.rise ?? r, y1 = h.arch ? h.y1 - rise : h.y1, c = (x0 + x1) / 2, B = h.back ?? 0
+		G.quad([x0, y0, B], [x0, y0, SKIN], [x0, y1, SKIN], [x0, y1, B], [1, 0, 0]); G.quad([x1, y0, B], [x1, y0, SKIN], [x1, y1, SKIN], [x1, y1, B], [-1, 0, 0]); const C = G.cuts(x0, x1); for (let i = 1; i < C.length; i++) { G.quad([C[i - 1], y0, 0], [C[i], y0, 0], [C[i], y0, SKIN], [C[i - 1], y0, SKIN], [0, 1, 0]); if (!h.arch) G.quad([C[i - 1], y1, 0], [C[i], y1, 0], [C[i], y1, SKIN], [C[i - 1], y1, SKIN], [0, -1, 0]) }
+		if (h.arch) for (let i = 0; i < 18; i++) { const p = k => { const a = Math.PI * (1 - k / 18); return [c + Math.cos(a) * r, y1 + Math.sin(a) * rise, [-Math.cos(a) / r, -Math.sin(a) / rise, 0]] }, [ax, ay, na] = p(i), [bx, by, nb] = p(i + 1); G.quad([ax, ay, B], [bx, by, B], [bx, by, SKIN], [ax, ay, SKIN], na, nb, nb, na); G.as(WALL, STONE); G.quad([ax, ay, SKIN], [bx, by, SKIN], [bx, h.y1, SKIN], [ax, h.y1, SKIN], [0, 0, 1]); G.as(CARVED, TRIMS); for (const [u, v, z0, z1] of [[0, 0.17, 0.06, 0.06], [0.17, 0.25, 0.06, 0.1], [0.25, 0.25, 0.1, 0]]) { const q = (k, d, z) => { const a = Math.PI * (1 - k / 18); return [c + Math.cos(a) * (r + d), y1 + Math.sin(a) * (rise + d), SKIN + z] }; const mid = Math.PI * (1 - (i + 0.5) / 18); G.quad(q(i, u, z0), q(i + 1, u, z0), q(i + 1, v, z1), q(i, v, z1), u === v ? [Math.cos(mid), Math.sin(mid), 0] : [0, 0, 1]) } }
+	}
+}
+
+export const SHOP = { w: 3.5, top: 3.98, glass: 3.05 } // a shop window's place in the wall
+export const shopHole = x => ({ x0: x - SHOP.w / 2, x1: x + SHOP.w / 2, y0: -0.6, y1: SHOP.top, kind: 'shop' })
+// b: nizamiCore.mjs' shop; shop, sign: what draws its glass and lettering (nizami.mjs)
+export function shopFront(G, b, x, shop, sign) {
+	const h = SHOP.w / 2, top = SHOP.glass, a = x - h, e = x + h, dw = b.door ? 1.15 : 0, m = e - dw
+	G.as(CARVED, TRIMS); G.frame(a, e, -0.6, SHOP.top, [[0.12, 0], [0.12, 0.04], [0.02, 0.055], [0, 0.03], [0, 0]])
+	shop(a, m, b.door ? 0.1 : 0.45, top, b.kind); if (dw) shop(m, e, 0.06, top, b.kind)
+	G.as(METAL, GREY); const f = (x0, x1, y0, y1) => { for (const [p, q, r, s] of [[x0, x1, y0, y0 + 0.06], [x0, x1, y1 - 0.06, y1], [x0, x0 + 0.05, y0 + 0.06, y1 - 0.06], [x1 - 0.05, x1, y0 + 0.06, y1 - 0.06]]) G.box(p, q, r, s, 0.05, 0.13) }
+	f(a, m, b.door ? 0.1 : 0.45, top); if (dw) { f(m, e, 0.04, 2.35); f(m, e, 2.35, top); G.as(PAINTED, 0xc8c8c4); G.box(m + 0.13, m + 0.16, 0.8, 1.5, 0.15, 0.18) }
+	G.as(CARVED, BASE); G.box(a, m, -0.6, b.door ? 0.1 : 0.45, 0, 0.2); if (dw) G.box(m, e, -0.6, 0.04, 0, SKIN + 0.1)
+	G.as(PAINTED, GREY); G.box(a, e, top, SHOP.top, 0, 0.17); sign(x - h * 0.92, x + h * 0.92, top + 0.1, SHOP.top - 0.1, 0.185, b)
+	if (G.fine) for (const s of G.as(METAL, IRON) && [-0.9, 0, 0.9]) { G.geo(tube([[x + s, SHOP.top + 0.12, SKIN], [x + s, SHOP.top + 0.2, SKIN + 0.2], [x + s, SHOP.top + 0.13, SKIN + 0.34]], 0.012, 6, 5)); G.geo(new THREE.CylinderGeometry(0.03, 0.065, 0.12, 10).rotateX(0.7).translate(x + s, SHOP.top + 0.08, SKIN + 0.37)) }
+}
+
+export const barredHole = x => ({ x0: x - 0.65, x1: x + 0.65, y0: 1, y1: 3.1, kind: 'barred' })
+export function barred(G, panes, h) { // a window behind iron bars
+	const c = (h.x0 + h.x1) / 2
+	G.as(CARVED, TRIMS); G.frame(h.x0, h.x1, h.y0, h.y1, SURROUND); sill(G, c, h.y0, 1.3); panes.push([h.x0, h.x1, h.y0, h.y1, 0.06, c, h.x0, h.x1, h.y0, h.y1]); G.as(METAL, IRON); for (let i = 1; i < 9; i++) { const x = h.x0 + 1.3 * i / 9; G.box(x - 0.009, x + 0.009, h.y0, h.y1, 0.2, 0.218) } for (const y of [1.3, 2.05, 2.8]) G.box(h.x0, h.x1, y - 0.012, y + 0.012, 0.195, 0.224)
+}
+export const doorHole = x => ({ x0: x - 1.15, x1: x + 1.15, y0: -0.6, y1: 3.75, kind: 'portal', arch: 1 })
+export function doorway(G, panes, h) { // panelled leaves under a fanlight, columns and a great keystone by them
+	const c = (h.x0 + h.x1) / 2
+	G.as(PAINTED, 0x3a2115); G.box(h.x0, h.x1, 0, 2.62, 0.02, 0.07); for (const s of [-1, 1]) for (const [y0, y1] of [[0.2, 0.75], [0.9, 1.7], [1.85, 2.45]]) { G.as(PAINTED, 0x4a2b1a); G.frame(c + s * 0.56 - 0.36, c + s * 0.56 + 0.36, y0, y1, [[0.06, 0], [0.05, 0.03], [0, 0.03], [-0.03, 0]], false, 0.07); G.box(c + s * 0.56 - 0.24, c + s * 0.56 + 0.24, y0 + 0.12, y1 - 0.12, 0.07, 0.1) } G.as(METAL, 0x9a7a3a); G.box(c + 0.06, c + 0.09, 1.05, 1.4, 0.1, 0.15); G.as(PAINTED, 0x3a2115); G.box(h.x0, h.x1, 2.6, 2.74, 0.02, 0.14); panes.push([h.x0, h.x1, 2.74, h.y1, 0.05, c, h.x0, h.x1, 0, h.y1]); for (let i = 1; i < 6; i++) { const a = Math.PI * i / 6; G.as(METAL, IRON); G.geo(tube([[c, 2.75, 0.08], [c + Math.cos(a) * 1.13, 2.62 + Math.sin(a) * 1.1, 0.08]], 0.012, 1, 4)) }
+	scroll(G, c, h.y1 + 0.42, 0.3, 0.75, 0.3); G.as(CARVED, TRIMS); for (const s of [-1, 1]) { G.box(c + s * 1.5 - 0.2, c + s * 1.5 + 0.2, 0.5, 2.5, SKIN - 0.02, SKIN + 0.08); G.mould(c + s * 1.5 - 0.2, c + s * 1.5 + 0.2, 2.48, [[0.08, 0], [0.12, 0.04], [0.15, 0.1], [0.15, 0.16], [0, 0.18]]) } G.as(CARVED, BASE); G.box(h.x0, h.x1, -0.6, 0.0, 0, SKIN + 0.28)
+}

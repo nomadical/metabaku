@@ -5,16 +5,17 @@ export const SKIN = 0.3 // m the new face stands before the house's plain wall
 
 // walls: [[a, b], [c, d], ...], metres east and north, each from left to right as the street sees it; where one follows
 // another the corner is rounded, from `turn` metres before the place where the two would meet.
-// -> { END: its length, ARCS: [[x0, x1], ...] the round parts, bend(x) -> { p: where its wall stands, t: along it to the right, n: out of it } }
+// -> { END: its length, ARCS: [[x0, x1], ...] the round parts, bend(x) -> { p: where its wall stands, t: along it to the right, n: out of it },
+// on(i, d): the place d metres along wall i from the corner it starts at }
 export function strip(walls, turn = 4.7) {
-	const P = [], ARCS = []; let x = 0, from = walls[0][0]
+	const P = [], ARCS = [], S = [0]; let x = 0, from = walls[0][0]
 	walls.forEach(([a, b], i) => {
 		const L0 = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / L0, (b[1] - a[1]) / L0], next = walls[i + 1]
 		if (!next) { const L = Math.hypot(b[0] - from[0], b[1] - from[1]); P.push({ x0: x, x1: x + L, o: from, d }); x += L; return }
 		const [c, e] = next, L1 = Math.hypot(e[0] - c[0], e[1] - c[1]), f = [(e[0] - c[0]) / L1, (e[1] - c[1]) / L1], s = ((c[0] - from[0]) * f[1] - (c[1] - from[1]) * f[0]) / (d[0] * f[1] - d[1] * f[0]), meet = [from[0] + d[0] * s, from[1] + d[1] * s]
 		const angle = Math.acos(d[0] * f[0] + d[1] * f[1]), r = turn / Math.tan(angle / 2), L = s - turn, o = [from[0] + d[0] * L, from[1] + d[1] * L]
 		P.push({ x0: x, x1: x + L, o: from, d }); x += L; P.push({ x0: x, x1: x + r * angle, o: [o[0] - d[1] * r, o[1] + d[0] * r], r, a: Math.atan2(d[1], d[0]) }); ARCS.push([x, x + r * angle]); x += r * angle
-		from = [meet[0] + f[0] * turn, meet[1] + f[1] * turn]
+		S.push(x - turn); from = [meet[0] + f[0] * turn, meet[1] + f[1] * turn]
 	})
 	const bend = u => {
 		const q = P.find(q => u <= q.x1) || P.at(-1)
@@ -22,7 +23,7 @@ export function strip(walls, turn = 4.7) {
 		const a = q.a + (u - q.x0) / q.r, n = [Math.sin(a), -Math.cos(a)]
 		return { p: [q.o[0] + n[0] * q.r, q.o[1] + n[1] * q.r], t: [Math.cos(a), Math.sin(a)], n }
 	}
-	return { END: x, ARCS, bend }
+	return { END: x, ARCS, bend, on: (i, d) => S[i] + d }
 }
 
 // The relief as a picture, from the flat strip's triangles: how far the wall stands out at each place, the same blurred

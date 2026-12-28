@@ -9,7 +9,7 @@ export const BAY = Math.hypot(A[0] - B[0], A[1] - B[1]) / 13, TOP = 19.15
 export const FLOORS = [0, 4.4, 8.5, 13, 16.45] // the storeys' floors, and where the cornice begins
 const TURN = 4.7 // m from where the two streets' walls would meet to where the round corner begins
 
-export const STRIP = strip([[A, B], [C, D]], TURN), { END, bend } = STRIP, [[ARC0, ARC1]] = STRIP.ARCS, MID = (ARC0 + ARC1) / 2
+export const STRIP = strip([[A, B], [C, D]], TURN), { END, ARCS, bend } = STRIP, [[ARC0, ARC1]] = ARCS, MID = (ARC0 + ARC1) / 2
 
 // what stands where. axis: a bay with doors onto balconies, 2: the great ones over a doorway
 export const BAYS = []
@@ -29,5 +29,3 @@ export function openings() {
 	add(MID, 2.1, -0.4, 3.75, 'door', { arch: 1, drum: 1 })
 	return O
 }
-// is a place on the strip clear of other houses' fronts? the shops drawn by nizami.mjs keep theirs: glass and lettering
-export const SHOP = { w: 3.5, top: 3.98, glass: 3.05 }
