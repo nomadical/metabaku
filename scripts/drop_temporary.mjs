@@ -27,6 +27,10 @@ const CLEAR = [
 	{ name: 'Botanical Garden plot', ring: [[49.81595, 40.35650], [49.81633, 40.35650], [49.81633, 40.35690], [49.81595, 40.35690]] },
 	// the car park of Pishavari park: the satellite footprints carry a 23 m block there (Esri and Google imagery)
 	{ name: 'Pishavari park car park', gbaOnly: true, ring: [[49.8444, 40.3946], [49.8448, 40.3941], [49.8455, 40.3944], [49.8452, 40.3952], [49.8444, 40.3951]] },
+	// round the State Property Committee: the block north of it is gone, its plot bare (Google imagery, 2026), and a satellite house cuts
+	// the corner of its podium
+	{ name: 'plot north of the State Property Committee', gbaOnly: true, ring: [[49.864249, 40.383916], [49.864218, 40.384041], [49.86438, 40.384064], [49.864411, 40.38394]] },
+	{ name: 'corner of the State Property Committee', gbaOnly: true, ring: [[49.864622, 40.383529], [49.864604, 40.3836], [49.864673, 40.38361], [49.864691, 40.383539]] },
 	// a lawn and a car park by the Port Baku towers: the satellite footprints carry five houses of 7 to 41 m there (Esri
 	// and Google imagery)
 	{ name: 'lawn by Port Baku', gbaOnly: true, ring: [[49.86488, 40.37674], [49.86544, 40.37674], [49.8653, 40.37745], [49.8648, 40.37738]] },
