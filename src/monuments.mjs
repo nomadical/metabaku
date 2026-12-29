@@ -304,7 +304,7 @@ export function buildMonuments(doc, proj, ground) {
 		const holder = new THREE.Group()
 		holder.position.set(x, base + (m.ph ?? 0), z); holder.rotation.y = ry
 		group.add(holder)
-		loadGLB(new URL(`../data/models/${m.model}.glb?v=2`, import.meta.url)).then(obj => {
+		loadGLB(new URL(`../data/models/${m.model}.glb?v=4`, import.meta.url)).then(obj => {
 			if (!obj) return
 			if (m.own) { // our own model, to scale, its origin on the pedestal's middle, its bronze as it should look (scripts/build_hajibeyov.mjs)
 				obj.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.envMapIntensity = 0.26; o.material.emissive.copy(o.material.color); bronzes.push(o.material) } })

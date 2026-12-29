@@ -3,10 +3,11 @@
 //   node scripts/build_hajibeyov.mjs
 // Our own model, shaped by hand from rounded volumes that melt into one another: the composer in an armchair, his
 // left fist at his jaw, his right hand on an open score across his lap, an overcoat over his shoulders and left knee.
-// After photos, which were looked at (2026-12-29) and not copied or traced; not a scan.
+// After photos, which were looked at (2026-12-29) and not copied or traced. Only his face and ears come from a scan, of
+// another sculptor's bust of him (CC0, see `scan`), fitted to this head.
 // Each part is a distance field, meshed (surface nets), thinned (quadric edge collapse), and shaded where it is hollow.
 // Units while modelling: a man's own size, y up from the bronze plinth, +z the way he faces, +x his left. Scaled at the end.
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 
 const HEIGHT = 2.9 // of the bronze, plinth included
@@ -26,13 +27,49 @@ const block = (x, y, z, c, h, r = 0) => { const a = abs(x - c[0]) - h[0] + r, b 
 // a crease or a ridge of cloth between two points, reaching w
 const fold = (x, y, z, a, b, w, h) => { const d = limb(x, y, z, a, b, 0, 0), t = along; return d > w * 2.5 ? 0 : h * exp(-d * d / (w * w)) * sin(PI * clamp(0.12 + t * 0.76)) }
 
+// ---------- the face: a scan of the composer's bust in Vienna's Donaupark, by noe-3d.at, CC0 ----------
+// https://sketchfab.com/3d-models/uzeyir-hajibeyov-ed85523b89164a6b88c1c3746a1934a8 (GLB, 1k), kept as raw/hajibeyov_bust.glb, not in git
+const EYES = [[-1.15, 3.122, 0.75], [-0.349, 3.079, 1.798]], CHIN_Y = 1.655, EAR = [0.861, 3.039, 1.508], SCALE = 0.0835 // places on the scan, in tenths of a metre from its middle
+// [x, y, z, half sizes, how much]: what is smoothed over: the glasses' bridge and arms, half of the moustache
+const SMOOTH = [
+	[0, 0.1325, 0.128, 0.0215, 0.0062, 0.016, 1], [-0.0148, 0.125, 0.122, 0.0055, 0.0085, 0.012, 1], [-0.0172, 0.115, 0.118, 0.0058, 0.0085, 0.012, 1], [-0.0202, 0.1045, 0.116, 0.0058, 0.0075, 0.012, 1],
+	[0.0152, 0.127, 0.122, 0.0055, 0.0085, 0.012, 1], [0.0188, 0.116, 0.118, 0.0058, 0.0085, 0.012, 1], [0.0222, 0.1045, 0.116, 0.0058, 0.0075, 0.012, 1], [-0.077, 0.1205, 0.068, 0.0205, 0.0098, 0.032, 1],
+	...[0, 1, 2, 3, 4, 5, 6].map(i => [0.067 + 0.0038 * i, 0.1225 + 0.0037 * i, 0.087 - 0.0118 * i, 0.014, 0.0066, 0.0115, 1]), [0.001, 0.069, 0.135, 0.0175, 0.0125, 0.02, 0.75]]
+let FACE = null
+function scan() {
+	const b = readFileSync(new URL('../raw/hajibeyov_bust.glb', import.meta.url)), n = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + n)), at = 28 + n, m = j.nodes[0].matrix
+	const X = [0, 1, 2].map(i => EYES[1][i] - EYES[0][i]), lx = hypot(...X); X.forEach((v, i) => { X[i] = v / lx }); const Y = [-X[1] * X[0], 1 - X[1] * X[1], -X[1] * X[2]], ly = hypot(...Y); Y.forEach((v, i) => { Y[i] = v / ly })
+	const Z = [X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0]], mid = [0, 1, 2].map(i => (EYES[0][i] + EYES[1][i]) / 2), dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], z0 = dot(EAR, Z), y0 = dot([mid[0], CHIN_Y, mid[2]], Y), x0 = dot(mid, X)
+	const V = [], F = [], seen = new Map(), read = (i, size) => { const a = j.accessors[i], v = j.bufferViews[a.bufferView], o = at + (v.byteOffset || 0) + (a.byteOffset || 0); return b.buffer.slice(b.byteOffset + o, b.byteOffset + o + a.count * size) }
+	for (const { primitives: [p] } of j.meshes) {
+		const P = new Float32Array(read(p.attributes.POSITION, 12)), I = new Uint32Array(read(p.indices, 4)), id = []
+		for (let i = 0; i < P.length; i += 3) {
+			const w = [0, 1, 2].map(k => m[k] * P[i] + m[4 + k] * P[i + 1] + m[8 + k] * P[i + 2] + m[12 + k]), q = [(w[0] + 3.8624) * 10, (w[1] + 52.4194) * 10, (w[2] - 54.2162) * 10], l = [(dot(q, X) - x0) * SCALE, (dot(q, Y) - y0) * SCALE, (dot(q, Z) - z0) * SCALE], k = l.map(v => v.toFixed(5)).join()
+			if (!seen.has(k)) { seen.set(k, V.length / 3); V.push(...l) } id.push(seen.get(k))
+		}
+		for (let i = 0; i < I.length; i += 3) { const [a, c, d] = [id[I[i]], id[I[i + 1]], id[I[i + 2]]]; if (a !== c && c !== d && a !== d) F.push(a, c, d) }
+	}
+	// smoothing: a chosen patch is drawn tight between its edges like a skin
+	const near = Array.from({ length: V.length / 3 }, () => []); for (let i = 0; i < F.length; i += 3) for (let k = 0; k < 3; k++) near[F[i + k]].push(F[i + (k + 1) % 3], F[i + (k + 2) % 3])
+	for (const [x, y, z, a, c, d, much] of SMOOTH) { const S = []; for (let i = 0; i < V.length / 3; i++) if (hypot((V[i * 3] - x) / a, (V[i * 3 + 1] - y) / c, (V[i * 3 + 2] - z) / d) < 1) S.push(i); const was = S.map(i => V.slice(i * 3, i * 3 + 3)); for (let t = 0; t < 500; t++) for (const i of S) { const q = near[i]; for (let k = 0; k < 3; k++) { let s = 0; for (const v of q) s += V[v * 3 + k]; V[i * 3 + k] = s / q.length } } S.forEach((i, n) => { for (let k = 0; k < 3; k++) V[i * 3 + k] = was[n][k] * (1 - much) + V[i * 3 + k] * much }) }
+	const N = new Float64Array(V.length); for (let i = 0; i < F.length; i += 3) { const [a, c, d] = [F[i] * 3, F[i + 1] * 3, F[i + 2] * 3], u = [0, 1, 2].map(k => V[c + k] - V[a + k]), v = [0, 1, 2].map(k => V[d + k] - V[a + k]), q = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; for (const o of [a, c, d]) for (let k = 0; k < 3; k++) N[o + k] += q[k] }
+	// the distance to it on a grid: how far each point lies from the planes of the points round it
+	const h = 0.0015, lo = [-0.11, -0.04, -0.04], nx = 148, ny = 182, nz = 146, D = new Float32Array(nx * ny * nz), W = new Float32Array(nx * ny * nz), R = 3
+	for (let i = 0; i < V.length; i += 3) {
+		const g = [0, 1, 2].map(k => (V[i + k] - lo[k]) / h); if (g[0] < -R || g[1] < -R || g[2] < -R || g[0] > nx + R || g[1] > ny + R || g[2] > nz + R) continue; const l = hypot(N[i], N[i + 1], N[i + 2]) || 1, [a, c, d] = g.map(Math.round)
+		for (let z = max(0, d - R); z <= min(nz - 1, d + R); z++) for (let y = max(0, c - R); y <= min(ny - 1, c + R); y++) for (let x = max(0, a - R); x <= min(nx - 1, a + R); x++) { const u = x - g[0], v = y - g[1], w = z - g[2], q = exp(-(u * u + v * v + w * w) / 1.3), o = x + nx * (y + ny * z); W[o] += q; D[o] += q * (u * N[i] + v * N[i + 1] + w * N[i + 2]) / l * h }
+	}
+	const known = new Uint8Array(D.length); let edge = []; for (let o = 0; o < D.length; o++) if (W[o] > 1e-4) { D[o] /= W[o]; known[o] = 1; edge.push(o) }
+	while (edge.length) { const next = []; for (const o of edge) { const x = o % nx, y = (o / nx | 0) % ny, z = o / (nx * ny) | 0; for (const [ok, p] of [[x > 0, o - 1], [x < nx - 1, o + 1], [y > 0, o - nx], [y < ny - 1, o + nx], [z > 0, o - nx * ny], [z < nz - 1, o + nx * ny]]) if (ok && !known[p]) { known[p] = 1; D[p] = D[o] + (D[o] < 0 ? -h : h); next.push(p) } } edge = next }
+	return (x, y, z) => { const a = clamp((x - lo[0]) / h, 0, nx - 1.001), c = clamp((y - lo[1]) / h, 0, ny - 1.001), d = clamp((z - lo[2]) / h, 0, nz - 1.001), i = a | 0, k = c | 0, l = d | 0, u = a - i, v = c - k, w = d - l, o = i + nx * (k + ny * l), e = nx * ny, L = p => (D[p] * (1 - u) + D[p + 1] * u) * (1 - v) + (D[p + nx] * (1 - u) + D[p + nx + 1] * u) * v; return L(o) * (1 - w) + L(o + e) * w }
+}
 // ---------- the head: upright, long and lean, looking out over the hand ----------
 const CHIN_AT = [0.004, 1.087, 0.004], BOW = 0.07, TURN = 0.03
 const bump = (d, w) => exp(-d * d / (w * w))
 function head(X, Y, Z) {
 	const y0 = Y - CHIN_AT[1], z0 = Z - CHIN_AT[2], x0 = X - CHIN_AT[0], y = y0 * cos(BOW) + z0 * sin(BOW), z1 = z0 * cos(BOW) - y0 * sin(BOW), x = x0 * cos(TURN) - z1 * sin(TURN), z = z1 * cos(TURN) + x0 * sin(TURN)
 	const m = abs(x) // y from under the chin (0) to the crown (0.243); z from between the ears
-	let d = egg(x, y, z, [0, 0.157, -0.022], [0.077, 0.081, 0.1])
+	let d = egg(x, y, z, [0, 0.157, -0.016], [0.077, 0.081, 0.089])
 	d = melt(d, egg(x, y, z, [0, 0.165, 0.03], [0.062, 0.062, 0.058]), 0.02) // a high, upright forehead
 	d = melt(d, egg(x, y, z, [0, 0.093, 0.024], [0.0585, 0.093, 0.061]), 0.025)
 	d = melt(d, chain(m, y, z, [[0.0475, 0.084, -0.008], [0.0365, 0.037, 0.02], [0.0125, 0.017, 0.066]], [0.0145, 0.0145, 0.016], 0.02), 0.024) // a square jaw
@@ -55,15 +92,18 @@ function head(X, Y, Z) {
 	d += 0.0014 * bump(y - 0.0375, 0.006) * step(0.024, 0.01, m) * step(0.06, 0.08, z)
 	d += fold(m, y, z, [0.0205, 0.0855, 0.09], [0.035, 0.042, 0.07], 0.005, 0.0062) + fold(m, y, z, [0.0535, 0.088, 0.058], [0.0445, 0.036, 0.05], 0.006, 0.005) + fold(m, y, z, [0.0045, 0.142, 0.0965], [0.0065, 0.157, 0.0915], 0.0034, 0.0016)
 	for (const h of [0.17, 0.183]) d += fold(x, y, z, [-0.036, h, 0.079], [0.036, h, 0.079], 0.0045, 0.0016)
-	let e = egg(m, y, z, [0.0795, 0.114, -0.012], [0.0105, 0.031, 0.0185]); e = carve(e, egg(m, y, z, [0.0905, 0.118, -0.007], [0.0085, 0.0205, 0.0115]), 0.005); d = melt(d, e, 0.006)
 	// short hair, brushed back and over in a wave from a parting on his left, high at the temples
-	let h = egg(x, y, z, [0, 0.158, -0.024], [0.0835, 0.0865, 0.1045]); h = melt(h, chain(x, y, z, [[-0.05, 0.198, 0.038], [-0.016, 0.2135, 0.05], [0.026, 0.21, 0.046]], [0.0105, 0.0125, 0.0095], 0.012), 0.03)
+	let h = egg(x, y, z, [0, 0.158, -0.017], [0.0825, 0.0865, 0.0945]); h = melt(h, egg(x, y, z, [0, 0.115, -0.045], [0.064, 0.07, 0.056]), 0.03); h = melt(h, chain(x, y, z, [[-0.05, 0.198, 0.038], [-0.016, 0.2135, 0.05], [0.026, 0.21, 0.046]], [0.0105, 0.0125, 0.0095], 0.012), 0.03)
 	const line = 0.2 + 0.012 * bump(m - 0.046, 0.016) - 0.013 * bump(m, 0.016) - step(0.052, 0.018, z) * 0.088 - step(-0.012, -0.045, z) * 0.062
-	const w = x * 0.75 + 0.62 * (z - 0.05) * (1.1 * step(0.014, 0.058, x) - 0.55); h += 0.0075 * step(0.02, -0.002, y - line)
-	h += (0.0015 * sin(w * 420 + 3 * sin(z * 45)) + 0.001 * sin(w * 690 + 14 * y) + 0.0018 * sin(w * 175 + 1)) * step(-0.002, 0.014, y - line); h += fold(x, y, z, [0.036, 0.212, 0.052], [0.04, 0.232, -0.03], 0.0036, 0.004)
-	return melt(d, max(h, (line - 0.012 - y) * 0.6), 0.0035)
+	const w = x * 0.75 + 0.62 * (z - 0.05) * (1.1 * step(0.014, 0.058, x) - 0.55); const crop = step(0.0, -0.05, z); h += (0.0075 - 0.0022 * crop) * step(0.02, -0.002, y - line) // cropped close behind the ears, down to the nape
+	h += (1 - crop) * (0.0015 * sin(w * 420 + 3 * sin(z * 45)) + 0.001 * sin(w * 690 + 14 * y) + 0.0018 * sin(w * 175 + 1)) * step(-0.002, 0.014, y - line) + crop * 0.00055 * sin(x * 430 + 1.6 * sin(y * 31 + x * 25)) * sin(y * 150 + 2.5 * sin(x * 260) + z * 60) * step(-0.002, 0.01, y - line); h += fold(x, y, z, [0.036, 0.212, 0.052], [0.04, 0.232, -0.03], 0.0036, 0.004)
+	h = max(h, (line - 0.012 - y) * 0.6)
+	// the scanned face, a little narrower and shallower as he is here, with its ears; the left side stands in for the right one where the stone hides it
+	const front = step(-0.006, 0.014, z) * step(0.212, 0.19, y) * (1 - step(0.052, 0.066, m) * step(0.16, 0.178, y)) * step(-0.014, -0.002, y + 0.25 * max(0, 0.05 - z)), wide = max(front, step(1.25, 0.95, hypot((m - 0.084) / 0.017, (y - 0.103) / 0.046, (z + 0.009) / 0.024)))
+	if (wide > 0) { FACE ||= scan(); const u = m / 0.92, w1 = (z + 0.012) / 0.85, other = x < 0 ? max(step(0.03, 0.045, u - 0.35 * y), step(0.062, 0.045, w1)) : 0, f = 0.86 * ((other < 1 ? FACE(x / 0.92, y, w1) * (1 - other) : 0) + (other ? FACE(u, y, w1) * other : 0)); d = d * (1 - wide) + f * wide }
+	return melt(d, h, 0.0035)
 }
-const neck = (x, y, z) => limb(x, y, z, [0, 1.0, -0.075], [0.002, 1.125, -0.018], 0.06, 0.056)
+const neck = (x, y, z) => melt(limb(x, y, z, [0, 1.0, -0.075], [0.002, 1.125, -0.018], 0.06, 0.056), limb(x, y, z, [0, 0.98, -0.08], [0.002, 1.165, -0.048], 0.056, 0.049), 0.02) // thick, its back straight down into the collar
 
 // ---------- hands: a palm, four fingers and a thumb given as lines of joints ----------
 const hand = (x, y, z, P, F, r = 0.0098) => { let d = 9; for (const [a, b, s] of P) d = melt(d, limb(x, y, z, a, b, s, s * 0.92), 0.014); for (const f of F) d = melt(d, chain(x, y, z, f, [r * 1.12, r * 1.06, r * 0.98, r * 0.86], 0.004), 0.0055); return d }
@@ -105,7 +145,6 @@ function body(x, y, z) {
 	d = melt(d, limb(m, y, z, [0.014, 1.074, 0.04], [0.036, 1.04, 0.036], 0.0085, 0.006), 0.007); d = melt(d, chain(m, y, z, [[0.0, 1.076, 0.038], [0.036, 1.08, 0.022], [0.055, 1.088, -0.03]], [0.0105, 0.0115, 0.012], 0.01), 0.012) // the shirt's
 	d = melt(d, chain(x * 0.8, y, z, [[0, 1.07, -0.004], [0, 0.95, 0.0], [0, 0.82, 0.024]], [0.042, 0.04, 0.03], 0.02), 0.008)
 	d = melt(d, chain(x * 0.62, y, z, [[0, 1.066, 0.034], [0, 1.045, 0.034], [0.001, 0.95, 0.032], [0.001, 0.82, 0.046]], [0.013, 0.009, 0.0135, 0.0135], 0.006), 0.003)
-	d = melt(d, limb(x, y, z, [-0.13, 0.955, 0.012], [-0.085, 0.965, 0.03], 0.006, 0.006), 0.012)
 	d += fold(x, y, z, [-0.17, 0.93, 0.0], [-0.06, 0.74, 0.072], 0.016, 0.01) + fold(x, y, z, [-0.18, 0.84, 0.01], [-0.05, 0.69, 0.078], 0.013, 0.009) + fold(x, y, z, [0.13, 0.84, 0.03], [0.04, 0.73, 0.075], 0.013, 0.008) + fold(x, y, z, [0.15, 0.76, 0.03], [0.04, 0.68, 0.078], 0.012, 0.008)
 	// wide trousers: the right leg thrust forward, the left drawn back
 	for (const [P, s] of [[SHIN.R, -1], [SHIN.L, 1]]) {
@@ -137,8 +176,8 @@ function body(x, y, z) {
 const CHEST = [[0, 0.94, 0.06], [0.165, 0.18, 0.075]] // cut out of the rest, for finer lapels: middle, half size
 // parts overlap where cloth or a collar hides it, so that each can have the fineness it needs: [field, box, cell]
 const PARTS = [
-	['head', (x, y, z) => melt(head(x, y, z), neck(x, y, z), 0.014), [-0.11, 0.11, 1.02, 1.355, -0.15, 0.14], 0.0023, 12500],
-	['left hand', (x, y, z) => hand(x, y + 0.03, z, CHIN, CHIN_F, 0.0104), [-0.02, 0.13, 0.92, 1.12, 0.05, 0.18], 0.0032, 2300],
+	['head', (x, y, z) => melt(head(x, y, z), neck(x, y, z), 0.014), [-0.11, 0.11, 1.02, 1.355, -0.15, 0.14], 0.0019, 17500],
+	['left hand', (x, y, z) => hand(x, y + 0.03, z + 0.01, CHIN, CHIN_F, 0.0104), [-0.02, 0.13, 0.92, 1.12, 0.05, 0.18], 0.0032, 2300],
 	['right hand', (x, y, z) => hand(x, y, z, REST, REST_F), [-0.39, -0.22, 0.71, 0.82, 0.21, 0.43], 0.0032, 2100],
 	['score', score, [-0.42, 0.33, 0.44, 0.76, 0.07, 0.5], 0.0046, 2400],
 	['chest', (x, y, z) => max(body(x, y, z), block(x, y, z, ...CHEST)), [-0.18, 0.18, 0.74, 1.13, -0.03, 0.14], 0.0036, 6500, body],
