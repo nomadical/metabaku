@@ -1,18 +1,16 @@
 // Draws the café's front on the lane (layout and sources: cornerCafeCore.mjs) with the parts of reliefKit.mjs and grooved.mjs.
-import * as THREE from 'three'
+import * as THREE from './three.mjs?v=1'
 import * as K from './cornerCafeCore.mjs?v=1'
 import { SKIN } from './reliefKitCore.mjs?v=1'
 import { TINT, potted, stoneRail, courses } from './grooved.mjs?v=1'
 import { lathe } from './xaqani.mjs?v=1'
-import { builder, finish, pierce, curve, tube, scroll, bands, round, balusters, joinery, foliage, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
+import { front, pierce, curve, tube, scroll, bands, round, balusters, joinery, foliage, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
 
 const S = SKIN, Y = K.Y, E = K.END, PINK = 0xd8486c, STEEL = 0x8b96a4, DARK = 0x2a2420, WOODEN = 0x8a4a22
 export const CORNER_NAMES = [['Corner', 'bare'], ['CHILL', 'chill'], ['OUT', 'chill'], ['TERRACE', 'bare']]
-// shop(x0, x1, y0, y1, z, kind), sign(x0, x1, y0, y1, z, name, look): glass and lettering (nizami.mjs) -> as reliefKit.mjs' finish()
+// shop(x0, x1, y0, y1, z, kind), sign(x0, x1, y0, y1, z, name, look): glass and lettering (nizami.mjs) -> as reliefKit.mjs' front()
 export function buildCornerCafe({ at, y, shop, sign }) {
-	const near = builder(K.STRIP), far = builder(K.STRIP, false), panes = []
-	near.tint = far.tint = TINT; draw(near, panes, shop, sign); draw(far, [], () => {}, () => {})
-	const house = finish(K.STRIP, { near, far, panes, at, y, wash: [4.6, Y.f2, 5], deep: 0 }); house.group.name = 'corner-cafe'; return house
+	return front('corner-cafe', K.STRIP, { tint: TINT, at, y, wash: [4.6, Y.f2, 5], paint: (G, panes, on) => draw(G, panes, on(shop), on(sign)) })
 }
 // two pink awnings over a pair of windows; a white label on the outer corner of one
 function awning(G, x0, x1, label) {

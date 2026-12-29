@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 
 // m: the frame it lies in [along, up, out]; x0, x1, z0, z1: the opening, at height top; it goes down from x0 to x1 (deep m),
-// where a lit door stands in the side z0; end: the door is in the wall at the foot instead. -> as reliefKit.mjs' finish()
+// where a lit door stands in the side z0; end: the door is in the wall at the foot instead. -> as reliefKit.mjs' front()
 export function buildStairwell({ m, x0, x1, z0, z1, top, deep, landing = 0.8, end = false }) {
 	const pos = [], col = [], lit = [], quad = (a, b, c, d, hex, l = 0) => { const k = new THREE.Color(hex); for (const p of [a, b, c, a, c, d]) { pos.push(...p); const s = l ? 1 : 1 - 0.62 * Math.min(1, (top - p[1]) / deep); col.push(k.r * s, k.g * s, k.b * s); lit.push(l) } }
 	const n = Math.round(deep / 0.18), run = (x1 - x0 - landing) / n, h = deep / n, B = top - deep, STEP = 0xb4aea4, WALL = 0xa09a90

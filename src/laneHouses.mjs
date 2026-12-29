@@ -1,19 +1,17 @@
 // Draws the two houses down the lane to Fountains Square (layout and sources: laneHousesCore.mjs) in the grooved stone of
 // their neighbour (grooved.mjs), with what is their own: a glazed bay under a scaled dome, stepped gables, stairs down to a shop below.
-import * as THREE from 'three'
+import * as THREE from './three.mjs?v=1'
 import * as K from './laneHousesCore.mjs?v=1'
 import { SKIN } from './reliefKitCore.mjs?v=1'
 import { groundFloor, storeys, terrace, slab, lattice, downpipe, spots, potted, rnd, Y, TINT, DARK } from './grooved.mjs?v=1'
-import { builder, finish, curve, tube, scroll, pierce, cooler, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=2'
+import { front, curve, tube, scroll, pierce, cooler, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=2'
 import { sheet, lathe } from './xaqani.mjs?v=1'
 
 const S = SKIN, PVC = 0xe9e8e3, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z)
 
-// shop(wall, x0, x1, y0, y1, z, kind): glass with a room behind, x along that wall (nizami.mjs) -> reliefKit.mjs' finish()
+// shop(wall, x0, x1, y0, y1, z, kind): glass with a room behind, x along that wall (nizami.mjs) -> reliefKit.mjs' front()
 export function buildLaneHouses({ at, y, shop }) {
-	const near = builder(K.STRIP), far = builder(K.STRIP, false), panes = []
-	near.tint = far.tint = TINT; draw(near, panes, shop); draw(far, [], () => {})
-	const house = finish(K.STRIP, { near, far, panes, at, y, wash: [5.3, Y.f2, 9], deep: 4.7 }); house.group.name = 'lane-houses'; return house
+	return front('lane-houses', K.STRIP, { tint: TINT, at, y, wash: [5.3, Y.f2, 9], deep: 4.7, paint: (G, panes, on) => draw(G, panes, on(shop)) })
 }
 // three sides of glass standing out over the lane, a low dome of scales on top
 function glazedBay(G, panes, shelf) {

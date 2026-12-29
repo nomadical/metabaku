@@ -1,22 +1,20 @@
 // Draws the house at N. Rəfibəyli 24 (layout and sources: wingedHouseCore.mjs) with the parts of reliefKit.mjs: grooved
 // stone from the paving to the cornice, open arches with stone rails before a café, and on the cut corner two harpies
 // under a balcony, with a small gable of busts over it all.
-import * as THREE from 'three'
+import * as THREE from './three.mjs?v=1'
 import * as K from './wingedHouseCore.mjs?v=1'
 import { SKIN } from './reliefKitCore.mjs?v=1'
 import { groundFloor, storeys, stoneRail, room, innerWall, slab, downpipe, spots, potted, rnd, TINT } from './grooved.mjs?v=1'
-import { builder, finish, curve, tube, scroll, pierce, pediment, cooler, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
+import { front, curve, tube, scroll, pierce, pediment, cooler, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
 import { sheet, lathe } from './xaqani.mjs?v=1'
 
 const S = SKIN, Y = K.Y, FIGURE = 0xc9aa86
 const T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z)
 
 // shop(side, x0, x1, y0, y1, z, kind), sign(side, x0, x1, y0, y1, z, name, look): glass and lettering, x along that wall
-// (nizami.mjs). -> reliefKit.mjs' finish()
+// (nizami.mjs). -> reliefKit.mjs' front()
 export function buildWingedHouse({ at, y, shop, sign }) {
-	const near = builder(K.STRIP), far = builder(K.STRIP, false), panes = [], none = () => {}
-	near.tint = far.tint = TINT; draw(near, panes, shop, sign); draw(far, [], none, none)
-	const house = finish(K.STRIP, { near, far, panes, at, y, wash: [5.3, Y.f2, 9], deep: 4.7 }); house.group.name = 'winged-house'; return house
+	return front('winged-house', K.STRIP, { tint: TINT, at, y, wash: [5.3, Y.f2, 9], deep: 4.7, paint: (G, panes, on) => draw(G, panes, on(shop), on(sign)) })
 }
 
 // a harpy: a woman's head on a bird's body, scaled with small feathers from the neck down, wings raised behind her, her claws

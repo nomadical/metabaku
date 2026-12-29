@@ -1,21 +1,19 @@
 // The covered passage behind the arches of passageHouse.mjs: the restaurant Passage 145 with its carpeted piers and tables, the
 // stairs to the hotel, the souvenir shop, old Baku painted on the ceiling. Sources: passageHouseCore.mjs. x along the lane, z out of it.
-import * as THREE from 'three'
+import * as THREE from './three.mjs?v=1'
 import * as K from './passageHouseCore.mjs?v=1'
 import { strip } from './reliefKitCore.mjs?v=1'
 import { TINT, rnd } from './grooved.mjs?v=1'
 import { pebbles } from './scrollHall.mjs?v=1'
 import { lathe } from './xaqani.mjs?v=1'
-import { builder, finish, tube, TRIMS, BASE, STONE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
+import { front, tube, TRIMS, BASE, STONE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
 
 const H = 4.1, B = -K.DEEP + 0.24, OUT = 2, BLACK = 0x18191b, GOLD = 0xc9a24a, COPPER = 0xb06a42, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), RY = a => new THREE.Matrix4().makeRotationY(a) // B: the face of its back, clear of the house's plain wall
 export const HALL_NAMES = [['PASSAGE', 'gilded'], ['145', 'gilded'], ['145', 'ink'], ['THE ARCH', 'ink'], ['CROWN PALACE', 'bare'], ['HOTEL', 'bare'], ['SUVENİR', 'gilded']]
 
 // shop, sign: as for the fronts, on the line of the house's front
 export function buildPassageHall({ at, y, shop, sign }) {
-	const line = strip([[K.place(0, -OUT, 0), K.place(0, K.END, 0)]], 0.02), near = builder(line), far = builder(line, false); near.tint = far.tint = TINT
-	near.at(T(OUT, 0, 0), () => draw(near, shop, sign)); far.at(T(OUT, 0, 0), () => draw(far, () => {}, () => {}))
-	const k = finish(line, { near, far, panes: [[2, 2.01, 0.2, 0.21, -1, 1, 2, 2.01, 0.2, 0.21]], at, y, wash: [0, 0, 0], deep: H }); k.group.name = 'passage-hall'; return k
+	return front('passage-hall', strip([[K.place(0, -OUT, 0), K.place(0, K.END, 0)]], 0.02), { tint: TINT, panes: [[2, 2.01, 0.2, 0.21, -1, 1, 2, 2.01, 0.2, 0.21]], at, y, wash: [0, 0, 0], deep: H, paint: (G, _, on) => G.at(T(OUT, 0, 0), () => draw(G, on(shop), on(sign))) })
 }
 // ---- a woven carpet: stepped diamonds in a border, on any surface. P(u, v) -> place, N(u, v) -> normal; w by h metres, c a knot
 const RED = 0x8e2320, NAVY = 0x1b2333, CREAM = 0xd6c39c, RUST = 0xb8552a, GREEN = 0x2f5a44, WINE = 0x5e1519

@@ -1,20 +1,18 @@
 // Draws the four-storey house of scrolls on the corner of Rəsul Rza and the lane to Fountains Square (layout and sources:
 // scrollHouseCore.mjs) with the parts of reliefKit.mjs and grooved.mjs, and what is its own: carved shields, long
 // brackets with a drop of leaves, columns under curved hoods, rails with rings of petals.
-import * as THREE from 'three'
+import * as THREE from './three.mjs?v=1'
 import * as K from './scrollHouseCore.mjs?v=1'
 import { SKIN } from './reliefKitCore.mjs?v=1'
 import { courses, potted, TINT } from './grooved.mjs?v=1'
-import { builder, finish, pierce, curve, tube, scroll, bands, round, balusters, column, cooler, joinery, shopFront, barred, doorway, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=2'
+import { front, pierce, curve, tube, scroll, bands, round, balusters, column, cooler, joinery, shopFront, barred, doorway, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=2'
 
 const S = SKIN, Y = K.Y, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), BLACK = 0x1b1c1e
 
 // bays: each wall's list in nizamiCore.mjs, by wall; shop(wall, x0, x1, y0, y1, z, kind), sign(wall, x0, x1, y0, y1, z, name, look):
-// glass and lettering, x along that wall (nizami.mjs) -> as reliefKit.mjs' finish()
+// glass and lettering, x along that wall (nizami.mjs) -> as reliefKit.mjs' front()
 export function buildScrollHouse({ at, y, bays, shop, sign }) {
-	const near = builder(K.STRIP), far = builder(K.STRIP, false), panes = []
-	near.tint = far.tint = TINT; draw(near, panes, bays, shop, sign); draw(far, [], bays, () => {}, () => {})
-	const house = finish(K.STRIP, { near, far, panes, at, y, wash: [5.2, Y.f2, 9], deep: 4.3 }); house.group.name = 'scroll-house'; return house
+	return front('scroll-house', K.STRIP, { args: { bays }, tint: TINT, at, y, wash: [5.2, Y.f2, 9], deep: 4.3, paint: (G, panes, on) => draw(G, panes, bays, on(shop), on(sign)) })
 }
 // a shield between two scrolls that roll outwards, leaves over and under it; x, y its middle, w its width
 export function shield(G, x, y, w, z = S) {

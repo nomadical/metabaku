@@ -1,13 +1,13 @@
 // The covered passage behind the arches of madoHouse.mjs, the terrace of the café Mado: its glass front between piers of pebbled
 // stone, tables, heaters, old Baku painted on the ceiling. Sources: madoHouseCore.mjs. x along the lane, z out of it.
-import * as THREE from 'three'
+import * as THREE from './three.mjs?v=1'
 import * as K from './madoHouseCore.mjs?v=1'
 import { strip } from './reliefKitCore.mjs?v=1'
 import { TINT, rnd } from './grooved.mjs?v=1'
 import { pebbles } from './scrollHall.mjs?v=1'
 import { painted } from './passageHall.mjs?v=1'
 import { lathe } from './xaqani.mjs?v=1'
-import { builder, finish, tube, foliage, TRIMS, BASE, STONE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
+import { front, tube, foliage, TRIMS, BASE, STONE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
 
 const H = 4, B = -K.DEEP + 0.24, OUT = 2, BLACK = 0x18191b, CREAM = 0xf3d9a8, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), RY = a => new THREE.Matrix4().makeRotationY(a), RX = a => new THREE.Matrix4().makeRotationX(a)
 export const MADO_NAMES = [['MADO', 'mado'], ['MADO · MADO', 'ink'], ['MADO', 'gilded']]
@@ -15,9 +15,7 @@ export const MADO_NAMES = [['MADO', 'mado'], ['MADO · MADO', 'ink'], ['MADO', '
 // The ground falls a little towards the square and the storeys over the passage with it: its ceiling keeps clear of them.
 // shop, sign: on the straight line from the house's corner to the narrow one's end (madoHouseCore.mjs' LINE)
 export function buildMadoHall({ at, y, shop, sign }) {
-	const line = strip([[K.hall(-OUT, 0), K.LINE[1]]], 0.02), near = builder(line), far = builder(line, false); near.tint = far.tint = TINT
-	near.at(T(OUT, 0, 0), () => draw(near, shop, sign)); far.at(T(OUT, 0, 0), () => draw(far, () => {}, () => {}))
-	const k = finish(line, { near, far, panes: [[2, 2.01, 0.2, 0.21, -1, 1, 2, 2.01, 0.2, 0.21]], at, y, wash: [0, 0, 0], deep: H }); k.group.name = 'mado-hall'; return k
+	return front('mado-hall', strip([[K.hall(-OUT, 0), K.LINE[1]]], 0.02), { tint: TINT, panes: [[2, 2.01, 0.2, 0.21, -1, 1, 2, 2.01, 0.2, 0.21]], at, y, wash: [0, 0, 0], deep: H, paint: (G, _, on) => G.at(T(OUT, 0, 0), () => draw(G, on(shop), on(sign))) })
 }
 const inside = z => [K.WEST, K.LONG + (K.EAST - K.LONG) * -z / K.DEEP]
 function chair(G, x, z, turn, white) { // a café chair with a pierced round back

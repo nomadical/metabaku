@@ -1,12 +1,12 @@
 // The covered passage in the house at N. Rəfibəyli 24 (wingedHouseCore.mjs): one wide clear hall from the arches on Rəsul Rza and the
 // corner to those on the lane, with Entrée's glass front along its one side and a plastered wall at the back. What it is like
 // inside is known only from glimpses through the arches: the back wall's door, pictures and cash machine are placed by eye.
-import * as THREE from 'three'
+import * as THREE from './three.mjs?v=1'
 import * as K from './wingedHouseCore.mjs?v=1'
 import * as L from './laneHousesCore.mjs?v=1'
 import { strip } from './reliefKitCore.mjs?v=1'
 import { TINT, rnd } from './grooved.mjs?v=1'
-import { builder, finish, TRIMS, BASE, STONE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
+import { front, TRIMS, BASE, STONE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
 
 const [Q, W] = K.WALLS[2], u = [(W[0] - Q[0]) / K.LEN[2], (W[1] - Q[1]) / K.LEN[2]], O = [Q[0] - u[0] * 9, Q[1] - u[1] * 9] // laid out along the lane's wall, drawn out past the corner
 const h = p => { const a = p[0] - O[0], b = p[1] - O[1]; return [a * u[0] + b * u[1], a * u[1] - b * u[0]] }, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z)
@@ -15,10 +15,9 @@ const [H0, H1, H2, H3] = K.PASSAGE, PROUD = 0.24, H4 = L.place(0, 0, -K.ON) // H
 export const FRONT = inward(H0, H1, PROUD) // Entrée's front, left to right from the hall
 const WOOD = 0x3b2416, H = 4.25
 
-// shop, sign: glass and lettering on Entrée's front, x along it (nizami.mjs) -> as reliefKit.mjs' finish()
+// shop, sign: glass and lettering on Entrée's front, x along it (nizami.mjs) -> as reliefKit.mjs' front()
 export function buildWingedHall({ at, y, shop, sign }) {
-	const line = strip([[O, W]], 0.02), near = builder(line), far = builder(line, false); near.tint = far.tint = TINT; draw(near, shop, sign); draw(far, () => {}, () => {})
-	const k = finish(line, { near, far, panes: [[2, 2.01, 0.2, 0.21, -1, 1, 2, 2.01, 0.2, 0.21]], at, y, wash: [0, 0, 0], deep: H }); k.group.name = 'winged-hall'; return k
+	return front('winged-hall', strip([[O, W]], 0.02), { tint: TINT, panes: [[2, 2.01, 0.2, 0.21, -1, 1, 2, 2.01, 0.2, 0.21]], at, y, wash: [0, 0, 0], deep: H, paint: (G, _, on) => draw(G, on(shop), on(sign)) })
 }
 function draw(G, shop, sign) {
 	const near = G.fine, P = [H0, H1, H2, H3, H4, W, K.WALLS[1][1], K.WALLS[1][0]].map(h), flat = (y, up) => { for (let i = 2; i < P.length; i++) { const [a, b, c] = [P[0], P[i - 1], P[i]].map(p => [p[0], y, p[1]]), turn = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0; G.tri(...(turn === up > 0 ? [a, b, c] : [a, c, b]), [0, up, 0]) } }

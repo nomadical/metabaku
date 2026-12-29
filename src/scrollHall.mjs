@@ -2,11 +2,11 @@
 // lane, dark glass along its back, painted panels on the ceiling between plaster beams. The photo looks in at the corner only: the
 // panels, the dark fronts and the pebble-dashed side by Rəsul Rza are from it; the portal to the next house's part of the passage
 // (passageHall.mjs) is from a visitor's photo of 2026, its place in the wall a guess.
-import * as THREE from 'three'
+import * as THREE from './three.mjs?v=1'
 import * as K from './scrollHouseCore.mjs?v=1'
 import { strip } from './reliefKitCore.mjs?v=1'
 import { TINT, rnd } from './grooved.mjs?v=1'
-import { builder, finish, TRIMS, BASE, STONE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
+import { front, TRIMS, BASE, STONE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
 
 const [A, B] = K.WALLS[0], u = [(B[0] - A[0]) / K.LEN[0], (B[1] - A[1]) / K.LEN[0]], O = [A[0] - u[0] * 4, A[1] - u[1] * 4], END = [A[0] + u[0] * 16, A[1] + u[1] * 16] // laid out along the lane's wall, drawn out both ways
 const h = p => { const a = p[0] - O[0], b = p[1] - O[1]; return [a * u[0] + b * u[1], a * u[1] - b * u[0]] }, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z)
@@ -15,8 +15,7 @@ const [P0, P1, P2, P3] = K.PASSAGE
 export const BACK = inward(P1, P2) // the dark fronts, left to right from the passage
 
 export function buildScrollHall({ at, y, shop }) {
-	const line = strip([[O, END]], 0.02), near = builder(line), far = builder(line, false); near.tint = far.tint = TINT; draw(near, shop); draw(far, () => {})
-	const k = finish(line, { near, far, panes: [[2, 2.01, 0.2, 0.21, -1, 1, 2, 2.01, 0.2, 0.21]], at, y, wash: [0, 0, 0], deep: H }); k.group.name = 'scroll-hall'; return k
+	return front('scroll-hall', strip([[O, END]], 0.02), { tint: TINT, panes: [[2, 2.01, 0.2, 0.21, -1, 1, 2, 2.01, 0.2, 0.21]], at, y, wash: [0, 0, 0], deep: H, paint: (G, _, on) => draw(G, on(shop)) })
 }
 // small pebbles set in the plaster of the wall at z 0
 export function pebbles(G, x0, x1, y0, y1, seed = 0, light = 1) {

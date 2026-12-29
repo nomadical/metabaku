@@ -1,19 +1,18 @@
 // The black press kiosk with a dome in the middle of Rəsul Rza (place, size and source: wingedHouseCore.mjs): shutter down
 // as in the photo, bulbs round it, a drinks fridge in the lower box beside it.
-import * as THREE from 'three'
+import * as THREE from './three.mjs?v=1'
 import { KIOSK as Q, kioskAt } from './wingedHouseCore.mjs?v=1'
 import { strip, SKIN } from './reliefKitCore.mjs?v=1'
-import { builder, finish, curve, tube, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
+import { front, curve, tube, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
 import { sheet, lathe } from './xaqani.mjs?v=1'
 
 const S = SKIN, BLACK = 0x1b1e1d, SOFT = 0x272b29, GREEN = 0x15584c, W = Q.w, D = S - Q.d, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z)
 const rnd = (a, b = 0) => { const v = Math.sin(a * 91.7 + b * 12.9898) * 43758.5453; return v - Math.floor(v) }
 export const FRONT = [kioskAt(-W / 2, Q.d / 2 - S), kioskAt(W / 2, Q.d / 2 - S)] // the line its front is laid out on, S behind it
 
-// sign(x0, x1, y0, y1, z, name, look): lettering on its front (nizami.mjs) -> reliefKit.mjs' finish()
+// sign(x0, x1, y0, y1, z, name, look): lettering on its front (nizami.mjs) -> reliefKit.mjs' front()
 export function buildPressKiosk({ at, y, sign }) {
-	const line = strip([FRONT], 0.02), near = builder(line), far = builder(line, false); draw(near, sign); draw(far, () => {})
-	const k = finish(line, { near, far, panes: [[2, 2.01, 1, 1.01, 0.02, 1, 2, 2.01, 1, 1.01]], at, y, wash: [0, 0, 6], deep: -10 }); k.group.name = 'press-kiosk'; return k // it stands free: lit all round
+	return front('press-kiosk', strip([FRONT], 0.02), { panes: [[2, 2.01, 1, 1.01, 0.02, 1, 2, 2.01, 1, 1.01]], at, y, wash: [0, 0, 6], deep: -10, paint: (G, _, on) => draw(G, on(sign)) }) // it stands free: lit all round
 }
 function crest(G, x0, x1, y, z, turn = 0) { // a wavy board with a shell on every wave, along the edge of the roof
 	const L = x1 - x0, n = Math.max(1, Math.round(L / 1.3)), m = n * (G.fine ? 16 : 6), h = i => 0.07 + 0.13 * Math.pow(Math.abs(Math.cos(Math.PI * i / m * n)), 3), row = (f, zz) => Array.from({ length: m + 1 }, (_, i) => [x0 + L * i / m, y + f(i), zz])

@@ -31,7 +31,7 @@ What follows is how to get there, learnt from that house. It is a working method
 The game is a web page with about 200,000 buildings, so this cannot be everywhere at once.
 
 - **By distance:** full detail near the eye, simpler further off, the present look far away.
-- **As kits:** stone fronts are put together from `src/reliefKit.mjs` (laid out on the strip of `src/reliefKitCore.mjs`). A bracket, a window, a balcony or a coat is made once and used many times. Build the kit before the third copy.
+- **As kits:** stone fronts are put together from `src/reliefKit.mjs` (laid out on the strip of `src/reliefKitCore.mjs`). A bracket, a window, a balcony or a coat is made once and used many times. Build the kit before the third copy. A new front goes through `front()` there and onto the list in `src/reliefWorker.mjs`: the page starts with it as seen from far off, and the full one is made in the background when somebody comes within 95 m and dropped beyond 140 m.
 - **In order of what is seen:** the walkable centre first, then by share of the view (`scripts/list_buildings.mjs`).
 - **Measured:** frame time and load time before and after each piece, several runs each. Switch the piece on and off many times in one page: separate runs vary by more than a house costs. Nizami 50 costs about 1.5 ms a frame close up at Retina size (within the noise), with 267,000 triangles near and 74,000 beyond about 60 m.
 - **Phones and light mode** keep a lighter version, and are checked.

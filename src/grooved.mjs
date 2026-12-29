@@ -1,7 +1,7 @@
 // What the grooved stone houses round the lane to Fountains Square share (wingedHouse.mjs, laneHouses.mjs): the ground floor
 // with its panels of rings, the two storeys over it, crossed iron rails, stone rails, the café terrace behind open arches,
 // and the pipes and lamps that have come since. K is a layout: { STRIP's END and on, LEN: its walls' lengths, ground: its arches }.
-import * as THREE from 'three'
+import * as THREE from './three.mjs?v=1'
 import { SKIN } from './reliefKitCore.mjs?v=1'
 import { curve, tube, scroll, bands, round, joinery, foliage, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
 import { sheet, lathe } from './xaqani.mjs?v=1'

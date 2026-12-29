@@ -1,17 +1,15 @@
 // Draws the front of the four-storey house over the passage (layout and sources: passageHouseCore.mjs) with the parts of the
 // house of scrolls next to it, which is one work with it.
-import * as THREE from 'three'
+import * as THREE from './three.mjs?v=1'
 import * as K from './passageHouseCore.mjs?v=1'
 import { SKIN } from './reliefKitCore.mjs?v=1'
 import { TINT, potted } from './grooved.mjs?v=1'
 import { street, storeys, pipe } from './scrollHouse.mjs?v=1'
-import { builder, finish, scroll, cooler, foliage, TRIMS, IRON, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
+import { front, scroll, cooler, foliage, TRIMS, IRON, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
 
 const S = SKIN, Y = K.Y
-export function buildPassageHouse({ at, y }) { // as reliefKit.mjs' finish()
-	const near = builder(K.STRIP), far = builder(K.STRIP, false), panes = []
-	near.tint = far.tint = TINT; draw(near, panes); draw(far, [])
-	const house = finish(K.STRIP, { near, far, panes, at, y, wash: [5.2, Y.f2, 9], deep: 4.3 }); house.group.name = 'passage-house'; return house
+export function buildPassageHouse({ at, y }) { // as reliefKit.mjs' front()
+	return front('passage-house', K.STRIP, { tint: TINT, at, y, wash: [5.2, Y.f2, 9], deep: 4.3, paint: draw })
 }
 function draw(G, panes) {
 	const near = G.fine; street(G, K); storeys(G, K, panes)

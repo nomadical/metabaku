@@ -1,20 +1,18 @@
 // Draws the four-storey house over the café Mado and the narrow one beside it (layout and sources: madoHouseCore.mjs) with the
 // parts of the house of scrolls, which is one work with them; its own are the columned doorway under a broken pediment with a
 // cartouche, the glazed balcony and the glass terrace on the roof.
-import * as THREE from 'three'
+import * as THREE from './three.mjs?v=1'
 import * as K from './madoHouseCore.mjs?v=1'
 import { SKIN } from './reliefKitCore.mjs?v=1'
 import { TINT, potted, stoneRail } from './grooved.mjs?v=1'
 import { lathe } from './xaqani.mjs?v=1'
 import { street, storeys, pipe } from './scrollHouse.mjs?v=1'
-import { builder, finish, scroll, tube, curve, column, cooler, foliage, STONE, TRIMS, IRON, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
+import { front, scroll, tube, curve, column, cooler, foliage, STONE, TRIMS, IRON, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
 
 const S = SKIN, Y = K.Y, STEEL = 0x6f7c8c, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), RZ = a => new THREE.Matrix4().makeRotationZ(a)
-// sign(wall, x0, x1, y0, y1, z, name, look), x along that wall -> as reliefKit.mjs' finish()
+// sign(wall, x0, x1, y0, y1, z, name, look), x along that wall -> as reliefKit.mjs' front()
 export function buildMadoHouse({ at, y, sign }) {
-	const near = builder(K.STRIP), far = builder(K.STRIP, false), panes = []
-	near.tint = far.tint = TINT; draw(near, panes, sign); draw(far, [], () => {})
-	const house = finish(K.STRIP, { near, far, panes, at, y, wash: [5.2, Y.f2, 9], deep: 4.3 }); house.group.name = 'mado-house'; return house
+	return front('mado-house', K.STRIP, { tint: TINT, at, y, wash: [5.2, Y.f2, 9], deep: 4.3, paint: (G, panes, on) => draw(G, panes, on(sign)) })
 }
 // the doorway: a column on either side, half a pediment on each, a cartouche with leaves between them
 function doorway(G, h) {
