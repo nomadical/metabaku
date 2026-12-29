@@ -1,6 +1,7 @@
 // The passage through the ground floor of the house of scrolls (scrollHouseCore.mjs): from its open corner to Rəsul Rza and the
 // lane, dark glass along its back, painted panels on the ceiling between plaster beams. The photo looks in at the corner only: the
-// panels, the dark fronts and the pebble-dashed side by Rəsul Rza are from it, how it goes on towards the next house is a guess.
+// panels, the dark fronts and the pebble-dashed side by Rəsul Rza are from it; the portal to the next house's part of the passage
+// (passageHall.mjs) is from a visitor's photo of 2026, its place in the wall a guess.
 import * as THREE from 'three'
 import * as K from './scrollHouseCore.mjs?v=1'
 import { strip } from './reliefKitCore.mjs?v=1'
@@ -17,21 +18,27 @@ export function buildScrollHall({ at, y, shop }) {
 	const line = strip([[O, END]], 0.02), near = builder(line), far = builder(line, false); near.tint = far.tint = TINT; draw(near, shop); draw(far, () => {})
 	const k = finish(line, { near, far, panes: [[2, 2.01, 0.2, 0.21, -1, 1, 2, 2.01, 0.2, 0.21]], at, y, wash: [0, 0, 0], deep: H }); k.group.name = 'scroll-hall'; return k
 }
+// small pebbles set in the plaster of the wall at z 0
+export function pebbles(G, x0, x1, y0, y1, seed = 0, light = 1) {
+	if (!G.fine || x1 - x0 < 0.1) return; const n = Math.round((x1 - x0) * (y1 - y0) * 250), r2 = (i, k) => rnd(i + seed * 5000, k)
+	for (let i = 0; i < n; i++) { G.as(CARVED, STONE, light * (0.75 + 0.45 * r2(i, 3))); const x = x0 + (x1 - x0) * r2(i, 1), y = y0 + (y1 - y0) * r2(i, 2), r = 0.016 + 0.018 * r2(i, 5), q = [[x - r, y], [x, y - r * 0.8], [x + r, y], [x, y + r * 0.8]]; for (let k = 0; k < 4; k++) { const [a, b] = [q[k], q[(k + 1) % 4]]; G.tri([...a, 0], [...b, 0], [x, y, r * 0.8], [(a[0] + b[0] - 2 * x) / r * 0.4, (a[1] + b[1] - 2 * y) / r * 0.4, 0.7]) } }
+}
 function draw(G, shop) {
 	const near = G.fine, [C0, C1] = K.WALLS[1], ring = [P0, P1, P2, P3, C1, C0].map(h), box = (kind, hex, ...b) => { G.as(kind, hex); G.box(...b) }
 	const flat = (y, up) => { for (let i = 2; i < ring.length; i++) { const [a, b, c] = [ring[0], ring[i - 1], ring[i]].map(p => [p[0], y, p[1]]), turn = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0; G.tri(...(turn === up > 0 ? [a, b, c] : [a, c, b]), [0, up, 0]) } }
 	G.as(CARVED, BASE); flat(0.06, 1); G.as(CARVED, STONE, 0.9); flat(H, -1)
 	const wall = (a, b, f, clear = true) => { const [p, q] = (clear ? inward(a, b) : [a, b]).map(h), L = Math.hypot(q[0] - p[0], q[1] - p[1]); G.at(T(p[0], 0, p[1]).multiply(new THREE.Matrix4().makeRotationY(Math.atan2(p[1] - q[1], q[0] - p[0]))), () => f(L)) }
 	const skirt = L => { box(CARVED, BASE, 0, L, 0, 0.4, 0, 0.06); box(CARVED, TRIMS, 0, L, H - 0.28, H - 0.16, 0, 0.08); box(CARVED, TRIMS, 0, L, H - 0.16, H, 0, 0.16) }
-	wall(P0, P1, L => { // towards the next house: plain stone, a dark door
-		box(WALL, STONE, 0, L, 0, H, -0.2, 0); skirt(L); const c = L * 0.5; box(PAINTED, 0x211b18, c - 0.75, c + 0.75, 0.06, 2.6, 0, 0.03); G.as(CARVED, TRIMS); G.frame(c - 0.75, c + 0.75, 0.06, 2.6, [[0.16, 0], [0.16, 0.05], [0.02, 0.07], [0, 0.03]], true, 0.02); if (near) for (const s of [-1, 1]) for (const [a, b] of [[0.25, 1.05], [1.2, 2.4]]) { G.as(PAINTED, 0x382c25); G.frame(c + s * 0.37 - 0.25, c + s * 0.37 + 0.25, a, b, [[0.04, 0], [0.03, 0.025], [0, 0.025], [-0.02, 0]], false, 0.03) } box(METAL, 0xb9a878, c + 0.04, c + 0.07, 1, 1.3, 0.03, 0.08)
+	wall(P0, P1, L => { // towards the next house down the lane: a wide stone portal in a wall of pebbles, seen from both sides
+		const [a, b] = K.PORTAL, top = K.PORTAL_TOP, D = -0.48; for (const [x0, x1, y0] of [[0, a, 0], [b, L, 0], [a, b, top]]) box(CARVED, STONE, x0, x1, y0, H, D, 0)
+		for (const side of [0, 1]) G.at(side ? T(L, 0, D).multiply(new THREE.Matrix4().makeRotationY(Math.PI)) : T(0, 0, 0), () => { const [p, q] = side ? [L - b, L - a] : [a, b]; pebbles(G, 0.04, p - 0.2, 0.45, H - 0.3, 5); pebbles(G, q + 0.2, L - 0.04, 0.45, H - 0.3, 6); G.as(CARVED, TRIMS); G.frame(p, q, 0.06, top, [[0.2, 0], [0.2, 0.06], [0.15, 0.09], [0.04, 0.09], [0, 0.03], [0, 0]], true, 0); for (const [x0, x1] of [[0, p - 0.2], [q + 0.2, L]]) box(CARVED, BASE, x0, x1, 0, 0.4, 0, 0.06); box(CARVED, TRIMS, 0, L, H - 0.16, H, 0, 0.12) })
 	})
 	wall(P1, P2, L => { // dark glass in black frames between stone piers
 		const n = 3, p = 0.42, w = (L - p) / n; for (let i = 0; i <= n; i++) { box(CARVED, STONE, i * w, i * w + p + (i === n ? 0.24 : 0), 0, H, i === n ? -0.24 : 0, 0.2); box(CARVED, BASE, i * w - 0.03, i * w + p + 0.03, 0, 0.45, 0, 0.24) }
 		for (let i = 0; i < n; i++) { const a = i * w + p, b = (i + 1) * w; shop(a, b, 0.1, 3.3, 0.06); box(PAINTED, 0x18191b, a, b, 3.3, H - 0.1, 0, 0.14); for (const x of [a, (a + b) / 2 - 0.035, b - 0.07]) box(METAL, 0x18191b, x, x + 0.07, 0.06, 3.3, 0.06, 0.17); for (const y of [0.06, 2.35, 3.24]) box(METAL, 0x18191b, a, b, y, y + 0.07, 0.06, 0.17); if (i === 1) for (const s of [-1, 1]) box(METAL, 0xb9b4a6, (a + b) / 2 + s * 0.12 - 0.014, (a + b) / 2 + s * 0.12 + 0.014, 0.85, 1.5, 0.17, 0.22) }
 	})
 	wall(P2, P3, L => { // by Rəsul Rza: small pebbles set in plaster
-		box(CARVED, STONE, -0.24, L, 0, H, -0.2, 0); if (near) for (let i = 0; i < 1500; i++) { G.as(CARVED, STONE, 0.75 + 0.45 * rnd(i, 3)); const x = 0.05 + (L - 0.1) * rnd(i, 1), y = 0.45 + (H - 0.8) * rnd(i, 2), r = 0.022 + 0.02 * rnd(i, 5), q = [[x - r, y], [x, y - r * 0.8], [x + r, y], [x, y + r * 0.8]]; for (let k = 0; k < 4; k++) { const [a, b] = [q[k], q[(k + 1) % 4]]; G.tri([...a, 0], [...b, 0], [x, y, r * 0.8], [(a[0] + b[0] - 2 * x) / r * 0.4, (a[1] + b[1] - 2 * y) / r * 0.4, 0.7]) } } skirt(L)
+		box(CARVED, STONE, -0.24, L, 0, H, -0.2, 0); pebbles(G, 0.05, L - 0.05, 0.45, H - 0.35); skirt(L)
 	})
 	// the outer walls' own backs
 	const back = (k, to) => { const [p, q] = K.WALLS[k], P = d => K.place(k, d, -0.45), list = K.ground.filter(g => g.side === k && g.kind === 'open' && g.d < to); let d = 0

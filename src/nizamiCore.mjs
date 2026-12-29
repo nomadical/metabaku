@@ -10,6 +10,7 @@ import { CORNER, P as CUT0, Q as CUT1 } from './cutCornerCore.mjs?v=1'
 import { hollowed } from './xaqaniCore.mjs?v=1'
 import { opened, KIOSK, kioskAt, PASSAGE, solids as wingedSolids } from './wingedHouseCore.mjs?v=1'
 import { opened as openedScroll, solids as scrollSolids, PASSAGE as THROUGH } from './scrollHouseCore.mjs?v=1'
+import { opened as openedPassage, solids as passageSolids, PASSAGE as BEHIND } from './passageHouseCore.mjs?v=1'
 import { opened as openedLane, solids as laneSolids, MIDDLE, PASSAGE as ONWARD } from './laneHousesCore.mjs?v=1'
 
 export const GH = 4.4 // the ground storey's height
@@ -32,6 +33,11 @@ export const HOUSES = [
 			{ a: [196.8, 147.3], b: [175.2, 181.7], bays: [P, shop('houseware', 'Madame Coco', 1, 'white'), shop('houseware', 'Madame Coco', 0, 'white'), P, B, shop('clothes', 'Mango'), shop('clothes', 'Mango', 1), shop('clothes', 'Mango'), shop('pharmacy', 'Avis Aptek', 1, 'green'), shop('pharmacy', 'Avis Aptek', 0, 'green')] },
 			{ a: [175.2, 181.7], b: [169.7, 182.8], bays: [{ ...shop('jewelry', 'Captain Silver'), rail: 1 }] },
 			{ a: [169.7, 182.8], b: [159, 176.9], bays: [shop('jewelry', 'Captain Silver', 1), P, B] }],
+	},
+	{ // next to it down the lane, over the covered passage with the restaurant Passage 145; relief: passageHouse.mjs. Its other walls look on yards and roofs
+		at: [172, 145], relief: 'passage', h: 17.6, col: '#d2c3a2', win: [1.3, 2.2],
+		faces: [{ at: [175.6, 135.55], rows: ['......', 'rrfrrf', 'frfrfr', 'rfrrfr'], hang: [['balcony', 1, 2, 2], ['balcony', 2, 0, 0], ['balcony', 2, 2, 2], ['balcony', 3, 1, 1]] }, { at: [158.05, 142.35], yard: 1, rows: ['......', '......', 'rrrrrr', 'rrrrrr'], hang: [] }],
+		walls: [{ a: [164, 131.6], b: [187.2, 139.5], bays: [shop('food'), shop('food', '', 1), shop('food'), P, shop('clothes', '', 1), shop('clothes')] }],
 	},
 	{ // south-east, down Rəsul Rza; relief: the end of Nizami 50's wing (nizami50.mjs), one front with it (photo, 2022)
 		at: [208, 165], relief: 'wing', h: 18.9, col: '#d8caab', win: [1.2, 2],
@@ -333,7 +339,7 @@ export function solids() {
 		const w = LONG.len / LONG.arches, q = (u0, u1, v0, v1) => [longUV(u0, v0), longUV(u1, v0), longUV(u1, v1), longUV(u0, v1)]
 		for (let i = 0; i <= LONG.arches; i++) { const u0 = Math.max(0, i * w - 0.78), u1 = Math.min(LONG.len, i * w + 0.78); add(q(u0, u1, 0, d), GH); if (i) add(q(Math.max(0, i * w - 0.3), Math.min(LONG.len, i * w + 0.3), 3.5, LONG.depth), GH) }
 	}
-	for (const [P, top] of [...laneSolids(), ...wingedSolids(), ...scrollSolids()]) add(P, top)
+	for (const [P, top] of [...laneSolids(), ...wingedSolids(), ...scrollSolids(), ...passageSolids()]) add(P, top)
 	const p = ARC.depth
 	add([uv(west(p), p), uv(ARC.door[0], p), uv(ARC.door[0], p + 0.2), uv(west(p), p + 0.2)], GH); add(quad(ARC.door[1], p, ARC.room[0], p + 0.2), GH)
 	add(quad(...COUNTER), 1.1)
@@ -363,7 +369,7 @@ export function street() {
 		...[[108, 163.5], [107.5, 180], [131, 184.5], [108, 138], [101, 125]].map(p => ({ k: 'lamp', p, yaw: 0.33, r: 0.32, h: 4.4 }))]
 }
 // the street's own paving, wall to wall round the crossing: scales like the square's
-export const PAVED = [[97.4, 178], [98.6, 188.6], [115.1, 194.1], [119.7, 191.8], [133.4, 196.3], [138.7, 195.1], [143.1, 186.8], [167.4, 199.7], [161.9, 210], [158.8, 208.4], [150.2, 224.4], [161.6, 224.4], [176, 199.3], [179.5, 198.5], [208.4, 208.7], [273.2, 231.8], [271.1, 237.7], [299.3, 247.2], [312.3, 251.1], [314.3, 248.6], [316.4, 247.8], [319.8, 247.2], [373.2, 264.5], [368.5, 278.3], [377.1, 283], [409.5, 293.8], [415, 278], [405.8, 263.5], [355.9, 246.2], [321.9, 233.8], [319.7, 230.4], CORNER, CUT0, CUT1, [275.5, 217.5], [246.4, 208.4], [190.1, 190.1], [187.1, 188.3], [187.1, 184.6], [195.7, 169.8], [204.6, 153.8], [224.1, 125.2], [214.7, 120.2], ...PASSAGE, ...ONWARD, [148.3, 113.2], [146.3, 108.6], [142.5, 109.5], [140.7, 123.5], [156.9, 129], [164, 131.6], ...THROUGH, [175.2, 181.7], [169.7, 182.8], [159, 176.9], [143.6, 168.4], [129.1, 160.4], [122.3, 156.8], [105.4, 147.5], [120.5, 118.4], [118, 111], [113.8, 107.8], [101.3, 109.1], [90.2, 145.2], [93.5, 156], [97, 160]]
+export const PAVED = [[97.4, 178], [98.6, 188.6], [115.1, 194.1], [119.7, 191.8], [133.4, 196.3], [138.7, 195.1], [143.1, 186.8], [167.4, 199.7], [161.9, 210], [158.8, 208.4], [150.2, 224.4], [161.6, 224.4], [176, 199.3], [179.5, 198.5], [208.4, 208.7], [273.2, 231.8], [271.1, 237.7], [299.3, 247.2], [312.3, 251.1], [314.3, 248.6], [316.4, 247.8], [319.8, 247.2], [373.2, 264.5], [368.5, 278.3], [377.1, 283], [409.5, 293.8], [415, 278], [405.8, 263.5], [355.9, 246.2], [321.9, 233.8], [319.7, 230.4], CORNER, CUT0, CUT1, [275.5, 217.5], [246.4, 208.4], [190.1, 190.1], [187.1, 188.3], [187.1, 184.6], [195.7, 169.8], [204.6, 153.8], [224.1, 125.2], [214.7, 120.2], ...PASSAGE, ...ONWARD, [148.3, 113.2], [146.3, 108.6], [142.5, 109.5], [140.7, 123.5], [156.9, 129], ...BEHIND.slice(0, 2), ...THROUGH.slice(1), [175.2, 181.7], [169.7, 182.8], [159, 176.9], [143.6, 168.4], [129.1, 160.4], [122.3, 156.8], [105.4, 147.5], [120.5, 118.4], [118, 111], [113.8, 107.8], [101.3, 109.1], [90.2, 145.2], [93.5, 156], [97, 160]]
 
 // Changes the city's documents before anything is built from them: the five houses' upper storeys are laid out like the
 // other houses copied from photos (b.ph, fronts), and the arcade house is cut in two, its ground floor without the
@@ -380,6 +386,7 @@ export function prepare(buildings, fronts, { relief = false } = {}) { // relief:
 		if (H.relief === 'winged' && relief) { const low = opened(b.r.slice(0, -1).map(toLocal)); if (low) { for (const R of low) buildings.push({ h: GH, k: 8, r: [...R, R[0]].map(toLonLat) }); b.mh = GH } } // its ground floor on its own, open where the passage and the archway run; the storeys over it
 		if (H.relief === 'lane' && relief) { const R = openedLane(b.r.slice(0, -1).map(toLocal)); if (R) { buildings.push({ h: GH, k: 8, r: [...R, R[0]].map(toLonLat) }); b.mh = GH } }
 		if (H.relief === 'scroll' && relief) { const R = openedScroll(b.r.slice(0, -1).map(toLocal)); if (R) { buildings.push({ h: GH, k: 8, r: [...R, R[0]].map(toLonLat) }); b.mh = GH } }
+		if (H.relief === 'passage' && relief) { const R = openedPassage(b.r.slice(0, -1).map(toLocal)); if (R) { buildings.push({ h: GH, k: 8, r: [...R, R[0]].map(toLonLat) }); b.mh = GH } }
 		if (H.relief === 'cut' && relief) { const R = b.r.slice(0, -1), i = R.findIndex(p => Math.hypot(...toLocal(p).map((v, k) => v - CORNER[k])) < 0.6), back = Math.hypot(...toLocal(R.at(i - 1)).map((v, k) => v - CUT0[k])) < Math.hypot(...toLocal(R.at(i - 1)).map((v, k) => v - CUT1[k])); R.splice(i, 1, ...(back ? [CUT0, CUT1] : [CUT1, CUT0]).map(toLonLat)); b.r = [...R, R[0]] }
 		if (H.keep) continue
 		b.ph = 1

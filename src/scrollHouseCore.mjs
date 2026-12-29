@@ -34,6 +34,8 @@ export const windows = AXES.flatMap((L, side) => L.flatMap(([d], i) => [2, 3, 4]
 export const HALL = { end: 3.1, deep: 4, in: 5.2 } // it ends so far up Rəsul Rza, goes so deep there, and so deep in from the lane
 const X = [181.6, 149.4] // the far end of the wall shared with the next house down the lane
 export const PASSAGE = (() => { const far = place(0, 0, -1), n = [far[0] - A[0], far[1] - A[1]], v = [X[0] - A[0], X[1] - A[1]], s = HALL.in / (v[0] * n[0] + v[1] * n[1]); return [A, [A[0] + v[0] * s, A[1] + v[1] * s], place(2, HALL.end, -HALL.deep), place(2, HALL.end, 0)] })() // along its back, from the lane to Rəsul Rza
+// the portal towards the next house, along the passage's first wall [from, to], and its height
+export const PORTAL = [1.15, 4.15], PORTAL_TOP = 3.35
 const same = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.6
 // the house's ground floor without the passage, for computers. ring: metres east and north, open; null if the plan is another
 export function opened(ring) {
@@ -45,5 +47,6 @@ export function opened(ring) {
 export function solids() {
 	const out = [], box = (k, d0, d1) => [place(k, d0, -0.45), place(k, d1, -0.45), place(k, d1, 0.36), place(k, d0, 0.36)]
 	for (const [k, to] of [[0, LEN[0]], [1, LEN[1]], [2, HALL.end]]) { let d = 0; for (const h of [...ground.filter(h => h.side === k && h.kind === 'open'), null]) { const a = h ? h.d - h.w / 2 : to; if (a - d > 0.1) out.push([box(k, d, a), 4.2]); if (h) d = h.d + h.w / 2 } }
+	{ const [a, b] = PASSAGE, l = Math.hypot(b[0] - a[0], b[1] - a[1]), v = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], q = (d, z) => [a[0] + v[0] * d + v[1] * z, a[1] + v[1] * d - v[0] * z]; for (const [d0, d1] of [[0, PORTAL[0]], [PORTAL[1], l]]) out.push([[q(d0, -0.24), q(d1, -0.24), q(d1, 0.24), q(d0, 0.24)], 4.2]) }
 	return out
 }
