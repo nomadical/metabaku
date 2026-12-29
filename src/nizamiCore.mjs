@@ -26,10 +26,10 @@ export const HOUSES = [
 			{ a: [175.2, 181.7], b: [169.7, 182.8], bays: [{ ...shop('jewelry', 'Captain Silver'), rail: 1 }] },
 			{ a: [169.7, 182.8], b: [159, 176.9], bays: [shop('jewelry', 'Captain Silver', 1), P, B] }],
 	},
-	{ // south-east, down Rəsul Rza
-		at: [208, 165], col: '#d8caab', win: [1.2, 2],
+	{ // south-east, down Rəsul Rza; relief: the end of Nizami 50's wing (nizami50.mjs), one front with it (photo, 2022)
+		at: [208, 165], relief: 'wing', h: 18.9, col: '#d8caab', win: [1.2, 2],
 		faces: [{ at: [200, 162], rows: ['....', 'rffr', 'rffr', 'rrrr'], hang: [['balcony', 1, 1, 3], ['balcony', 2, 1, 2]] }],
-		walls: [{ a: [195.7, 169.8], b: [204.6, 153.8], bays: [shop('clothes', 'Romantic', 1, 'white'), shop('flowers', 'Gül', 0, 'green'), shop('books', 'Kitab', 1), shop('books', 'libraff', 0, 'red')] }],
+		walls: [{ a: [195.7, 169.8], b: [204.6, 153.8], bays: [shop('clothes', 'Romantic', 1, 'white'), shop('books', 'Kitab', 1), shop('books', 'libraff', 0, 'red'), shop('flowers', 'Gül', 0, 'green')] }],
 	},
 	{ // Nizami 50, the round corner of the photos; relief: drawn by nizami50.mjs but on phones and in light mode
 		at: [215, 194], relief: 'n50', col: '#d6c8a8', win: [1.3, 2.1],
@@ -154,6 +154,8 @@ export const HOUSES = [
 		walls: [{ a: [119.7, 191.8], b: [133.4, 196.3], bays: [shop('food', 'Kafe', 0, 'green'), shop('food', 'Kafe', 1, 'green'), shop('food', '', 0, 'green')] }],
 	},
 ]
+// the ground floor of Nizami 50's whole wing down Rəsul Rza in relief, from the round corner (nizami50Core.mjs' WING)
+export const WING_BAYS = (() => { const [romantic, kitab, libraff, flowers] = HOUSES.find(H => H.relief === 'wing').walls[0].bays; return [shop('clothes', '', 0), shop('shoes', '', 1), shop('clothes', '', 0), P, romantic, kitab, libraff, flowers] })()
 // café terraces before a front: which wall (a, b as above), from and to along it, how deep, the awning's colour
 export const TERRACES = [
 	{ a: [122.3, 156.8], b: [105.4, 147.5], from: 0.6, to: 18.6, depth: 4.2, awning: 0x138f86, name: 'Down Burger', box: 0xe8e6df, chair: 0xc4551e },

@@ -15,7 +15,7 @@ import { buildEast } from './nizamiEast.mjs?v=1'
 import { buildGogol } from './nizamiGogol.mjs?v=1'
 import { buildShopPeople } from './shopPeople.mjs?v=1'
 import { MALL, MINISO, URFA } from './shopPeopleCore.mjs?v=1'
-import { bend, MID } from './nizami50Core.mjs?v=1'
+import { bend, MID, WING_AT, D as WING_END } from './nizami50Core.mjs?v=1'
 import { buildNizami50 } from './nizami50.mjs?v=1'
 import { buildArcadeHouses } from './arcadeHouses.mjs?v=1'
 import { buildTallArches } from './tallArches.mjs?v=1'
@@ -76,7 +76,7 @@ function glassMaterial(uGlow, uUp, uNear) { // uNear: how near windows have real
 				vec2 ee = e / cell; float in_ = smoothstep(a.x - ee.x, a.x + ee.x, f.x) * (1.0 - smoothstep(b.x - ee.x, b.x + ee.x, f.x)) * smoothstep(a.y - ee.y, a.y + ee.y, f.y) * (1.0 - smoothstep(b.y - ee.y, b.y + ee.y, f.y));
 				float round_ = (f.x - a.x) / (b.x - a.x) * 2.0 - 1.0, near = 1.0 - smoothstep(0.1, 0.35, ee.x); c *= mix(1.0, 0.55 + 0.45 * smoothstep(1.0, 0.45, f.y), near); // the board above keeps the light off
 				if (h > 0.08) c = mix(c, nzHue(fract(h * 7.3), k) * mix(1.0, 0.62 + 0.42 * sqrt(max(0.0, 1.0 - round_ * round_)), near), in_ * (1.0 - smoothstep(0.3, 0.9, ee.x)));
-				if (h > 0.08) c = mix(c, mix(wall, nzHue(0.4, k), 0.5) * 0.8, 0.8 * smoothstep(0.3, 0.9, ee.x));
+				c = mix(c, k == 5 ? vec3(0.4, 0.34, 0.3) : mix(wall, nzHue(0.4, k), 0.5) * 0.8, 0.8 * smoothstep(0.3, 0.9, ee.x));
 				return mix(c, k == 0 ? vec3(0.3) : wall, step(f.y, 0.06)); // the boards
 			}
 			// what stands in the window itself: alpha in w
@@ -176,7 +176,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const cornice = (F, x0, x1, h, z) => { block(F, x0, x1, h - 0.3, h - 0.12, 0, z + 0.08, TRIM); block(F, x0, x1, h - 0.12, h, 0, z + 0.2, TRIM) }
 
 	for (const H of N.HOUSES) for (const w of H.walls) {
-		if (H.relief === 'n50' && !small) continue // nizami50.mjs
+		if ((H.relief === 'n50' || H.relief === 'wing') && !small) continue // nizami50.mjs
 		const F = frame(w.a, w.b), D = F.L / w.bays.length, h = N.GH
 		w.bays.forEach((b, i) => {
 			const x0 = i * D, x1 = x0 + D, c = (x0 + x1) / 2
@@ -349,8 +349,8 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	}
 	buildEast({ at, frame, block, arched, pier, pane, bars, sign, archfront, put, parts, inner, heads, clear, lamps, small, colors: { STONE, STONE2, TRIM, PLINTH, IRON, UP } })
 	buildGogol({ frame, block, arched, pier, bars, sign, cornice, put, parts, inner, heads, clear, colors: { STONE, STONE2, TRIM, PLINTH, IRON, WOOD } })
-	const house = small ? null : N.HOUSES.find(H => H.relief === 'n50'), F50 = house && frame(house.walls[0].a, house.walls[0].b)
-	const n50 = house && buildNizami50({ at, y: F50.y, bays: house.walls[0].bays, shop: (x0, x1, y0, y1, kind) => pane(F50, x0, x1, y0, y1, 0.06, kind, 5), sign: (x0, x1, y0, y1, z, b) => { if (b.name) sign(F50, x0, x1, y0, y1, z, b.name, 'bare') } })
+	const house = small ? null : N.HOUSES.find(H => H.relief === 'n50'), F50 = house && frame(house.walls[0].a, house.walls[0].b), FR = house && frame(WING_AT, WING_END); if (FR) { FR.y = F50.y; FR.m.elements[13] = F50.y }
+	const n50 = house && buildNizami50({ at, y: F50.y, wing: { bays: N.WING_BAYS, shop: (x0, x1, y0, y1, kind) => pane(FR, x0, x1, y0, y1, 0.06, kind, 5), sign: (x0, x1, y0, y1, z, b) => { if (b.name) sign(FR, x0, x1, y0, y1, z, b.name, 'bare') } }, bays: house.walls[0].bays, shop: (x0, x1, y0, y1, kind) => pane(F50, x0, x1, y0, y1, 0.06, kind, 5), sign: (x0, x1, y0, y1, z, b) => { if (b.name) sign(F50, x0, x1, y0, y1, z, b.name, 'bare') } })
 	const shops = small ? null : N.HOUSES.find(H => H.arcade), FW = shops && frame(shops.walls[0].a, shops.walls[0].b)
 	const arc = shops && buildArcadeHouses({ at, y: frame(N.ARC.o, N.ARC.to).y, bays: shops.walls[0].bays, shop: (x0, x1, y0, y1, kind) => pane(FW, x0, x1, y0, y1, 0.06, kind, 5), sign: (x0, x1, y0, y1, z, b) => { if (b.name) sign(FW, x0, x1, y0, y1, z, b.name, 'bare') } })
 	const five = small ? null : N.HOUSES.find(H => H.relief === 'tall'), F5 = five && frame(five.walls[0].a, five.walls[0].b)

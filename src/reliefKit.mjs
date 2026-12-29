@@ -333,10 +333,10 @@ export function pierce(G, strip, holes, top) {
 }
 
 export const SHOP = { w: 3.5, top: 3.98, glass: 3.05 } // a shop window's place in the wall
-export const shopHole = x => ({ x0: x - SHOP.w / 2, x1: x + SHOP.w / 2, y0: -0.6, y1: SHOP.top, kind: 'shop' })
+export const shopHole = (x, w = SHOP.w) => ({ x0: x - w / 2, x1: x + w / 2, y0: -0.6, y1: SHOP.top, kind: 'shop' })
 // b: nizamiCore.mjs' shop; shop, sign: what draws its glass and lettering (nizami.mjs)
-export function shopFront(G, b, x, shop, sign) {
-	const h = SHOP.w / 2, top = SHOP.glass, a = x - h, e = x + h, dw = b.door ? 1.15 : 0, m = e - dw
+export function shopFront(G, b, x, shop, sign, w = SHOP.w) {
+	const h = w / 2, top = SHOP.glass, a = x - h, e = x + h, dw = b.door ? 1.15 : 0, m = e - dw
 	G.as(CARVED, TRIMS); G.frame(a, e, -0.6, SHOP.top, [[0.12, 0], [0.12, 0.04], [0.02, 0.055], [0, 0.03], [0, 0]])
 	shop(a, m, b.door ? 0.1 : 0.45, top, b.kind); if (dw) shop(m, e, 0.06, top, b.kind)
 	G.as(METAL, GREY); const f = (x0, x1, y0, y1) => { for (const [p, q, r, s] of [[x0, x1, y0, y0 + 0.06], [x0, x1, y1 - 0.06, y1], [x0, x0 + 0.05, y0 + 0.06, y1 - 0.06], [x1 - 0.05, x1, y0 + 0.06, y1 - 0.06]]) G.box(p, q, r, s, 0.05, 0.13) }
@@ -355,5 +355,9 @@ export const doorHole = x => ({ x0: x - 1.15, x1: x + 1.15, y0: -0.6, y1: 3.75, 
 export function doorway(G, panes, h) { // panelled leaves under a fanlight, columns and a great keystone by them
 	const c = (h.x0 + h.x1) / 2
 	G.as(PAINTED, 0x3a2115); G.box(h.x0, h.x1, 0, 2.62, 0.02, 0.07); for (const s of [-1, 1]) for (const [y0, y1] of [[0.2, 0.75], [0.9, 1.7], [1.85, 2.45]]) { G.as(PAINTED, 0x4a2b1a); G.frame(c + s * 0.56 - 0.36, c + s * 0.56 + 0.36, y0, y1, [[0.06, 0], [0.05, 0.03], [0, 0.03], [-0.03, 0]], false, 0.07); G.box(c + s * 0.56 - 0.24, c + s * 0.56 + 0.24, y0 + 0.12, y1 - 0.12, 0.07, 0.1) } G.as(METAL, 0x9a7a3a); G.box(c + 0.06, c + 0.09, 1.05, 1.4, 0.1, 0.15); G.as(PAINTED, 0x3a2115); G.box(h.x0, h.x1, 2.6, 2.74, 0.02, 0.14); panes.push([h.x0, h.x1, 2.74, h.y1, 0.05, c, h.x0, h.x1, 0, h.y1]); for (let i = 1; i < 6; i++) { const a = Math.PI * i / 6; G.as(METAL, IRON); G.geo(tube([[c, 2.75, 0.08], [c + Math.cos(a) * 1.13, 2.62 + Math.sin(a) * 1.1, 0.08]], 0.012, 1, 4)) }
-	scroll(G, c, h.y1 + 0.42, 0.3, 0.75, 0.3); G.as(CARVED, TRIMS); for (const s of [-1, 1]) { G.box(c + s * 1.5 - 0.2, c + s * 1.5 + 0.2, 0.5, 2.5, SKIN - 0.02, SKIN + 0.08); G.mould(c + s * 1.5 - 0.2, c + s * 1.5 + 0.2, 2.48, [[0.08, 0], [0.12, 0.04], [0.15, 0.1], [0.15, 0.16], [0, 0.18]]) } G.as(CARVED, BASE); G.box(h.x0, h.x1, -0.6, 0.0, 0, SKIN + 0.28)
+	doorStone(G, h)
+}
+export function doorStone(G, h) {
+	const c = (h.x0 + h.x1) / 2
+	scroll(G, c, h.y1 + 0.42, 0.3, 0.75, 0.3); G.as(CARVED, TRIMS); for (const s of [-1, 1]) { G.box(c + s * 1.5 - 0.2, c + s * 1.5 + 0.2, 0.5, 2.5, SKIN - 0.02, SKIN + 0.08); G.mould(c + s * 1.5 - 0.2, c + s * 1.5 + 0.2, 2.48, [[0.08, 0], [0.12, 0.04], [0.15, 0.1], [0.15, 0.16], [0, 0.18]]) } G.as(CARVED, BASE); G.box(h.x0, h.x1, -0.6, 0.03, 0, SKIN + 0.28)
 }
