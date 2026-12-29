@@ -324,6 +324,7 @@ export function finish(strip, { near, far, panes, at, y, wash = [0, 0, 0], deep 
 	const glass = new THREE.Mesh(place(P, N, { aW: new THREE.Float32BufferAttribute(W, 4), aS: new THREE.Float32BufferAttribute(Q, 1) }), glassMaterial(tex, strip.END, uNight, uOn, deep, mirror)); glass.receiveShadow = true; group.add(glass)
 	const marks = Array.from({ length: Math.ceil(strip.END / 4) + 1 }, (_, i) => at(strip.bend(Math.min(strip.END, i * 4)).p)) // along the front, to tell how far off the eye is
 	group.userData = { triangles: near.kind.length / 3, afar: far.kind.length / 3 }
+	for (const G of [near, far]) for (const k of ['pos', 'nor', 'col', 'kind']) G[k].length = 0 // the shapes have their own copy: these plain lists would stay for good
 	return {
 		group, materials: [mat, glass.material],
 		update(night, hour) { uFlood.value = night; uNight.value = night; uOn.value = hour < 1 ? 0.3 : hour < 6 ? 0.06 : hour < 8 ? 0.3 : 0.6 },

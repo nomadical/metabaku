@@ -3,7 +3,7 @@
 // last colour pass (stronger colours, cool shadows, warm lights).
 import * as THREE from 'three'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
-import { COZY } from './look.mjs?v=2'
+import { COZY } from './look.mjs?v=3'
 
 // uSway: 0 still air .. about 1.5 in a storm; both set every frame by the page
 export const toonU = { uToon: { value: 0 }, uSway: { value: 0.5 } }
@@ -88,7 +88,7 @@ export function grade(outputPass) {
 			float l = dot(g, vec3(0.2126, 0.7152, 0.0722)), sat = max(g.r, max(g.g, g.b)) - min(g.r, min(g.g, g.b));
 			g = l + (g - l) * (1.0 + 0.4 * (1.0 - sat)); // dull colours gain most, bright ones hardly
 			g = mix(g, g * g * (3.0 - 2.0 * g), 0.1);
-			g += mix(vec3(0.004, 0.004, 0.022), vec3(0.028, 0.012, -0.018), smoothstep(0.1, 0.85, l)) * smoothstep(0.0, 0.12, l);
+			g += mix(vec3(0.006, 0.004, 0.009), vec3(0.028, 0.012, -0.018), smoothstep(0.1, 0.85, l)) * smoothstep(0.0, 0.12, l);
 `) + `			gl_FragColor.rgb = mix(gl_FragColor.rgb, clamp(g, 0.0, 1.0), uGrade);
 		}`).replace('uniform sampler2D tDiffuse;', 'uniform sampler2D tDiffuse; uniform float uGrade;')
 	return u

@@ -4,7 +4,7 @@
 // was pulled in against the other half of a dual carriageway. Fuller in the inner city.
 // Instanced in 500 m tiles: two boxes beyond LOD, hidden beyond FAR, shadows only within SHADOW.
 import * as THREE from 'three'
-import { rim } from './toon.mjs?v=6'
+import { rim } from './toon.mjs?v=7'
 import { travelHwOf, sideOf, hwOf } from './streets.mjs?v=38'
 import { lodOf, updateLod } from './tiles.mjs?v=11'
 
@@ -208,15 +208,16 @@ export function buildParkedCars(spots, { y = 0.3 } = {}) {
 		const k = Math.floor(s[0] / TILE) + ',' + Math.floor(s[1] / TILE) + ',' + s[3]
 		let t = tiles.get(k); if (!t) tiles.set(k, t = []); t.push(i)
 	})
-	const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color()
-	const list = []
+	const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), none = new THREE.Vector3(0, 0, 0), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color()
+	const list = [], place = []
 	for (const [k, idx] of tiles) {
 		const [tx, tz, kind] = k.split(',').map(Number)
 		const mesh = new THREE.InstancedMesh(geos[kind], material, idx.length)
 		idx.forEach((i, j) => {
 			const [x, z, h] = spots[i]
 			mesh.setMatrixAt(j, m.compose(v.set(x, y, z), q.setFromAxisAngle(up, h), one))
-			mesh.setColorAt(j, c.setHex(paint(hash(x * 1.7, z * 0.9))))
+			const col = paint(hash(x * 1.7, z * 0.9))
+			mesh.setColorAt(j, c.setHex(col)); place[i] = { mesh, j, col, x, z, h }
 		})
 		mesh.receiveShadow = true
 		mesh.computeBoundingSphere()
@@ -225,7 +226,9 @@ export function buildParkedCars(spots, { y = 0.3 } = {}) {
 		list.push({ near: mesh, lod, x: (tx + 0.5) * TILE, z: (tz + 0.5) * TILE })
 	}
 	return {
-		mesh: group, count: spots.length, material,
+		mesh: group, count: spots.length, material, spots, colour: i => place[i].col,
+		// spot i's car is not drawn (someone took it, or it is drawn finer close by, closeCars.mjs), or is again
+		show(i, on) { const p = place[i]; p.mesh.setMatrixAt(p.j, m.compose(v.set(p.x, y, p.z), q.setFromAxisAngle(up, p.h), on ? one : none)); p.mesh.instanceMatrix.needsUpdate = true },
 		// true when the set of shadow casters changed (the cached shadow map is stale)
 		update: cam => updateLod(list, cam, LOD, FAR, SHADOW),
 	}

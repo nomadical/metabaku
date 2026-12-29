@@ -20,7 +20,7 @@ import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { lampLit } from './lampLight.mjs?v=5'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { loadGLB, solidify } from './glb.mjs?v=23'
-import { toonU, rim } from './toon.mjs?v=6'
+import { toonU, rim } from './toon.mjs?v=7'
 import { loadPeople, REACH } from './people.mjs?v=1'
 import { cityPaths, walking } from './cityWalkCore.mjs?v=7'
 
@@ -481,11 +481,21 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 		return slow
 	}
 
+	// out of the way of a car that comes at them: aside, the faster the later they see it, and back to their path after
+	function makeWay(m, car, dt) {
+		const v = Math.hypot(car.vx, car.vz), dx = m.x - car.x, dz = m.z - car.z
+		if (Math.abs(dx) > 30 || Math.abs(dz) > 30) return
+		const ux = v > 0.5 ? car.vx / v : 0, uz = v > 0.5 ? car.vz / v : 0, a = dx * ux + dz * uz, b = dz * ux - dx * uz, room = car.hw + 0.75
+		if (a < -2.8 || a > 3 + v * 1.3 || Math.abs(b) > room || (v <= 0.5 && Math.hypot(dx, dz) > 2.3)) return
+		const s = b < 0 ? -1 : 1, go = Math.min(room - Math.abs(b), (a < 3.5 ? 9 : 4) * dt + (a < 2.4 ? room - Math.abs(b) : 0))
+		if (v > 0.5) { m.x -= uz * s * go; m.z += ux * s * go }
+	}
+
 	const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v3 = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color()
 	const FACE2 = FACE * FACE
 	let drawn = 0
 
-	function update(dt, { cam, hour, y = 0.08, above = 0 }) { // above: the camera over the ground, m
+	function update(dt, { cam, hour, y = 0.08, above = 0, car = null }) { // above: the camera over the ground, m; car: the player's, { x, z, vx, vz, hw }
 		dt = Math.min(Math.max(dt, 0), 0.25)
 		const share = at24(DAY, hour)
 		const cx = cam.x, cz = cam.z, far = cam.y > NEAR * 1.5 // too high up to see anyone
@@ -538,6 +548,7 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 					} else if (mx * mx + mz * mz > 1e-6) th = Math.atan2(mx, mz)
 					if (th !== null) { const dh = mod(th - m.h + Math.PI, 2 * Math.PI) - Math.PI; m.h += dh * Math.min(1, dt * (still || w.next ? 1.5 : 6)) }
 				}
+				if (car) makeWay(m, car, dt)
 				const d = Math.hypot(m.x - cx, m.z - cz, above), child = m.face > 4, own = m.tone * 97.31 % 1
 				let who = -1
 				if (real && !faces && m.kind < 2 && d < REACH) who = m.who ??= real.pick(m.kind ? 'woman' : 'man', child, m.tone * 613.7 % 1)

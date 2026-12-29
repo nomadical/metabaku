@@ -57,10 +57,10 @@ export function createWalk({ camera, canvas, colliders: getColliders, onHelp, on
 				}
 		})
 	}
-	const near = (x, z) => {
+	const near = (x, z, r = 1) => {
 		const out = new Set()
-		for (let gx = Math.floor((x - 1) / CELL); gx <= Math.floor((x + 1) / CELL); gx++)
-			for (let gz = Math.floor((z - 1) / CELL); gz <= Math.floor((z + 1) / CELL); gz++)
+		for (let gx = Math.floor((x - r) / CELL); gx <= Math.floor((x + r) / CELL); gx++)
+			for (let gz = Math.floor((z - r) / CELL); gz <= Math.floor((z + r) / CELL); gz++)
 				for (const i of grid.get(gx + ',' + gz) || []) out.add(i)
 		return out
 	}
@@ -70,22 +70,22 @@ export function createWalk({ camera, canvas, colliders: getColliders, onHelp, on
 		return inside || ringDist(x, z, c.P) < r
 	}
 	// highest top under the walker's footprint that is at or below `maxY` (roofs, kerbs), else the ground
-	function floorAt(x, z, maxY) {
+	function floorAt(x, z, maxY, r = HL.radius * 0.5) {
 		let f = ground(x, z)
 		for (const i of near(x, z)) {
 			const c = colliders[i]
-			if (c.top <= maxY + 1e-3 && c.top > f && overlaps(c, x, z, HL.radius * 0.5)) f = c.top
+			if (c.top <= maxY + 1e-3 && c.top > f && overlaps(c, x, z, r)) f = c.top
 		}
 		return f
 	}
 	// where a walk may start there: on the ground, or on a low terrace over it (steps lead up to those)
 	const stand = (x, z) => floorAt(x, z, ground(x, z) + 1.1)
 	// blocked at (x, z) for a body from y to y + h? Obstacles no higher than a step above y don't block.
-	function blocked(x, z, y, h) {
+	function blocked(x, z, y, h, r = HL.radius, step = HL.step) {
 		for (const i of near(x, z)) {
 			const c = colliders[i]
-			if (c.top <= y + HL.step || c.bottom >= y + h) continue
-			if (overlaps(c, x, z, HL.radius)) return true
+			if (c.top <= y + step || c.bottom >= y + h) continue
+			if (overlaps(c, x, z, r)) return true
 		}
 		return false
 	}
@@ -357,5 +357,15 @@ export function createWalk({ camera, canvas, colliders: getColliders, onHelp, on
 	// could a camera be at x, y, z: no wall there? (film mode, director.mjs)
 	function clear(x, y, z) { ensureGrid(); for (const i of near(x, z)) { const c = colliders[i]; if (c.top > y - 0.3 && c.bottom < y + 0.3 && overlaps(c, x, z, 0.35)) return false } return true }
 
-	return { clear, enter, exit, update, setTouch, stick, look, press, ahead, resetColliders, setFlying, slip, get fallen() { return fallT > 0 }, get flying() { return flying }, get altitude() { return pos.y - ground(pos.x, pos.z) }, get flySpeed() { return flySpeed }, get active() { return active }, get locked() { return engaged() }, get noclip() { return noclip }, get grounded() { return onGround && !flying && !noclip }, get speed() { return flying ? vel.length() : Math.hypot(vel.x, vel.z) } }
+	// for the other bodies one can have (play.mjs): what is solid near by, and the same two questions for a body of any size
+	const solids = function* (x, z, r) { ensureGrid(); for (const i of near(x, z, r)) yield colliders[i] }
+	const floor = (x, z, maxY, r) => { ensureGrid(); return floorAt(x, z, maxY, r) }
+	const stops = (x, z, y, h, r, step) => { ensureGrid(); return blocked(x, z, y, h, r, step) }
+	// on foot at that very spot (out of a car): beside it if there is no room
+	function place(x, y, z, face) {
+		pos.set(x, y, z); vel.set(0, 0, 0); yaw = face; pitch = 0; onGround = true
+		for (let k = 0; blocked(pos.x, pos.z, pos.y, HL.hull) && k < 60; k++) { const a = k * 2.4, r = 0.3 * Math.sqrt(k + 1); pos.x = x + Math.cos(a) * r; pos.z = z + Math.sin(a) * r }
+	}
+
+	return { solids, floor, stops, place, get at() { return { x: pos.x, y: pos.y, z: pos.z, yaw } }, clear, enter, exit, update, setTouch, stick, look, press, ahead, resetColliders, setFlying, slip, get fallen() { return fallT > 0 }, get flying() { return flying }, get altitude() { return pos.y - ground(pos.x, pos.z) }, get flySpeed() { return flySpeed }, get active() { return active }, get locked() { return engaged() }, get noclip() { return noclip }, get grounded() { return onGround && !flying && !noclip }, get speed() { return flying ? vel.length() : Math.hypot(vel.x, vel.z) } }
 }

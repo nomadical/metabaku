@@ -6,10 +6,10 @@
 // and tail lights at night. Models are the parked cars' (parkedCars.mjs); the taxis are yellow
 // saloons, as in the 1990s.
 import * as THREE from 'three'
-import { carGeometry, carMaterial, PAINT as CAR_PAINT } from './parkedCars.mjs?v=25'
+import { carGeometry, carMaterial, PAINT as CAR_PAINT } from './parkedCars.mjs?v=26'
 import { lanesOf, travelHwOf, medianLimits } from './streetsCore.mjs?v=8'
 import { CYCLE, GREEN, AMBER } from './signalsCore.mjs?v=8'
-import { createTraffic } from './trafficSim.mjs?v=4'
+import { createTraffic } from './trafficSim.mjs?v=5'
 
 const TAXI = 0xf2b21f
 const PAINT = [...CAR_PAINT, [TAXI, 9]]
@@ -75,18 +75,20 @@ export function buildTraffic(roadsDoc, proj, { elev = null, signalNodes = null, 
 	const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v3 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0), colr = new THREE.Color()
 
 	// buses: see trafficSim's update
-	function update(dt, { cam, sig, hour, night, viewportHeight, fwd, buses }) {
-		sim.update(dt, { cam, sig, hour, fwd, buses })
+	function update(dt, { cam, sig, hour, night, viewportHeight, fwd, buses, finer = null, player = null }) {
+		sim.update(dt, { cam, sig, hour, fwd, buses, player })
 		// draw
 		const n = [0, 0, 0]
 		let nl = 0
 		for (const c of cars) {
 			if (!c.on || c.under) continue // in a tunnel: on its way, unseen
 			const p = c // trafficSim keeps each car's place and heading on it
-			const mesh = meshes[c.kind], j = n[c.kind]++
 			const y = 0.3 + p.h
+			if (!finer?.(c)) { // closeCars.mjs draws those close by
+			const mesh = meshes[c.kind], j = n[c.kind]++
 			mesh.setMatrixAt(j, m4.compose(v3.set(p.x, y, p.z), q.setFromAxisAngle(up, Math.atan2(p.dx, p.dz)), one))
 			mesh.setColorAt(j, colr.setHex(c.col))
+			}
 			if (night > 0.02) {
 				const g = ground(p.x, p.z) + y + 0.72, rx = p.dz * 0.62, rz = -p.dx * 0.62
 				const braking = c.v < c.vmax * 0.5 ? 1.6 : 1

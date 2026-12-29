@@ -27,6 +27,7 @@ MetaBaku is a 3D model of Baku on the real clock and the real weather: sun, sky,
 - **Sound:** `M` or the ♪ button. Passing cars and buses, rain, wind, waves, gulls, fountains, footsteps and the metro from inside, all synthesized in the browser.
 - **Notes:** `P` (or the ✎ button) pins a remark to a spot, with the view and a picture. They stay in your browser; copy them as text or download them with the pictures. A note's link (`#view=…`) reopens its view at its time of day.
 - **Cameras:** free orbit (`1`), drone (`2`), ride the metro (`3`), walk (`4`, from the nearest street), fly (`5`; on a touch screen the left thumb moves, the right looks), and a sightseeing tour of 30 landmarks. `L` shows all controls.
+- **Playing:** drive a Zhiguli (`7`: VAZ-2106, 2102 or a Niva, from behind, from the seat or over the bonnet, among the real traffic), be a pigeon (`8`) or a cat (`9`). `E` gets out of the car and back in, `J` finds something to do: a taxi fare, a round of parcels, a race along Neftçilər, rings between towers, fish left out in the Old City.
 - **Light mode:** the *light* button (or `?lite`; `?lite=0` for off) leaves out shadows, glow, street clutter, parked cars and the houses only satellites saw, and draws at most 30 frames a second. For slow computers; on by itself on phones and tablets, and where the browser draws without a graphics card (`src/lite.mjs`).
 - **Phones, tablets and light mode** build only the city within 6 km of the centre in full, and the rest as plain boxes and main roads (`src/farCity.mjs`), as their browsers close a page that takes too much memory (`src/nearCity.mjs`; `?near=4` for another distance in km, `?near=0` for all of it).
 
@@ -116,6 +117,7 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
   - Office building: [model](https://3dwarehouse.sketchup.com/model/ua1d8d1e7-dab1-46c1-8edf-bffe8d2b4f69) by Fuad K.
   - Murad Hotel: [model](https://3dwarehouse.sketchup.com/model/u3f41b8cd-1150-4ddd-a967-cc186c0a62e8) by Shaig Agayev
   - Copies of the two five-storey block models (House 2, House 3) also stand on 50 other blocks of the same outline (`scripts/reuse_blocks.mjs`)
+- How the cars drive and collide, and how shapes leave the page's memory: adapted from [Volta](https://github.com/jcllobet/volta) by jcllobet, MIT (`lib/volta-LICENSE.txt`).
 - Built with [three.js](https://threejs.org), [SunCalc](https://github.com/mourner/suncalc) and [earcut](https://github.com/mapbox/earcut). Inspired by [Mini Tokyo 3D](https://github.com/nagix/mini-tokyo-3d).
 
 Code: MIT. Data: ODbL; data derived from GlobalBuildingAtlas (building heights in `data/buildings.json`, all of `data/buildings_gba.json`) is also under CC BY-NC 4.0, so non-commercial use only.
