@@ -280,7 +280,7 @@ export function buildMonuments(doc, proj, ground) {
 	const spots = [], models = []
 	for (const m of doc.monuments || []) {
 		const [x, z] = proj(...m.at), ry = Math.PI - (m.f || 0) * Math.PI / 180 // bearing -> rotation of local +z
-		const parts = monumentParts(m), base = ground(x, z)
+		const parts = monumentParts(m), base = ground(x, z) + (m.up ?? 0)
 		metal.push(...place(parts.metal, x, z, ry, base)); stone.push(...place(parts.stone, x, z, ry, base))
 		spots.push({ x, z, r: Math.max(1.2, (m.pw || 2) * 0.8) })
 		if (m.model) models.push({ m, x, z, ry, base })

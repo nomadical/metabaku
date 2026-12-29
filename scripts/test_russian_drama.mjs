@@ -15,7 +15,7 @@ const toRing = (p, r) => Math.min(...r.map((q, i) => toLine(p, q, r[(i + 1) % r.
 const all = JSON.parse(read('data/buildings.json')).buildings.map(b => b.r), same = r => r.length === S.ring.length && r.every((p, i) => p[0] === S.ring[i][0] && p[1] === S.ring[i][1])
 // as makeLandmarkFilter does: by a building's middle, which for this one lies in its yard, or by its own outline
 const mid = r => { const q = r.slice(0, -1); return [0, 1].map(i => q.reduce((t, p) => t + p[i] / q.length, 0)) }, F = read('src/landmarks.mjs')
-check("the ring is OSM's outline, and leaves out that building and no other", all.filter(same).length === 1 && all.filter(r => same(r) || inside(mid(r), S.ring)).length === 1 && F.includes('rings.some(r => own(b, r) ||') && F.includes('[doc.russianDrama,'))
+check("the ring is OSM's outline, and leaves out that building and no other", all.filter(same).length === 1 && all.filter(r => same(r) || inside(mid(r), S.ring)).length === 1 && F.includes('rings.some(r => own(b, r) ||') && /const rings = \[[^\n]*\bdoc\.russianDrama,/.test(F))
 const O = S.ring.map(st), off = Math.max(...K.PLAN.map(p => toRing(p, O))), off2 = Math.max(...O.map(p => toRing(p, K.PLAN)))
 check("the plan lies on OSM's outline, to a metre and a half", off < 1.5 && off2 < 1.5, `${off.toFixed(2)}, ${off2.toFixed(2)} m`)
 const A = K.ARCHES, end = A.from + A.n * A.pitch
