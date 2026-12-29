@@ -46,7 +46,7 @@ import { grain } from './reliefKit.mjs?v=2'
 import { buildShopWindows } from './shopWindows.mjs?v=1'
 
 const STONE = 0xc9b48c, STONE2 = 0xd3c09a, TRIM = 0xdccba6, PLINTH = 0x9b8b70, IRON = 0x1d1d1e, WOOD = 0x5a3a22, UP = 0.2
-const LOOKS = { ink: [null, '#2b2a28'], dark: ['#1c1c1f', '#f4f1e8'], grey: ['#4b4d52', '#ffffff'], white: ['#f3f0e8', '#22201d'], green: ['#1f6b43', '#ffffff'], red: ['#a5231f', '#ffffff'], wood: ['#4a2d1a', '#f0d9a6'], urfa: ['#2a1d17', '#ff3a2a'], rozel: ['#a3174f', '#ffffff'], mini: ['#c8202f', '#ffffff'], blue: ['#f3f0e8', '#1b4f9c'], street: ['#1d3a66', '#ffffff'], mado: [null, '#1f3fd6'], chill: [null, '#2fc49e'], bare: [null, '#ffffff'], erno: ['#bdbdc2', '#2b3f9c'], board: ['#a8794a', '#ffffff'], navy: ['#1f3f8a', '#ffffff'], orange: [null, '#e2571c'], gilt: ['#8a6d2c', '#f7ecd0'], gilded: [null, '#f7ecd0'], market: ['#e9e4e4', '#b5202c'], marketv: [null, '#c5203c'], plaque: [null, '#7d6240'], press: ['#15695c', '#eef2ec'] } // bare: letters straight on the wall
+const LOOKS = { ink: [null, '#2b2a28'], dark: ['#1c1c1f', '#f4f1e8'], grey: ['#4b4d52', '#ffffff'], white: ['#f3f0e8', '#22201d'], green: ['#1f6b43', '#ffffff'], red: ['#a5231f', '#ffffff'], wood: ['#4a2d1a', '#f0d9a6'], urfa: ['#2a1d17', '#ff3a2a'], rozel: ['#a3174f', '#ffffff'], mini: ['#c8202f', '#ffffff'], blue: ['#f3f0e8', '#1b4f9c'], street: ['#1d3a66', '#ffffff'], mado: [null, '#1f3fd6'], khan: [null, '#f2b31b'], bare: [null, '#ffffff'], erno: ['#bdbdc2', '#2b3f9c'], board: ['#a8794a', '#ffffff'], navy: ['#1f3f8a', '#ffffff'], orange: [null, '#e2571c'], gilt: ['#8a6d2c', '#f7ecd0'], gilded: [null, '#f7ecd0'], market: ['#e9e4e4', '#b5202c'], marketv: [null, '#c5203c'], plaque: [null, '#7d6240'], press: ['#15695c', '#eef2ec'] } // bare: letters straight on the wall
 
 function lettering(list) { // every sign once, in one picture: cells of 512 x 96
 	const c = document.createElement('canvas'); c.width = 1024; c.height = 2 ** Math.ceil(Math.log2(Math.ceil(list.length / 2) * 96))
@@ -54,7 +54,7 @@ function lettering(list) { // every sign once, in one picture: cells of 512 x 96
 	list.forEach(([text, look], i) => {
 		const x = (i % 2) * 512, y = Math.floor(i / 2) * 96, [back, ink] = LOOKS[look]
 		if (back) { g.fillStyle = back; g.fillRect(x, y, 512, 96) } g.fillStyle = ink
-		let px = look === 'mado' || look === 'chill' ? 118 : 58; do g.font = look === 'press' ? `italic ${px + 14}px "Snell Roundhand", "Segoe Script", cursive` : look.startsWith('gil') ? `italic 500 ${px}px Georgia, serif` : `600 ${px}px "Helvetica Neue", Arial, sans-serif`; while (g.measureText(text).width > 460 && px-- > 12)
+		let px = look === 'mado' || look === 'khan' ? 118 : 58; do g.font = look === 'press' ? `italic ${px + 14}px "Snell Roundhand", "Segoe Script", cursive` : look.startsWith('gil') ? `italic 500 ${px}px Georgia, serif` : `600 ${px}px "Helvetica Neue", Arial, sans-serif`; while (g.measureText(text).width > 460 && px-- > 12)
 		g.fillText(text, x + 256, y + 50)
 		cells[text + look] = [(x + 1) / 1024, 1 - (y + 95) / c.height, (x + 511) / 1024, 1 - (y + 1) / c.height]
 	})
@@ -398,7 +398,8 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const over = FP && buildPassageHouse({ at, y: FP.y }), behind = FP && buildPassageHall({ at, y: FP.y, shop: (x0, x1, y0, y1, z, kind) => pane(FP, x0, x1, y0, y1, z, kind, 5), sign: (...a) => sign(FP, ...a) })
 	const FM = FP && MADO.map(w => frame(...w)), FN = FP && frame(...MADO_LINE); if (FM) for (const F of [...FM, FN]) { F.y = FP.y; F.m.elements[13] = FP.y } // and with the one over the passage
 	const mado = FM && buildMadoHouse({ at, y: FP.y, sign: (k, ...a) => sign(FM[k], ...a) }), cafe = FN && buildMadoHall({ at, y: FP.y, shop: (x0, x1, y0, y1, z, kind) => pane(FN, x0, x1, y0, y1, z, kind, 6), sign: (...a) => sign(FN, ...a) })
-	const FO = small ? null : frame(...CAFE[0]), corner = FO && buildCornerCafe({ at, y: FO.y, shop: (x0, x1, y0, y1, z, kind) => pane(FO, x0, x1, y0, y1, z, kind, 5), sign: (...a) => sign(FO, ...a) })
+	const FO = small ? null : CAFE.map(w => frame(...w)); if (FO) for (const F of FO) { F.y = FO[1].y; F.m.elements[13] = F.y } // one floor round the corner
+	const corner = FO && buildCornerCafe({ at, y: FO[1].y, shop: (k, x0, x1, y0, y1, z, kind) => pane(FO[k], x0, x1, y0, y1, z, kind, 5), sign: (k, ...a) => sign(FO[k], ...a) })
 	const FK = frame(...KIOSK_FRONT), press = small ? null : buildPressKiosk({ at, y: FK.y, sign: (x0, x1, y0, y1, z, name, look) => sign(FK, x0, x1, y0, y1, z, name, look) })
 	if (small) { // the kiosk in a few blocks
 		const { w, d, eaves, top, dome, tip, main } = KIOSK, z = 0.3 - d; block(FK, 0, main, -0.5, eaves, z, 0.2, 0x1b1e1d, 0); block(FK, main, w, -0.5, eaves - 0.12, z + 0.15, -0.4, 0x1b1e1d, 0); block(FK, -0.2, main + 0.1, eaves, top - 0.1, z - 0.2, 0.45, 0x232827, 0); block(FK, main + 0.1, w + 0.15, eaves - 0.12, top - 0.22, z, -0.15, 0x232827, 0); block(FK, 1.12, main - 0.12, 0.36, 2.42, 0.2, 0.24, 0x3a3d36, 0); sign(FK, 1.12, main - 0.12, 2.5, 2.92, 0.27, 'Kiosk Press', 'press')
