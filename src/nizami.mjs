@@ -19,6 +19,8 @@ import { bend, MID } from './nizami50Core.mjs?v=1'
 import { buildNizami50 } from './nizami50.mjs?v=1'
 import { buildArcadeHouses } from './arcadeHouses.mjs?v=1'
 import { buildTallArches } from './tallArches.mjs?v=1'
+import { WALLS as CUT } from './cutCornerCore.mjs?v=1'
+import { buildCutCorner } from './cutCorner.mjs?v=1'
 import { buildArcadeInside } from './arcadeInside.mjs?v=1'
 import { grain } from './reliefKit.mjs?v=1'
 
@@ -134,7 +136,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const names = new Map(); for (const H of N.HOUSES) for (const w of H.walls) for (const b of w.bays) if (b.name) { const look = b.look || 'dark'; names.set(b.name + look, [b.name, look]) }
 	for (const t of N.TERRACES) if (t.name) names.set(t.name + 'white', [t.name, 'white'])
 	for (const w of N.MALL.walls) for (const b of w.bays) for (const [n, l] of [[b.name, b.look], [b.up, 'bare'], [b.top, 'red']]) if (n) names.set(n + l, [n, l])
-	for (const H of N.HOUSES) if (H.relief) for (const b of H.walls[0]?.bays || []) if (b.name && b.t === 'shop') names.set(b.name + 'bare', [b.name, 'bare'])
+	for (const H of N.HOUSES) if (H.relief) for (const w of H.relief === 'cut' ? H.walls : H.walls.slice(0, 1)) for (const b of w.bays) if (b.name && b.t === 'shop') names.set(b.name + 'bare', [b.name, 'bare'])
 	for (const H of N.HOUSES) if (H.roofSign) names.set(H.roofSign + 'wood', [H.roofSign, 'wood'])
 	names.set('Rəsul Rza küçəsistreet', ['Rəsul Rza küçəsi', 'street']); names.set('COSTA COFFEEbare', ['COSTA COFFEE', 'bare']); names.set('Bershkabare', ['Bershka', 'bare']); names.set('McCafédark', ['McCafé', 'dark']); names.set('Çörək · Qəhvəwood', ['Çörək · Qəhvə', 'wood']); names.set('Fast fudred', ['Fast fud', 'red'])
 	for (const [, n] of N.LONG.shops) if (n) names.set(n + 'dark', [n, 'dark'])
@@ -348,7 +350,9 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const arc = shops && buildArcadeHouses({ at, y: frame(N.ARC.o, N.ARC.to).y, bays: shops.walls[0].bays, shop: (x0, x1, y0, y1, kind) => pane(FW, x0, x1, y0, y1, 0.06, kind, 5), sign: (x0, x1, y0, y1, z, b) => { if (b.name) sign(FW, x0, x1, y0, y1, z, b.name, 'bare') } })
 	const five = small ? null : N.HOUSES.find(H => H.relief === 'tall'), F5 = five && frame(five.walls[0].a, five.walls[0].b)
 	const tall = five && buildTallArches({ at, y: F5.y, bays: five.walls[0].bays, shop: (x0, x1, y0, y1, kind) => pane(F5, x0, x1, y0, y1, 0.06, kind, 6), sign: (x0, x1, y0, y1, z, b) => sign(F5, x0, x1, y0, y1, z, b.name, b.look) })
-	const reliefs = [n50, arc, tall, inside].filter(Boolean) // shown, lit and thinned out alike
+	const edge90 = small ? null : N.HOUSES.find(H => H.relief === 'cut'), FC = edge90 && CUT.map(w => frame(...w)); if (FC) for (const F of FC) { F.y = FC[2].y; F.m.elements[13] = F.y } // one floor all round it
+	const cut = edge90 && buildCutCorner({ at, y: FC[2].y, bays: [edge90.walls[1].bays, edge90.walls[0].bays], shop: (k, x0, x1, y0, y1, kind) => pane(FC[k], x0, x1, y0, y1, 0.06, kind, 5), sign: (k, x0, x1, y0, y1, z, b) => sign(FC[k], x0, x1, y0, y1, z, b.name, 'bare') })
+	const reliefs = [n50, arc, tall, cut, inside].filter(Boolean) // shown, lit and thinned out alike
 	if (arc) { const G = frame([176, 199.3], N.ARC.o); sign(G, -1.05, -0.3, 2.95, 3.17, 0.36, 'Rəsul Rza küçəsi', 'street') }
 	if (n50) { const G = frame(bend(MID - 1).p, bend(MID + 1).p); sign(G, G.L / 2 - 0.85, G.L / 2 + 0.85, 2.42, 2.88, 0.3, 'Falez Optik', 'bare') }
 	// ---- the street ----

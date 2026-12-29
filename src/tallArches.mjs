@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import * as K from './tallArchesCore.mjs?v=1'
 import { SKIN } from './reliefKitCore.mjs?v=1'
-import { builder, finish, curve, tube, scroll, pierce, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=1'
+import { builder, finish, curve, tube, scroll, pierce, bands, round, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=1'
 
 const S = SKIN, BRONZE = 0x2b2622, rnd = (a, b) => { const v = Math.sin(a * 91.7 + b * 12.9898) * 43758.5453; return v - Math.floor(v) }
 
@@ -14,31 +14,6 @@ export function buildTallArches({ at, y, shop, sign, bays }) {
 	const near = builder(K.STRIP), far = builder(K.STRIP, false), panes = []
 	draw(near, panes, shop, sign, bays); draw(far, [], () => {}, () => {}, bays)
 	const house = finish(K.STRIP, { near, far, panes, at, y, wash: [K.Y.pier, K.Y.pilaster, 5.2] }); house.group.name = 'tall-arches'; return house
-}
-// bands round an arched opening, each standing further out; P: [away from it, away from it, out], ...; foot: where they start
-function bands(G, h, foot, P) {
-	const r = (h.x1 - h.x0) / 2, c = (h.x0 + h.x1) / 2, y = h.y1 - h.rise, n = G.fine ? 22 : 10
-	const ring = d => { const out = foot === null ? [] : [[c - r - d, foot, -1, 0]]; for (let i = 0; i <= n; i++) { const a = Math.PI * (1 - i / n), q = [Math.cos(a), Math.sin(a) * r / h.rise], L = Math.hypot(...q), rise = h.rise + d; out.push([c + Math.cos(a) * (r + d), y + Math.sin(a) * rise, q[0] / L, q[1] / L]) } if (foot !== null) out.push([c + r + d, foot, 1, 0]); return out }
-	let back = S - 0.02
-	for (const [d0, d1, out] of P) {
-		const a = ring(d0), b = ring(d1), z = S + out
-		for (let i = 1; i < a.length; i++) {
-			const [p, q, s, t] = [a[i - 1], a[i], b[i], b[i - 1]]
-			G.quad([p[0], p[1], z], [q[0], q[1], z], [s[0], s[1], z], [t[0], t[1], z], [0, 0, 1])
-			G.quad([p[0], p[1], back], [q[0], q[1], back], [q[0], q[1], z], [p[0], p[1], z], [-p[2], -p[3], 0], undefined, [-q[2], -q[3], 0], [-q[2], -q[3], 0].map((v, k) => k < 2 ? -[p[2], p[3]][k] : 0))
-			G.quad([t[0], t[1], S - 0.02], [s[0], s[1], S - 0.02], [s[0], s[1], z], [t[0], t[1], z], [t[2], t[3], 0])
-		}
-		back = z
-	}
-}
-// a moulding round a block that stands d m out of the wall: P as for G.mould, but at the sides it stands out as far as it
-// does in front of the block, and reaches back to the wall
-function round(G, x0, x1, y, P, d, back = S - 0.02) {
-	for (let j = 1; j < P.length; j++) {
-		const [a, b] = [P[j - 1], P[j]], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L], sa = Math.max(0, a[0] - d), sb = Math.max(0, b[0] - d)
-		G.quad([x0 - sa, y + a[1], S + a[0]], [x1 + sa, y + a[1], S + a[0]], [x1 + sb, y + b[1], S + b[0]], [x0 - sb, y + b[1], S + b[0]], [0, n[1], n[0]])
-		for (const [x, s] of [[x0, -1], [x1, 1]]) G.quad([x + s * sa, y + a[1], back], [x + s * sa, y + a[1], S + a[0]], [x + s * sb, y + b[1], S + b[0]], [x + s * sb, y + b[1], back], [s * n[0], n[1], 0])
-	}
 }
 const bar = (G, x0, x1, y0, y1, z = 0.08, d = 0.09) => G.box(x0, x1, y0, y1, z, z + d)
 

@@ -6,6 +6,7 @@
 // shop; places mapped without a name get the word for what they are. No three.js: nizami.mjs draws it,
 // scripts/test_nizami.mjs checks it. Metres east and north of Fountains Square's ORIGIN.
 import { toLonLat, toLocal, inside, edgeDist } from './fountainsSquareCore.mjs?v=1'
+import { CORNER, P as CUT0, Q as CUT1 } from './cutCornerCore.mjs?v=1'
 
 export const GH = 4.4 // the ground storey's height
 export const KINDS = ['clothes', 'shoes', 'jewelry', 'pharmacy', 'optician', 'books', 'food', 'houseware', 'flowers']
@@ -90,8 +91,8 @@ export const HOUSES = [
 		at: [263, 196], keep: 1, grand: 14.6, relief: 'tall', low: 13.2,
 		walls: [{ a: [275.5, 217.5], b: [246.4, 208.4], bays: [0, 1, 2, 3, 4].map(i => ({ t: 'arch', kind: 'clothes', name: 'LC WAIKIKI', look: 'blue', door: i === 2 })) }],
 	},
-	{ // the corner house of 1890: three storeys, iron balconies
-		at: [293, 207], h: 14.5, col: '#d9cfb8', win: [1.25, 2.3],
+	{ // the corner house of 1890: three storeys, iron balconies; relief: cutCorner.mjs, which cuts its corner off
+		at: [293, 207], relief: 'cut', low: 13.3, h: 14.5, col: '#d9cfb8', win: [1.25, 2.3],
 		faces: [
 			{ at: [291.1, 222.9], alone: 1, rows: ['.........', 'rfrrfrrfr', 'rfrrfrrfr'], hang: [['balcony', 1, 1, 2], ['balcony', 1, 4, 5], ['balcony', 1, 7, 8], ['balcony', 2, 1, 2], ['balcony', 2, 4, 5], ['balcony', 2, 7, 8]] },
 			{ at: [310.7, 215.4], alone: 1, rows: ['.......', 'rfrfrfr', 'rfrrrfr'], hang: [['balcony', 1, 1, 2], ['balcony', 1, 3, 4], ['balcony', 1, 5, 6], ['balcony', 2, 1, 2], ['balcony', 2, 5, 6]] }],
@@ -325,7 +326,7 @@ export function street() {
 		...[[108, 163.5], [107.5, 180], [131, 184.5], [108, 138], [101, 125]].map(p => ({ k: 'lamp', p, yaw: 0.33, r: 0.32, h: 4.4 }))]
 }
 // the street's own paving, wall to wall round the crossing: scales like the square's
-export const PAVED = [[97.4, 178], [98.6, 188.6], [115.1, 194.1], [119.7, 191.8], [133.4, 196.3], [138.7, 195.1], [143.1, 186.8], [167.4, 199.7], [161.9, 210], [158.8, 208.4], [150.2, 224.4], [161.6, 224.4], [176, 199.3], [179.5, 198.5], [208.4, 208.7], [273.2, 231.8], [271.1, 237.7], [299.3, 247.2], [312.3, 251.1], [314.3, 248.6], [316.4, 247.8], [319.8, 247.2], [373.2, 264.5], [368.5, 278.3], [377.1, 283], [409.5, 293.8], [415, 278], [405.8, 263.5], [355.9, 246.2], [321.9, 233.8], [319.7, 230.4], [306.7, 228.2], [275.5, 217.5], [246.4, 208.4], [190.1, 190.1], [187.1, 188.3], [187.1, 184.6], [195.7, 169.8], [204.6, 153.8], [196.8, 147.3], [175.2, 181.7], [169.7, 182.8], [159, 176.9], [143.6, 168.4], [129.1, 160.4], [122.3, 156.8], [105.4, 147.5], [120.5, 118.4], [118, 111], [113.8, 107.8], [101.3, 109.1], [90.2, 145.2], [93.5, 156], [97, 160]]
+export const PAVED = [[97.4, 178], [98.6, 188.6], [115.1, 194.1], [119.7, 191.8], [133.4, 196.3], [138.7, 195.1], [143.1, 186.8], [167.4, 199.7], [161.9, 210], [158.8, 208.4], [150.2, 224.4], [161.6, 224.4], [176, 199.3], [179.5, 198.5], [208.4, 208.7], [273.2, 231.8], [271.1, 237.7], [299.3, 247.2], [312.3, 251.1], [314.3, 248.6], [316.4, 247.8], [319.8, 247.2], [373.2, 264.5], [368.5, 278.3], [377.1, 283], [409.5, 293.8], [415, 278], [405.8, 263.5], [355.9, 246.2], [321.9, 233.8], [319.7, 230.4], CORNER, CUT0, CUT1, [275.5, 217.5], [246.4, 208.4], [190.1, 190.1], [187.1, 188.3], [187.1, 184.6], [195.7, 169.8], [204.6, 153.8], [196.8, 147.3], [175.2, 181.7], [169.7, 182.8], [159, 176.9], [143.6, 168.4], [129.1, 160.4], [122.3, 156.8], [105.4, 147.5], [120.5, 118.4], [118, 111], [113.8, 107.8], [101.3, 109.1], [90.2, 145.2], [93.5, 156], [97, 160]]
 
 // Changes the city's documents before anything is built from them: the five houses' upper storeys are laid out like the
 // other houses copied from photos (b.ph, fronts), and the arcade house is cut in two, its ground floor without the
@@ -336,9 +337,10 @@ export function prepare(buildings, fronts, { relief = false } = {}) { // relief:
 		const b = buildings.find(b => !b.mh && Math.abs(b.r[0][0] - 49.8395) < 0.003 && Math.abs(b.r[0][1] - 40.3726) < 0.002 && inside(H.at, b.r.slice(0, -1).map(toLocal)))
 		if (!b) continue
 		n++
-		if (H.low && relief) b.h = H.low
-		if (H.keep) continue
 		if (H.h) b.h = H.h
+		if (H.low && relief) b.h = H.low
+		if (H.relief === 'cut' && relief) { const R = b.r.slice(0, -1), i = R.findIndex(p => Math.hypot(...toLocal(p).map((v, k) => v - CORNER[k])) < 0.6), back = Math.hypot(...toLocal(R.at(i - 1)).map((v, k) => v - CUT0[k])) < Math.hypot(...toLocal(R.at(i - 1)).map((v, k) => v - CUT1[k])); R.splice(i, 1, ...(back ? [CUT0, CUT1] : [CUT1, CUT0]).map(toLonLat)); b.r = [...R, R[0]] }
+		if (H.keep) continue
 		b.ph = 1
 		fronts.push({ name: 'Nizami', at: toLonLat(H.at), kind: 'ashlar', col: H.col, frame: 'white', even: 1, bay: 4, win: H.win, arched: false, faces: H.faces.map(f => ({ ...f, ...(relief && H.relief && { rows: f.rows.map(r => r.replace(/./g, '.')), hang: [] }), at: toLonLat(f.at) })) })
 		if (H.long || H.walls.some(w => w.bays.some(b => b.t === 'real'))) cut.push([b, H])

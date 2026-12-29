@@ -76,6 +76,31 @@ export function scroll(G, x, y, w, h, d) { // a bracket: a big volute above, a s
 		for (let i = 0; i < 4; i++) { const u = 0.3 + i * 0.13, q = S[Math.round(u * n)]; for (const s of [-1, 0, 1]) G.geo(new THREE.SphereGeometry(1, 6, 3, 0, Math.PI).scale(w * 0.13, h * 0.075, 0.035).rotateZ(s * -0.5).translate(s * w * 0.17, q[1] - Math.abs(s) * 0.02, q[0] + 0.005)) }
 	})
 }
+// bands round an arched opening, each standing further out; P: [away from it, away from it, out], ...; foot: where they start
+export function bands(G, h, foot, P) {
+	const r = (h.x1 - h.x0) / 2, c = (h.x0 + h.x1) / 2, y = h.y1 - h.rise, n = G.fine ? 22 : 10
+	const ring = d => { const out = foot === null ? [] : [[c - r - d, foot, -1, 0]]; for (let i = 0; i <= n; i++) { const a = Math.PI * (1 - i / n), q = [Math.cos(a), Math.sin(a) * r / h.rise], L = Math.hypot(...q), rise = h.rise + d; out.push([c + Math.cos(a) * (r + d), y + Math.sin(a) * rise, q[0] / L, q[1] / L]) } if (foot !== null) out.push([c + r + d, foot, 1, 0]); return out }
+	let back = SKIN - 0.02
+	for (const [d0, d1, out] of P) {
+		const a = ring(d0), b = ring(d1), z = SKIN + out
+		for (let i = 1; i < a.length; i++) {
+			const [p, q, s, t] = [a[i - 1], a[i], b[i], b[i - 1]]
+			G.quad([p[0], p[1], z], [q[0], q[1], z], [s[0], s[1], z], [t[0], t[1], z], [0, 0, 1])
+			G.quad([p[0], p[1], back], [q[0], q[1], back], [q[0], q[1], z], [p[0], p[1], z], [-p[2], -p[3], 0], undefined, [-q[2], -q[3], 0], [-q[2], -q[3], 0].map((v, k) => k < 2 ? -[p[2], p[3]][k] : 0))
+			G.quad([t[0], t[1], SKIN - 0.02], [s[0], s[1], SKIN - 0.02], [s[0], s[1], z], [t[0], t[1], z], [t[2], t[3], 0])
+		}
+		back = z
+	}
+}
+// a moulding round a block that stands d m out of the wall: P as for G.mould, but at the sides it stands out as far as it
+// does in front of the block, and reaches back to the wall
+export function round(G, x0, x1, y, P, d, back = SKIN - 0.02) {
+	for (let j = 1; j < P.length; j++) {
+		const [a, b] = [P[j - 1], P[j]], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L], sa = Math.max(0, a[0] - d), sb = Math.max(0, b[0] - d)
+		G.quad([x0 - sa, y + a[1], SKIN + a[0]], [x1 + sa, y + a[1], SKIN + a[0]], [x1 + sb, y + b[1], SKIN + b[0]], [x0 - sb, y + b[1], SKIN + b[0]], [0, n[1], n[0]])
+		for (const [x, s] of [[x0, -1], [x1, 1]]) G.quad([x + s * sa, y + a[1], back], [x + s * sa, y + a[1], SKIN + a[0]], [x + s * sb, y + b[1], SKIN + b[0]], [x + s * sb, y + b[1], back], [s * n[0], n[1], 0])
+	}
+}
 export function pediment(G, x, y, w, rise, d = 0.3) { // a triangle over a window, with relief in its field; y its foot
 	const h = w / 2, a = Math.atan2(rise, h), L = Math.hypot(h, rise), P = [[0, 0], [0.05, 0.02], [0.06, 0.06], ...curve(0.07, 0.07, d - 0.06, 0.12, -1, 4), [d, 0.13], [d, 0.19], [0, 0.21]]
 	G.as(CARVED, TRIMS); G.mould(x - h, x + h, y, [[0, 0], [0.05, 0], [0.07, 0.04], [d - 0.08, 0.07], [d, 0.09], [d, 0.15], [0, 0.16]])
@@ -224,7 +249,7 @@ function stoneMaterial(tex, long, uFlood, wash) {
 			.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 			reflectedLight.indirectDiffuse *= hShade; reflectedLight.indirectSpecular *= hShade * hShade;`)
 			.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-			{ float u = 1.0 - fract((hP.y - 4.7) / 4.05); if (hWash.z > 0.0) u = (hP.y < hWash.x ? max(0.0, 1.0 - (hWash.x - hP.y) / 3.6) : hP.y < hWash.y ? 0.3 : max(0.0, 1.0 - (hP.y - hWash.y) / hWash.z)) * (0.4 + 0.75 * smoothstep(0.33, 0.5, hP.z)); totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.7, 0.36) * uFlood * hShade * (0.08 + 0.62 * u * u * (0.55 + 0.45 * hN.z - 0.35 * hN.y)); }`)
+			{ float u = hP.y < 4.7 ? 0.2 + 0.65 * max(0.0, hP.y / 4.7) : 1.0 - fract((hP.y - 4.7) / 4.05); /* lamps over the shops, and at each storey's foot */ if (hWash.z > 0.0) u = (hP.y < hWash.x ? max(0.0, 1.0 - (hWash.x - hP.y) / 3.6) : hP.y < hWash.y ? 0.3 : max(0.0, 1.0 - (hP.y - hWash.y) / hWash.z)) * (0.4 + 0.75 * smoothstep(0.33, 0.5, hP.z)); totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.7, 0.36) * uFlood * hShade * (0.08 + 0.62 * u * u * (0.55 + 0.45 * hN.z - 0.35 * hN.y)); }`)
 	}
 	m.customProgramCacheKey = () => 'relief-stone'
 	return m
