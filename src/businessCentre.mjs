@@ -2,7 +2,7 @@
 // Guesses: the rooms, the plant on the roof, how it is lit at night.
 import * as THREE from 'three'
 import { raise, foliage, tube, CUT, METAL, PAVED, PLASTER, ROOF, WOOD } from './buildKit.mjs?v=3'
-import { plan } from './cityMosques.mjs?v=3'
+import { plan } from './cityMosques.mjs?v=4'
 import { line } from './letters.mjs?v=2'
 import * as K from './businessCentreCore.mjs?v=1'
 

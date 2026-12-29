@@ -7,7 +7,7 @@ import earcut from '../lib/earcut-2.2.4.mjs'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { terrainMode } from './terrain.mjs?v=17'
 import { NOISE } from './surfaceDetail.mjs?v=27'
-import * as K from './oldHousesCore.mjs?v=4'
+import * as K from './oldHousesCore.mjs?v=5'
 
 const TILE = 120, IN = 0.2, OUT = 0.05, BAND = 0.16 // m: panes set back, surrounds stood out, a surround's width
 const NEAR = { step: 420, balcony: 900, canopy: 900, box: 1100, pipe: 380, lamp: 420, ac: 420, column: 700, pot: 260, tank: 900, dish: 600 }, SHADE = 300
@@ -97,16 +97,16 @@ function shell(m, house, lay) {
 	})
 }
 
-function material({ uNight, uLit }) {
+function material({ uNight, uLit, flood }) {
 	const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, flatShading: true, envMapIntensity: 0.35 })
 	mat.onBeforeCompile = sh => {
-		sh.uniforms.uNight = uNight; sh.uniforms.uLit = uLit
+		sh.uniforms.uNight = uNight; sh.uniforms.uLit = uLit; sh.uniforms.uFlood = { value: new THREE.Vector3(...(flood || [0, 0, 0.001])) }
 		sh.vertexShader = sh.vertexShader
-			.replace('#include <common>', '#include <common>\nattribute vec4 aA; attribute vec2 aS; varying vec4 vA; varying vec2 vS;')
-			.replace('#include <begin_vertex>', '#include <begin_vertex>\nvA = aA; vS = aS;')
+			.replace('#include <common>', '#include <common>\nattribute vec4 aA; attribute vec2 aS; varying vec4 vA; varying vec2 vS; varying vec2 vFl;')
+			.replace('#include <begin_vertex>', '#include <begin_vertex>\nvA = aA; vS = aS; vFl = (modelMatrix * vec4(position, 1.0)).xz;')
 		sh.fragmentShader = sh.fragmentShader
 			.replace('#include <common>', `#include <common>
-				uniform float uNight; uniform vec2 uLit; varying vec4 vA; varying vec2 vS;
+				uniform float uNight; uniform vec2 uLit; uniform vec3 uFlood; varying vec4 vA; varying vec2 vS; varying vec2 vFl;
 				${NOISE}
 				// a bar w wide round each whole p, fading to its mean where it is finer than a pixel
 				float ohBar(float p, float w) { float fw = fwidth(p), d = abs(fract(p + 0.5) - 0.5); return mix(1.0 - smoothstep(w * 0.5 - fw * 0.5, w * 0.5 + fw * 0.5, d), min(w, 1.0), clamp(fw * 2.0 - 0.4, 0.0, 1.0)); }
@@ -160,7 +160,7 @@ function material({ uNight, uLit }) {
 					float on = step(0.45, fract(r * 57.0)) * step(fract(r * 97.0), uLit.x); if (k > 2.5 && k < 3.5) on = 1.0;
 					ohLit = on * glass; ohLamp = mix(vec3(1.0, 0.7, 0.38), vec3(0.8, 0.88, 1.0), step(0.9, fract(r * 41.0))) * (0.35 + 0.5 * fract(r * 19.0)) * (1.0 - 0.4 * curtain);
 				}`)
-			.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += ohLamp * ohLit * uNight;')
+			.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += ohLamp * ohLit * uNight;\n{ float y = max(vA.y, 0.0), up = 1.0 - fract((y - 0.4) / 4.4); totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.7, 0.36) * uNight * (0.1 + 0.42 * up * up) * smoothstep(2.0, 5.0, y) * (1.0 - smoothstep(uFlood.z * 0.85, uFlood.z, distance(vFl, uFlood.xy))); }') // floodlit from each cornice, round uFlood: Nizami (nizami.mjs)
 	}
 	mat.customProgramCacheKey = () => 'oldhouses'
 	return mat
@@ -221,8 +221,8 @@ const TIMBERS = [[0.13, 0.095, 0.075], [0.26, 0.12, 0.06], [0.075, 0.07, 0.066],
 
 // houses: [{ id, P, holes, h, base, foot, wall }]; roofs: every building there, [{ id, P, top }]
 // more({ houses, roofs }): what else stands in the lanes, asked once the houses are laid out; its `lamps` hang on the houses too
-export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = false, more = null }) {
-	const group = new THREE.Group(), index = K.roofIndex(roofs), tiles = new Map(), mat = material({ uNight, uLit })
+export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = false, more = null, flood = null }) {
+	const group = new THREE.Group(), index = K.roofIndex(roofs), tiles = new Map(), mat = material({ uNight, uLit, flood })
 	const fitMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05, flatShading: true, envMapIntensity: 0.35, side: THREE.DoubleSide })
 	const lampMat = fitMat.clone(); lampMat.emissive = new THREE.Color(0xffb866)
 	lampMat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= step(0.5, vColor.r);') } // its glass alone

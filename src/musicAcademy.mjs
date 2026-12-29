@@ -3,7 +3,7 @@
 // rough stand-ins for the masks and instruments there. The monument on the square comes from data/monuments.json.
 import * as THREE from 'three'
 import { raise, foliage, T, facing, ASHLAR, CUT, LEAF, METAL, PAVED, PLASTER, ROOF, TURF, WOOD } from './buildKit.mjs?v=3'
-import { plan } from './cityMosques.mjs?v=3'
+import { plan } from './cityMosques.mjs?v=4'
 import { line } from './letters.mjs?v=2'
 import * as K from './musicAcademyCore.mjs?v=1'
 

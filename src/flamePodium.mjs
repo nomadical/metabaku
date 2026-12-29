@@ -7,7 +7,7 @@ import earcut from '../lib/earcut-2.2.4.mjs'
 import { baseOf } from './terrain.mjs?v=17'
 import { raise, cypress, foliage, tree, tube, CUT, CLAD, WOOD, METAL, PAVED, ROOF, PLASTER, TURF, ASHLAR } from './buildKit.mjs?v=3'
 import * as K from './flamePodiumPlan.mjs?v=1'
-import { flameGeometry, flamePlans, PANE, FLOOR, wallAt } from './nightLayers.mjs?v=18'
+import { flameGeometry, flamePlans, PANE, FLOOR, wallAt } from './nightLayers.mjs?v=19'
 
 const open = R => (R.length > 1 && R[0][0] === R.at(-1)[0] && R[0][1] === R.at(-1)[1] ? R.slice(0, -1) : R)
 const inside = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c }

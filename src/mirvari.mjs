@@ -2,7 +2,7 @@
 // round the terrace, pergolas before it. Guesses: the stair's place, what stands on the terrace, the rooms below, the light at night.
 import * as THREE from 'three'
 import { raise, foliage, CUT, LEAF, METAL, PAVED, PLASTER, TURF, WOOD } from './buildKit.mjs?v=3'
-import { plan } from './cityMosques.mjs?v=3'
+import { plan } from './cityMosques.mjs?v=4'
 import * as K from './mirvariCore.mjs?v=1'
 
 const WHITE = 0xe6e4dd, EDGE = 0xcfccc3, FLOOR = 0xbab5ad, STEEL = 0xaeb3b5, BLACK = 0x17191b, LOW = -1
