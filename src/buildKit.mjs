@@ -248,7 +248,7 @@ function glassMaterial(uNight, shade, { tint = 0x0c1114, warm = 0.5 } = {}) {
 	return mat
 }
 
-const clearMaterial = () => new THREE.MeshStandardMaterial({ color: 0x9fb9b0, roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false })
+const clearMaterial = ({ clear = 0x9fb9b0, dense = 0.24 } = {}) => new THREE.MeshStandardMaterial({ color: clear, roughness: 0.06, metalness: 0.1, transparent: true, opacity: dense, side: THREE.DoubleSide, depthWrite: false })
 const bytes = (a, s, signed) => { const n = a.length / s, B = signed ? new Int8Array(n * 4) : new Uint8Array(n * 4), k = signed ? 127 : 255; for (let i = 0; i < n; i++) for (let j = 0; j < s; j++) B[i * 4 + j] = Math.round(Math.max(signed ? -1 : 0, Math.min(1, a[i * s + j])) * k); return new THREE.BufferAttribute(B, 4, true) }
 // a builder's meshes: solid, glass, clear glass, whichever there are; userData.k: which (0, 1, 2)
 function meshes(G) {
@@ -269,17 +269,18 @@ function meshes(G) {
 
 // draw(G): the building, in the coordinates of `matrix`. A simple version always stands there; the full one is built when the eye first
 // comes within `near` metres and shown from there on inwards. small: the simple one only (phones, light mode).
+// turns: it moves, so the shade worked out once for a building is left out. glass: { tint, warm } of rooms, { clear, dense } of what one sees through
 // bounce: the light pale surfaces throw into each other's hollows, 0..1. also(): more geometry that throws shadows on it, in the page's coordinates
-export function raise(draw, { matrix = null, uNight, small = false, near = 220, also = null, up = 0, bounce = 0, glass = {}, px = 3072, name = 'building' }) {
+export function raise(draw, { matrix = null, uNight, small = false, near = 220, also = null, up = 0, bounce = 0, glass = {}, turns = false, px = 3072, name = 'building' }) {
 	const make = fine => { const G = builder(fine, matrix); draw(G); return meshes(G) }
-	const group = new THREE.Group(), far = make(false), mats = [solidMaterial(uNight, null), glassMaterial(uNight, null, glass), clearMaterial()]; group.name = name
+	const group = new THREE.Group(), far = make(false), mats = [solidMaterial(uNight, null), glassMaterial(uNight, null, glass), clearMaterial(glass)]; group.name = name
 	far.forEach(m => { const k = m.userData.k; m.material = mats[k]; m.castShadow = k < 2; m.receiveShadow = true; m.name = name + '-far'; group.add(m) })
 	if (small) return group
 	const box = new THREE.Box3().setFromObject(far[0]), eye = new THREE.Vector3(); let full = null
 	const build = () => {
-		full = make(true); const shade = closeShade(full.filter(m => m.userData.k < 2), { also: also ? also() : [], px, up }), near = [solidMaterial(uNight, shade, bounce), glassMaterial(uNight, shade, glass), clearMaterial()], base = far[0].geometry.attributes.aTBase?.array[0]
+		full = make(true); const shade = turns ? null : closeShade(full.filter(m => m.userData.k < 2), { also: also ? also() : [], px, up }), near = [solidMaterial(uNight, shade, bounce), glassMaterial(uNight, shade, glass), clearMaterial(glass)], base = far[0].geometry.attributes.aTBase?.array[0]
 		full.forEach(m => {
-			m.material = near[m.userData.k]; m.material.defines = { ...m.material.defines, ...far[0].material.defines }; m.name = name + '-near'; m.castShadow = m.userData.k === 0; m.receiveShadow = false; m.visible = false
+			m.material = near[m.userData.k]; m.material.defines = { ...m.material.defines, ...far[0].material.defines }; m.name = name + '-near'; m.castShadow = m.userData.k === 0; m.receiveShadow = turns; m.visible = false
 			if (base !== undefined) m.geometry.setAttribute('aTBase', new THREE.BufferAttribute(new Float32Array(m.geometry.attributes.position.count).fill(base), 1))
 			m.customDepthMaterial = far[0].customDepthMaterial; m.customDistanceMaterial = far[0].customDistanceMaterial; group.add(m)
 		})

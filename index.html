@@ -362,7 +362,6 @@
 				<li>Дом возле Гагаринсокого моста: <a href="https://3dwarehouse.sketchup.com/model/c894cb02c8f17ea62a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>ARAL GROUP  ,ESRA PLAZA,   BAKI  AZERBAY: <a href="https://3dwarehouse.sketchup.com/model/aec702aeb0476f997ea30b45d1e6f8c4" target="_blank" rel="noopener">Tural C.</a> (3D Warehouse)</li>
 				<li>Residential block: <a href="https://3dwarehouse.sketchup.com/model/10ed808d6b2ebd962a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
-				<li>Boulevard carousel: <a href="https://3dwarehouse.sketchup.com/model/a24b5f02dfb59d092a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>AFEN Plaza: <a href="https://3dwarehouse.sketchup.com/model/11ef962d202dba0030929c39ef04fbc5" target="_blank" rel="noopener">SH M.</a> (3D Warehouse)</li>
 				<li>Crystal Plaza: <a href="https://3dwarehouse.sketchup.com/model/d8d5584613efe65428d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Azinko residential complex, tower 2: <a href="https://3dwarehouse.sketchup.com/model/ef27eef7d01b1e612a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
@@ -589,10 +588,10 @@
 		import { buildKiosks } from './src/kiosks.mjs?v=2'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
 		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=19'
-		import { podiumTop } from './src/flamePodium.mjs?v=18'
+		import { podiumTop } from './src/flamePodium.mjs?v=19'
 		import { buildFunicular } from './src/funicular.mjs?v=13'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=11'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=140'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=141'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=12'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=15'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=23'
@@ -983,7 +982,7 @@
 		// the bus lane worker (laneWorker.mjs), started now so it has loaded by the time it gets the roads: a
 		// worker's script loads through this thread, which is then busy building the city for seconds
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
-		const ROADS_URL = './data/roads.json?v=15', DETAIL_URL = './data/city_detail.json?v=49'
+		const ROADS_URL = './data/roads.json?v=16', DETAIL_URL = './data/city_detail.json?v=49'
 		let streetWorker = null
 		// phones and light mode: the city within a few km of the centre only (nearCity.mjs)
 		const CITY_R = nearChoice({ search: location.search, small: SMALL }), CITY_AT = proj(49.8367, 40.3708)
@@ -1008,7 +1007,7 @@
 			fetch('./data/metro.json').then(r => r.json()),
 			must(ROADS_URL),
 			must('./data/green.json?v=6'),
-			fetch('./data/landmarks.json?v=57').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=54').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
+			fetch('./data/landmarks.json?v=58').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=55').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
 			must('./data/rail.json?v=2'),
 			fetch('./data/piers.json?v=2').then(r => r.ok ? r.json() : { areas: [], lines: [] }).catch(() => ({ areas: [], lines: [] })),
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),
@@ -1386,7 +1385,8 @@
 		// Fountains Square is paved too: its beds, fountains and scale paving are a model of their own (fountainsSquare.mjs)
 		for (const p of greenDoc.parks) if (p.k === 0 && Math.abs(p.r[0][0] - 49.835557) < 1e-5 && Math.abs(p.r[0][1] - 40.371143) < 1e-5) p.k = 3
 		for (const p of greenDoc.parks) if (p.k === 3) {
-			roadsDoc.plazas.push({ r: p.r, y: 0.06 })
+			// open where the carousel's terrace stands, which uphill lies lower than the paving round it (build_carousel_ground.mjs)
+			roadsDoc.plazas.push({ r: p.r, y: 0.06, i: roadsDoc.plazas.filter(q => q.own && q.i?.length && insideRing(...proj(...q.i[0][0]), p.r.map(c => proj(...c)))).flatMap(q => q.i) })
 			for (const q of shoreStrip(p.r, waterDoc.sea)) roadsDoc.plazas.push({ r: q, y: 0.06 })
 		}
 		// bridges: decks by OSM layer, ramps down the approaches; streets, lamps, trees and buses follow
