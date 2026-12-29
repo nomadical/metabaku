@@ -4,7 +4,7 @@
 // Which tree stands where, its height and its crown stay the register's (inventoryTrees.mjs).
 // ?trees=plain: the lumps everywhere, to compare.
 import * as THREE from 'three'
-import { swaying } from './toon.mjs?v=7'
+import { swaying } from './toon.mjs?v=8'
 import { wear } from './surfaceScan.mjs?v=1'
 import { palm, shrub } from './leafShapes.mjs?v=1'
 

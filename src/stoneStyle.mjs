@@ -19,7 +19,7 @@ const SEEN = {
 	'49.832005,40.366432,19.2': 0, '49.837086,40.373421,44.8': 0, '49.834119,40.375127,38.4': 0, '49.827112,40.361336,38.4': 0, '49.815945,40.376197,34.2': 0, '49.829935,40.368499,38.4': 0,
 }
 const area = P => Math.abs(P.reduce((a, p, i) => { const q = P[(i + 1) % P.length]; return a + p[0] * q[1] - q[0] * p[1] }, 0)) / 2
-const look = b => SEEN[b.r[0].join() + ',' + b.h]
+const look = b => b.ls ?? SEEN[b.r[0].join() + ',' + b.h] // ls: from seenLooks.mjs
 export const stoneSeen = b => { const v = look(b); return v === undefined ? v : Math.floor(v) } // 13, 14, 0 or undefined: not seen
 export const stonePale = b => { const v = look(b); return v ? v % 1 > 0 : undefined } // its colour, if seen (palette.mjs)
 

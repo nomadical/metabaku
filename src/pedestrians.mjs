@@ -20,7 +20,7 @@ import { surfaceKind } from './surfaceWeather.mjs?v=2'
 import { lampLit } from './lampLight.mjs?v=5'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { loadGLB, solidify } from './glb.mjs?v=23'
-import { toonU, rim } from './toon.mjs?v=7'
+import { toonU, rim } from './toon.mjs?v=8'
 import { loadPeople, REACH } from './people.mjs?v=2'
 import { cityPaths, walking } from './cityWalkCore.mjs?v=7'
 

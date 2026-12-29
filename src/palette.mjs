@@ -34,6 +34,7 @@ export function makePalette(Color) {
 		const c = new Color()
 		// The day's light in the scene is bluish: a wall of a true grey looks lavender, so all of them are a little warmer here
 		if (b.wc) return c.setHSL(b.wc[0], b.wc[1], b.wc[2]) // measured or set by hand (scripts/drop_temporary.mjs)
+		if (b.lc) return c.setHSL(b.lc[0], b.lc[1], b.lc[2] + (r1 - 0.5) * 0.04) // seen in street photos (seenLooks.mjs)
 		// Soviet blocks (b.sov, buildingGeo.sovietType): five-storeys of sawn Absheron limestone (the shader draws the
 		// blocks when r1 < 0.55) or panels. The 14 seen in panoramas were tan, pink-beige, grey-beige, sand, cream, grey
 		// and white-grey, none in a pastel; the few painted ones here are a guess

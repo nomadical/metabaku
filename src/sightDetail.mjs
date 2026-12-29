@@ -6,6 +6,7 @@
 import * as THREE from 'three'
 import { surfaceKind } from './surfaceWeather.mjs?v=2'
 import { heydarFoundation } from './heydarFoundation.mjs?v=1'
+import { STATELY } from './stately.mjs?v=3'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const STYLE = { classic: 1, gothic: 2, arcade: 3, stalinist: 4, modern: 5, fins: 6, stone: 7, stadium: 8, pavilion: 7, venetian: 2, academy: 4, ogive: 9, constructivist: 10 }
@@ -150,15 +151,29 @@ function facadeMaterial(uNight, uTime) {
 							strap = mix(strap, 0.45, clamp(fwidth(p.y) * 5.0 - 0.6, 0.0, 1.0));
 							base *= mix(0.3, 1.0, strap);
 						} else if (st > 12.5 && st < 13.5) { // plain stone
+						} else if (st > 14.5 && st < 15.5) { // pale brick, a course to 0.24 m
+							float row = floor(y / 0.24), seen = clamp(1.5 - fwidth(y / 0.24) * 2.0, 0.0, 1.0), uu = u / 0.62 + 0.5 * mod(row, 2.0);
+							float joint = max(1.0 - smoothstep(0.08, 0.2, fract(y / 0.24)), 1.0 - smoothstep(0.03, 0.09, fract(uu)));
+							base *= mix(0.94, (0.9 + 0.16 * fHash(vec2(row, floor(uu)))) * (1.0 - 0.32 * joint), seen);
+						} else if (st > 15.5 && st < 16.5) { // glazed tiles: blue and turquoise stars and flowers on white
+							vec2 p = vec2(u, y) / 0.62, f = fract(p) - 0.5; float r = length(f), an = atan(f.y, f.x), aa = fwidth(p.y);
+							float star = smoothstep(-0.03, 0.03, 0.33 + 0.07 * cos(an * 8.0) - r), core = smoothstep(-0.03, 0.03, 0.15 + 0.04 * cos(an * 4.0) - r), grid = smoothstep(0.44, 0.47, max(abs(f.x), abs(f.y)));
+							vec3 t = mix(vec3(0.05, 0.13, 0.36), vec3(0.08, 0.42, 0.47), star); t = mix(t, vec3(0.85, 0.80, 0.62), core); t = mix(t, vec3(0.62, 0.72, 0.72), grid * 0.8);
+							base *= mix(t, vec3(0.13, 0.31, 0.44), clamp(aa * 2.6 - 0.4, 0.0, 1.0));
+						} else if (st > 16.5 && st < 17.5) { // raised lozenges, white lines on the wall's colour
+							vec2 d = vec2(u / 0.55 + y / 0.75, u / 0.55 - y / 0.75), f = abs(fract(d) - 0.5);
+							float line = smoothstep(0.36, 0.42, max(f.x, f.y));
+							base = mix(base, vec3(0.86, 0.83, 0.74), mix(line, 0.45, clamp(fwidth(d.x) * 2.0 - 0.4, 0.0, 1.0)));
+						} else if (st > 17.5) { // scales: drawn below, for they lie on slopes
 						} else if (st > 13.5) { // a window's glass; vS.y: chance of a light behind it
 							sWin = 1.0; sLit = step(0.5, vS.y);
-						} else { // stadium: diamond membrane panels
-							vec2 d = vec2(u / 4.0 + y / 4.0, u / 4.0 - y / 4.0);
-							float seam = 1.0 - smoothstep(0.0, 0.06, min(min(fract(d.x), 1.0 - fract(d.x)), min(fract(d.y), 1.0 - fract(d.y))));
-							base *= 1.0 - 0.3 * seam;
-							sWin = 1.0 - seam; // panels glow, seams stay dark at night
-						}
+						} else sWin = 1.0; // the stadium's panels: all of them glow
 						diffuseColor.rgb = st == 8.0 ? base : mix(base, vec3(0.06, 0.08, 0.10), sWin * 0.9);
+					}
+					if (st > 17.5) { // roof scales, vS.y a row's height
+						float row = floor(vFP.y / H), uu = u / (H * 1.5) + 0.5 * mod(row, 2.0); vec2 q = vec2(fract(uu) - 0.5, fract(vFP.y / H));
+						float edge = smoothstep(0.0, 0.3, q.y - 0.75 * (1.0 - 4.0 * q.x * q.x) * 0.5) ;
+						diffuseColor.rgb *= mix(0.68 + 0.4 * edge + 0.1 * fHash(vec2(row, floor(uu))), 0.95, clamp(fwidth(vFP.y / H) * 2.0 - 0.5, 0.0, 1.0));
 					}
 				}`)
 			.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.2, sWin * max(step(vS.x, 7.5), step(9.5, vS.x)));\nroughnessFactor = mix(roughnessFactor, 0.12, step(8.5, vS.x) * step(vS.x, 9.5) * step(abs(vFN.y), 0.6));')
@@ -169,9 +184,8 @@ function facadeMaterial(uNight, uTime) {
 					vec3 flood = diffuseColor.rgb * 0.3 * (1.0 - sWin);
 					vec3 lit = sWin * sLit * vec3(1.0, 0.75, 0.45) * 1.4;
 					if (st == 8.0 && abs(vFN.y) < 0.6) {
-						// colour waves running round the ring (position along the wall, not the world angle)
-						vec2 tg2 = normalize(vec2(-vFN.z, vFN.x) + 1e-5);
-						float a = dot(vFP.xz, tg2) * 0.025 + uTime * 0.5;
+						// colour waves running round the ring; vS.z: the way round, 0 to 1
+						float a = vS.z * 18.85 + uTime * 0.5;
 						flood = (0.5 + 0.5 * cos(vec3(0.0, 2.1, 4.2) + a)) * 0.8 * (0.75 + 0.25 * sWin);
 					}
 					totalEmissiveRadiance += (flood + lit) * uNight;
@@ -505,69 +519,7 @@ function stalinistParts(s, P, H, parts) {
 	arch(0, F + 5, 0, 1, 0, 0, 0, 3, 5)
 }
 
-// Ismailiyya (Venetian Gothic, 1913): small pinnacles all along the parapet; on each corner bay a spire at
-// the corner and a stepped gable over both its faces
-function venetianParts(s, P, H, parts) {
-	const col = 0xa98a57 // parts take full sun on plain faces: darker than the facade colour
-	const pinnacle = (x, z, y, h, r) => {
-		parts.push(paint(place(new THREE.CylinderGeometry(r * 0.8, r, h * 0.45, 6), x, y + h * 0.225, z), col))
-		parts.push(paint(place(new THREE.ConeGeometry(r, h * 0.55, 6), x, y + h * 0.45 + h * 0.275, z), col))
-	}
-	for (let i = 0; i < P.length; i++) {
-		const [x1, z1] = P[i], [x2, z2] = P[(i + 1) % P.length], len = Math.hypot(x2 - x1, z2 - z1), k = Math.floor(len / 2.2)
-		for (let j = 1; j < k; j++) pinnacle(x1 + (x2 - x1) * j / k, z1 + (z2 - z1) * j / k, H, 1.8, 0.28)
-	}
-	const f = frame(P)
-	for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-		const [x, z] = at(f, (f.L - 0.6) * a, (f.W - 0.6) * b)
-		pinnacle(x, z, H, 7, 0.75)
-		// gables on the two faces of the corner bay, 4.5 m in from the corner
-		for (const [l, w, ang] of [[(f.L - 0.4) * a, (f.W - 4.5) * b, Math.atan2(-f.u[1], f.u[0])], [(f.L - 4.5) * a, (f.W - 0.4) * b, Math.atan2(-f.v[1], f.v[0])]]) {
-			const [gx, gz] = at(f, l, w)
-			for (let k = 0; k < 4; k++) { // stepped: four courses, each narrower
-				const g = new THREE.BoxGeometry(0.7, 1.1, 7 - k * 1.7)
-				g.rotateY(ang); parts.push(paint(place(g, gx, H + 0.55 + k * 1.1, gz), col))
-			}
-			pinnacle(gx, gz, H + 4.4, 2.6, 0.35)
-		}
-	}
-}
 
-// Academy of Sciences main building: the nine-storey core's flat roof behind a parapet, a square tower on
-// each of its corners with arched openings, a cornice, merlons and corner pinnacles
-function academyParts(s, proj, parts) {
-	const col = 0xb0956a, Hc = s.coreH, Ht = s.towerH, TW = 11
-	const C = openRing(s.core).map(([lon, lat]) => proj(lon, lat))
-	const box = (w, h, d, x, y0, z, ry) => parts.push(paint(place(new THREE.BoxGeometry(w, h, d), x, y0 + h / 2, z, ry), col))
-	// parapet along the core's roof
-	for (let i = 0; i < C.length; i++) {
-		const [x1, z1] = C[i], [x2, z2] = C[(i + 1) % C.length], len = Math.hypot(x2 - x1, z2 - z1)
-		box(len, 1.4, 0.5, (x1 + x2) / 2, Hc, (z1 + z2) / 2, Math.atan2(-(z2 - z1), x2 - x1))
-	}
-	for (let i = 0; i < C.length; i++) {
-		const p = C[i], a = C[(i + 1) % C.length], b = C[(i + C.length - 1) % C.length]
-		const ua = [a[0] - p[0], a[1] - p[1]], la = Math.hypot(...ua), ub = [b[0] - p[0], b[1] - p[1]], lb = Math.hypot(...ub)
-		const x = p[0] + ua[0] / la * (TW / 2 - 0.5) + ub[0] / lb * (TW / 2 - 0.5), z = p[1] + ua[1] / la * (TW / 2 - 0.5) + ub[1] / lb * (TW / 2 - 0.5)
-		const ry = Math.atan2(-ua[1], ua[0])
-		box(TW, Ht, TW, x, Hc, z, ry)
-		// arched openings: two on each face
-		for (let side = 0; side < 4; side++) {
-			const ang = ry + side * Math.PI / 2, nx = Math.cos(ang), nz = -Math.sin(ang), tx = -nz, tz = nx
-			for (const o of [-2.2, 2.2]) parts.push(paint(place(archShape(1.6, 5), x + nx * (TW / 2 + 0.05) + tx * o, Hc + 1.8, z + nz * (TW / 2 + 0.05) + tz * o, Math.atan2(nx, nz)), OPENING))
-		}
-		box(TW + 1, 0.8, TW + 1, x, Hc + Ht, z, ry)
-		const k = 6
-		for (let side = 0; side < 4; side++) {
-			const ang = ry + side * Math.PI / 2, nx = Math.cos(ang), nz = -Math.sin(ang), tx = -nz, tz = nx
-			for (let j = 0; j < k; j++) { const o = -TW / 2 + 0.6 + (TW - 1.2) * j / (k - 1); box(0.7, 1.3, 0.5, x + nx * (TW / 2) + tx * o, Hc + Ht + 0.8, z + nz * (TW / 2) + tz * o, ang + Math.PI / 2) }
-		}
-		for (const [da, db] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-			const cx = x + Math.cos(ry) * da * (TW / 2) + Math.sin(ry) * db * (TW / 2), cz = z - Math.sin(ry) * da * (TW / 2) + Math.cos(ry) * db * (TW / 2)
-			parts.push(paint(place(new THREE.CylinderGeometry(0.45, 0.55, 2, 8), cx, Hc + Ht + 0.8 + 1, cz), col))
-			parts.push(paint(place(new THREE.ConeGeometry(0.55, 2.4, 8), cx, Hc + Ht + 0.8 + 2 + 1.2, cz), col))
-		}
-	}
-}
 
 function pavilion(P, parts) {
 	// Shahidlar monument: eight piers under pointed arches, a dome, the eternal flame inside
@@ -593,35 +545,6 @@ function pavilion(P, parts) {
 }
 
 // ---------- the Olympic Stadium: membrane facade ring, roof, stands, pitch and track ----------
-function stadium(s, proj, facade, parts) {
-	const P = openRing(s.ring).map(([lon, lat]) => proj(lon, lat))
-	const f = frame(P), H = Math.max(...s.b.map(b => b.h), 32)
-	const scaled = k => P.map(([x, z]) => [f.c[0] + (x - f.c[0]) * k, f.c[1] + (z - f.c[1]) * k])
-	const toLL = Q => Q.map(([x, z]) => [x, z])
-	// facade: the outline to 93 % of it, full height
-	const ringGeo = (outer, inner, y0, y1, col, st, fh) => {
-		const sh = new THREE.Shape(outer.map(([x, z]) => new THREE.Vector2(x, -z)))
-		if (inner) sh.holes.push(new THREE.Path(inner.map(([x, z]) => new THREE.Vector2(x, -z))))
-		const g = new THREE.ExtrudeGeometry(sh, { depth: y1 - y0, bevelEnabled: false, curveSegments: 1 })
-		g.rotateX(-Math.PI / 2); g.translate(0, y0, 0); g.deleteAttribute('uv'); paint(g, col)
-		if (st) { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([st, y1, fh], i * 3); g.setAttribute('aS', new THREE.BufferAttribute(a, 3)) }
-		return g
-	}
-	facade.push(ringGeo(toLL(P), scaled(0.93), 0, H, 0xeef0f2, 8, 4))
-	// roof: a thin canopy from the rim two thirds of the way in, white membrane
-	parts.push(paint(ringGeo(scaled(1.0), scaled(0.6), H, H + 1.2), WHITE))
-	// stands: stepped bowl in four tiers
-	for (let t = 0; t < 4; t++) {
-		const k0 = 0.5 + t * 0.1, y = 2 + t * (H - 8) / 4
-		parts.push(paint(ringGeo(scaled(Math.min(k0 + 0.12, 0.93)), scaled(k0), 0, y + (H - 8) / 4), t % 2 ? 0xa03535 : 0x8a2d2d))
-	}
-	// pitch and running track
-	const ry = -Math.atan2(f.u[1], f.u[0])
-	const track = new THREE.CylinderGeometry(1, 1, 0.3, 48); track.scale(f.L * 0.48, 1, f.W * 0.47)
-	parts.push(paint(place(track, f.c[0], 0.15, f.c[1], ry), 0xa5513a))
-	parts.push(paint(place(new THREE.BoxGeometry(105, 0.4, 68), f.c[0], 0.25, f.c[1], ry), 0x3c8a3a))
-	parts.push(paint(place(new THREE.BoxGeometry(0.4, 0.45, 68), f.c[0], 0.28, f.c[1], ry), 0xf2f2f2)) // halfway line
-}
 
 // ---------- Baku Sea Terminal (Dəniz Vağzalı, 1960s), from photos: a cream two-storey hall under a deep flat
 // roof slab that overhangs it on every side, its fascia angled at the ends, carried along both long sides by
@@ -698,10 +621,9 @@ export const sightKey = b => key(b.r)
 
 export function buildSightDetail(doc, proj, uNight, stoneMat) {
 	const group = new THREE.Group(), uTime = { value: 0 }
-	const facades = [], parts = [], stone = [], flames = []
+	const facades = [], parts = [], stone = [], flames = [], stately = []
 	for (const s of doc.sights || []) {
 		const st = STYLE[s.style]
-		if (s.style === 'stadium') { stadium(s, proj, facades, parts); continue }
 		if (s.style === 'fountains') continue // Fountains Square: fountainsSquare.mjs
 		if (s.id === 'shirvanshahs-palace') continue // its own model (shirvanshahs.mjs)
 		if (s.style === 'gate-towers') continue // the Double Gates are drawn with the Old City wall (cityDetail.mjs)
@@ -709,6 +631,7 @@ export function buildSightDetail(doc, proj, uNight, stoneMat) {
 		for (const r of s.roofs || []) mansard(r.map(([lon, lat]) => proj(lon, lat)), s.h, s.domeCol, new THREE.Color(s.col).multiplyScalar(0.8).getHex(), parts)
 		for (const b of s.b) {
 			const P = openRing(b.r).map(([lon, lat]) => proj(lon, lat))
+			if (STATELY[s.id]) { if (b === s.b[0]) stately.push([s.id, STATELY[s.id](P, s.b.map(q => openRing(q.r).map(([lon, lat]) => proj(lon, lat))))]); continue }
 			if (s.style === 'pavilion') { flames.push(pavilion(P, parts)); continue }
 			if (s.style === 'foundation') { heydarFoundation(P, facades, parts, (ring, y, col, rise, inset) => mansard(ring, y, col, null, parts, rise, inset)); continue }
 			if (s.style === 'ogive') { ogive(s, P, b.h, st, facades, parts); continue }
@@ -716,14 +639,20 @@ export function buildSightDetail(doc, proj, uNight, stoneMat) {
 			if (s.style === 'classic') classicParts(s, P, b.h, parts)
 			if (s.style === 'gothic') (s.id === 'palace-of-happiness' ? mukhtarovParts : gothicParts)(s, P, b.h, parts)
 			if (s.style === 'stalinist') stalinistParts(s, P, b.h, parts)
-			if (s.style === 'venetian') venetianParts(s, P, b.h, parts)
 			if (s.terminal) terminalParts(s, P, b.h, parts)
 		}
-		// the Academy's nine-storey core rises from the wings' roofs
-		if (s.style === 'academy' && s.core) { extrude(s.core, null, s.coreH, s.h, proj, s.col, st, s.fh, facades); academyParts(s, proj, parts) }
+	}
+	const faceMat = facadeMaterial(uNight, uTime)
+	// those modelled by hand: a mesh each (left out when not in view), their finest parts only from near
+	for (const [id, K] of stately) {
+		const far = new THREE.Mesh(merge(K.far), faceMat); far.name = id; far.castShadow = far.receiveShadow = true; group.add(far)
+		if (!K.near.length) continue
+		const g = merge(K.near); g.computeBoundingSphere()
+		const c = g.boundingSphere.center.clone(), lod = new THREE.LOD(), m = new THREE.Mesh(g.translate(-c.x, 0, -c.z), faceMat)
+		m.receiveShadow = true; m.name = id + ', fine parts'; lod.position.set(c.x, 0, c.z); lod.addLevel(m, 0); lod.addLevel(new THREE.Object3D(), 420); group.add(lod)
 	}
 	if (facades.length) {
-		const m = new THREE.Mesh(merge(facades.map(g => g)), facadeMaterial(uNight, uTime))
+		const m = new THREE.Mesh(merge(facades.map(g => g)), faceMat)
 		m.castShadow = m.receiveShadow = true; group.add(m)
 	}
 	if (stone.length) { const m = new THREE.Mesh(merge(stone), stoneMat); m.castShadow = m.receiveShadow = true; group.add(m) }

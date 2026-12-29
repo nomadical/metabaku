@@ -4,7 +4,7 @@
 // was pulled in against the other half of a dual carriageway. Fuller in the inner city.
 // Instanced in 500 m tiles: two boxes beyond LOD, hidden beyond FAR, shadows only within SHADOW.
 import * as THREE from 'three'
-import { rim } from './toon.mjs?v=7'
+import { rim } from './toon.mjs?v=8'
 import { travelHwOf, sideOf, hwOf } from './streets.mjs?v=39'
 import { lodOf, updateLod } from './tiles.mjs?v=11'
 
