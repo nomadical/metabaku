@@ -222,6 +222,8 @@ const out = {
 	aliyevPalace: {ring: [[49.841025, 40.377825], [49.841824, 40.378108], [49.841922, 40.377884], [49.842037, 40.377621], [49.841172, 40.377499], [49.841099, 40.377661], [49.841025, 40.377825]], at: [49.842031, 40.377861], turn: 341.4, hand: -1, level: [12, -3]},
 	// the Russian Drama Theatre: OSM's outline; at: the middle of the front on Xaqani street. Its measures: src/russianDramaCore.mjs
 	russianDrama: {ring: [[49.840605, 40.372562], [49.840749, 40.372227], [49.841207, 40.372341], [49.841149, 40.372475], [49.841071, 40.372658], [49.840948, 40.372627], [49.841033, 40.37243], [49.840955, 40.372411], [49.840863, 40.372627], [49.840783, 40.372607], [49.840605, 40.372562]], at: [49.840978, 40.372284], turn: 72.0, hand: -1, level: [0, -3]},
+	// the State Property Committee: OSM's outline of its tower; at: under the middle of the tower's front; level: the foot of its steps. Its measures: src/statePropertyCore.mjs
+	stateProperty: {ring: [[49.864341, 40.383515], [49.864392, 40.383313], [49.864658, 40.383351], [49.864607, 40.383554], [49.864341, 40.383515]], at: [49.8644005, 40.3834043], turn: 169.2, hand: -1, level: [0, -13]},
 	// the 28 May metro station's entrance hall: OSM's outline; at: under the prow's tip; level: its foot. Its measures: src/metro28MayCore.mjs
 	metro28May: {ring: [[49.848402, 40.379992], [49.848558, 40.379683], [49.848879, 40.379753], [49.849217, 40.379871], [49.849064, 40.380216], [49.848402, 40.379992]], at: [49.8484386, 40.3795483], turn: 63.1, hand: -1, level: [9.6, 7.3]},
 	// the Music Academy and its Opera Studio: OSM's outlines; at: the middle of the portico's front. Its measures: src/musicAcademyCore.mjs
