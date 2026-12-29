@@ -321,6 +321,18 @@ export function* cityPaths(doc, proj, { hwOf, skip = () => false, skipPath = p =
 			}
 			return people
 		},
+		// a walking street: S { P: its ring, along: [x, z] a unit vector, on: people per 100 m at the busiest hour, lanes:
+		// [those going along, those coming back], each a list of [from, to] in m to the right of the line, seen along }.
+		// The edges on it, running its way, get the people and the lanes (E.wide); returns how many metres that is.
+		busy(S) {
+			let len = 0
+			for (const E of edges) {
+				const a = nodes[E.a], b = nodes[E.b], c = E.dx * S.along[0] + E.dz * S.along[1]
+				if (E.zebra || Math.abs(c) < 0.8 || !inRing((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, S.P)) continue
+				E.on = Math.max(E.on, S.on); E.wide = { way: Math.sign(c), lanes: S.lanes }; len += E.L
+			}
+			return len
+		},
 		// the edges with some part within r of (x, z)
 		near(x, z, r) {
 			const out = new Set()

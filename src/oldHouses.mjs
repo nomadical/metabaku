@@ -3,10 +3,10 @@
 // drawn only near: iron balconies, şüşəbənd (the glazed timber boxes of old Baku), steps, downpipes, lamps, AC
 // boxes, flower pots, roof tanks and dishes. Frames, panes, door panels and window bars are drawn by the shader.
 import * as THREE from 'three'
-import earcut from 'https://esm.sh/earcut@2.2.4'
+import earcut from '../lib/earcut-2.2.4.mjs'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { terrainMode } from './terrain.mjs?v=16'
-import { NOISE } from './surfaceDetail.mjs?v=26'
+import { terrainMode } from './terrain.mjs?v=17'
+import { NOISE } from './surfaceDetail.mjs?v=27'
 import * as K from './oldHousesCore.mjs?v=6'
 import { drawKit } from './facadeKit.mjs?v=2'
 
@@ -115,16 +115,16 @@ function shell(m, house, lay, add) {
 
 const at2 = (w, u, y, d) => [w.p[0] + w.t[0] * u + w.n[0] * d, y, w.p[1] + w.t[1] * u + w.n[1] * d]
 
-function material({ uNight, uLit }) {
+function material({ uNight, uLit, flood }) {
 	const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, flatShading: true, envMapIntensity: 0.35 })
 	mat.onBeforeCompile = sh => {
-		sh.uniforms.uNight = uNight; sh.uniforms.uLit = uLit
+		sh.uniforms.uNight = uNight; sh.uniforms.uLit = uLit; sh.uniforms.uFlood = { value: new THREE.Vector3(...(flood || [0, 0, 0.001])) }
 		sh.vertexShader = sh.vertexShader
-			.replace('#include <common>', '#include <common>\nattribute vec4 aA; attribute vec2 aS; varying vec4 vA; varying vec2 vS;')
-			.replace('#include <begin_vertex>', '#include <begin_vertex>\nvA = aA; vS = aS;')
+			.replace('#include <common>', '#include <common>\nattribute vec4 aA; attribute vec2 aS; varying vec4 vA; varying vec2 vS; varying vec2 vFl;')
+			.replace('#include <begin_vertex>', '#include <begin_vertex>\nvA = aA; vS = aS; vFl = (modelMatrix * vec4(position, 1.0)).xz;')
 		sh.fragmentShader = sh.fragmentShader
 			.replace('#include <common>', `#include <common>
-				uniform float uNight; uniform vec2 uLit; varying vec4 vA; varying vec2 vS;
+				uniform float uNight; uniform vec2 uLit; uniform vec3 uFlood; varying vec4 vA; varying vec2 vS; varying vec2 vFl;
 				${NOISE}
 				// a bar w wide round each whole p, fading to its mean where it is finer than a pixel
 				float ohBar(float p, float w) { float fw = fwidth(p), d = abs(fract(p + 0.5) - 0.5); return mix(1.0 - smoothstep(w * 0.5 - fw * 0.5, w * 0.5 + fw * 0.5, d), min(w, 1.0), clamp(fw * 2.0 - 0.4, 0.0, 1.0)); }
@@ -184,7 +184,7 @@ function material({ uNight, uLit }) {
 					float on = step(0.45, fract(r * 57.0)) * step(fract(r * 97.0), uLit.x); if (k > 2.5 && k < 3.5) on = 1.0;
 					ohLit = on * glass; ohLamp = mix(vec3(1.0, 0.7, 0.38), vec3(0.8, 0.88, 1.0), step(0.9, fract(r * 41.0))) * (0.35 + 0.5 * fract(r * 19.0)) * (1.0 - 0.4 * curtain);
 				}`)
-			.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += ohLamp * ohLit * uNight;')
+			.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += ohLamp * ohLit * uNight;\n{ float y = max(vA.y, 0.0), up = 1.0 - fract((y - 0.4) / 4.4); totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.7, 0.36) * uNight * (0.1 + 0.42 * up * up) * smoothstep(2.0, 5.0, y) * (1.0 - smoothstep(uFlood.z * 0.85, uFlood.z, distance(vFl, uFlood.xy))); }') // floodlit from each cornice, round uFlood: Nizami (nizami.mjs)
 	}
 	mat.customProgramCacheKey = () => 'oldhouses'
 	return mat
@@ -249,8 +249,8 @@ const TIMBERS = [[0.13, 0.095, 0.075], [0.26, 0.12, 0.06], [0.075, 0.07, 0.066],
 
 // houses: [{ id, P, holes, h, base, foot, wall }]; roofs: every building there, [{ id, P, top }]
 // more({ houses, roofs }): what else stands in the lanes, asked once the houses are laid out; its `lamps` hang on the houses too
-export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = false, more = null }) {
-	const group = new THREE.Group(), index = K.roofIndex(roofs), tiles = new Map(), mat = material({ uNight, uLit })
+export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = false, more = null, flood = null }) {
+	const group = new THREE.Group(), index = K.roofIndex(roofs), tiles = new Map(), mat = material({ uNight, uLit, flood })
 	const fitMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05, flatShading: true, envMapIntensity: 0.35, side: THREE.DoubleSide })
 	const lampMat = fitMat.clone(); lampMat.emissive = new THREE.Color(0xffb866)
 	lampMat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= step(0.5, vColor.r);') } // its glass alone
@@ -267,8 +267,8 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 	const laid = []
 	for (const house of houses) {
 		house.r = K.seedOf(house.P)
-		const lay = K.layHouse(house, ground, index), i = Math.floor(house.P[0][0] / TILE), j = Math.floor(house.P[0][1] / TILE), key = i + ',' + j
-		if (!tiles.has(key)) tiles.set(key, { o: [(i + 0.5) * TILE, (j + 0.5) * TILE], m: new Shell(), fits: {} })
+		const lay = K.layHouse(house, ground, index), i = Math.floor(house.P[0][0] / TILE), j = Math.floor(house.P[0][1] / TILE), oc = !!house.id?.oc, key = i + ',' + j + (oc ? '' : ',new') // the Old City's apart from the rest: only they are shown in 1898 (baku1898.mjs)
+		if (!tiles.has(key)) tiles.set(key, { o: [(i + 0.5) * TILE, (j + 0.5) * TILE], m: new Shell(), fits: {}, oc })
 		const tl = tiles.get(key)
 		shell(tl.m, house, lay, (part, f) => (tl.fits[part] ||= []).push({ ...f, wood: f.tint }))
 		const wood = lay.style.wood ? rgb(lay.style.wood) : TIMBERS[Math.floor(house.r * 331) % TIMBERS.length]
@@ -280,8 +280,9 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 	const kin = p => p.replace(/w$/, ''), geos = {}, list = [], M = new THREE.Matrix4(), c = new THREE.Color(), count = {}
 	for (const tl of tiles.values()) {
 		const mesh = new THREE.Mesh(tl.m.geometry(tl.o), mat)
+		tl.m = null // the lists it was put together in, ~35 MB over all tiles
 		mesh.position.set(tl.o[0], 0, tl.o[1]); mesh.castShadow = mesh.receiveShadow = true
-		mesh.name = 'old-houses-walls'; group.add(mesh)
+		mesh.name = 'old-houses-walls'; mesh.userData.past = tl.oc; group.add(mesh)
 		const parts = []
 		for (const [part, F] of Object.entries(tl.fits)) {
 			if (small && (part === 'pot' || part === 'dish')) continue
@@ -294,7 +295,7 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 				im.setMatrixAt(k, M)
 				im.setColorAt(k, kin(part) === 'box' ? c.setRGB(...f.wood) : Array.isArray(f.tint) ? c.setRGB(...f.tint) : c.setScalar(part === 'ac' || part === 'pot' ? 0.8 + 0.3 * ((k * 0.618) % 1) : 1))
 			})
-			im.position.set(tl.o[0], 0, tl.o[1]); im.receiveShadow = true; im.name = 'old-houses-' + part
+			im.position.set(tl.o[0], 0, tl.o[1]); im.receiveShadow = true; im.name = 'old-houses-' + part; im.userData.past = tl.oc && part !== 'ac' && part !== 'dish'
 			im.computeBoundingSphere(); group.add(im); parts.push([part, im])
 			count[part] = (count[part] || 0) + F.length
 		}

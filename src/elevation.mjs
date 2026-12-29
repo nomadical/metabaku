@@ -8,8 +8,8 @@
 // ribbons, the structure (deck edges, parapets, piers, retaining walls along the ramps), and a lookup
 // that lifts vehicles following a polyline onto the decks they drive along.
 import * as THREE from 'three'
-import { hwOf, key } from './streets.mjs?v=36'
-import { DECK, GRADE, FOOT_H, FOOT_RAMP, SIDEWALK_W, elevate } from './elevationCore.mjs?v=7'
+import { hwOf, key } from './streets.mjs?v=38'
+import { DECK, GRADE, FOOT_H, FOOT_RAMP, SIDEWALK_W, elevate } from './elevationCore.mjs?v=8'
 
 export function buildElevation(doc, proj) {
 	const roads = doc.roads.filter(r => r.p.length > 1)
@@ -92,6 +92,7 @@ export function buildElevation(doc, proj) {
 	const g = new THREE.BufferGeometry()
 	g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
 	g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3))
+	pos.length = nrm.length = 0 // copied; tri() would keep them
 	const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x8e8a82, roughness: 0.9, envMapIntensity: 0.3 }))
 	mesh.castShadow = true; mesh.receiveShadow = true
 

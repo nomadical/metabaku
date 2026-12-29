@@ -1,8 +1,8 @@
 // Ground detail from OSM: asphalt road surfaces, parks/green areas, and instanced trees.
 import * as THREE from 'three'
-import { crownLight } from './toon.mjs?v=5'
+import { crownLight } from './toon.mjs?v=7'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
-import earcut from 'https://esm.sh/earcut@2.2.4'
+import earcut from '../lib/earcut-2.2.4.mjs'
 
 // Make every triangle of a flat XZ index list wind counter-clockwise seen from above, so its front face
 // points up. Back faces of a DoubleSide material get flipped normals (pointing down): no sunlight, no shadows.

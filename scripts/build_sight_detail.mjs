@@ -107,7 +107,7 @@ add('ismailiyya', 'venetian', inside(outline(feat('way', 153876715))), { col: 0x
 	const core = [meet(front_, left), meet(front_, right), meet(back, right), meet(back, left)]
 	add('academy', 'academy', inside(R), { col: 0xd6bd8c, fh: 4.4, h: 18, core: [...core, core[0]], coreH: 36, towerH: 9, exact: true })
 }
-// Puppet Theatre, Museum Center and the Mugham Center: 3D Warehouse models (data/warehouse.json)
+// Museum Center: 3D Warehouse model (data/warehouse.json); the Puppet Theatre: src/puppetTheatre.mjs; the Mugham Center: src/mughamCenter.mjs
 // Museum Centre (1980s, the former Lenin Museum): slim white piers in front of dark glass
 // Four Seasons (2012; ReardonSmith): Beaux-Arts sandstone over a tall arcade, nine storeys, a verdigris mansard with dormers
 // along each wing (`roofs`: the wings' outlines, square-cornered) and three round corner towers under domes with

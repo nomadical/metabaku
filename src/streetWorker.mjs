@@ -3,12 +3,14 @@
 // The roads and the Old City's outline are read here (the page reads them too: the second request comes from
 // the cache), the bridges' profiles worked out again (elevationCore). Then, once the page has sent the
 // terrain, both versions are draped here too (drapeCore: what terrain.drapeFine does on the page).
-// Messages in: { roadsUrl, detailUrl, LON0, LAT0, KX, KY, far }, then { terrain: { on, grid, data, tol, farTol } }.
+// Messages in: { roadsUrl, detailUrl, LON0, LAT0, KX, KY, far, near }, then { terrain: { on, grid, data, tol, farTol } }.
 // The answer: { near, far, draped }, each version { asphalt, pave } typed arrays for streets.streetMeshes,
 // or { error }.
 import { fetchJSON } from './packed.mjs?v=4'
-import { streetArrays } from './streetsCore.mjs?v=7'
-import { elevationProfiles } from './elevationCore.mjs?v=7'
+import { nearRoads, nearTest } from './nearCity.mjs?v=2'
+import { clearPaving } from './nizamiCore.mjs?v=1'
+import { streetArrays } from './streetsCore.mjs?v=8'
+import { elevationProfiles } from './elevationCore.mjs?v=8'
 import { makeGround } from './groundSample.mjs?v=5'
 import { curvature, tessellateArrays } from './drapeCore.mjs?v=6'
 
@@ -33,16 +35,15 @@ self.onmessage = async ({ data: m }) => {
 			fetch(m.detailUrl).then(r => r.ok ? r.json() : {}).catch(() => ({})),
 		])
 		if (!doc) throw new Error('roads failed to load')
-		if (detail.oldCity) doc.oldCity = detail.oldCity
 		const proj = (lon, lat) => [(lon - m.LON0) * m.KX, -(lat - m.LAT0) * m.KY]
+		if (m.near) nearRoads(doc, nearTest(proj, m.near.at, m.near.r)) // phones: as the page does
+		clearPaving(doc) // as the page does (nizamiCore.mjs)
+		if (detail.oldCity) doc.oldCity = detail.oldCity
 		const elev = elevationProfiles(doc, proj)
-		const near = streetArrays(doc, proj, elev), far = m.far ? streetArrays(doc, proj, elev, { far: true }) : null
-		const t = await terrain
-		if (t.on) {
-			const T = { grid: t.grid, ground: makeGround(t.grid, t.data), K: curvature(t) }
-			for (const a of [near.asphalt, near.pave]) drape(a, T, t.tol)
-			if (far) for (const a of [far.asphalt, far.pave]) drape(a, T, t.farTol)
-		}
+		const t = await terrain, T = t.on ? { grid: t.grid, ground: makeGround(t.grid, t.data), K: curvature(t) } : null
+		// one version at a time, draped before the next is built: both at once took over 1 GB
+		const make = (opts, tol) => { const s = streetArrays(doc, proj, elev, opts); if (T) for (const a of [s.asphalt, s.pave]) drape(a, T, tol); return s }
+		const near = make({}, t.tol), far = m.far ? make({ far: true }, t.farTol) : null
 		self.postMessage({ near, far, draped: !!t.on }, [...buffers(near.asphalt), ...buffers(near.pave), ...(far ? [...buffers(far.asphalt), ...buffers(far.pave)] : [])])
 	} catch (e) {
 		self.postMessage({ error: String(e && e.stack || e) })

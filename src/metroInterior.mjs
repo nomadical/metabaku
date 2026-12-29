@@ -5,8 +5,8 @@
 import * as THREE from 'three'
 import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { loadGLB } from './glb.mjs?v=20'
-import { terrainMode } from './terrain.mjs?v=16'
+import { loadGLB } from './glb.mjs?v=23'
+import { terrainMode } from './terrain.mjs?v=17'
 
 const LAMP_GAP = 8, TUNNEL_LEN = 360, PLAT_LEN = 110
 

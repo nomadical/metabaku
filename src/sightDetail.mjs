@@ -610,22 +610,6 @@ function ogive(s, P, H, st, facades, parts) {
 	for (const k of [-1, 1]) parts.push(paint(place(new THREE.CylinderGeometry(0.4, 0.4, 7, 8), cx + fr.t[0] * 7 * k + fr.n[0] * 3, 3.5, cz + fr.t[1] * 7 * k + fr.n[1] * 3), 0x3a3634))
 }
 
-// ---------- fountains (Fountains Square) and the Double Gates' towers ----------
-function fountains(s, proj, parts) {
-	const P = openRing(s.ring).map(([lon, lat]) => proj(lon, lat))
-	const f = frame(P), spots = []
-	for (let l = -0.7; l <= 0.71; l += 0.35) for (const w of [-0.3, 0.3]) {
-		const p = at(f, f.L * l, f.W * w * (Math.abs(l) > 0.5 ? 0 : 1))
-		if (pointInRing(p, P) && !spots.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 18)) spots.push(p)
-	}
-	for (const [x, z] of spots) {
-		parts.push(paint(place(new THREE.CylinderGeometry(4.6, 4.8, 0.7, 28), x, 0.35, z), 0xb9a98a))
-		parts.push(paint(place(new THREE.CylinderGeometry(3.4, 3.8, 1.1, 24), x, 0.9, z), 0xc8b996))
-		parts.push(paint(place(new THREE.CylinderGeometry(1.4, 1.8, 1.6, 16), x, 1.9, z), 0xc8b996))
-	}
-	return spots
-}
-
 // buildings re-modelled here, keyed by their first vertex (for the OSM extrusion filter)
 const key = r => r[0][0].toFixed(6) + ',' + r[0][1].toFixed(6)
 export function sightBuildingKeys(doc) {
@@ -637,10 +621,10 @@ export const sightKey = b => key(b.r)
 
 export function buildSightDetail(doc, proj, uNight, stoneMat) {
 	const group = new THREE.Group(), uTime = { value: 0 }
-	const facades = [], parts = [], stone = [], flames = [], jets = [], stately = []
+	const facades = [], parts = [], stone = [], flames = [], stately = []
 	for (const s of doc.sights || []) {
 		const st = STYLE[s.style]
-		if (s.style === 'fountains') { jets.push(...fountains(s, proj, parts)); continue }
+		if (s.style === 'fountains') continue // Fountains Square: fountainsSquare.mjs
 		if (s.id === 'shirvanshahs-palace') continue // its own model (shirvanshahs.mjs)
 		if (s.style === 'gate-towers') continue // the Double Gates are drawn with the Old City wall (cityDetail.mjs)
 		for (const d of s.domes || []) domedCorner(s, d, proj, parts)
@@ -694,19 +678,6 @@ export function buildSightDetail(doc, proj, uNight, stoneMat) {
 		const light = new THREE.PointLight(0xff9a3c, 0, 30, 2); light.position.set(x, 4, z); group.add(light)
 		anim.push((t, night) => { light.intensity = (2 + 0.4 * Math.sin(t * 13)) * 40 * (0.2 + night) })
 	}
-	const jetMat = new THREE.MeshStandardMaterial({ color: 0xe8f4ff, transparent: true, opacity: 0.6, roughness: 0.1, depthWrite: false })
-	const waterMat = new THREE.MeshStandardMaterial({ color: 0x3f7f9c, roughness: 0.05, metalness: 0.3 })
-	surfaceKind(waterMat, 'off'); surfaceKind(jetMat, 'off')
-	jets.forEach(([x, z], i) => {
-		const pool = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.3, 0.1, 24), waterMat); pool.position.set(x, 1.48, z); group.add(pool) // its top 8 cm over the basin's (1.45): level with it, they flickered
-		const jet = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.9, 1, 10, 1, true), jetMat); group.add(jet)
-		const crown = new THREE.Mesh(new THREE.SphereGeometry(1.4, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), jetMat); group.add(crown)
-		anim.push(t => {
-			const h = 4.5 + 1.2 * Math.sin(t * 0.9 + i * 1.7)
-			jet.scale.set(1, h, 1); jet.position.set(x, 2.7 + h / 2, z)
-			crown.position.set(x, 2.7 + h - 0.6, z); crown.scale.set(1, 1.3, 1)
-		})
-	})
 	const t0 = performance.now()
 	return {
 		group,

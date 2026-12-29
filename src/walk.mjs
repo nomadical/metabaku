@@ -78,6 +78,8 @@ export function createWalk({ camera, canvas, colliders: getColliders, onHelp, on
 		}
 		return f
 	}
+	// where a walk may start there: on the ground, or on a low terrace over it (steps lead up to those)
+	const stand = (x, z) => floorAt(x, z, ground(x, z) + 1.1)
 	// blocked at (x, z) for a body from y to y + h? Obstacles no higher than a step above y don't block.
 	function blocked(x, z, y, h) {
 		for (const i of near(x, z)) {
@@ -120,14 +122,14 @@ export function createWalk({ camera, canvas, colliders: getColliders, onHelp, on
 		// start on the street by where the camera was looking, else at the nearest free spot. How far off the street
 		// may be goes by how far the camera was: from close by, one means the very spot
 		let x = lookTo.x, z = lookTo.z
-		const street = starts(x, z, Math.min(60, from.distanceTo(lookTo) / 4)).find(p => !blocked(p.x, p.z, ground(p.x, p.z), HL.hull))
+		const street = starts(x, z, Math.min(60, from.distanceTo(lookTo) / 4)).find(p => !blocked(p.x, p.z, stand(p.x, p.z), HL.hull))
 		if (street) { x = street.x; z = street.z }
 		else outer: for (let r = 0; r < 200; r += 2)
 			for (let a = 0; a < Math.PI * 2; a += r ? 2 / r : 7) {
 				const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r
 				if (!blocked(px, pz, ground(px, pz), HL.hull)) { x = px; z = pz; break outer }
 			}
-		pos.set(x, ground(x, z), z)
+		pos.set(x, stand(x, z), z)
 		vel.set(0, 0, 0)
 		const d = new THREE.Vector3().subVectors(lookTo, from)
 		yaw = Math.atan2(-d.x, -d.z)

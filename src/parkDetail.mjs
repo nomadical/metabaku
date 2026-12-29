@@ -7,8 +7,8 @@
 import * as THREE from 'three'
 import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import earcut from 'https://esm.sh/earcut@2.2.4'
-import { terrainMode } from './terrain.mjs?v=16'
+import earcut from '../lib/earcut-2.2.4.mjs'
+import { terrainMode } from './terrain.mjs?v=17'
 
 const TILE = 500, CELL = 20
 const LAMP_GAP = 26, BENCH_GAP = 13, PATH_HW = 1.2
@@ -417,6 +417,7 @@ export function buildParkDetail(doc, { paths, roads, proj, hwOf, ground, green =
 		terrainMode(kitMesh, 'base')
 		group.add(kitMesh)
 	}
+	for (const G of [block, parkGrid, areaGrid, mapped, mappedB, paved, lawns]) G.m.clear() // only for placing things: ~40 MB that the functions below would keep
 	return {
 		group, surfaces,
 		// lantern spots for the night layer's lamp heads: [x, z, 1 on the seaside promenade]

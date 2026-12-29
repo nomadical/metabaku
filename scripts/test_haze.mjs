@@ -3,9 +3,10 @@
 //   node scripts/test_haze.mjs
 import { registerHooks } from 'node:module'
 import { readFileSync } from 'node:fs'
-const V = readFileSync(new URL('../index.html', import.meta.url), 'utf8').match(/"three": "([^"]+)"/)[1]
-// three.js as the page loads it, from the same address
-const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.text() }
+const page = new URL('../index.html', import.meta.url)
+// three.js as the page loads it: the copy in lib/
+const V = new URL(readFileSync(page, 'utf8').match(/"three": "([^"]+)"/)[1], page).href
+const get = async u => readFileSync(new URL(u), 'utf8')
 const src = new Map(), core = V.replace('three.module.js', 'three.core.js')
 const utils = V.replace('build/three.module.js', 'examples/jsm/utils/BufferGeometryUtils.js')
 await Promise.all([V, core, utils].map(async u => src.set(u, await get(u))))

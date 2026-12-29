@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
-import earcut from 'https://esm.sh/earcut@2.2.4'
+import earcut from '../lib/earcut-2.2.4.mjs'
 
 const RIM_W = 0.45, RIM_TOP = 0.6, WATER_Y = 0.46, POINT_R = 3
 const inside = ([x, z], P) => {

@@ -50,35 +50,6 @@ export function adoptTiles(mesh, split, { free = false } = {}) {
 	return tiles
 }
 
-// Swap two tilings of the same thing (tileMesh results on one grid of `size` from `origin`) by distance:
-// `far` tiles beyond `dist` (+ half the camera height) from the camera, `near` ones within.
-// update(cameraPosition) returns true when a tile casting shadows switched (the shadow map is stale).
-// force(true | false | null): tests, pin every tile far / near / back to distance.
-export function distanceLod(near, far, { size, origin = [0, 0], dist }) {
-	const tiles = new Map()
-	const slot = k => { let t = tiles.get(k); if (!t) { const [i, j] = k.split(',').map(Number); tiles.set(k, t = { near: [], far: [], x0: origin[0] + i * size, z0: origin[1] + j * size, isFar: null }) } return t }
-	for (const m of near) slot(m.userData.tile).near.push(m)
-	for (const m of far) slot(m.userData.tile).far.push(m)
-	let force = null
-	return {
-		force(v) { force = v; for (const t of tiles.values()) t.isFar = null },
-		update(cam) {
-			const at = dist + Math.max(cam.y, 0) * 0.5
-			let changed = false
-			for (const t of tiles.values()) {
-				const dx = Math.max(t.x0 - cam.x, 0, cam.x - t.x0 - size), dz = Math.max(t.z0 - cam.z, 0, cam.z - t.z0 - size)
-				const isFar = force ?? dx * dx + dz * dz > at * at
-				if (isFar === t.isFar) continue
-				t.isFar = isFar
-				for (const m of t.near) m.visible = !isFar
-				for (const m of t.far) m.visible = isFar
-				changed ||= [...t.near, ...t.far].some(m => m.castShadow)
-			}
-			return changed
-		},
-	}
-}
-
 // Instanced crowds (trees) in square tiles with a cheaper far geometry: near tiles draw `mesh`'s
 // geometry, tiles beyond `lodDist` (+ half the camera height) draw `lodGeometry`, beyond `far` nothing.
 // Tiles within `shadowDist` cast shadows. update(cameraPosition) returns true when the set of
@@ -92,7 +63,7 @@ export function tileInstances(mesh, { size = 500, midGeometry = null, midDist = 
 		const k = Math.floor(m.elements[12] / size) + ',' + Math.floor(m.elements[14] / size)
 		let b = buckets.get(k); if (!b) buckets.set(k, b = []); b.push(i)
 	}
-	const list = [], c = new THREE.Color()
+	const list = [], c = new THREE.Color(), full = mesh.geometry
 	for (const [k, idx] of buckets) {
 		const [tx, tz] = k.split(',').map(Number)
 		const near = new THREE.InstancedMesh(mesh.geometry, mesh.material, idx.length)
@@ -131,12 +102,13 @@ export function tileInstances(mesh, { size = 500, midGeometry = null, midDist = 
 			b.lod = lod
 		}
 	}
+	mesh = null // its instances are in the tiles now; update() would keep it, and them, for good
 	let useBlocks = true, useMid = true
 	function update(cam) {
 		let changed = updateLod(list, cam, lodDist, far, shadowDist)
 		if (midGeometry) for (const t of list) {
 			if (!t.near.visible) continue
-			const g = useMid && tileDistance(t, size, cam, t.y ??= ground(t.x, t.z)) > midDist ? midGeometry : mesh.geometry
+			const g = useMid && tileDistance(t, size, cam, t.y ??= ground(t.x, t.z)) > midDist ? midGeometry : full
 			if (t.near.geometry !== g) { t.near.geometry = g; changed ||= t.near.castShadow } // the same instances: only the shape changes
 		}
 		for (const b of blocks.values()) {

@@ -3,12 +3,9 @@
 // - Hilton Baku (2011, 25 floors): a blue glass slab on a cream stone podium, a cream crown band with
 //   square windows, and the rounded glass drum in the middle of its seaward face that rises above the slab
 //   to the revolving 360 Bar.
-// - Park Bulvar (2010): the mall's silver shell roof, one barrel vault along the building that rounds off
-//   at both ends, over a glazed ground floor; the flat central block with its skylight; the two glass
-//   bubbles at the ends.
 import * as THREE from 'three'
 import { surfaceKind } from './surfaceWeather.mjs?v=1'
-import { Mesher, material } from './stadiumMall.mjs?v=16'
+import { Mesher, material } from './stadiumMall.mjs?v=18'
 import { orientedBox } from './footprint.mjs?v=1'
 
 const open = P => (P.length > 1 && P[0][0] === P.at(-1)[0] && P[0][1] === P.at(-1)[1] ? P.slice(0, -1) : P)
@@ -73,71 +70,6 @@ export function hilton(spec, proj, uNight) {
 	m.wall(bar, DRUM, DRUM + 4.5, 0x24384d, { k: 2, em: [0.25, 0.2, 0.12] }, true)
 	m.wall(bar, DRUM + 4.5, DRUM + 5.5, H_STONE, {}, true)
 	m.cap(bar, DRUM + 5.5, H_ROOF)
-	return m.mesh(material(uNight))
-}
-
-// ---------- Park Bulvar ----------
-const PB_SHELL = 0xc4c8cb, PB_GLASS = 0x2e3c46, PB_STONE = 0xb9b2a5, PB_BLOCK = 0xd7d3cb, PB_SKY = 0x26333d, PB_BUBBLE = 0x5f8aa3
-export function parkBulvar(spec, proj, uNight) {
-	const P = ccw(open(spec.ring).map(([lon, lat]) => proj(lon, lat)))
-	const box = orientedBox(P), m = new Mesher()
-	const E = spec.eave, T = spec.h
-	// ground floors: glass behind a stone plinth all round
-	m.wall(P, 0, 0.8, PB_STONE, {}, true)
-	m.wall(P, 0.8, E, PB_GLASS, { k: 2 }, true)
-	// cross-sections across the long axis: where the line meets the outline
-	const across = l => {
-		const ox = box.cx + box.ux * l, oz = box.cz + box.uz * l
-		let w0 = Infinity, w1 = -Infinity
-		for (let i = 0; i < P.length; i++) {
-			const a = P[i], b = P[(i + 1) % P.length]
-			const la = (a[0] - box.cx) * box.ux + (a[1] - box.cz) * box.uz, lb = (b[0] - box.cx) * box.ux + (b[1] - box.cz) * box.uz
-			if ((la - l) * (lb - l) > 0 || la === lb) continue
-			const t = (l - la) / (lb - la), x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t
-			const w = (x - ox) * box.vx + (z - oz) * box.vz
-			w0 = Math.min(w0, w); w1 = Math.max(w1, w)
-		}
-		return w0 < w1 ? [w0, w1] : null
-	}
-	const L0 = -box.hl + 0.3, L1 = box.hl - 0.3, NS = Math.ceil((L1 - L0) / 2.5), NA = 14
-	let Wmax = 0
-	const secs = []
-	for (let i = 0; i <= NS; i++) { const l = L0 + (L1 - L0) * i / NS, w = across(l); secs.push(w && [l, ...w]); if (w) Wmax = Math.max(Wmax, w[1] - w[0]) }
-	// the vault: a near-semicircular profile across, its crown lower where the building narrows (round ends)
-	const pt = (l, w0, w1, t) => {
-		const wid = w1 - w0, crown = E + (T - E) * Math.min(1, wid / (Wmax * 0.8)) ** 0.6
-		const w = w0 + wid * t, y = E + (crown - E) * Math.sin(Math.PI * t) ** 0.55
-		return [box.cx + box.ux * l + box.vx * w, y, box.cz + box.uz * l + box.vz * w]
-	}
-	for (let i = 0; i < NS; i++) {
-		const a = secs[i], b = secs[i + 1]
-		if (!a || !b) continue
-		for (let j = 0; j < NA; j++) {
-			const t0 = j / NA, t1 = (j + 1) / NA
-			// panel seams every few sections: a slightly darker strip
-			const col = i % 4 === 0 ? 0xb3b8bc : PB_SHELL
-			m.quad(pt(a[0], a[1], a[2], t0), pt(a[0], a[1], a[2], t1), pt(b[0], b[1], b[2], t1), pt(b[0], b[1], b[2], t0), col, { face: 1 })
-		}
-	}
-	// gable ends of the vault: closed down to the eave
-	for (const s of [secs.find(Boolean), [...secs].reverse().find(Boolean)]) {
-		const c = pt(s[0], s[1], s[2], 0.5); c[1] = E
-		for (let j = 0; j < NA; j++) m.tri(c, pt(s[0], s[1], s[2], j / NA), pt(s[0], s[1], s[2], (j + 1) / NA), PB_SHELL)
-	}
-	// the flat block over the middle, with its dark skylight
-	if (spec.block) {
-		const B = ccw(open(spec.block).map(([lon, lat]) => proj(lon, lat)))
-		m.wall(B, E, spec.blockH, PB_BLOCK, { k: 5 }, true)
-		capAny(m, B, spec.blockH, PB_BLOCK)
-		const S = offset(B, -B.reduce((a, p, i) => Math.min(a, Math.hypot(p[0] - B[(i + 1) % B.length][0], p[1] - B[(i + 1) % B.length][1])), 1e9) * 0.28)
-		capAny(m, S, spec.blockH + 0.15, PB_SKY, { em: [0.12, 0.1, 0.07] })
-	}
-	// glass bubbles at the ends
-	for (const [lon, lat, r] of spec.bubbles || []) {
-		const [x, z] = proj(lon, lat), SEG = 20, RING = 8
-		const p = (i, j) => { const a = i / SEG * 2 * Math.PI, b = j / RING * Math.PI / 2; return [x + Math.cos(a) * Math.cos(b) * r, E * 0.8 + Math.sin(b) * r * 0.85, z + Math.sin(a) * Math.cos(b) * r] }
-		for (let i = 0; i < SEG; i++) for (let j = 0; j < RING; j++) m.quad(p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1), PB_BUBBLE, { k: 2, face: 1, em: [0.05, 0.07, 0.09] })
-	}
 	return m.mesh(material(uNight))
 }
 

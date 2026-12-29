@@ -7,8 +7,8 @@
 // - Yanar Dağ, the burning hillside: yanarDag.mjs.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { yanarDag } from './yanarDag.mjs?v=4'
-import { NOISE } from './surfaceDetail.mjs?v=26'
+import { yanarDag } from './yanarDag.mjs?v=6'
+import { NOISE } from './surfaceDetail.mjs?v=27'
 
 // courtyard: OSM's ring without the little notch of the gate passage
 const COURT = [[50.0087492, 40.4156705], [50.0087939, 40.4153589], [50.0086575, 40.4152688], [50.0083005, 40.4155097], [50.0084288, 40.4156315]]

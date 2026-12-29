@@ -10,9 +10,9 @@
 // All of it is ours: boxes and cones, nobody and nothing in particular.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { terrainMode } from './terrain.mjs?v=16'
-import { beside, LINES } from './mehelle.mjs?v=8'
-import { carGeometry, carMaterial } from './parkedCars.mjs?v=21'
+import { terrainMode } from './terrain.mjs?v=17'
+import { beside, LINES } from './mehelle.mjs?v=9'
+import { carGeometry, carMaterial } from './parkedCars.mjs?v=26'
 
 const BAKU = 4 * 3600e3
 // days from `date` to this year's Novruz (20 March), Baku time: negative before it

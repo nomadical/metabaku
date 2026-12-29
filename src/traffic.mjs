@@ -6,9 +6,9 @@
 // and tail lights at night. Models are the parked cars' (parkedCars.mjs); the taxis are yellow
 // saloons, as in the 1990s.
 import * as THREE from 'three'
-import { carGeometry, carMaterial, PAINT as CAR_PAINT } from './parkedCars.mjs?v=21'
-import { lanesOf, travelHwOf, medianLimits } from './streetsCore.mjs?v=7'
-import { CYCLE, GREEN, AMBER } from './signalsCore.mjs?v=7'
+import { carGeometry, carMaterial, PAINT as CAR_PAINT } from './parkedCars.mjs?v=26'
+import { lanesOf, travelHwOf, medianLimits } from './streetsCore.mjs?v=8'
+import { CYCLE, GREEN, AMBER } from './signalsCore.mjs?v=8'
 import { createTraffic } from './trafficSim.mjs?v=4'
 
 const TAXI = 0xf2b21f

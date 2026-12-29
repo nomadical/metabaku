@@ -9,7 +9,7 @@
 // Mall: a sandstone box with scattered square windows (lit magenta at night), a glazed top floor with a
 // terrace along the avenue under a wing-shaped louvred canopy on slender columns, LED-lit at night.
 import * as THREE from 'three'
-import { baseOf } from './terrain.mjs?v=16'
+import { baseOf } from './terrain.mjs?v=17'
 
 const C3 = hex => { const c = new THREE.Color(hex); return [c.r, c.g, c.b] }
 
@@ -74,7 +74,8 @@ export class Mesher {
 }
 
 // pattern kinds: 1 sandstone with scattered square windows, 2 curtain glass, 3 louvres, 4 pitch,
-// 5 stone with a regular window grid, 6 seating rows, 7 paving
+// 5 stone with a regular window grid, 6 seating rows, 7 paving, 8 curtain glass with thin dark joints that fade out
+// with distance
 export function material(uNight) {
 	const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.02, envMapIntensity: 0.4, side: THREE.DoubleSide })
 	mat.onBeforeCompile = sh => {
@@ -126,6 +127,12 @@ export function material(uNight) {
 					vec2 cell = floor(q / 1.2), f = fract(q / 1.2);
 					diffuseColor.rgb *= 0.9 + 0.14 * h21(cell);
 					diffuseColor.rgb *= 1.0 - 0.18 * (step(f.x, 0.03) + step(f.y, 0.03));
+				} else if (kind == 8.0) {
+					vec2 pane = q / vec2(1.5, 3.3), f = fract(pane), seen = 1.0 - smoothstep(0.2, 0.6, fwidth(pane));
+					diffuseColor.rgb *= 1.0 + (h21(floor(pane)) - 0.5) * 0.3 * seen.x * seen.y;
+					diffuseColor.rgb *= 1.0 - 0.5 * max(step(f.x, 0.05) * seen.x, step(f.y, 0.06) * seen.y);
+					float r = h21(floor(q / vec2(3.0, 3.3)));
+					lit = step(0.7, r) * (1.0 - 0.6 * step(f.x, 0.05) * seen.x); litC = vec3(1.0, 0.76, 0.45) * (0.06 + 0.16 * fract(r * 13.0));
 				}`)
 			.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 				totalEmissiveRadiance += (vEm + litC * lit) * uNight;`)
