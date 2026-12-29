@@ -8,6 +8,7 @@
 import { toLonLat, toLocal, inside, edgeDist } from './fountainsSquareCore.mjs?v=1'
 import { CORNER, P as CUT0, Q as CUT1 } from './cutCornerCore.mjs?v=1'
 import { hollowed } from './xaqaniCore.mjs?v=1'
+import { opened, KIOSK, kioskAt } from './wingedHouseCore.mjs?v=1'
 
 export const GH = 4.4 // the ground storey's height
 export const KINDS = ['clothes', 'shoes', 'jewelry', 'pharmacy', 'optician', 'books', 'food', 'houseware', 'flowers']
@@ -39,6 +40,14 @@ export const HOUSES = [
 			{ a: [204.6, 153.8], b: [224.1, 125.2], bays: [shop('clothes', 'ERNO', 0, 'grey'), shop('clothes', 'ERNO', 1, 'grey'), shop('clothes', 'Damat Tween', 0), { ...P, name: 'Xaqani Ticarət Mərkəzi' }, shop('food', 'Kafeden', 1, 'wood'), shop('houseware', 'Çinici'), shop('houseware', 'Çinici')] },
 			{ a: [224.1, 125.2], b: [228.8, 124], bays: [shop('houseware', 'Çinici', 1)] },
 			{ a: [228.8, 124], b: [269, 137.7], bays: [shop('houseware', 'Çinici'), shop('houseware', 'Çinici'), shop('food', 'Salam Baku', 1, 'blue'), shop('clothes', 'Brands', 0), { ...P, name: 'Xaqani Ticarət Mərkəzi' }, shop('clothes', 'Podium', 0), shop('food', 'Baku Center Inn', 1, 'blue'), shop('clothes')] }],
+	},
+	{ // N. Rəfibəyli 24, on the corner of Rəsul Rza and the lane to Fountains Square; relief: wingedHouse.mjs
+		at: [203, 121], relief: 'winged', h: 14.6, col: '#cdb68c', win: [1.06, 2.1],
+		faces: [{ at: [211, 125.1], rows: ['.....', 'rrffr', 'rrffr'], hang: [['balcony', 1, 2, 3], ['balcony', 2, 2, 3]] }, { at: [204.8, 130.8], alone: 1, rows: ['.', 'f', 'f'], hang: [['balcony', 1, 0, 0], ['balcony', 2, 0, 0]] }, { at: [196.8, 129.7], rows: ['.....', 'rrrrr', 'rrrrr'], hang: [] }],
+		walls: [
+			{ a: [214.7, 120.2], b: [207.4, 130], bays: [shop('food', 'MARKET', 1, 'red'), shop('food', 'Entrée', 0, 'wood'), shop('food', 'Entrée', 0, 'wood')] },
+			{ a: [207.4, 130], b: [202.2, 131.6], bays: [shop('food', 'Entrée', 1, 'wood')] },
+			{ a: [202.2, 131.6], b: [191.4, 127.8], bays: [shop('food', '', 1), shop('food'), shop('food')] }],
 	},
 	{ // Nizami 50, the round corner of the photos; relief: drawn by nizami50.mjs but on phones and in light mode
 		at: [215, 194], relief: 'n50', col: '#d6c8a8', win: [1.3, 2.1],
@@ -257,7 +266,7 @@ export function offSteps(p) {
 	return onTerrace(Math.max(0, u), Math.min(13.5, Math.max(u > COSTA.u[0] - 1 ? COSTA.d + 1.3 : 4.6, d)))
 }
 // names read off public street photos and maps of 2018 to 2026, not in OpenStreetMap at the time
-export const SEEN = ['ERNO', 'Damat Tween', 'Xaqani Ticarət Mərkəzi', 'Kafeden', 'Çinici', 'Salam Baku', 'Brands', 'Podium', 'Baku Center Inn', 'Unotendenza', 'Azari Parfum', 'Austin Hotel', 'Əhli Keyf Baku', 'Pizza House', 'Ulduz Market', 'URFA', 'SOFRASI', 'Bahçe Store', 'Matti Aksesuar', 'Love Lokum & Baklava', 'Bargello', 'ROZEL', 'TENDENZA', 'Shaurma №1', 'Urfa Sofrası', 'LC WAIKIKI', 'MINISO', 'DERIMOD', 'RR Butik', 'Biju Mall', 'Central Bazaar', 'Namlı Kebap', 'Caravan Baku', 'Royal Love', 'Nizami Center Hostel', 'Chinar Sweet', 'By Hollywood', 'Bambi', 'Tokyo Plaza', 'NARGIZ MALL', 'COSTA COFFEE', 'Down Burger', 'Khan', "Happy Moon's", "Frankie's"]
+export const SEEN = ['Entrée', 'MARKET', 'ERNO', 'Damat Tween', 'Xaqani Ticarət Mərkəzi', 'Kafeden', 'Çinici', 'Salam Baku', 'Brands', 'Podium', 'Baku Center Inn', 'Unotendenza', 'Azari Parfum', 'Austin Hotel', 'Əhli Keyf Baku', 'Pizza House', 'Ulduz Market', 'URFA', 'SOFRASI', 'Bahçe Store', 'Matti Aksesuar', 'Love Lokum & Baklava', 'Bargello', 'ROZEL', 'TENDENZA', 'Shaurma №1', 'Urfa Sofrası', 'LC WAIKIKI', 'MINISO', 'DERIMOD', 'RR Butik', 'Biju Mall', 'Central Bazaar', 'Namlı Kebap', 'Caravan Baku', 'Royal Love', 'Nizami Center Hostel', 'Chinar Sweet', 'By Hollywood', 'Bambi', 'Tokyo Plaza', 'NARGIZ MALL', 'COSTA COFFEE', 'Down Burger', 'Khan', "Happy Moon's", "Frankie's"]
 // the arcade house's own frame: u along its Nizami front from the west corner, v into the house
 export const ARC = { o: [179.5, 198.5], to: [208.4, 208.7], len: 30.65, end: 30.65, depth: 4, arches: 7, wall: 0.5, room: [7.7, 11.4], door: [1.4, 2.7], window: [3.5, 7] }
 const R = [(208.4 - 179.5) / 30.65, (208.7 - 198.5) / 30.65]
@@ -317,6 +326,7 @@ export function solids() {
 	for (const t of TERRACES) add(planters(t), 0.95)
 	for (const [a, b, c, d, t] of terrace()) out.push({ P: [onTerrace(a, c), onTerrace(b, c), onTerrace(b, d), onTerrace(a, d)], bottom: -1.5, top: t, on: onTerrace(south().L / 2, 0) })
 	for (const [a, b, c, d, top, bottom] of roomSolids()) out.push({ P: [onTerrace(a, c), onTerrace(b, c), onTerrace(b, d), onTerrace(a, d)], bottom, top, on: onTerrace(south().L / 2, 0) })
+	{ const [x, z] = [KIOSK.w / 2, KIOSK.d / 2]; add([[-x, -z], [x + 0.5, -z], [x + 0.5, z], [-x, z]].map(p => kioskAt(...p)), KIOSK.top) }
 	for (const s of street()) add([[-s.r, -s.r], [s.r, -s.r], [s.r, s.r], [-s.r, s.r]].map(([x, y]) => [s.p[0] + x, s.p[1] + y]), s.h)
 	return out
 }
@@ -337,7 +347,7 @@ export function street() {
 		...[[108, 163.5], [107.5, 180], [131, 184.5], [108, 138], [101, 125]].map(p => ({ k: 'lamp', p, yaw: 0.33, r: 0.32, h: 4.4 }))]
 }
 // the street's own paving, wall to wall round the crossing: scales like the square's
-export const PAVED = [[97.4, 178], [98.6, 188.6], [115.1, 194.1], [119.7, 191.8], [133.4, 196.3], [138.7, 195.1], [143.1, 186.8], [167.4, 199.7], [161.9, 210], [158.8, 208.4], [150.2, 224.4], [161.6, 224.4], [176, 199.3], [179.5, 198.5], [208.4, 208.7], [273.2, 231.8], [271.1, 237.7], [299.3, 247.2], [312.3, 251.1], [314.3, 248.6], [316.4, 247.8], [319.8, 247.2], [373.2, 264.5], [368.5, 278.3], [377.1, 283], [409.5, 293.8], [415, 278], [405.8, 263.5], [355.9, 246.2], [321.9, 233.8], [319.7, 230.4], CORNER, CUT0, CUT1, [275.5, 217.5], [246.4, 208.4], [190.1, 190.1], [187.1, 188.3], [187.1, 184.6], [195.7, 169.8], [204.6, 153.8], [224.1, 125.2], [214.7, 120.2], [207.4, 130], [202.2, 131.6], [194.7, 142.1], [196.8, 147.3], [175.2, 181.7], [169.7, 182.8], [159, 176.9], [143.6, 168.4], [129.1, 160.4], [122.3, 156.8], [105.4, 147.5], [120.5, 118.4], [118, 111], [113.8, 107.8], [101.3, 109.1], [90.2, 145.2], [93.5, 156], [97, 160]]
+export const PAVED = [[97.4, 178], [98.6, 188.6], [115.1, 194.1], [119.7, 191.8], [133.4, 196.3], [138.7, 195.1], [143.1, 186.8], [167.4, 199.7], [161.9, 210], [158.8, 208.4], [150.2, 224.4], [161.6, 224.4], [176, 199.3], [179.5, 198.5], [208.4, 208.7], [273.2, 231.8], [271.1, 237.7], [299.3, 247.2], [312.3, 251.1], [314.3, 248.6], [316.4, 247.8], [319.8, 247.2], [373.2, 264.5], [368.5, 278.3], [377.1, 283], [409.5, 293.8], [415, 278], [405.8, 263.5], [355.9, 246.2], [321.9, 233.8], [319.7, 230.4], CORNER, CUT0, CUT1, [275.5, 217.5], [246.4, 208.4], [190.1, 190.1], [187.1, 188.3], [187.1, 184.6], [195.7, 169.8], [204.6, 153.8], [224.1, 125.2], [214.7, 120.2], [207.4, 130], [202.2, 131.6], [191.4, 127.8], [170.9, 120.7], [164, 131.6], [187.2, 139.5], [194.7, 142.1], [196.8, 147.3], [175.2, 181.7], [169.7, 182.8], [159, 176.9], [143.6, 168.4], [129.1, 160.4], [122.3, 156.8], [105.4, 147.5], [120.5, 118.4], [118, 111], [113.8, 107.8], [101.3, 109.1], [90.2, 145.2], [93.5, 156], [97, 160]]
 
 // Changes the city's documents before anything is built from them: the five houses' upper storeys are laid out like the
 // other houses copied from photos (b.ph, fronts), and the arcade house is cut in two, its ground floor without the
@@ -351,6 +361,7 @@ export function prepare(buildings, fronts, { relief = false } = {}) { // relief:
 		if (H.h) b.h = H.h
 		if (H.low && relief) b.h = H.low
 		if (H.relief === 'xaqani' && relief) { const R = hollowed(b.r.slice(0, -1).map(toLocal)).map(toLonLat); b.r = [...R, R[0]] }
+		if (H.relief === 'winged' && relief) { const R = opened(b.r.slice(0, -1).map(toLocal)).map(toLonLat); b.r = [...R, R[0]] }
 		if (H.relief === 'cut' && relief) { const R = b.r.slice(0, -1), i = R.findIndex(p => Math.hypot(...toLocal(p).map((v, k) => v - CORNER[k])) < 0.6), back = Math.hypot(...toLocal(R.at(i - 1)).map((v, k) => v - CUT0[k])) < Math.hypot(...toLocal(R.at(i - 1)).map((v, k) => v - CUT1[k])); R.splice(i, 1, ...(back ? [CUT0, CUT1] : [CUT1, CUT0]).map(toLonLat)); b.r = [...R, R[0]] }
 		if (H.keep) continue
 		b.ph = 1
@@ -388,6 +399,11 @@ export function prepare(buildings, fronts, { relief = false } = {}) { // relief:
 // side streets end where the paving begins: their asphalt would lie over it. -> how many were cut short
 export function clearPaving(roads) {
 	let n = 0
+	for (const w of roads.paths || []) { // the footpath down Rəsul Rza is mapped through the press kiosk: it goes round it, on the mall's side
+		const L = w.p.map(toLocal), k = L.findIndex((b, i) => { if (!i) return false; const a = L[i - 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = Math.max(0, Math.min(1, ((KIOSK.at[0] - a[0]) * (b[0] - a[0]) + (KIOSK.at[1] - a[1]) * (b[1] - a[1])) / (l * l || 1))); return l < 60 && Math.hypot(a[0] + (b[0] - a[0]) * t - KIOSK.at[0], a[1] + (b[1] - a[1]) * t - KIOSK.at[1]) < 2.5 })
+		if (k < 1) continue
+		const by = [-2.2, 2.2].map(z => kioskAt(-KIOSK.w / 2 - 1.1, z)); if (Math.hypot(L[k - 1][0] - by[0][0], L[k - 1][1] - by[0][1]) > Math.hypot(L[k - 1][0] - by[1][0], L[k - 1][1] - by[1][1])) by.reverse(); w.p.splice(k, 0, ...by.map(toLonLat))
+	}
 	for (const w of roads.minor || []) for (const end of [0, 1]) {
 		const P = end ? [...w.p].reverse() : w.p, L = P.map(toLocal); if (Math.abs(L[0][0] - 250) > 250 || !inside(L[0], PAVED)) continue
 		const k = L.findIndex(p => !inside(p, PAVED)); if (k < 1) continue

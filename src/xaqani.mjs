@@ -20,13 +20,13 @@ export function buildXaqani({ at, y, shop, sign }) {
 
 // ---- parts ----
 // a sheet between two rows of points; out: which way it faces
-function sheet(G, P, Q, out) {
+export function sheet(G, P, Q, out) {
 	for (let i = 1; i < P.length; i++) {
 		const [a, b, c, d] = [P[i - 1], P[i], Q[i], Q[i - 1]], u = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], w = [d[0] - b[0], d[1] - b[1], d[2] - b[2]], n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], L = Math.hypot(...n); if (L < 1e-9) continue
 		const o = typeof out === 'function' ? out(a) : out, s = (n[0] * o[0] + n[1] * o[1] + n[2] * o[2] < 0 ? -1 : 1) / L; G.quad(a, b, c, d, n.map(v => v * s))
 	}
 }
-const lathe = (P, n) => new THREE.LatheGeometry(P.map(p => new THREE.Vector2(...p)), n)
+export const lathe = (P, n) => new THREE.LatheGeometry(P.map(p => new THREE.Vector2(...p)), n)
 // a round fluted column, its foot and its capital; z its middle
 function pillar(G, x, z, r, y0, y1, hex = PALE) {
 	const k = r / 0.25, foot = y0 + 0.24 * k, neck = y1 - 0.4 * k
