@@ -355,7 +355,6 @@
 				<li>Дом около гостиницы &quot;Бакы&quot;: <a href="https://3dwarehouse.sketchup.com/model/aea02f8a9c32800f2a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Жилой комплекс Azinko Holdinq (дом1): <a href="https://3dwarehouse.sketchup.com/model/b8001f987534482c2a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Kindergarden at Yasamal: <a href="https://3dwarehouse.sketchup.com/model/e6ac346e8d93abe642dbb1ff8e17ac2" target="_blank" rel="noopener">Huseyn</a> (3D Warehouse)</li>
-				<li>&quot;Mirvari&quot; kafesi ( кафе &quot;Жемчужина&quot;): <a href="https://3dwarehouse.sketchup.com/model/5970b54bdc238b0228d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>House 3: <a href="https://3dwarehouse.sketchup.com/model/cf1c6e78a7daaa744be97e2e28b1927d" target="_blank" rel="noopener">Alili Ramiz</a> (3D Warehouse)</li>
 				<li>Azerbaijan Republic State Migration Serv: <a href="https://3dwarehouse.sketchup.com/model/a7bed5bc24a89b012a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Жилой комплекс AZINKO: <a href="https://3dwarehouse.sketchup.com/model/201d3b40a8fd237928d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
@@ -588,10 +587,10 @@
 		import { buildKiosks } from './src/kiosks.mjs?v=2'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
 		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=18'
-		import { podiumTop } from './src/flamePodium.mjs?v=16'
+		import { podiumTop } from './src/flamePodium.mjs?v=17'
 		import { buildFunicular } from './src/funicular.mjs?v=13'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=11'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=137'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=138'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=12'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=15'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=23'
@@ -1001,7 +1000,7 @@
 			fetch('./data/metro.json').then(r => r.json()),
 			must(ROADS_URL),
 			must('./data/green.json?v=6'),
-			fetch('./data/landmarks.json?v=55').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=53').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
+			fetch('./data/landmarks.json?v=56').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=54').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
 			must('./data/rail.json?v=2'),
 			fetch('./data/piers.json?v=2').then(r => r.ok ? r.json() : { areas: [], lines: [] }).catch(() => ({ areas: [], lines: [] })),
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),

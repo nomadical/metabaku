@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { terrainMode } from './terrain.mjs?v=17'
 import { bahramovStadium, ganjlikMall } from './stadiumMall.mjs?v=18'
-import { flamePodium, podiumTop } from './flamePodium.mjs?v=16'
+import { flamePodium, podiumTop } from './flamePodium.mjs?v=17'
 import { denizMall } from './denizMall.mjs?v=14'
 import { conventionCenter } from './conventionCenter.mjs?v=15'
 import { marriott } from './marriott.mjs?v=2'
@@ -22,13 +22,14 @@ import { heydarMosque } from './heydarMosque.mjs?v=14'
 import { cityExecutive } from './cityExecutive.mjs?v=2'
 import { hajinskiHouse } from './hajinskiHouse.mjs?v=2'
 import { school6 } from './school6.mjs?v=2'
-import { aliyevPalace } from './aliyevPalace.mjs?v=1'
-import { businessCentre } from './businessCentre.mjs?v=1'
-import { stateProperty } from './stateProperty.mjs?v=1'
-import { metro28May } from './metro28May.mjs?v=1'
-import { musicAcademy } from './musicAcademy.mjs?v=2'
-import { russianDrama } from './russianDrama.mjs?v=3'
-import { supremeCourt } from './supremeCourt.mjs?v=2'
+import { aliyevPalace } from './aliyevPalace.mjs?v=2'
+import { mirvari } from './mirvari.mjs?v=1'
+import { businessCentre } from './businessCentre.mjs?v=2'
+import { stateProperty } from './stateProperty.mjs?v=2'
+import { metro28May } from './metro28May.mjs?v=2'
+import { musicAcademy } from './musicAcademy.mjs?v=3'
+import { russianDrama } from './russianDrama.mjs?v=4'
+import { supremeCourt } from './supremeCourt.mjs?v=3'
 import { railwaysHq } from './railwaysHq.mjs?v=2'
 import { kapitalBank } from './kapitalBank.mjs?v=2'
 import { museumCenter } from './museumCenter.mjs?v=2'
@@ -62,7 +63,7 @@ const ringCentroid = r => {
 
 // buildings whose generic extrusion is replaced by a landmark model
 export function makeLandmarkFilter(doc) {
-	const rings = [doc.businessCentre, doc.stateProperty, doc.metro28May, doc.musicAcademy, doc.musicAcademy && { ring: doc.musicAcademy.opera }, doc.russianDrama, doc.aliyevPalace, doc.supremeCourt, doc.railwaysHq, doc.kapitalBank, doc.museumCenter, doc.centralBank, doc.isrPlaza, doc.school6, doc.hajinskiHouse, doc.cityExecutive, doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.marriott, doc.carpetMuseum, doc.mughamCenter, doc.dalgaPlaza, doc.puppetTheatre, doc.circus, doc.busTerminal, doc.martyrsMosque, doc.siniqqala, doc.lutheranChurch, doc.parkBulvar, doc.tazaPir, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
+	const rings = [doc.mirvari, doc.businessCentre, doc.stateProperty, doc.metro28May, doc.musicAcademy, doc.musicAcademy && { ring: doc.musicAcademy.opera }, doc.russianDrama, doc.aliyevPalace, doc.supremeCourt, doc.railwaysHq, doc.kapitalBank, doc.museumCenter, doc.centralBank, doc.isrPlaza, doc.school6, doc.hajinskiHouse, doc.cityExecutive, doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.marriott, doc.carpetMuseum, doc.mughamCenter, doc.dalgaPlaza, doc.puppetTheatre, doc.circus, doc.busTerminal, doc.martyrsMosque, doc.siniqqala, doc.lutheranChurch, doc.parkBulvar, doc.tazaPir, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
 	// the residence comb is matched by its exact outline: the mall interlocking with it has its centroid inside
 	const res = doc.portBakuResidence && doc.portBakuResidence.ring
 	const isRes = b => res && b.r.length === res.length && b.r[0][0] === res[0][0] && b.r[0][1] === res[0][1]
@@ -919,6 +920,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	if (doc.hajinskiHouse) group.add(hajinskiHouse(doc.hajinskiHouse, proj, uNight, ground))
 	if (doc.school6) group.add(school6(doc.school6, proj, uNight, ground))
 	if (doc.aliyevPalace) group.add(aliyevPalace(doc.aliyevPalace, proj, uNight, ground, { small }))
+	if (doc.mirvari) group.add(mirvari(doc.mirvari, proj, uNight, ground, { small }))
 	if (doc.businessCentre) group.add(businessCentre(doc.businessCentre, proj, uNight, ground, { small }))
 	if (doc.stateProperty) group.add(stateProperty(doc.stateProperty, proj, uNight, ground, { small }))
 	if (doc.metro28May) group.add(metro28May(doc.metro28May, proj, uNight, ground, { small }))
