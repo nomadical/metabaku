@@ -598,7 +598,7 @@
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=2'
 		import { createNav } from './src/nav.mjs?v=1'
 		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=17'
-		import { houseStream } from './src/houseStream.mjs?v=1'
+		import { houseStream } from './src/houseStream.mjs?v=2'
 		import { tileMesh, adoptTiles, tileInstances } from './src/tiles.mjs?v=11'
 		import { batchTiles, batching } from './src/batch.mjs?v=4'
 		const BATCH = !new URLSearchParams(location.search).has('nobatch') // ?nobatch: one draw per tile, for comparison
@@ -606,7 +606,7 @@
 		import { makePalette, isGlass } from './src/palette.mjs?v=12'
 		import { buildRailPlatforms } from './src/railPlatforms.mjs?v=1'
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
-		import { buildTerrainLod } from './src/terrainLod.mjs?v=7'
+		import { buildTerrainLod, GROUND_CELLS, NEAR_MIN as STREETS_NEAR } from './src/terrainLod.mjs?v=8'
 		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=34'
 		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=26'
 		import { buildTraffic } from './src/traffic.mjs?v=30'
@@ -651,7 +651,7 @@
 		import { podiumTop } from './src/flamePodium.mjs?v=17'
 		import { buildFunicular } from './src/funicular.mjs?v=13'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=11'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=137'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=138'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=12'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=15'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=23'
@@ -699,6 +699,7 @@
 		import { buildFountainsSquare } from './src/fountainsSquare.mjs?v=1'
 		import { CornerShade, addShade } from './src/cornerShade.mjs?v=1'
 		import { createDress } from './src/dress.mjs?v=1'
+		import { awayShapes } from './src/awayShapes.mjs?v=1'
 		import { shed } from './src/lean.mjs?v=1'
 		import { buildNizami } from './src/nizami.mjs?v=1'
 		import { prepare as prepareNizami, clearPaving, LIONS, offSteps } from './src/nizamiCore.mjs?v=1'
@@ -1052,8 +1053,9 @@
 		const streetsReq = new Promise(res => {
 			try {
 				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=17', location.href), { type: 'module' })
-				const done = d => { clearTimeout(late); res(d); w.terminate() }, late = setTimeout(() => done({ error: 'no answer in 30 s' }), 30000)
-				w.onmessage = e => done(e.data)
+				const asked = new Map() // the detailed tiles are asked for one by one, and the worker stays with them
+				const done = d => { clearTimeout(late); if (!d.keys) { res(d); w.terminate(); return } res({ ...d, near: key => new Promise((ok, no) => { asked.set(key, [ok, no]); w.postMessage({ near: key }) }) }) }, late = setTimeout(() => done({ error: 'no answer in 30 s' }), 30000)
+				w.onmessage = ({ data: d }) => { if (!d.key) return done(d); const q = asked.get(d.key); asked.delete(d.key); if (q) d.tile ? q[0](d.tile) : q[1](new Error(d.error)) }
 				w.onerror = e => { e.preventDefault(); done({ error: e.message || 'worker error' }) }
 				w.postMessage({ roadsUrl: new URL(ROADS_URL, location.href).href, detailUrl: new URL(DETAIL_URL, location.href).href, LON0, LAT0, KX, KY, far: true, near: isFinite(CITY_R) ? { at: CITY_AT, r: CITY_R } : null })
 			} catch (e) { res({ error: String(e) }) }
@@ -1087,7 +1089,7 @@
 		// topography: heights go on in the vertex shader (terrain.mjs); ground(x, z) is the same lookup on the CPU
 		const terrain = await terrainReq
 		// the street worker drapes the streets itself (as drapeFine below)
-		streetWorker?.postMessage({ terrain: { on: terrain.on, grid: terrain.grid, data: terrain.data, tol: SMALL ? 0.05 : 0.02, farTol: 0.25 } })
+		streetWorker?.postMessage({ terrain: { on: terrain.on, grid: terrain.grid, data: terrain.data, tol: SMALL ? 0.05 : 0.02, farTol: 0.25, cell: /[?&]allstreets\b/.test(location.search) ? 0 : GROUND_CELLS } })
 		installTerrain(terrain)
 		installLampLight({ size: SMALL ? 1024 : 2048 }) // the lamps' light on the ground and the walls by them, at night
 		installLightReach() // far fires and the shaded side of walls: not worked out
@@ -1475,6 +1477,7 @@
 		// coarse ground tiles: no marking vertices (sharing the materials)
 		const streetSurf = { group: new THREE.Group(), ...streetMaterials() }
 		scene.add(streetSurf.group)
+		let streetLod = null // the detailed streets, near by only
 		const streetsFar = groundLod ? { group: new THREE.Group() } : null
 		if (streetsFar) scene.add(streetsFar.group)
 		// traffic lights at the mapped signal nodes, cycling on the real clock
@@ -2471,14 +2474,15 @@
 		const elClock = document.getElementById('clock'), elCount = document.getElementById('count'), elSun = document.getElementById('sun'), elTrains = document.getElementById('trains'), elRail = document.getElementById('rail')
 
 		// the streets from their worker, or built here if it failed
-		let streetsDraped = false
+		let streetsDraped = false, streetCells = null // ?allstreets: the whole city's at once, to compare
 		{
 			const got = await streetsReq
 			streetsDraped = !got.error && got.draped
 			if (got.error) console.warn('streets: built on the main thread', got.error)
-			const near = got.error ? buildStreets(roadsDoc, proj, elev, { mats: streetSurf }) : streetMeshes(got.near, { mats: streetSurf })
-			streetSurf.group.add(...near.group.children)
+			if (got.keys) streetCells = { keys: got.keys, near: got.near }
+			else streetSurf.group.add(...(got.error ? buildStreets(roadsDoc, proj, elev, { mats: streetSurf }) : streetMeshes(got.near, { mats: streetSurf })).group.children)
 			if (streetsFar) streetsFar.group.add(...(got.error || !got.far ? buildStreets(roadsDoc, proj, elev, { far: true, mats: streetSurf }) : streetMeshes(got.far, { mats: streetSurf })).group.children)
+			got.far = null; if (!got.keys) got.near = null // the promise keeps its answer for good: 250 MB that are on the graphics card by now
 		}
 		// draped overlays split where the ground curves, so centimetre-thin layers keep their order on slopes;
 		// the street lamps' own point shader gets the lookup; culling bounds move up onto the ground
@@ -2501,12 +2505,21 @@
 		for (const o of [buildingMesh, green.mesh, streets.group, ...(groundLod ? [] : [streetSurf.group])]) o.traverse(m => { if (m.isMesh && !m.isInstancedMesh) big.push(m) })
 		for (const m of big) tileMesh(m, { free: true }) // points are picked on the GPU (pickPoint.mjs): nothing reads them here again
 		// streets on the ground tiles' grid: near or far version with the tile's level
-		if (groundLod) for (const [grp, far] of [[streetSurf.group, false], [streetsFar.group, true]]) for (const m of [...grp.children]) {
+		if (streetCells) {
+			// the detailed tiles come from the worker near the camera and go again behind it (houseStream.mjs)
+			const far = [...streetsFar.group.children].flatMap(m => tileMesh(m, { size: groundLod.size, origin: groundLod.origin, free: !BATCH }))
+			const near = [streetSurf.asphaltMat, streetSurf.paveMat].map(mat => { const m = new THREE.Mesh(new THREE.BufferGeometry(), mat); m.receiveShadow = true; streetSurf.group.add(m); return m })
+			streetLod = houseStream(far, streetCells.keys, { size: groundLod.size, origin: groundLod.origin, dist: STREETS_NEAR, ahead: 500, keep: 900, most: 3, build: streetCells.near,
+				show: tile => tile.flatMap((t, i) => { if (!t) return []; const T = adoptTiles(near[i], [t], { free: true }); for (const m of T) { m.visible = false; liftBounds(m, ground) } return T }),
+				drop: m => { m.removeFromParent(); m.geometry.dispose() } })
+		} else if (groundLod) for (const [grp, far] of [[streetSurf.group, false], [streetsFar.group, true]]) for (const m of [...grp.children]) {
 			const ts = tileMesh(m, { size: groundLod.size, origin: groundLod.origin })
 			if (!ts.length) { if (far) m.visible = false; continue }
 			for (const t of ts) if (!groundLod.attach(t.userData.tile, far ? [] : [t], far ? [t] : [])) t.visible = !far
 		}
 		if (terrain.on) liftBounds(scene, ground)
+		// the relief seen only from under 62 m waits in a worker (awayShapes.mjs)
+		const away = awayShapes(); if (!/[?&]noaway\b/.test(location.search)) nizami.group.traverse(o => { if (o.name === 'stone-near' || o.name === 'iron-near') away.send(o) })
 		for (const o of [nizami.group, square.group, oldTown.group, kiosks && kiosks.group]) if (o) shed(o) // draped and measured: only the graphics card needs them now
 		// tiles sharing a material drawn as one (batch.mjs): visible ranges in a single multi-draw
 		if (BATCH) {
@@ -2516,6 +2529,7 @@
 		}
 		freeze(balconies.group, antennas.group, kiosks && kiosks.group, oldTown.group, oldLife && oldLife.group, streetTrees.mesh, parkedCars.mesh, parkTrees.group, inventory && inventory.group, groundLod && groundLod.group, streetSurf.group, streetsFar && streetsFar.group, buildingMesh, green.mesh)
 		singlePass(scene)
+		if (streetLod) for (const t0 = performance.now(); performance.now() - t0 < 3000;) { streetLod.update(camera.position); if (!streetLod.stats().asked) break; await new Promise(r => setTimeout(r, 15)) } // those in view, before the curtain goes up
 		await warmUp()
 		document.getElementById('loading').remove()
 		setTimeout(warmLater, 0) // after the first frame
@@ -2870,7 +2884,7 @@
 			prof.mark('detail (boats, flags…)')
 			for (const b of detail.boats) trails.add(b, 110, 5, 0.3, 0xdfe9f0, 0.35 + 0.5 * uNight.value) // wakes
 			trails.end()
-			trails.mesh.visible = cine.mode !== 'film' // from the kerb they are walls of light
+			trails.mesh.visible = cine.mode !== 'film' && camera.position.y - ground(camera.position.x, camera.position.z) > 25 // from the kerb they are walls of light
 			prof.mark('trails')
 			buses.instanceMatrix.needsUpdate = true
 			if (buses.instanceColor) buses.instanceColor.needsUpdate = true
@@ -2912,6 +2926,7 @@
 			if (oilTanks) oilTanks.userData.night(uNight.value)
 			prof.mark('landmarks, fountains')
 			if (groundLod) groundLod.update(camera.position)
+			streetLod?.update(camera.position); away.update(camera.position)
 			prof.mark('ground lod')
 			antennas.update(camera.position)
 			const castersChanged = balconies.update(camera.position) | (kiosks ? kiosks.update(camera.position) : false) | (bikes ? bikes.update(camera.position) : false) | oldTown.update(camera.position) | (oldLife ? oldLife.update(camera.position) : false) | streetTrees.update(camera.position) | parkedCars.update(camera.position) | (parkDetail ? parkDetail.update(camera.position, uNight.value) : false) | parkTrees.update(camera.position) | (inventory ? inventory.update(camera.position) : false) | (gbaLod ? gbaLod.update(camera.position) : false)
@@ -3063,7 +3078,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { dressed, parked: parkedCars, ground, play, theWorld, closeCars, walk, prof, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), houseTiles: () => gbaLod && gbaLod.stats(), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { dressed, away, get streetLod() { return streetLod }, parked: parkedCars, ground, play, theWorld, closeCars, walk, prof, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), houseTiles: () => gbaLod && gbaLod.stats(), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>

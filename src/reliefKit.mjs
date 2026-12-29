@@ -328,7 +328,7 @@ export function finish(strip, { near, far, panes, at, y, wash = [0, 0, 0], deep 
 	return {
 		group, materials: [mat, glass.material],
 		update(night, hour) { uFlood.value = night; uNight.value = night; uOn.value = hour < 1 ? 0.3 : hour < 6 ? 0.06 : hour < 8 ? 0.3 : 0.6 },
-		far(eye, zoom = 1) { const d = Math.min(...marks.map(q => Math.hypot(q[0] - eye.x, y + 6 - eye.y, q[1] - eye.z))) * zoom, close = d < (body.visible ? 62 : 55); body.visible = iron.visible = close; farBody.visible = !close }, // the gap keeps it from switching to and fro
+		far(eye, zoom = 1) { const d = Math.min(...marks.map(q => Math.hypot(q[0] - eye.x, y + 6 - eye.y, q[1] - eye.z))) * zoom, close = d < (body.visible ? 62 : 55) && !body.userData.away && !iron.userData.away; body.visible = iron.visible = close; farBody.visible = !close }, // the gap keeps it from switching to and fro
 	}
 }
 
