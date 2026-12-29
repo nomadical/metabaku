@@ -2,11 +2,12 @@
 // Models the bronze figure of the Hajibeyov monument before the Music Academy -> data/models/hajibeyov_monument.glb
 //   node scripts/build_hajibeyov.mjs
 // Our own model, shaped by hand from rounded volumes that melt into one another: the composer in an armchair, his
-// left hand at his chin, his right on an open score across his lap, a coat over his shoulders. After photos, which
-// were looked at (2026-12-29) and not copied or traced; a figure in his manner, not a scan or an exact likeness.
+// left fist at his jaw, his right hand on an open score across his lap, an overcoat over his shoulders and left knee.
+// After photos, which were looked at (2026-12-29) and not copied or traced; not a scan.
 // Each part is a distance field, meshed (surface nets), thinned (quadric edge collapse), and shaded where it is hollow.
 // Units while modelling: a man's own size, y up from the bronze plinth, +z the way he faces, +x his left. Scaled at the end.
 import { writeFileSync } from 'node:fs'
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 
 const HEIGHT = 2.9 // of the bronze, plinth included
 const { sin, cos, abs, min, max, hypot, exp, PI } = Math
@@ -25,102 +26,137 @@ const block = (x, y, z, c, h, r = 0) => { const a = abs(x - c[0]) - h[0] + r, b 
 // a crease or a ridge of cloth between two points, reaching w
 const fold = (x, y, z, a, b, w, h) => { const d = limb(x, y, z, a, b, 0, 0), t = along; return d > w * 2.5 ? 0 : h * exp(-d * d / (w * w)) * sin(PI * clamp(0.12 + t * 0.76)) }
 
-// ---------- the head, bowed a little over the hand ----------
-const NECK = [0, 1.088, -0.02], BOW = 0.2, TURN = -0.1, BIG = 1.07
+// ---------- the head: upright, long and lean, looking out over the hand ----------
+const CHIN_AT = [0.004, 1.087, 0.004], BOW = 0.07, TURN = 0.03
+const bump = (d, w) => exp(-d * d / (w * w))
 function head(X, Y, Z) {
-	X /= BIG * 1.09; let y0 = (Y - NECK[1]) / BIG, z0 = (Z - NECK[2]) / BIG, y = y0 * cos(BOW) + z0 * sin(BOW), z = z0 * cos(BOW) - y0 * sin(BOW), x = X * cos(TURN) + z * sin(TURN); z = z * cos(TURN) - X * sin(TURN)
-	const m = abs(x) // the face is even about its middle; y from the neck's top, chin at 0.01, crown at 0.25
-	let d = egg(x, y, z, [0, 0.15, -0.012], [0.075, 0.084, 0.094])
-	d = melt(d, egg(x, y, z, [0, 0.085, 0.034], [0.057, 0.082, 0.058]), 0.03)
-	d = melt(d, ball(m, y, z, [0.012, 0.022, 0.074], 0.017), 0.028) // chin
-	d = melt(d, limb(m, y, z, [0.054, 0.075, 0.0], [0.024, 0.024, 0.062], 0.014, 0.014), 0.03) // jaw
-	d = melt(d, ball(m, y, z, [0.042, 0.098, 0.05], 0.021), 0.026) // cheekbones
-	d = melt(d, limb(m, y, z, [0.012, 0.141, 0.082], [0.05, 0.142, 0.056], 0.0105, 0.009), 0.014) // brows
-	d = carve(d, egg(m, y, z, [0.031, 0.1205, 0.092], [0.02, 0.0135, 0.0165]), 0.012) // sockets
-	d = melt(d, ball(m, y, z, [0.0305, 0.1205, 0.0675], 0.0142), 0.002); d += 0.0017 * exp(-((m - 0.029) ** 2 + (y - 0.1205) ** 2) / 1.1e-5) * step(0.06, 0.075, z)
-	d = melt(d, limb(m, y, z, [0.017, 0.1285, 0.0785], [0.045, 0.128, 0.069], 0.0042, 0.0036), 0.004); d = melt(d, limb(m, y, z, [0.019, 0.1105, 0.0775], [0.043, 0.112, 0.069], 0.003, 0.003), 0.004) // lids
-	d = melt(d, limb(x, y, z, [0, 0.136, 0.084], [0, 0.092, 0.107], 0.0085, 0.0118), 0.012); d = melt(d, ball(m, y, z, [0.0125, 0.089, 0.094], 0.0078), 0.007) // nose
-	d = melt(d, limb(m, y, z, [0, 0.0745, 0.0955], [0.019, 0.0705, 0.0875], 0.0068, 0.0045), 0.006) // moustache
-	d = melt(d, limb(m, y, z, [0, 0.0615, 0.0925], [0.018, 0.0595, 0.084], 0.0042, 0.003), 0.005); d = melt(d, limb(m, y, z, [0, 0.0505, 0.0905], [0.015, 0.053, 0.084], 0.0055, 0.003), 0.007); d = melt(d, ball(x, y, z, [0, 0.043, 0.072], 0.015), 0.012); d += 0.0012 * exp(-((y - 0.0565) ** 2) / 9e-6) * step(0.026, 0.018, m) * step(0.06, 0.08, z)
-	d += fold(m, y, z, [0.02, 0.09, 0.088], [0.034, 0.055, 0.074], 0.0045, 0.0028) + fold(m, y, z, [0.006, 0.142, 0.095], [0.007, 0.158, 0.093], 0.003, 0.002) // cheek and frown lines
-	for (const h of [0.163, 0.174]) d += fold(x, y, z, [-0.035, h, 0.078], [0.035, h, 0.078], 0.0035, 0.0012)
-	let e = egg(m, y, z, [0.0755, 0.107, -0.012], [0.0095, 0.031, 0.019]); e = carve(e, egg(m, y, z, [0.086, 0.111, -0.009], [0.008, 0.019, 0.0105]), 0.006); d = melt(d, e, 0.006) // ears
-	// hair, combed back from a high forehead, in strands
-	const w = x + 0.35 * (z - 0.05); let h = egg(x, y, z, [0.003, 0.151, -0.016], [0.0835, 0.0905, 0.104]); const line = 0.183 + 0.008 * cos(m * 70) - step(0.045, 0.076, m) * 0.045 - step(0.06, -0.02, z) * 0.075 - step(-0.02, -0.07, z) * 0.075
-	h += 0.0105 * step(0.026, -0.004, y - line); h = max(h, (line - 0.012 - y) * 0.6); h += (0.0014 * sin(w * 250 + 4 * sin(z * 38)) + 0.0009 * sin(w * 470 - 30 * z) + 0.0016 * sin(z * 75 + x * 30)) * step(0.0, 0.018, y - line)
-	return melt(d, h, 0.004) * BIG
+	const y0 = Y - CHIN_AT[1], z0 = Z - CHIN_AT[2], x0 = X - CHIN_AT[0], y = y0 * cos(BOW) + z0 * sin(BOW), z1 = z0 * cos(BOW) - y0 * sin(BOW), x = x0 * cos(TURN) - z1 * sin(TURN), z = z1 * cos(TURN) + x0 * sin(TURN)
+	const m = abs(x) // y from under the chin (0) to the crown (0.243); z from between the ears
+	let d = egg(x, y, z, [0, 0.157, -0.022], [0.077, 0.081, 0.1])
+	d = melt(d, egg(x, y, z, [0, 0.165, 0.03], [0.062, 0.062, 0.058]), 0.02) // a high, upright forehead
+	d = melt(d, egg(x, y, z, [0, 0.093, 0.024], [0.0585, 0.093, 0.061]), 0.025)
+	d = melt(d, chain(m, y, z, [[0.0475, 0.084, -0.008], [0.0365, 0.037, 0.02], [0.0125, 0.017, 0.066]], [0.0145, 0.0145, 0.016], 0.02), 0.024) // a square jaw
+	d = melt(d, limb(m, y, z, [0, 0.0205, 0.0765], [0.011, 0.0205, 0.0745], 0.0155, 0.0145), 0.016)
+	d = melt(d, limb(m, y, z, [0.042, 0.1, 0.056], [0.0585, 0.106, 0.02], 0.0145, 0.0125), 0.026) // cheekbones
+	d = carve(d, egg(m, y, z, [0.0735, 0.064, 0.055], [0.0165, 0.028, 0.027]), 0.024) // hollow cheeks
+	d = carve(d, egg(m, y, z, [0.086, 0.152, 0.042], [0.0125, 0.024, 0.022]), 0.022) // temples
+	d = melt(d, chain(m, y, z, [[0.008, 0.1395, 0.0865], [0.036, 0.1455, 0.0795], [0.059, 0.136, 0.05]], [0.0078, 0.0085, 0.0065], 0.008), 0.014) // heavy, level brows
+	d = carve(d, egg(m, y, z, [0.0325, 0.122, 0.0965], [0.0215, 0.0125, 0.0215]), 0.007)
+	d = melt(d, ball(m, y, z, [0.032, 0.1205, 0.0665], 0.0142), 0.0025)
+	d = melt(d, chain(m, y, z, [[0.0145, 0.1235, 0.077], [0.031, 0.1312, 0.0812], [0.05, 0.1235, 0.0675]], [0.0038, 0.0048, 0.0042], 0.008), 0.0035)
+	d = melt(d, chain(m, y, z, [[0.0145, 0.1175, 0.0755], [0.032, 0.1108, 0.077], [0.05, 0.1175, 0.066]], [0.0034, 0.0038, 0.0034], 0.008), 0.006)
+	d += 0.0014 * bump(y - (0.1015 + 6 * (m - 0.032) ** 2), 0.0032) * step(0.052, 0.04, m) * step(0.012, 0.02, m) * step(0.05, 0.07, z) // bags under the eyes
+	d = melt(d, chain(x, y, z, [[0, 0.143, 0.0855], [0, 0.112, 0.099], [0, 0.0855, 0.1115]], [0.009, 0.0102, 0.0112], 0.008), 0.0105) // a long straight nose
+	d = melt(d, ball(m, y, z, [0.0122, 0.0818, 0.094], 0.0084), 0.0095); d = carve(d, ball(m, y, z, [0.0065, 0.0745, 0.1015], 0.0036), 0.003)
+	d = melt(d, egg(x, y, z, [0, 0.0605, 0.076], [0.027, 0.02, 0.0165]), 0.012) // the mouth's mound
+	d = melt(d, chain(m, y, z, [[0, 0.0595, 0.0918], [0.012, 0.0588, 0.0895], [0.0265, 0.0535, 0.0775]], [0.0034, 0.0034, 0.002], 0.004), 0.005)
+	d = melt(d, chain(m, y, z, [[0, 0.0492, 0.0902], [0.012, 0.0495, 0.0878], [0.0245, 0.0522, 0.078]], [0.004, 0.0038, 0.002], 0.004), 0.005)
+	d += 0.0017 * bump(y - (0.0545 - 3 * m * m), 0.0022) * step(0.032, 0.022, m) * step(0.06, 0.075, z) // lips pressed together, the corners down
+	d += 0.0014 * bump(y - 0.0375, 0.006) * step(0.024, 0.01, m) * step(0.06, 0.08, z)
+	d += fold(m, y, z, [0.0205, 0.0855, 0.09], [0.035, 0.042, 0.07], 0.005, 0.0062) + fold(m, y, z, [0.0535, 0.088, 0.058], [0.0445, 0.036, 0.05], 0.006, 0.005) + fold(m, y, z, [0.0045, 0.142, 0.0965], [0.0065, 0.157, 0.0915], 0.0034, 0.0016)
+	for (const h of [0.17, 0.183]) d += fold(x, y, z, [-0.036, h, 0.079], [0.036, h, 0.079], 0.0045, 0.0016)
+	let e = egg(m, y, z, [0.0795, 0.114, -0.012], [0.0105, 0.031, 0.0185]); e = carve(e, egg(m, y, z, [0.0905, 0.118, -0.007], [0.0085, 0.0205, 0.0115]), 0.005); d = melt(d, e, 0.006)
+	// short hair, brushed back and over in a wave from a parting on his left, high at the temples
+	let h = egg(x, y, z, [0, 0.158, -0.024], [0.0835, 0.0865, 0.1045]); h = melt(h, chain(x, y, z, [[-0.05, 0.198, 0.038], [-0.016, 0.2135, 0.05], [0.026, 0.21, 0.046]], [0.0105, 0.0125, 0.0095], 0.012), 0.03)
+	const line = 0.2 + 0.012 * bump(m - 0.046, 0.016) - 0.013 * bump(m, 0.016) - step(0.052, 0.018, z) * 0.088 - step(-0.012, -0.045, z) * 0.062
+	const w = x * 0.75 + 0.62 * (z - 0.05) * (1.1 * step(0.014, 0.058, x) - 0.55); h += 0.0075 * step(0.02, -0.002, y - line)
+	h += (0.0015 * sin(w * 420 + 3 * sin(z * 45)) + 0.001 * sin(w * 690 + 14 * y) + 0.0018 * sin(w * 175 + 1)) * step(-0.002, 0.014, y - line); h += fold(x, y, z, [0.036, 0.212, 0.052], [0.04, 0.232, -0.03], 0.0036, 0.004)
+	return melt(d, max(h, (line - 0.012 - y) * 0.6), 0.0035)
 }
-const neck = (x, y, z) => limb(x, y, z, [0, 0.98, -0.055], [0, 1.13, -0.012], 0.056, 0.053)
+const neck = (x, y, z) => limb(x, y, z, [0, 1.0, -0.075], [0.002, 1.125, -0.018], 0.06, 0.056)
 
 // ---------- hands: a palm, four fingers and a thumb given as lines of joints ----------
-const DROP = [0, -0.026, -0.05] // the chin's hand, up against it
-const hand = (x, y, z, P, F, r = 0.0104) => { let d = 9; for (const [a, b, s] of P) d = melt(d, limb(x, y, z, a, b, s, s * 0.92), 0.014); for (const f of F) d = melt(d, chain(x, y, z, f, [r * 1.12, r * 1.04, r * 0.96, r * 0.84], 0.004), 0.0062); return d }
-const CHIN = [[[0.074, 1.028, 0.108], [0.052, 1.074, 0.127], 0.0215], [[0.09, 1.034, 0.1], [0.075, 1.078, 0.116], 0.0205]]
-const CHIN_F = [ // knuckles up against the chin, the fingers rolled in; the first one laid along the lip
-	[[0.043, 1.085, 0.139], [0.02, 1.099, 0.158], [0.004, 1.106, 0.153], [-0.004, 1.107, 0.139]], [[0.049, 1.071, 0.146], [0.022, 1.081, 0.164], [0.006, 1.07, 0.158], [0.016, 1.058, 0.144]],
-	[[0.057, 1.056, 0.145], [0.031, 1.06, 0.164], [0.014, 1.05, 0.156], [0.026, 1.041, 0.142]], [[0.066, 1.041, 0.141], [0.043, 1.041, 0.158], [0.027, 1.034, 0.151], [0.037, 1.028, 0.138]], [[0.086, 1.07, 0.112], [0.072, 1.1, 0.12], [0.06, 1.121, 0.113], [0.052, 1.137, 0.106]]]
-const REST = [[[-0.268, 0.742, 0.2], [-0.262, 0.744, 0.262], 0.019], [[-0.236, 0.742, 0.2], [-0.232, 0.746, 0.262], 0.019]]
+const hand = (x, y, z, P, F, r = 0.0098) => { let d = 9; for (const [a, b, s] of P) d = melt(d, limb(x, y, z, a, b, s, s * 0.92), 0.014); for (const f of F) d = melt(d, chain(x, y, z, f, [r * 1.12, r * 1.06, r * 0.98, r * 0.86], 0.004), 0.0055); return d }
+// the left: a loose fist, its first finger along the jaw by the mouth, the thumb under the chin
+const CHIN = [[[0.092, 0.995, 0.092], [0.074, 1.07, 0.115], 0.0245], [[0.078, 0.995, 0.108], [0.056, 1.055, 0.128], 0.023], [[0.058, 1.06, 0.11], [0.05, 1.09, 0.112], 0.026]]
+const CHIN_F = [
+	[[0.076, 1.107, 0.118], [0.043, 1.121, 0.126], [0.025, 1.112, 0.113], [0.029, 1.1, 0.102]], [[0.068, 1.099, 0.134], [0.037, 1.106, 0.144], [0.019, 1.094, 0.129], [0.026, 1.082, 0.116]],
+	[[0.06, 1.08, 0.142], [0.031, 1.085, 0.149], [0.015, 1.073, 0.133], [0.022, 1.062, 0.119]], [[0.056, 1.06, 0.141], [0.031, 1.063, 0.146], [0.018, 1.053, 0.131], [0.025, 1.043, 0.118]], [[0.078, 1.04, 0.095], [0.05, 1.08, 0.088], [0.034, 1.098, 0.092], [0.024, 1.106, 0.1]]]
+// the right: laid on the score by the fingers' ends, the wrist raised
+const REST = [[[-0.348, 0.768, 0.25], [-0.338, 0.776, 0.318], 0.0215], [[-0.316, 0.768, 0.25], [-0.306, 0.777, 0.318], 0.021]]
 const REST_F = [
-	[[-0.223, 0.75, 0.272], [-0.217, 0.753, 0.303], [-0.213, 0.738, 0.324], [-0.212, 0.721, 0.332]], [[-0.24, 0.752, 0.275], [-0.237, 0.757, 0.31], [-0.236, 0.741, 0.334], [-0.236, 0.721, 0.342]],
-	[[-0.257, 0.75, 0.272], [-0.258, 0.755, 0.306], [-0.259, 0.739, 0.329], [-0.259, 0.72, 0.336]], [[-0.273, 0.746, 0.265], [-0.277, 0.747, 0.292], [-0.28, 0.733, 0.311], [-0.281, 0.718, 0.317]], [[-0.216, 0.735, 0.21], [-0.197, 0.733, 0.238], [-0.189, 0.725, 0.262], [-0.187, 0.717, 0.279]]]
+	[[-0.294, 0.782, 0.33], [-0.286, 0.785, 0.366], [-0.281, 0.762, 0.387], [-0.281, 0.738, 0.392]], [[-0.313, 0.785, 0.334], [-0.308, 0.79, 0.374], [-0.305, 0.767, 0.399], [-0.306, 0.74, 0.404]],
+	[[-0.332, 0.782, 0.331], [-0.331, 0.786, 0.37], [-0.331, 0.763, 0.393], [-0.332, 0.739, 0.398]], [[-0.35, 0.776, 0.323], [-0.353, 0.776, 0.356], [-0.355, 0.755, 0.375], [-0.355, 0.737, 0.379]], [[-0.292, 0.76, 0.262], [-0.268, 0.757, 0.296], [-0.257, 0.748, 0.325], [-0.254, 0.737, 0.344]]]
 
-// ---------- the clothed body ----------
-const SCORE = x => 0.706 - 0.078 * exp(-(((x - 0.02) / 0.095) ** 2)) + 0.02 * step(0.12, 0.34, x) // the open score sags between his knees
+// ---------- the open score: thick with leaves on his right, its middle hanging down between the knees ----------
+const sagAt = (x, z) => 0.716 - (0.03 + 0.16 * step(0.12, 0.44, z)) * exp(-(((x - 0.035) / 0.064) ** 2)) - 0.02 * step(-0.1, 0.0, x)
 function score(x, y, z) {
-	const u = z - 0.25 - 0.05 * x, sag = SCORE(x) - 0.1 * max(0, u) - 0.012 * sin(x * 17) * step(0, 0.16, u), a = abs(x - 0.005) - 0.335, b = abs(u) - 0.15, c = (abs(y - sag) - 0.0075) * 0.72, q = hypot(max(a, 0), max(b, 0), max(c, 0)) + min(max(a, b, c), 0) - 0.003
-	return q + 0.0045 * exp(-(((x - 0.02) / 0.008) ** 2)) // the gutter between the pages
+	const thick = 0.0065 + 0.0125 * step(0.0, -0.16, x), y0 = sagAt(x, z), front = 0.47 + 0.02 * sin(x * 9) - 0.035 * step(0.12, 0.3, x), leaf = 0.0045 * abs(sin((y - y0) * PI / 0.0135)) * step(0.05, -0.1, x)
+	const a = max(-0.405 - x, x - 0.315), b = max(0.09 - z, z - front + leaf), c = (abs(y - y0) - thick) * (abs(x - 0.045) < 0.17 ? 0.5 : 0.85), q = hypot(max(a, 0), max(b, 0), max(c, 0)) + min(max(a, b, c), 0) - 0.002
+	return q + 0.004 * exp(-(((x - 0.045) / 0.007) ** 2))
+}
+// ---------- the clothed body ----------
+const SHIN = { R: [[-0.1, 0.55, -0.08], [-0.125, 0.56, 0.37], [-0.135, 0.33, 0.435], [-0.138, 0.13, 0.475]], L: [[0.1, 0.55, -0.08], [0.168, 0.545, 0.32], [0.158, 0.33, 0.265], [0.145, 0.12, 0.215]] }
+function shoe(x, y, z, f, s) {
+	const c = cos(0.16 * s), n = sin(0.16 * s), u = (x - f[0]) * c - (z - f[2]) * n, w = (z - f[2]) * c + (x - f[0]) * n // toes turned out
+	let d = egg(u, y, w, [0, 0.05, 0.12], [0.05, 0.036, 0.092]); d = melt(d, limb(u, y, w, [0, 0.095, 0.01], [0, 0.056, 0.09], 0.047, 0.036), 0.03); d = melt(d, egg(u, y, w, [0, 0.055, -0.03], [0.042, 0.055, 0.045]), 0.02)
+	d += fold(u, y, w, [-0.036, 0.078, 0.1], [0.036, 0.078, 0.1], 0.005, 0.003) + fold(u, y, w, [-0.036, 0.07, 0.118], [0.036, 0.07, 0.118], 0.005, 0.0025); d = max(d, 0.02 - y)
+	const sole = max(egg(u, y, w, [0, 0.012, 0.07], [0.054, 0.09, 0.148]), y - 0.021, -y); d = min(d, sole); return d
 }
 function body(x, y, z) {
-	// jacket: chest, back and belly, leaning forward a little
-	let d = egg(x, y, z, [0, 0.9, -0.075], [0.178, 0.17, 0.118]); d = melt(d, egg(x, y, z, [0, 0.69, -0.07], [0.165, 0.2, 0.132]), 0.08); d = melt(d, limb(abs(x), y, z, [0.05, 1.03, -0.07], [0.178, 0.985, -0.07], 0.05, 0.058), 0.05)
-	d = melt(d, egg(x, y, z, [0, 0.56, -0.05], [0.2, 0.12, 0.17]), 0.06)
-	// lapels over a waistcoat; the opening is a hollow between them, with shirt and tie in it
-	const open = max(abs(x - 0.004) - 0.062 * step(0.81, 1.05, y), 0.83 - y, -z); d = carve(d, max(open, 0.018 - z), 0.012)
-	d = melt(d, egg(x, y, z, [0, 0.93, -0.055], [0.1, 0.17, 0.106]), 0.004)
-	for (const s of [-1, 1]) { const g = limb(x, y, z, [s * 0.062, 1.045, 0.004], [s * 0.012, 0.815, 0.062], 0.012, 0.01); d = melt(d, g, 0.012); d = melt(d, limb(x, y, z, [s * 0.086, 1.0, 0.016], [s * 0.03, 0.86, 0.055], 0.01, 0.008), 0.02); d = melt(d, limb(x, y, z, [s * 0.026, 1.077, 0.036], [s * 0.05, 1.04, 0.03], 0.012, 0.007), 0.005) }
-	d = melt(d, chain(x, y, z, [[0, 1.05, 0.03], [0, 1.02, 0.045], [0.002, 0.85, 0.05]], [0.013, 0.012, 0.018], 0.006), 0.004)
-	d = melt(d, limb(x, y, z, [-0.05, 1.06, -0.03], [0.05, 1.06, -0.03], 0.04, 0.04), 0.02)
-	// legs in wide trousers, his right foot forward, his left drawn back
-	const R = [[-0.09, 0.545, -0.06], [-0.135, 0.572, 0.33], [-0.128, 0.31, 0.365], [-0.122, 0.105, 0.36]], L = [[0.09, 0.545, -0.06], [0.155, 0.578, 0.31], [0.145, 0.31, 0.27], [0.125, 0.11, 0.2]]
-	for (const [P, s] of [[R, -1], [L, 1]]) {
-		let g = limb(x, y, z, P[0], P[1], 0.098, 0.08); g += 0.0055 * sin(along * 24 + x * 60) * step(0.45, 0.95, along)
-		let q = limb(x, y, z, P[1], P[2], 0.08, 0.069); q += 0.0055 * sin(y * 70 + s * x * 46) * step(0.42, 0.55, y); q = melt(q, limb(x, y, z, P[2], P[3], 0.069, 0.069), 0.02)
-		q += 0.004 * sin(Math.atan2(x - P[2][0], z - P[2][2]) * 7 + y * 9) * step(0.55, 0.3, y) + 0.006 * sin(y * 105 + x * 34) * step(0.2, 0.12, y); q -= 0.007 * exp(-(((x - P[2][0] - s * 0.004) / 0.011) ** 2)) * step(P[2][2], P[2][2] + 0.03, z) * step(0.1, 0.25, y)
-		q = max(q, 0.082 + 0.05 * (P[3][2] - z) - y); d = melt(d, melt(g, q, 0.035), 0.03)
-		const f = P[3], sole = [f[0] + s * 0.012, 0.03, f[2] + 0.07]; let shoe = egg(x, y, z, [sole[0], 0.045, sole[2] + 0.055], [0.044, 0.037, 0.088]); shoe = melt(shoe, limb(x, y, z, [f[0], 0.075, f[2] + 0.02], [sole[0], 0.045, sole[2] + 0.03], 0.045, 0.034), 0.03); shoe = melt(shoe, egg(x, y, z, [f[0], 0.045, f[2] - 0.022], [0.037, 0.05, 0.042]), 0.02)
-		shoe = max(shoe, 0.012 - y); shoe = min(shoe, block(x, y, z, [f[0] + s * 0.007, 0.01, f[2] + 0.05], [0.036, 0.01, 0.09], 0.009)); shoe += fold(x, y, z, [sole[0] - 0.035, 0.07, sole[2] + 0.03], [sole[0] + 0.035, 0.07, sole[2] + 0.03], 0.005, 0.003); d = min(d, shoe)
+	const m = abs(x), front = step(-0.08, 0.0, z)
+	// the jacket, broad in the chest
+	let d = egg(x, y, z, [0, 0.885, -0.095], [0.2, 0.19, 0.135]); d = melt(d, egg(x, y, z, [0, 0.68, -0.075], [0.185, 0.2, 0.148]), 0.08); d = melt(d, limb(m, y, z, [0.05, 1.045, -0.085], [0.205, 0.985, -0.09], 0.06, 0.07), 0.05); d = melt(d, egg(x, y, z, [0, 0.56, -0.06], [0.215, 0.13, 0.19]), 0.06)
+	// lapels raised over the chest, shirt and tie sunk between them
+	const v = clamp((y - 0.79) / 0.28) * 0.064, wide = (y > 0.985 ? 0.05 + (y - 0.985) * 0.1 : 0.07 * step(0.775, 0.93, y)), on = step(-0.007, 0.007, m - v) * step(0.007, -0.007, m - v - wide) * step(0.775, 0.79, y) * step(1.1, 1.06, y)
+	d -= 0.0095 * on * front; d += 0.012 * step(0.006, -0.006, m - v) * step(0.79, 0.81, y) * front; d += 0.0035 * bump(m - v - wide - 0.006, 0.0075) * step(0.79, 0.81, y) * step(1.07, 1.03, y) * front
+	d += 0.004 * bump(x + 0.012 - (0.79 - y) * 0.06, 0.0075) * step(0.79, 0.77, y) * front // the jacket's closing edge
+	d = melt(d, chain(m, y, z, [[0.03, 1.09, -0.115], [0.066, 1.078, -0.07], [0.071, 1.06, -0.015], [0.06, 1.03, 0.02]], [0.02, 0.019, 0.014, 0.008], 0.02), 0.022) // its collar, up to the jaw
+	d = melt(d, limb(m, y, z, [0.014, 1.074, 0.04], [0.036, 1.04, 0.036], 0.0085, 0.006), 0.007); d = melt(d, chain(m, y, z, [[0.0, 1.076, 0.038], [0.036, 1.08, 0.022], [0.055, 1.088, -0.03]], [0.0105, 0.0115, 0.012], 0.01), 0.012) // the shirt's
+	d = melt(d, chain(x * 0.8, y, z, [[0, 1.07, -0.004], [0, 0.95, 0.0], [0, 0.82, 0.024]], [0.042, 0.04, 0.03], 0.02), 0.008)
+	d = melt(d, chain(x * 0.62, y, z, [[0, 1.066, 0.034], [0, 1.045, 0.034], [0.001, 0.95, 0.032], [0.001, 0.82, 0.046]], [0.013, 0.009, 0.0135, 0.0135], 0.006), 0.003)
+	d = melt(d, limb(x, y, z, [-0.13, 0.955, 0.012], [-0.085, 0.965, 0.03], 0.006, 0.006), 0.012)
+	d += fold(x, y, z, [-0.17, 0.93, 0.0], [-0.06, 0.74, 0.072], 0.016, 0.01) + fold(x, y, z, [-0.18, 0.84, 0.01], [-0.05, 0.69, 0.078], 0.013, 0.009) + fold(x, y, z, [0.13, 0.84, 0.03], [0.04, 0.73, 0.075], 0.013, 0.008) + fold(x, y, z, [0.15, 0.76, 0.03], [0.04, 0.68, 0.078], 0.012, 0.008)
+	// wide trousers: the right leg thrust forward, the left drawn back
+	for (const [P, s] of [[SHIN.R, -1], [SHIN.L, 1]]) {
+		let g = limb(x, y, z, P[0], P[1], 0.106, 0.098), q = limb(x, y, z, P[1], P[2], 0.098, 0.092); q = melt(q, limb(x, y, z, P[2], P[3], 0.092, 0.09), 0.03)
+		const a = Math.atan2(x - P[2][0], z - P[2][2] - (P[2][1] - y) * (P[3][2] - P[2][2]) / (P[2][1] - P[3][1]))
+		q += 0.0115 * sin(a * 4 + 5 * y + s) * step(0.52, 0.25, y) + 0.0065 * sin(a * 7 - 11 * y) * step(0.45, 0.2, y); q -= 0.008 * bump(a + s * 0.05, 0.2) * step(0.58, 0.46, y) // the crease ironed down the front
+		q += fold(x, y, z, [P[1][0] - 0.07, 0.5, P[1][2] + 0.02], [P[1][0] + 0.05, 0.42, P[1][2] + 0.075], 0.017, 0.016) + fold(x, y, z, [P[1][0] + 0.08, 0.47, P[1][2]], [P[1][0] - 0.01, 0.35, P[1][2] + 0.1], 0.016, 0.014)
+		g += fold(x, y, z, [P[1][0] + 0.05, 0.635, 0.12], [P[1][0] - 0.02, 0.655, 0.32], 0.014, 0.009) + fold(x, y, z, [P[1][0] - 0.06, 0.62, 0.1], [P[1][0] - 0.05, 0.6, 0.36], 0.012, 0.008)
+		const hem = P[3][1] - 0.035 - 0.12 * (z - P[3][2]); q -= 0.0065 * step(hem + 0.05, hem + 0.045, y); q = max(q, hem - y); d = melt(d, melt(g, q, 0.03), 0.03); d = min(d, shoe(x, y, z, [P[3][0], 0, P[3][2] - 0.005], s))
 	}
-	// arms: the right one down to the score, the left one propped on the chair's arm
-	const sleeve = (P, r, n) => { let g = limb(x, y, z, P[0], P[1], r[0], r[1]); g += 0.0065 * sin(along * 25 + (x + z) * 34 * n) * step(0.4, 0.9, along); let q = limb(x, y, z, P[1], P[2], r[1], r[2]); q += 0.006 * sin(along * 27 - (x - z) * 30 * n) * step(0.75, 0.15, along); return melt(g, q, 0.03) }
-	d = melt(d, sleeve([[-0.188, 0.975, -0.07], [-0.272, 0.752, -0.03], [-0.255, 0.742, 0.165]], [0.066, 0.06, 0.044], 1), 0.03); d = min(d, limb(x, y, z, [-0.254, 0.742, 0.16], [-0.253, 0.742, 0.187], 0.034, 0.033))
-	d = melt(d, sleeve([[0.188, 0.975, -0.07], [0.262, 0.762, 0.085], [0.1, 0.97, 0.052]], [0.066, 0.064, 0.043], -1), 0.022); d = min(d, limb(x, y, z, [0.102, 0.967, 0.051], [0.088, 0.986, 0.053], 0.034, 0.032))
-	// the coat, thrown over his shoulders: over the back of the chair, down his left side, across the left knee
-	const cloth = (P, R) => chain(x * 1.7, y, z, P.map(p => [p[0] * 1.7, p[1], p[2]]), R, 0.05) / 1.35 // hangs flat against his side
-	let c = chain(x, y, z, [[-0.15, 1.0, -0.115], [0, 1.04, -0.12], [0.15, 1.0, -0.11], [0.225, 0.95, -0.085]], [0.05, 0.05, 0.056, 0.05], 0.04)
-	c = melt(c, cloth([[0.235, 0.94, -0.1], [0.285, 0.78, -0.11], [0.29, 0.62, -0.07], [0.25, 0.6, 0.12]], [0.085, 0.1, 0.095, 0.07]), 0.05); c = melt(c, cloth([[0.23, 0.59, 0.12], [0.2, 0.585, 0.31], [0.222, 0.45, 0.33], [0.226, 0.31, 0.3]], [0.07, 0.085, 0.09, 0.07]), 0.045)
-	c = melt(c, egg(x, y, z, [0, 0.83, -0.18], [0.262, 0.235, 0.085]), 0.06); c = melt(c, cloth([[-0.21, 0.95, -0.12], [-0.27, 0.78, -0.13], [-0.268, 0.58, -0.12], [-0.262, 0.46, -0.06]], [0.08, 0.085, 0.085, 0.07]), 0.05)
-	const back = step(0.0, -0.12, z), side = step(0.17, 0.24, abs(x)); c += step(1.03, 0.86, y) * (back * (1 - side) * 0.0085 * sin(x * 44 + 5 * sin(y * 7 + x * 6) + 2 * y) + side * 0.0085 * sin(z * 58 + 7 * y + 3 * sin(y * 11))) + 0.003 * sin(x * 70 - y * 23 + z * 41)
-	d = melt(d, c, 0.014)
-	// pulls of cloth from the shoulders and round the waist
-	d += fold(x, y, z, [-0.15, 0.9, 0.0], [-0.05, 0.74, 0.055], 0.011, 0.007) + fold(x, y, z, [0.14, 0.88, 0.01], [0.045, 0.74, 0.055], 0.011, 0.007) + fold(x, y, z, [-0.14, 0.72, 0.03], [-0.03, 0.68, 0.066], 0.01, 0.006) + fold(x, y, z, [0.13, 0.7, 0.03], [0.04, 0.665, 0.064], 0.01, 0.006) + fold(x, y, z, [-0.17, 0.97, -0.01], [-0.12, 0.86, 0.02], 0.01, 0.006)
-	return max(d, 0.004 - y)
+	// arms: the right over the chair's arm to the score, the left propped up on the other
+	const sleeve = (P, r) => { let g = limb(x, y, z, P[0], P[1], r[0], r[1]); g += 0.0125 * sin(along * 17 + (x + z) * 24) * step(0.35, 0.9, along); let q = limb(x, y, z, P[1], P[2], r[1], r[2]); q += 0.011 * sin(along * 18 - (x - z) * 22) * step(0.85, 0.1, along); return melt(g, q, 0.03) }
+	d = melt(d, sleeve([[-0.222, 0.965, -0.095], [-0.318, 0.785, -0.045], [-0.335, 0.772, 0.205]], [0.08, 0.077, 0.052]), 0.025); d = min(d, limb(x, y, z, [-0.334, 0.77, 0.2], [-0.334, 0.77, 0.226], 0.041, 0.04))
+	const l = sleeve([[0.22, 0.965, -0.095], [0.25, 0.775, 0.07], [0.105, 0.938, 0.09]], [0.078, 0.08, 0.053]);
+	d = melt(d, l, 0.016); d = min(d, limb(x, y, z, [0.106, 0.936, 0.09], [0.093, 0.957, 0.094], 0.042, 0.041))
+	// the overcoat: over the shoulders and the chair's back, its collar standing off his left shoulder
+	let c = chain(x, y, z, [[-0.2, 0.99, -0.15], [0, 1.035, -0.165], [0.17, 1.02, -0.13], [0.262, 0.95, -0.1]], [0.055, 0.055, 0.056, 0.046], 0.04)
+	c = melt(c, egg(x, y, z, [0.005, 0.8, -0.18], [0.27, 0.27, 0.075]), 0.06); c = melt(c, chain(x * 1.5, y, z, [[0.255 * 1.5, 0.95, -0.11], [0.29 * 1.5, 0.83, -0.12], [0.285 * 1.5, 0.76, -0.1]], [0.062, 0.075, 0.07], 0.06) / 1.3, 0.04); c = melt(c, chain(x * 1.5, y, z, [[-0.27 * 1.5, 0.93, -0.16], [-0.3 * 1.5, 0.78, -0.17]], [0.08, 0.09], 0.04) / 1.3, 0.04)
+	c += step(1.03, 0.92, y) * (0.013 * sin(x * 36 + 4 * sin(y * 6 + x * 5) + (z + 0.1) * 30) + 0.004 * sin(x * 83 - y * 9 + z * 31)); d = melt(d, c, 0.01)
+	d = melt(d, chain(x, y, z, [[0.075, 1.075, -0.1], [0.125, 1.062, -0.035], [0.185, 0.975, 0.0], [0.225, 0.86, 0.012]], [0.015, 0.015, 0.017, 0.011], 0.02), 0.018)
+	// its skirts: one across his left thigh and hanging in a point from the knee, one down beside the right leg
+	let k = limb(x, y, z, [0.13, 0.56, -0.05], [0.178, 0.55, 0.31], 0.106, 0.104); k += 0.009 * sin(z * 34 + x * 30) + 0.004 * sin(z * 71 - x * 40)
+	const hx = (x - 0.182) / 1.02, hz = (z - 0.265) / 1.12, ang = Math.atan2(hx, hz), grow = 0.106 + (0.56 - y) * 0.1 + 0.012 * sin(ang * 4 + 0.6 + 3 * y) * step(0.55, 0.38, y), hem = 0.3 + 0.05 * sin(ang * 1.5 + 0.9) + 0.014 * sin(ang * 5)
+	const skirt = max(abs(hypot(hx, hz) - grow) - 0.011, hem - y, y - 0.57) * 0.85; k = melt(k, skirt, 0.03); d = melt(d, k, 0.008)
+	const f = -0.243 - (0.56 - y) * 0.05 + 0.013 * sin(z * 42 + 4 * y), tail = max(abs(x - f) - 0.013, 0.285 + 0.03 * sin(z * 14) - y, y - 0.62, abs(z - 0.115 + (0.6 - y) * 0.03) - 0.135) * 0.85; d = melt(d, tail, 0.018)
+	d += 0.0022 * sin(x * 52 + 5 * sin(y * 19) + z * 23) * sin(y * 41 + 4 * sin(z * 17 + x * 9)) * step(0.14, 0.2, y) * (1 - 0.75 * on * front) // the cloth, never quite smooth
+	return max(d, 0.002 - y)
 }
+const CHEST = [[0, 0.94, 0.06], [0.165, 0.18, 0.075]] // cut out of the rest, for finer lapels: middle, half size
 // parts overlap where cloth or a collar hides it, so that each can have the fineness it needs: [field, box, cell]
 const PARTS = [
-	['head', (x, y, z) => melt(head(x, y, z), neck(x, y, z), 0.02), [-0.11, 0.11, 1.0, 1.4, -0.16, 0.16], 0.0036, 9500],
-	['left hand', (x, y, z) => hand(x - DROP[0], y - DROP[1], z - DROP[2], CHIN, CHIN_F), [-0.03, 0.13, 0.95, 1.14, 0.01, 0.15], 0.0032, 2300],
-	['right hand', (x, y, z) => hand(x, y, z, REST, REST_F), [-0.31, -0.16, 0.69, 0.79, 0.16, 0.37], 0.0032, 2000],
-	['score', score, [-0.37, 0.37, 0.52, 0.79, 0.03, 0.46], 0.0045, 1600],
-	['body', body, [-0.42, 0.42, -0.01, 1.14, -0.32, 0.56], 0.0085, 18000],
+	['head', (x, y, z) => melt(head(x, y, z), neck(x, y, z), 0.014), [-0.11, 0.11, 1.02, 1.355, -0.15, 0.14], 0.0023, 12500],
+	['left hand', (x, y, z) => hand(x, y + 0.03, z, CHIN, CHIN_F, 0.0104), [-0.02, 0.13, 0.92, 1.12, 0.05, 0.18], 0.0032, 2300],
+	['right hand', (x, y, z) => hand(x, y, z, REST, REST_F), [-0.39, -0.22, 0.71, 0.82, 0.21, 0.43], 0.0032, 2100],
+	['score', score, [-0.42, 0.33, 0.44, 0.76, 0.07, 0.5], 0.0046, 2400],
+	['chest', (x, y, z) => max(body(x, y, z), block(x, y, z, ...CHEST)), [-0.18, 0.18, 0.74, 1.13, -0.03, 0.14], 0.0036, 6500, body],
+	['body', (x, y, z) => max(body(x, y, z), -block(x, y, z, ...CHEST)), [-0.42, 0.42, -0.01, 1.15, -0.33, 0.72], 0.0078, 14500, body],
 ]
 const whole = (x, y, z) => { let d = 9; for (const [, f, b] of PARTS) if (x > b[0] - 0.1 && x < b[1] + 0.1 && y > b[2] - 0.1 && y < b[3] + 0.1 && z > b[4] - 0.1 && z < b[5] + 0.1) d = min(d, f(x, y, z)); return min(d, y) }
 
 // ---------- a field's surface as triangles ----------
 function mesh(f, [x0, x1, y0, y1, z0, z1], s) {
 	const nx = Math.ceil((x1 - x0) / s) + 1, ny = Math.ceil((y1 - y0) / s) + 1, nz = Math.ceil((z1 - z0) / s) + 1, D = new Float32Array(nx * ny * nz), at = (i, j, k) => i + nx * (j + ny * k)
-	for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) D[at(i, j, k)] = i && j && k && i < nx - 1 && j < ny - 1 && k < nz - 1 ? f(x0 + i * s, y0 + j * s, z0 + k * s) : max(1e-4, f(x0 + i * s, y0 + j * s, z0 + k * s))
+	// in blocks: one well away from the surface needs no closer look
+	const B = 6, far = B * s * 1.9; for (let c = 0; c < nz; c += B) for (let b = 0; b < ny; b += B) for (let a = 0; a < nx; a += B) {
+		const m = f(x0 + (a + B / 2) * s, y0 + (b + B / 2) * s, z0 + (c + B / 2) * s), skip = abs(m) > far
+		for (let k = c; k < min(nz, c + B); k++) for (let j = b; j < min(ny, b + B); j++) for (let i = a; i < min(nx, a + B); i++) { const d = skip ? m : f(x0 + i * s, y0 + j * s, z0 + k * s); D[at(i, j, k)] = i && j && k && i < nx - 1 && j < ny - 1 && k < nz - 1 ? d : max(1e-4, d) }
+	}
 	const V = [], F = [], id = new Int32Array(nx * ny * nz).fill(-1)
 	for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+		const o = at(i, j, k), q = D[o] < 0; if (q === D[o + 1] < 0 && q === D[o + nx] < 0 && q === D[o + nx + 1] < 0 && q === D[o + nx * ny] < 0 && q === D[o + nx * ny + 1] < 0 && q === D[o + nx * ny + nx] < 0 && q === D[o + nx * ny + nx + 1] < 0) continue
 		let n = 0, sx = 0, sy = 0, sz = 0
 		for (let e = 0; e < 12; e++) { const ax = e >> 2, u = e & 1, v = e >> 1 & 1, a = ax === 0 ? [0, u, v] : ax === 1 ? [u, 0, v] : [u, v, 0], b = a.slice(); b[ax] = 1; const p = D[at(i + a[0], j + a[1], k + a[2])], q = D[at(i + b[0], j + b[1], k + b[2])]; if (p < 0 === q < 0) continue; const t = p / (p - q); sx += a[0] + (b[0] - a[0]) * t; sy += a[1] + (b[1] - a[1]) * t; sz += a[2] + (b[2] - a[2]) * t; n++ }
 		if (n) { id[at(i, j, k)] = V.length / 3; V.push(x0 + (i + sx / n) * s, y0 + (j + sy / n) * s, z0 + (k + sz / n) * s) }
@@ -157,6 +193,10 @@ function thin({ V, F }, want) {
 	return { V: W, I }
 }
 
+// each part in a thread of its own
+if (!isMainThread) { const [, f, b, s, want] = PARTS[workerData], raw = mesh(f, b, s); parentPort.postMessage({ raw: raw.F.length / 3, M: thin(raw, want) }); process.exit(0) }
+const MADE = await Promise.all(PARTS.map((_, i) => new Promise((ok, no) => new Worker(new URL(import.meta.url), { workerData: i }).on('message', ok).on('error', no))))
+
 // ---------- everything together: positions, normals, colours ----------
 const P = [], N = [], C = [], I = []
 // dark bronze: darker in the hollows, a little paler and greener where rain runs
@@ -165,10 +205,10 @@ function tone(x, y, z, n, f) {
 	const rain = clamp(n[1]) ** 2 * o * 0.5, h = clamp((o - 0.34) / 0.66) ** 1.3; return [1, 0.98, 0.95].map((c, i) => Math.round(clamp((0.12 + 0.6 * h) * c + rain * [0.24, 0.28, 0.28][i]) * 255))
 }
 const vertex = (p, n, f = whole) => { P.push(...p); N.push(...n); C.push(tone(...p, n, f)); return P.length / 3 - 1 }
-for (const [name, f, b, s, want] of PARTS) {
-	const raw = mesh(f, b, s), M = thin(raw, want), k = P.length / 3, e = 0.0012
+for (const [part, [name, cut, , , , f = cut]] of PARTS.entries()) { // f: the uncut field, for the way the surface faces
+	const { raw, M } = MADE[part], k = P.length / 3, e = 0.0012
 	for (let i = 0; i < M.V.length; i += 3) { const [x, y, z] = M.V.slice(i, i + 3), g = [f(x + e, y, z) - f(x - e, y, z), f(x, y + e, z) - f(x, y - e, z), f(x, y, z + e) - f(x, y, z - e)], l = hypot(...g) || 1; vertex([x, y, z], g.map(v => v / l)) }
-	for (const i of M.I) I.push(k + i); console.log(name, raw.F.length / 3, '->', M.I.length / 3)
+	for (const i of M.I) I.push(k + i); console.log(name, raw, '->', M.I.length / 3)
 }
 // crisp things: a bar with a rectangular section between two points, w across x and d along z at each end
 function bar(a, b, w, d, w1 = w, d1 = d) {
@@ -179,19 +219,18 @@ function bar(a, b, w, d, w1 = w, d1 = d) {
 		if ((a[0] - mid[0]) * n[0] + (a[1] - mid[1]) * n[1] + (a[2] - mid[2]) * n[2] < 0) { n = n.map(v => -v); [b, e] = [e, b] } const k = [a, b, c, e].map(p => vertex(p, n)); I.push(k[0], k[1], k[2], k[0], k[2], k[3])
 	}
 }
-for (const s of [-1, 1]) { // the armchair: straight square legs, flat arms, a slatted back
-	bar([s * 0.262, 0, 0.215], [s * 0.262, 0.655, 0.195], 0.052, 0.056); bar([s * 0.245, 0, -0.25], [s * 0.24, 0.86, -0.225], 0.05, 0.058)
-	bar([s * 0.272, 0.672, -0.24], [s * 0.272, 0.676, 0.262], 0.088, 0.036); bar([s * 0.258, 0.4, -0.22], [s * 0.258, 0.4, 0.19], 0.034, 0.075); bar([s * 0.258, 0.17, -0.22], [s * 0.258, 0.17, 0.19], 0.026, 0.034)
+for (const s of [-1, 1]) { // the armchair: heavy square legs thinning downwards, broad arms, a boarded back
+	bar([s * 0.292, 0, 0.235], [s * 0.292, 0.47, 0.215], 0.07, 0.075, 0.095, 0.095); bar([s * 0.3, 0.45, 0.21], [s * 0.304, 0.69, 0.19], 0.05, 0.06)
+	bar([s * 0.285, 0, -0.27], [s * 0.285, 0.7, -0.255], 0.062, 0.075, 0.08, 0.1); bar([s * 0.28, 0.69, -0.255], [s * 0.27, 0.95, -0.285], 0.07, 0.075, 0.055, 0.06)
+	bar([s * 0.31, 0.7, -0.3], [s * 0.316, 0.695, 0.29], 0.09, 0.042, 0.108, 0.036); bar([s * 0.29, 0.425, -0.22], [s * 0.29, 0.425, 0.18], 0.05, 0.12)
 }
-bar([0, 0.4, 0.165], [0, 0.4, 0.2], 0.49, 0.075); bar([0, 0.44, -0.24], [0, 0.44, 0.2], 0.5, 0.034); for (const y of [0.52, 0.66]) bar([0, y - 0.035, -0.236], [0, y + 0.035, -0.234], 0.45, 0.03); bar([0, 0.4, -0.25], [0, 0.4, -0.22], 0.45, 0.075)
+bar([0, 0.425, 0.19], [0, 0.425, 0.235], 0.52, 0.12); bar([0, 0.475, -0.25], [0, 0.475, 0.22], 0.54, 0.035); bar([0, 0.425, -0.285], [0, 0.425, -0.245], 0.52, 0.12); bar([0, 0.6, -0.275], [0, 0.9, -0.29], 0.52, 0.03)
 const figure = C.length
 // the bronze plinth, round in front and straight behind, as the stone under it
-{ const H = -0.09, r = 0.5, ring = []; for (let i = 0; i <= 40; i++) { const a = PI * (0.13 + 0.74 * i / 40); ring.push([cos(a) * r, sin(a) * r + 0.12]) } ring.push([-0.47, -0.4], [0.47, -0.4])
+{ const H = -0.09, r = 0.565, ring = []; for (let i = 0; i <= 40; i++) { const a = PI * (0.13 + 0.74 * i / 40); ring.push([cos(a) * r, sin(a) * r + 0.135]) } ring.push([-0.515, -0.42], [0.515, -0.42])
 	const mid = vertex([0, 0, 0], [0, 1, 0]), top = ring.map(([x, z]) => vertex([x, 0, z], [0, 1, 0])); ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length]; I.push(mid, top[(i + 1) % ring.length], top[i]); const l = hypot(q[0] - p[0], q[1] - p[1]), n = [(q[1] - p[1]) / l, 0, -(q[0] - p[0]) / l]; const k = [[p[0], H, p[1]], [p[0], 0, p[1]], [q[0], 0, q[1]], [q[0], H, q[1]]].map(c => vertex(c, n, () => 1)); I.push(k[0], k[1], k[2], k[0], k[2], k[3]) }) }
 
 for (let i = figure; i < C.length; i++) C[i] = C[i].map(v => Math.round(v * 0.62)) // the plinth stays dark
-// his build: broader than the measures above
-const WIDE = 1.14; for (let i = 0; i < P.length; i += 3) { P[i] *= WIDE; P[i + 2] *= WIDE; const n = [N[i] / WIDE, N[i + 1], N[i + 2] / WIDE], l = hypot(...n) || 1; for (let k = 0; k < 3; k++) N[i + k] = n[k] / l }
 
 // ---------- glTF: positions in 16 bits, normals and colours in 8 ----------
 const lo = [9, 9, 9], hi = [-9, -9, -9]; P.forEach((v, i) => { lo[i % 3] = min(lo[i % 3], v); hi[i % 3] = max(hi[i % 3], v) })
@@ -200,7 +239,7 @@ for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { pos[i * 4 + k] = Math.
 const pad = b => Buffer.concat([b, Buffer.alloc(-b.length & 3)]), parts = [idx, pos, nor, col].map(a => pad(Buffer.from(a.buffer))), bin = Buffer.concat(parts), K = HEIGHT / (hi[1] - lo[1]); let o = 0
 const views = parts.map((b, i) => { const v = { buffer: 0, byteOffset: o, byteLength: b.length, target: i ? 34962 : 34963 }; if (i) v.byteStride = i === 1 ? 8 : 4; o += b.length; return v })
 const bound = f => [0, 1, 2].map(k => { let r = pos[k]; for (let i = 0; i < n; i++) r = f(r, pos[i * 4 + k]); return r })
-const json = { asset: { version: '2.0', generator: 'MetaBaku scripts/build_hajibeyov.mjs' }, extensionsUsed: ['KHR_mesh_quantization'], extensionsRequired: ['KHR_mesh_quantization'], scene: 0, scenes: [{ nodes: [0] }], nodes: [{ name: 'hajibeyov', mesh: 0, scale: [half * K, half * K, half * K], translation: [c[0] * K, (c[1] - lo[1]) * K, c[2] * K] }], meshes: [{ primitives: [{ attributes: { POSITION: 1, NORMAL: 2, COLOR_0: 3 }, indices: 0, material: 0 }] }], materials: [{ name: 'bronze', pbrMetallicRoughness: { baseColorFactor: [0.225, 0.17, 0.12, 1], metallicFactor: 0.4, roughnessFactor: 0.46 } }],
+const json = { asset: { version: '2.0', generator: 'MetaBaku scripts/build_hajibeyov.mjs' }, extensionsUsed: ['KHR_mesh_quantization'], extensionsRequired: ['KHR_mesh_quantization'], scene: 0, scenes: [{ nodes: [0] }], nodes: [{ name: 'hajibeyov', mesh: 0, scale: [half * K, half * K, half * K], translation: [c[0] * K, (c[1] - lo[1]) * K, c[2] * K] }], meshes: [{ primitives: [{ attributes: { POSITION: 1, NORMAL: 2, COLOR_0: 3 }, indices: 0, material: 0 }] }], materials: [{ name: 'bronze', pbrMetallicRoughness: { baseColorFactor: [0.25, 0.148, 0.09, 1], metallicFactor: 0.4, roughnessFactor: 0.46 } }],
 	accessors: [{ bufferView: 0, componentType: 5123, count: I.length, type: 'SCALAR' }, { bufferView: 1, componentType: 5122, normalized: true, count: n, type: 'VEC3', min: bound(min), max: bound(max) }, { bufferView: 2, componentType: 5120, normalized: true, count: n, type: 'VEC3' }, { bufferView: 3, componentType: 5121, normalized: true, count: n, type: 'VEC4' }], bufferViews: views, buffers: [{ byteLength: bin.length }] }
 let text = Buffer.from(JSON.stringify(json)); text = Buffer.concat([text, Buffer.alloc(-text.length & 3, 32)])
 const head12 = Buffer.alloc(12), h1 = Buffer.alloc(8), h2 = Buffer.alloc(8); head12.writeUInt32LE(0x46546c67, 0); head12.writeUInt32LE(2, 4); head12.writeUInt32LE(28 + text.length + bin.length, 8); h1.writeUInt32LE(text.length, 0); h1.writeUInt32LE(0x4e4f534a, 4); h2.writeUInt32LE(bin.length, 0); h2.writeUInt32LE(0x4e4942, 4)

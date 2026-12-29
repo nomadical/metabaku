@@ -304,10 +304,10 @@ export function buildMonuments(doc, proj, ground) {
 		const holder = new THREE.Group()
 		holder.position.set(x, base + (m.ph ?? 0), z); holder.rotation.y = ry
 		group.add(holder)
-		loadGLB(new URL(`../data/models/${m.model}.glb?v=1`, import.meta.url)).then(obj => {
+		loadGLB(new URL(`../data/models/${m.model}.glb?v=2`, import.meta.url)).then(obj => {
 			if (!obj) return
 			if (m.own) { // our own model, to scale, its origin on the pedestal's middle, its bronze as it should look (scripts/build_hajibeyov.mjs)
-				obj.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.envMapIntensity = 0.42; o.material.emissive.copy(o.material.color); bronzes.push(o.material) } })
+				obj.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.envMapIntensity = 0.26; o.material.emissive.copy(o.material.color); bronzes.push(o.material) } })
 				holder.add(obj); terrainMode(holder, 'off')
 				for (const b of bronzes) { const was = b.onBeforeCompile; b.onBeforeCompile = function (s, r) { was?.call(this, s, r); s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= vColor.rgb * (0.12 + 0.88 * max(0.0, dot(normal, vec3(0.35, -0.45, 0.82))));') }; b.customProgramCacheKey = () => 'own-bronze' } // lit from below in front
 				return
