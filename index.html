@@ -536,28 +536,28 @@
 		import { createTouchPad } from './src/touchPad.mjs?v=3'
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=2'
 		import { createNav } from './src/nav.mjs?v=1'
-		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=16'
+		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=17'
 		import { houseStream } from './src/houseStream.mjs?v=1'
 		import { tileMesh, adoptTiles, tileInstances } from './src/tiles.mjs?v=11'
 		import { batchTiles, batching } from './src/batch.mjs?v=4'
 		const BATCH = !new URLSearchParams(location.search).has('nobatch') // ?nobatch: one draw per tile, for comparison
 		import { stoneStyle, stoneSeen, stonePale, stoneGrid, STALIN } from './src/stoneStyle.mjs?v=5'
 		import { makePalette, isGlass } from './src/palette.mjs?v=13'
-		import { seenLook } from './src/seenLooks.mjs?v=1'
+		import { seenLook } from './src/seenLooks.mjs?v=2'
 		import { buildRailPlatforms } from './src/railPlatforms.mjs?v=1'
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
 		import { buildTerrainLod } from './src/terrainLod.mjs?v=7'
 		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=34'
-		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=25'
-		import { buildTraffic } from './src/traffic.mjs?v=29'
-		import { buildPedestrians } from './src/pedestrians.mjs?v=31'
+		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=26'
+		import { buildTraffic } from './src/traffic.mjs?v=30'
+		import { buildPedestrians } from './src/pedestrians.mjs?v=32'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
 		import { buildSlip } from './src/slip.mjs?v=8'
 		import { buildCats } from './src/cats.mjs?v=8'
 		import { buildMehelle } from './src/mehelle.mjs?v=9'
 		import { buildTirtir } from './src/tirtir.mjs?v=8'
-		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=21'
+		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=22'
 		import { buildScenes } from './src/streetScenes.mjs?v=9'
 		import { buildGhostTram } from './src/ghostTram.mjs?v=7'
 		import { buildPumpjacks } from './src/pumpjacks.mjs?v=7'
@@ -570,14 +570,15 @@
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
 		import { fitTrees, fitTreesToHouses } from './src/treeFit.mjs?v=6'
-		import { toonU, grade, paintSky } from './src/toon.mjs?v=6'
+		import { toonU, grade, paintSky } from './src/toon.mjs?v=7'
 		import { LOOK, installCelShading, inkLines } from './src/look.mjs?v=2'
 		import { crownTrees } from './src/crownSpecies.mjs?v=1'
-		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=25'
+		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=26'
 		import { buildFountains } from './src/fountains.mjs?v=7'
 		import { buildMonuments } from './src/monuments.mjs?v=26'
 		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=20'
 		import { buildBusModel, ikarusGeometry } from './src/busModel.mjs?v=3'
+		import { installHaze, updateHaze, cityGlow } from './src/haze.mjs?v=1'
 		import { antennaSpots, buildAntennas } from './src/antennas.mjs?v=1'
 		import { lens } from './src/lens.mjs?v=2'
 		import { createDirector, crownTest } from './src/director.mjs?v=1'
@@ -591,7 +592,7 @@
 		import { podiumTop } from './src/flamePodium.mjs?v=18'
 		import { buildFunicular } from './src/funicular.mjs?v=13'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=11'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=139'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=140'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=12'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=15'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=23'
@@ -606,8 +607,8 @@
 		import { nearChoice, nearTest, nearRoads, nearBuildings, nearGreen, nearTrees } from './src/nearCity.mjs?v=2'
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=3'
 		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=12'
-		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=49'
-		import { createWeather } from './src/weather.mjs?v=9'
+		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=50'
+		import { createWeather } from './src/weather.mjs?v=10'
 		import { createNightSky } from './src/nightSky.mjs?v=1'
 		import { uLit, setWindowHour } from './src/windowHours.mjs?v=1'
 		import { createNotes } from './src/notes.mjs?v=1'
@@ -628,16 +629,16 @@
 		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=22'
 		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=15'
 		import { standOn } from './src/stand.mjs?v=1'
-		import { buildBalconies } from './src/balconies.mjs?v=6'
-		import { inside as insideRing, parapetSteps } from './src/oldHousesCore.mjs?v=5'
-		import { buildOldHouses } from './src/oldHouses.mjs?v=18'
-		import { layLife, lifeLines, keptOff, SCENES } from './src/oldLifeCore.mjs?v=4'
-		import { buildOldLife } from './src/oldLife.mjs?v=17'
+		import { buildBalconies } from './src/balconies.mjs?v=7'
+		import { inside as insideRing, parapetSteps } from './src/oldHousesCore.mjs?v=6'
+		import { buildOldHouses } from './src/oldHouses.mjs?v=19'
+		import { layLife, lifeLines, keptOff, SCENES } from './src/oldLifeCore.mjs?v=5'
+		import { buildOldLife } from './src/oldLife.mjs?v=18'
 		import { palaceSolids } from './src/shirvanshahsCore.mjs?v=2'
 		import { monumentSolids, offMonuments } from './src/oldMonumentsCore.mjs?v=3'
 		import { landmarkSolids } from './src/oldLandmarksCore.mjs?v=4'
 		import { buildFountainsSquare } from './src/fountainsSquare.mjs?v=1'
-		import { buildNizami } from './src/nizami.mjs?v=1'
+		import { buildNizami } from './src/nizami.mjs?v=2'
 		import { prepare as prepareNizami, clearPaving, LIONS, offSteps } from './src/nizamiCore.mjs?v=1'
 		import { inSquare, plant, toLocal, toLonLat } from './src/fountainsSquareCore.mjs?v=1'
 		import { oldCitySteps } from './src/oldCitySteps.mjs?v=7'
@@ -866,6 +867,8 @@
 		}
 		const hemi = new THREE.HemisphereLight(LOOK.hemiSky, LOOK.hemiGround, 0.6)
 		scene.add(hemi)
+		const HEMI_SKY = hemi.color.clone(), glowDome = cityGlow() // the haze's (haze.mjs)
+		scene.add(glowDome)
 		const ambient = new THREE.AmbientLight(LOOK.ambient, 0.4)
 		scene.add(ambient)
 
@@ -980,7 +983,7 @@
 		// the bus lane worker (laneWorker.mjs), started now so it has loaded by the time it gets the roads: a
 		// worker's script loads through this thread, which is then busy building the city for seconds
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
-		const ROADS_URL = './data/roads.json?v=15', DETAIL_URL = './data/city_detail.json?v=44'
+		const ROADS_URL = './data/roads.json?v=15', DETAIL_URL = './data/city_detail.json?v=49'
 		let streetWorker = null
 		// phones and light mode: the city within a few km of the centre only (nearCity.mjs)
 		const CITY_R = nearChoice({ search: location.search, small: SMALL }), CITY_AT = proj(49.8367, 40.3708)
@@ -996,7 +999,7 @@
 		let laneWorker = null
 		try { laneWorker = new Worker(new URL('./src/laneWorker.mjs?v=8', location.href), { type: 'module' }); laneWorker.onerror = e => { laneWorker.failed = e.message || 'worker error' } } catch (e) { laneWorker = null }
 		const [buildingsDoc, routesDoc, waterDoc, metroDoc, roadsDoc, greenDoc, landmarksDoc, railDoc, piersDoc, detailDoc, treesBuf, registerDoc, crownDoc] = await Promise.all([
-			must('./data/buildings.json?v=52'),
+			must('./data/buildings.json?v=55'),
 			// a local data/bus_routes.json (not shipped) wins; otherwise the published OSM routes
 			fetch('./data/bus_routes.json').then(r => r.ok ? r.json() : Promise.reject())
 				.catch(() => fetchJSON('./data/bus_routes_osm.json?v=4').then(d => d || { routes: [] }))
@@ -1005,7 +1008,7 @@
 			fetch('./data/metro.json').then(r => r.json()),
 			must(ROADS_URL),
 			must('./data/green.json?v=6'),
-			fetch('./data/landmarks.json?v=56').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=54').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
+			fetch('./data/landmarks.json?v=57').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=54').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
 			must('./data/rail.json?v=2'),
 			fetch('./data/piers.json?v=2').then(r => r.ok ? r.json() : { areas: [], lines: [] }).catch(() => ({ areas: [], lines: [] })),
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),
@@ -1028,6 +1031,7 @@
 		installLightReach() // far fires and the shaded side of walls: not worked out
 		installCelShading() // look.mjs
 		installSurfaceWeather() // rain and snow on every surface
+		installHaze() // the air: low, lit from the sun's side, the city's glow in it at night (haze.mjs)
 		const ground = terrain.ground
 		// the house build needs the ground under each footprint: start it now, alongside the rest of the loading
 		const gbaReady = LITE ? Promise.resolve(null) : buildHouses()
@@ -2380,6 +2384,7 @@
 		elScrub.addEventListener('change', () => { scrubbing = false })
 		addEventListener('keydown', e => { if (e.key === 't' || e.key === 'T') elLapse.click() })
 
+		let envAlt = 9 // the sun's height the reflected sky was last drawn for
 		let virtual = Date.now(), last = performance.now(), lastEnv = -1e9, shadowAt = -1e9
 		// a note's link: its view, at its time of day
 		{ const v = parseView(location.hash); if (v) { virtual = v.t; showView(v); setSpeed(1) } }
@@ -2682,8 +2687,9 @@
 			const s = s0 = updateSun(date)
 			weather.update({ sun, hemi, fog: scene.fog, night: s.night, dark: uNight.value })
 			cutView(scene.fog)
+			updateHaze({ dir: s.dir, dark: s.dark, cloud: weather.state.ok ? weather.state.cloud : 0, fog: scene.fog, hemi, hemiSky: HEMI_SKY }); glowDome.update()
 			nightSky.update({ date, dark: s.dark, sun: s.dir, moonDir, moonAlt: s.moonAlt, fraction: s.moonLit, px: renderer.getPixelRatio() })
-			if (now - lastEnv > (speed > 1 ? 400 : 15000)) { refreshEnv(); lastEnv = now } // sky changes fast in time-lapse
+			if (now - lastEnv > (speed > 1 || Math.abs(s.alt - envAlt) > 0.01 ? 400 : 15000)) { refreshEnv(); lastEnv = now; envAlt = s.alt } // sky changes fast in time-lapse
 			prof.mark('sun, weather')
 
 			busFrame++

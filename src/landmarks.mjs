@@ -4,6 +4,7 @@
 import { isFlameTower, flameTips } from './nightLayers.mjs?v=19'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { tvTower, crystalHall } from './skyline.mjs?v=1'
 import { terrainMode } from './terrain.mjs?v=17'
 import { bahramovStadium, ganjlikMall } from './stadiumMall.mjs?v=18'
 import { flamePodium, podiumTop } from './flamePodium.mjs?v=18'
@@ -39,7 +40,6 @@ import { oldStation } from './oldStation.mjs?v=3'
 import { heydarAliyevCenter } from './heydarAliyevCenter.mjs?v=3'
 import { lutheranChurch } from './lutheranChurch.mjs?v=3'
 import { martyrsMosque, siniqqala, bibiHeybat } from './cityMosques.mjs?v=4'
-import { tazaPir } from './mosques.mjs?v=15'
 import { gymnasticsArena } from './arenas.mjs?v=13'
 import { loadGLB, solidify, cityLike, mergeByMaterial, atlasModel, atlasPending, joinAtlases, singlePass } from './glb.mjs?v=23'
 import { flagSquare, FLAG_BASE } from './flagSquare.mjs?v=16'
@@ -63,7 +63,7 @@ const ringCentroid = r => {
 
 // buildings whose generic extrusion is replaced by a landmark model
 export function makeLandmarkFilter(doc) {
-	const rings = [doc.mirvari, doc.businessCentre, doc.stateProperty, doc.metro28May, doc.musicAcademy, doc.musicAcademy && { ring: doc.musicAcademy.opera }, doc.russianDrama, doc.aliyevPalace, doc.supremeCourt, doc.railwaysHq, doc.kapitalBank, doc.museumCenter, doc.centralBank, doc.isrPlaza, doc.school6, doc.hajinskiHouse, doc.cityExecutive, doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.marriott, doc.carpetMuseum, doc.mughamCenter, doc.dalgaPlaza, doc.puppetTheatre, doc.circus, doc.busTerminal, doc.martyrsMosque, doc.siniqqala, doc.lutheranChurch, doc.parkBulvar, doc.tazaPir, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
+	const rings = [doc.mirvari, doc.businessCentre, doc.stateProperty, doc.metro28May, doc.musicAcademy, doc.musicAcademy && { ring: doc.musicAcademy.opera }, doc.russianDrama, doc.aliyevPalace, doc.supremeCourt, doc.railwaysHq, doc.kapitalBank, doc.museumCenter, doc.centralBank, doc.isrPlaza, doc.school6, doc.hajinskiHouse, doc.cityExecutive, doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.marriott, doc.carpetMuseum, doc.mughamCenter, doc.dalgaPlaza, doc.puppetTheatre, doc.circus, doc.busTerminal, doc.martyrsMosque, doc.siniqqala, doc.lutheranChurch, doc.parkBulvar, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
 	// the residence comb is matched by its exact outline: the mall interlocking with it has its centroid inside
 	const res = doc.portBakuResidence && doc.portBakuResidence.ring
 	const isRes = b => res && b.r.length === res.length && b.r[0][0] === res[0][0] && b.r[0][1] === res[0][1]
@@ -262,37 +262,6 @@ function maidenTower(spec, proj, uNight, url, ground) {
 	return holder
 }
 
-// ---------- TV Tower ----------
-function tvTower(at, H, proj, uNight, uTime) {
-	// radius profile (metres): flared base, tapering shaft, restaurant pod at ~175 m, antenna mast
-	const prof = [[0, 16], [12, 12], [40, 8.5], [150, 6.5], [165, 7], [170, 17], [186, 18], [190, 12], [196, 5.5], [205, 4.2], [212, 2.2], [H, 0.5]]
-	const pts = prof.map(([y, r]) => new THREE.Vector2(r, y))
-	const g = new THREE.LatheGeometry(pts, 32)
-	const mat = new THREE.MeshStandardMaterial({ color: 0xd9d6cf, roughness: 0.7, metalness: 0.05 })
-	mat.onBeforeCompile = sh => {
-		sh.uniforms.uNight = uNight
-		sh.uniforms.uTime = uTime
-		sh.vertexShader = sh.vertexShader
-			.replace('#include <common>', '#include <common>\nvarying float vY;')
-			.replace('#include <begin_vertex>', '#include <begin_vertex>\nvY = position.y;')
-		sh.fragmentShader = sh.fragmentShader
-			.replace('#include <common>', '#include <common>\nuniform float uNight; uniform float uTime; varying float vY;')
-			.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-				{
-					// LED rings up the shaft, colour slowly cycling; the pod glows warm
-					float ring = step(0.82, fract(vY / 9.0)) * step(vY, 165.0);
-					vec3 c = 0.5 + 0.5 * cos(6.2832 * (uTime * 0.03 + vY * 0.004 + vec3(0.0, 0.33, 0.67)));
-					float pod = step(170.0, vY) * step(vY, 186.0);
-					totalEmissiveRadiance += (c * ring * 1.6 + vec3(1.0, 0.75, 0.45) * pod * 0.9) * uNight;
-				}`)
-	}
-	const m = new THREE.Mesh(g, mat)
-	m.castShadow = true
-	const [x, z] = proj(at[0], at[1])
-	m.position.set(x, 0, z)
-	return { mesh: m, top: new THREE.Vector3(x, H, z), extra: [new THREE.Vector3(x, 188, z)] }
-}
-
 // ---------- Parachute Tower (1936) on the boulevard: a 75 m steel lattice in the form of an oil derrick, the
 // legs tapering from a ~10 m square base, braced in X panels; the LED display box (time, temperature) near
 // the top, a small platform and a spire. Forms from photos; height from OSM.
@@ -466,92 +435,6 @@ function bakuEye(spec, proj, uNight, uTime) {
 		}
 	}
 	return { group, update }
-}
-
-// ---------- Crystal Hall: a ring of folded triangular pyramids round a flat roof ----------
-// After the 2018 photo on its Wikipedia page (Baku8423): the skin is a zigzag of tall triangles.
-// Up-pointing ones stand on the ground, folded along a ridge that leans out to a tip above the roof
-// edge; inverted ones between them meet the ground at a point and fold inward at the top. Every panel
-// is a grid of smaller triangles (steel mullions); at night each panel glows its own colour.
-function crystalHall(spec, proj, uNight, uTime) {
-	const R = spec.ring.slice(0, -1).map(([lon, lat]) => proj(lon, lat))
-	// orientation: outward normal of edge (a -> b) is (dz, -dx) for a counter-clockwise ring in x/z
-	let area = 0
-	R.forEach((p, i) => { const q = R[(i + 1) % R.length]; area += p[0] * q[1] - q[0] * p[1] })
-	const sgn = area > 0 ? -1 : 1
-	// resample the outline into equal segments ~17 m long (the width of one standing pyramid)
-	const cum = [0]
-	R.forEach((p, i) => { const q = R[(i + 1) % R.length]; cum.push(cum[i] + Math.hypot(q[0] - p[0], q[1] - p[1])) })
-	const L = cum[R.length], n = Math.max(8, Math.round(L / 17))
-	const at = s => {
-		s = ((s % L) + L) % L
-		let k = 0
-		while (cum[k + 1] < s) k++
-		const p = R[k], q = R[(k + 1) % R.length], f = (s - cum[k]) / (cum[k + 1] - cum[k] || 1)
-		const dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz) || 1
-		return { x: p[0] + dx * f, z: p[1] + dz * f, nx: sgn * dz / l, nz: -sgn * dx / l }
-	}
-	const H = spec.h, TIP = H + 1.5, out = (s, d, y) => { const a = at(s); return [a.x + a.nx * d, y, a.z + a.nz * d] }
-	const seg = L / n
-	const pos = [], bar = [], hue = []
-	const tri = (a, b, c, h) => { pos.push(...a, ...b, ...c); bar.push(1, 0, 0, 0, 1, 0, 0, 0, 1); hue.push(h, h, h) }
-	const roofPts = []
-	for (let i = 0; i < n; i++) {
-		const s0 = i * seg, s1 = s0 + seg, sm = s0 + seg / 2
-		const G0 = out(s0, 0, 0), G1 = out(s1, 0, 0)
-		const M = out(sm, 6.5, 0) // foot of the standing pyramid's ridge, pushed well out
-		const T = out(sm, 2.5, TIP) // its tip, just out over the roof edge
-		const N1 = out(s1, -4.5, H - 1) // top of the fold of the inverted triangle at s1, set back
-		const Tn = out(s1 + seg / 2, 2.5, TIP)
-		const h1 = (i * 0.618) % 1, h2 = (i * 0.618 + 0.31) % 1
-		// standing pyramid, two faces either side of its ridge
-		tri(G0, M, T, h1); tri(M, G1, T, h1)
-		// inverted triangle between this tip and the next, folded inward along G1 - N1
-		tri(T, G1, N1, h2); tri(N1, G1, Tn, h2)
-		roofPts.push([T[0], T[2]], [N1[0], N1[2]])
-	}
-	const g = new THREE.BufferGeometry()
-	g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
-	g.setAttribute('aB', new THREE.Float32BufferAttribute(bar, 3))
-	g.setAttribute('aHue', new THREE.Float32BufferAttribute(hue, 1))
-	g.computeVertexNormals()
-	const mat = new THREE.MeshStandardMaterial({ color: 0x8a8274, metalness: 0.35, roughness: 0.45, side: THREE.DoubleSide })
-	mat.onBeforeCompile = sh => {
-		sh.uniforms.uNight = uNight
-		sh.uniforms.uTime = uTime
-		sh.vertexShader = sh.vertexShader
-			.replace('#include <common>', '#include <common>\nattribute vec3 aB; attribute float aHue; varying vec3 vB; varying float vHue; varying vec3 vWPos;')
-			.replace('#include <begin_vertex>', '#include <begin_vertex>\nvB = aB; vHue = aHue; vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;')
-		sh.fragmentShader = sh.fragmentShader
-			.replace('#include <common>', '#include <common>\nuniform float uNight; uniform float uTime; varying vec3 vB; varying float vHue; varying vec3 vWPos;')
-			.replace('#include <color_fragment>', `#include <color_fragment>
-				// mullions: a triangular grid inside each panel, lines parallel to its three edges
-				vec3 fb = fract(vB * 5.0);
-				float edgeIn = min(min(vB.x, vB.y), vB.z);
-				float line = 1.0 - smoothstep(0.0, 0.06, min(min(min(fb.x, fb.y), fb.z), 1.0 - max(max(fb.x, fb.y), fb.z)));
-				float frame = 1.0 - smoothstep(0.0, 0.015, edgeIn);
-				diffuseColor.rgb *= 1.0 - 0.35 * max(line, frame);`)
-			.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-				{
-					// LED skin: each panel its own colour, a slow wave of hue sweeping round the hall
-					vec3 c = 0.5 + 0.5 * cos(6.2832 * (uTime * 0.05 + vHue * 0.35 + (vWPos.x - vWPos.z) * 0.003 + vec3(0.0, 0.33, 0.67)));
-					float edgeIn = min(min(vB.x, vB.y), vB.z);
-					float frame = smoothstep(0.0, 0.03, edgeIn);
-					totalEmissiveRadiance += c * (0.35 + 0.65 * frame) * uNight * 1.2;
-				}`)
-	}
-	const skin = new THREE.Mesh(g, mat)
-	skin.castShadow = true; skin.receiveShadow = true
-	// the roof: a pale membrane spanning the folds just under the tips
-	const shape = new THREE.Shape(roofPts.map(([x, z]) => new THREE.Vector2(x, -z)))
-	const rg = new THREE.ShapeGeometry(shape)
-	rg.rotateX(-Math.PI / 2)
-	rg.translate(0, H - 1, 0)
-	const roof = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: 0xd9d4c8, roughness: 0.8, side: THREE.DoubleSide }))
-	roof.receiveShadow = true
-	const group = new THREE.Group()
-	group.add(skin, roof)
-	return group
 }
 
 // ---------- downloaded models ----------
@@ -910,7 +793,6 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	if (doc.circus) group.add(circus(doc.circus, proj, uNight))
 	if (doc.puppetTheatre) group.add(puppetTheatre(doc.puppetTheatre, proj, uNight, ground))
 	if (doc.dalgaPlaza) group.add(dalgaPlaza(doc.dalgaPlaza, proj, uNight, ground))
-	if (doc.tazaPir) group.add(tazaPir(doc.tazaPir, proj, uNight))
 	if (doc.lutheranChurch) group.add(lutheranChurch(doc.lutheranChurch, proj, uNight, ground))
 	if (doc.martyrsMosque) group.add(martyrsMosque(doc.martyrsMosque, proj, uNight, ground))
 	if (doc.siniqqala) group.add(siniqqala(doc.siniqqala, proj, uNight, ground))

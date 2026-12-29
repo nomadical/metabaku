@@ -273,15 +273,11 @@ const out = {
 		at: [49.850169, 40.379862], turn: 43, hand: -1, level: [43.7, -3], length: 86.9, deep: 22.7, wing: {h: 10.1}, end: {wide: 14.9, h: 12.9, top: 14.6, tower: 6.4}, middle: {at: [32.8, 54.6], h: 13.3, turret: 15.4, dome: 19, gate: 5.5}, clear: [[49.850488, 40.380005], [49.850705, 40.380184], [49.850627, 40.380239], [49.85041, 40.38006]] },
 	// National Gymnastics Arena: OSM's outline; wall and dome heights from the Commons photos (5 levels in OSM)
 	gymnasticsArena: { ring: outer(pick('way', 337131956, 'MultiPolygon')), h: 22, rise: 7 },
-	// Təzəpir Mosque: OSM's outline is the domed hall; the portal and minarets face the courtyard (its fountain,
-	// on the aerial imagery); heights scaled on the Commons photos (minarets about twice the dome's top)
-	tazaPir: { ring: outer(pick('way', 174900792, 'MultiPolygon')), hallH: 12, domeR: 9.5, drum: 17, h: 28, minaret: 46, portal: 16,
-		front: [49.829069, 40.372111] },
 	// Juma Mosque (Old City): OSM's hall; its portal stands in the courtyard wall in front, the 15th-century
 	// minaret (about 22 m) off the hall's north-east corner (photos; placed on the aerial imagery)
 	jumaMosque: { ring: outer(pick('way', 299418024, 'MultiPolygon')), hallH: 9, domeR: 3.3, portal: 8, front: [49.835517, 40.365187],
 		minaretAt: [49.835817, 40.365496], minaret: 22 },
-	// (Bibi-Heybat Mosque: Teymur H.'s 3D Warehouse model now, data/warehouse.json; the drawn one is in src/mosques.mjs)
+	// (Bibi-Heybat Mosque: Teymur H.'s 3D Warehouse model now, since drawn: src/cityMosques.mjs)
 	crescent: (() => { const f = pick('way', 901738189, 'MultiPolygon'); return { ring: outer(f), at: centroid(outer(f)), h: +f.properties.height || 166 } })(),
 }
 fs.writeFileSync(outPath, JSON.stringify(out))
