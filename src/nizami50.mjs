@@ -41,7 +41,7 @@ function draw(G, panes, shop, sign, bays) {
 		if (o.f === 2) { G.as(CARVED, TRIMS); G.box(c - w / 2 - 0.2, c + w / 2 + 0.2, o.y1 + 0.23, o.y1 + 0.42, S - 0.02, S + 0.06); for (const s of [-1, 1]) scroll(G, c + s * (w / 2 + 0.33), o.y1 + 0.42, 0.15, 0.5, 0.2); pediment(G, c, o.y1 + 0.42, w + 0.75, o.b.axis === 2 ? 0.6 : 0.46); if (!o.b.axis) balusters(G, o.x0 - 0.12, o.x1 + 0.12, F2 + 0.13, S + 0.16) }
 	})
 	for (const b of K.BAYS) {
-		if (b.axis) { const big = b.axis === 2; balcony(G, b.x, F1 + 0.18, big ? 3.5 : 2.6, 1.15, b.i, true); balcony(G, b.x, F2 + 0.16, big ? 3.9 : 2.6, 1.05, b.i + 1, true); balcony(G, b.x, F3 + 0.15, 2.3, 0.95, b.i + 2, true); if (big) for (const s of [-1, 1]) pilaster(G, b.x + s * 1.62, F2 + 0.16, FC, 0.46) }
+		if (b.axis) { const big = b.axis === 2; balcony(G, b.x, F1 + 0.18, big ? 3.5 : 2.6, 1.15, b.i, K.carried(b.x, big ? 3.5 : 2.6, F1 + 0.18, holes)); balcony(G, b.x, F2 + 0.16, big ? 3.9 : 2.6, 1.05, b.i + 1, true); balcony(G, b.x, F3 + 0.15, 2.3, 0.95, b.i + 2, true); if (big) for (const s of [-1, 1]) pilaster(G, b.x + s * 1.62, F2 + 0.16, FC, 0.46) }
 		else { if (b.ac < 3) cooler(G, b.x - 1.45, F1 + 1.2 + 0.2 * b.ac, b.i); if (b.ac % 2) cooler(G, b.x + 1.45, F3 + 0.9, b.i + 1); if (b.ac === 4) cooler(G, b.x - 1.45, F2 + 1.9, b.i + 2) }
 	}
 	// ---- the round corner ----

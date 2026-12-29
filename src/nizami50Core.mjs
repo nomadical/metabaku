@@ -29,3 +29,5 @@ export function openings() {
 	add(MID, 2.1, -0.4, 3.75, 'door', { arch: 1, drum: 1 })
 	return O
 }
+// is there wall for a balcony's two brackets (reliefKit.mjs), w wide with its floor at y, or do they hang before an opening?
+export const carried = (x, w, y, holes) => [-1, 1].every(s => { const c = x + s * (w / 2 - 0.42); return !holes.some(h => c + 0.18 > h.x0 && c - 0.18 < h.x1 && h.y1 > y - 1.45 && h.y0 < y) })
