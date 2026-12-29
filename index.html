@@ -636,7 +636,7 @@
 		import { buildMonuments } from './src/monuments.mjs?v=27'
 		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=21'
 		import { buildBusModel, ikarusGeometry } from './src/busModel.mjs?v=3'
-		import { installHaze, updateHaze, cityGlow } from './src/haze.mjs?v=2'
+		import { installHaze, updateHaze, cityGlow, HAZE } from './src/haze.mjs?v=2'
 		import { antennaSpots, buildAntennas } from './src/antennas.mjs?v=1'
 		import { lens } from './src/lens.mjs?v=2'
 		import { createDirector, crownTest } from './src/director.mjs?v=1'
@@ -845,9 +845,10 @@
 			onHopeless: () => { if (!LITE && mayAuto({ search: location.search, saved: readSaved() })) switchLite(true, true) } })
 		// the view cut short on a slow computer (dpr.reach): farther from higher up, and haze where it ends
 		const FAR = camera.far
+		const VIEW = Number(new URLSearchParams(location.search).get('view')) // ?view=2500: cut to so many metres on any computer, to look at
 		function cutView(fog) {
-			const far = Math.min(FAR, dpr.reach + 3 * Math.max(camera.position.y, 0))
-			if (far < FAR) fog.density = Math.max(fog.density, 2.3 / far)
+			const far = Math.min(FAR, (VIEW || dpr.reach) + 3 * Math.max(camera.position.y, 0))
+			if (far < FAR && !HAZE) fog.density = Math.max(fog.density, 2.3 / far) // (haze.mjs fades out the end alone)
 			if (Math.abs(far - camera.far) > camera.far * 0.03 || (far === FAR && camera.far !== FAR)) { camera.far = far; camera.updateProjectionMatrix() }
 		}
 		const labelRenderer = new CSS2DRenderer()
@@ -2789,7 +2790,7 @@
 			const s = s0 = updateSun(date)
 			weather.update({ sun, hemi, fog: scene.fog, night: s.night, dark: uNight.value })
 			cutView(scene.fog)
-			updateHaze({ dir: s.dir, dark: s.dark, cloud: weather.state.ok ? weather.state.cloud : 0, fog: scene.fog, hemi, hemiSky: HEMI_SKY }); glowDome.update()
+			updateHaze({ dir: s.dir, dark: s.dark, cloud: weather.state.ok ? weather.state.cloud : 0, fog: scene.fog, hemi, hemiSky: HEMI_SKY, end: camera.far < FAR ? camera.far : Infinity }); glowDome.update()
 			nightSky.update({ date, dark: s.dark, sun: s.dir, moonDir, moonAlt: s.moonAlt, fraction: s.moonLit, px: renderer.getPixelRatio() })
 			if (now - lastEnv > (speed > 1 || Math.abs(s.alt - envAlt) > 0.01 ? 400 : 15000)) { refreshEnv(); lastEnv = now; envAlt = s.alt } // sky changes fast in time-lapse
 			prof.mark('sun, weather')
