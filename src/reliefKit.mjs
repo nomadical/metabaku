@@ -189,13 +189,13 @@ const SUNLIT = `#include <lights_fragment_begin>
 	#endif`
 const VERT = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aP; attribute vec2 aT; varying vec3 hP; varying vec2 hT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nhP = aP; hT = aT;') }
 
-function stoneMaterial(tex, long, uFlood) {
+function stoneMaterial(tex, long, uFlood, wash) {
 	const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, envMapIntensity: 0.4 })
 	m.onBeforeCompile = sh => {
-		Object.assign(sh.uniforms, { hRelief: { value: tex }, hLong: { value: long }, hGrain: { value: grain() }, uFlood }); VERT(sh)
+		Object.assign(sh.uniforms, { hRelief: { value: tex }, hLong: { value: long }, hGrain: { value: grain() }, uFlood, hWash: { value: new THREE.Vector3(...wash) } }); VERT(sh)
 		sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aK; varying float hK; varying vec3 hN; attribute vec3 aN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nhK = aK * 10.0; hN = aN;')
 		sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-			uniform sampler2D hGrain; uniform float uFlood; varying float hK; varying vec3 hN; ${RELIEF}
+			uniform sampler2D hGrain; uniform float uFlood; uniform vec3 hWash; varying float hK; varying vec3 hN; ${RELIEF}
 			float hHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 			vec4 hG = vec4(0.5); float hShade = 1.0, hJ = 0.0; vec2 hTilt = vec2(0.0);`)
 			.replace('#include <color_fragment>', `#include <color_fragment>
@@ -224,7 +224,7 @@ function stoneMaterial(tex, long, uFlood) {
 			.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 			reflectedLight.indirectDiffuse *= hShade; reflectedLight.indirectSpecular *= hShade * hShade;`)
 			.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-			{ float u = 1.0 - fract((hP.y - 4.7) / 4.05); totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.7, 0.36) * uFlood * hShade * (0.08 + 0.62 * u * u * (0.55 + 0.45 * hN.z - 0.35 * hN.y)); }`)
+			{ float u = 1.0 - fract((hP.y - 4.7) / 4.05); if (hWash.z > 0.0) u = (hP.y < hWash.x ? max(0.0, 1.0 - (hWash.x - hP.y) / 3.6) : hP.y < hWash.y ? 0.3 : max(0.0, 1.0 - (hP.y - hWash.y) / hWash.z)) * (0.4 + 0.75 * smoothstep(0.33, 0.5, hP.z)); totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.7, 0.36) * uFlood * hShade * (0.08 + 0.62 * u * u * (0.55 + 0.45 * hN.z - 0.35 * hN.y)); }`)
 	}
 	m.customProgramCacheKey = () => 'relief-stone'
 	return m
@@ -266,8 +266,9 @@ export function sill(G, x, y, w) { G.as(CARVED, TRIMS); G.mould(x - w / 2 - 0.22
 
 // near, far: the same front from two builders, the second with fine = false; panes: [x0, x1, y0, y1, z, seed, and its
 // window's x0, x1, y0, y1]; at: metres east and north -> [x, z]; y: the paving's height.
+// wash: where lights shine on single piers and not on whole storeys: [below this height down it, from this one up, over so many metres].
 // -> { group, materials, update(night 0..1, hour), far(eye, zoom: above 1 for a wide lens, below for a long one) }
-export function finish(strip, { near, far, panes, at, y }) {
+export function finish(strip, { near, far, panes, at, y, wash = [0, 0, 0] }) {
 	// a byte a number, four to a corner: -1..1 or 0..1
 	const small = (a, s, signed) => { const n = a.length / s, B = signed ? new Int8Array(n * 4) : new Uint8Array(n * 4), k = signed ? 127 : 255; for (let i = 0; i < n; i++) { B[i * 4 + 3] = k; for (let j = 0; j < s; j++) B[i * 4 + j] = Math.round(a[i * s + j] * k); } return new THREE.BufferAttribute(B, 4, true) }
 	const place = (P, N, extra) => {
@@ -278,7 +279,7 @@ export function finish(strip, { near, far, panes, at, y }) {
 	const R = relief(strip.END, near.pos, i => near.kind[i * 3] < METAL), tex = new THREE.DataTexture(R.data, R.w, R.h); tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 4; tex.needsUpdate = true
 	const uFlood = { value: 0 }, uNight = { value: 0 }, uOn = { value: 0.5 }, group = new THREE.Group()
 	const pick = (G, f) => { const o = { pos: [], nor: [], col: [], kind: [] }; for (let i = 0; i < G.kind.length; i++) if (f(G.kind[i])) { o.kind.push(G.kind[i]); for (let j = 0; j < 3; j++) { o.pos.push(G.pos[i * 3 + j]); o.nor.push(G.nor[i * 3 + j]); o.col.push(G.col[i * 3 + j]) } } return o }
-	const mat = stoneMaterial(tex, strip.END, uFlood), solid = (G, f) => { const o = pick(G, f), m = new THREE.Mesh(place(o.pos, o.nor, { color: small(o.col, 3, 0), aK: small(o.kind.map(k => k / 10), 1, 0), aN: small(o.nor, 3, 1) }), mat); m.receiveShadow = true; group.add(m); return m }
+	const mat = stoneMaterial(tex, strip.END, uFlood, wash), solid = (G, f) => { const o = pick(G, f), m = new THREE.Mesh(place(o.pos, o.nor, { color: small(o.col, 3, 0), aK: small(o.kind.map(k => k / 10), 1, 0), aN: small(o.nor, 3, 1) }), mat); m.receiveShadow = true; group.add(m); return m }
 	const isIron = k => k === METAL || k === LEAF, body = solid(near, k => !isIron(k)), iron = solid(near, isIron), farBody = solid(far, () => true); body.name = 'stone-near'; iron.name = 'iron-near'; farBody.name = 'stone-far'; farBody.visible = false
 	const P = [], N = [], W = [], Q = []; for (const [x0, x1, y0, y1, z, s, a, b, c, d] of panes) { const X = near.cuts(x0, x1); for (let i = 1; i < X.length; i++) for (const [x, v] of [[X[i - 1], y0], [X[i], y0], [X[i], y1], [X[i - 1], y0], [X[i], y1], [X[i - 1], y1]]) { P.push(x, v, z); N.push(0, 0, 1); W.push(a, b, c, d); Q.push(s) } }
 	const glass = new THREE.Mesh(place(P, N, { aW: new THREE.Float32BufferAttribute(W, 4), aS: new THREE.Float32BufferAttribute(Q, 1) }), glassMaterial(tex, strip.END, uNight, uOn)); glass.receiveShadow = true; group.add(glass)
@@ -300,7 +301,7 @@ export function pierce(G, strip, holes, top) {
 	for (const h of holes) { // the sides of the openings, and the stone over the arched ones
 		if (h.kind === 'real') continue; G.as(CARVED, STONE); const { x0, x1, y0 } = h, r = (x1 - x0) / 2, rise = h.rise ?? r, y1 = h.arch ? h.y1 - rise : h.y1, c = (x0 + x1) / 2, B = h.back ?? 0
 		G.quad([x0, y0, B], [x0, y0, SKIN], [x0, y1, SKIN], [x0, y1, B], [1, 0, 0]); G.quad([x1, y0, B], [x1, y0, SKIN], [x1, y1, SKIN], [x1, y1, B], [-1, 0, 0]); const C = G.cuts(x0, x1); for (let i = 1; i < C.length; i++) { G.quad([C[i - 1], y0, 0], [C[i], y0, 0], [C[i], y0, SKIN], [C[i - 1], y0, SKIN], [0, 1, 0]); if (!h.arch) G.quad([C[i - 1], y1, 0], [C[i], y1, 0], [C[i], y1, SKIN], [C[i - 1], y1, SKIN], [0, -1, 0]) }
-		if (h.arch) for (let i = 0; i < 18; i++) { const p = k => { const a = Math.PI * (1 - k / 18); return [c + Math.cos(a) * r, y1 + Math.sin(a) * rise, [-Math.cos(a) / r, -Math.sin(a) / rise, 0]] }, [ax, ay, na] = p(i), [bx, by, nb] = p(i + 1); G.quad([ax, ay, B], [bx, by, B], [bx, by, SKIN], [ax, ay, SKIN], na, nb, nb, na); G.as(WALL, STONE); G.quad([ax, ay, SKIN], [bx, by, SKIN], [bx, h.y1, SKIN], [ax, h.y1, SKIN], [0, 0, 1]); G.as(CARVED, TRIMS); for (const [u, v, z0, z1] of [[0, 0.17, 0.06, 0.06], [0.17, 0.25, 0.06, 0.1], [0.25, 0.25, 0.1, 0]]) { const q = (k, d, z) => { const a = Math.PI * (1 - k / 18); return [c + Math.cos(a) * (r + d), y1 + Math.sin(a) * (rise + d), SKIN + z] }; const mid = Math.PI * (1 - (i + 0.5) / 18); G.quad(q(i, u, z0), q(i + 1, u, z0), q(i + 1, v, z1), q(i, v, z1), u === v ? [Math.cos(mid), Math.sin(mid), 0] : [0, 0, 1]) } }
+		if (h.arch) for (let i = 0; i < 18; i++) { const p = k => { const a = Math.PI * (1 - k / 18), u = Math.cos(a) / r, v = Math.sin(a) / rise, l = Math.hypot(u, v); return [c + Math.cos(a) * r, y1 + Math.sin(a) * rise, [-u / l, -v / l, 0]] }, [ax, ay, na] = p(i), [bx, by, nb] = p(i + 1); G.quad([ax, ay, B], [bx, by, B], [bx, by, SKIN], [ax, ay, SKIN], na, nb, nb, na); G.as(WALL, STONE); G.quad([ax, ay, SKIN], [bx, by, SKIN], [bx, h.y1, SKIN], [ax, h.y1, SKIN], [0, 0, 1]); G.as(CARVED, TRIMS); for (const [u, v, z0, z1] of [[0, 0.17, 0.06, 0.06], [0.17, 0.25, 0.06, 0.1], [0.25, 0.25, 0.1, 0]]) { const q = (k, d, z) => { const a = Math.PI * (1 - k / 18); return [c + Math.cos(a) * (r + d), y1 + Math.sin(a) * (rise + d), SKIN + z] }; const mid = Math.PI * (1 - (i + 0.5) / 18); G.quad(q(i, u, z0), q(i + 1, u, z0), q(i + 1, v, z1), q(i, v, z1), u === v ? [Math.cos(mid), Math.sin(mid), 0] : [0, 0, 1]) } }
 	}
 }
 

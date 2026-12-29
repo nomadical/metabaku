@@ -18,6 +18,7 @@ import { MALL, MINISO, URFA } from './shopPeopleCore.mjs?v=1'
 import { bend, MID } from './nizami50Core.mjs?v=1'
 import { buildNizami50 } from './nizami50.mjs?v=1'
 import { buildArcadeHouses } from './arcadeHouses.mjs?v=1'
+import { buildTallArches } from './tallArches.mjs?v=1'
 import { buildArcadeInside } from './arcadeInside.mjs?v=1'
 import { grain } from './reliefKit.mjs?v=1'
 
@@ -345,7 +346,9 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const n50 = house && buildNizami50({ at, y: F50.y, bays: house.walls[0].bays, shop: (x0, x1, y0, y1, kind) => pane(F50, x0, x1, y0, y1, 0.06, kind, 5), sign: (x0, x1, y0, y1, z, b) => { if (b.name) sign(F50, x0, x1, y0, y1, z, b.name, 'bare') } })
 	const shops = small ? null : N.HOUSES.find(H => H.arcade), FW = shops && frame(shops.walls[0].a, shops.walls[0].b)
 	const arc = shops && buildArcadeHouses({ at, y: frame(N.ARC.o, N.ARC.to).y, bays: shops.walls[0].bays, shop: (x0, x1, y0, y1, kind) => pane(FW, x0, x1, y0, y1, 0.06, kind, 5), sign: (x0, x1, y0, y1, z, b) => { if (b.name) sign(FW, x0, x1, y0, y1, z, b.name, 'bare') } })
-	const reliefs = [n50, arc, inside].filter(Boolean) // shown, lit and thinned out alike
+	const five = small ? null : N.HOUSES.find(H => H.relief === 'tall'), F5 = five && frame(five.walls[0].a, five.walls[0].b)
+	const tall = five && buildTallArches({ at, y: F5.y, bays: five.walls[0].bays, shop: (x0, x1, y0, y1, kind) => pane(F5, x0, x1, y0, y1, 0.06, kind, 6), sign: (x0, x1, y0, y1, z, b) => sign(F5, x0, x1, y0, y1, z, b.name, b.look) })
+	const reliefs = [n50, arc, tall, inside].filter(Boolean) // shown, lit and thinned out alike
 	if (arc) { const G = frame([176, 199.3], N.ARC.o); sign(G, -1.05, -0.3, 2.95, 3.17, 0.36, 'Rəsul Rza küçəsi', 'street') }
 	if (n50) { const G = frame(bend(MID - 1).p, bend(MID + 1).p); sign(G, G.L / 2 - 0.85, G.L / 2 + 0.85, 2.42, 2.88, 0.3, 'Falez Optik', 'bare') }
 	// ---- the street ----

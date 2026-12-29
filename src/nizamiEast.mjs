@@ -11,14 +11,14 @@ export function buildEast({ at, frame, block, arched, pier, pane, bars, sign, ar
 	const { STONE, STONE2, TRIM, PLINTH, IRON, UP } = colors, h = N.GH, lift = (F, y, z = 0) => ({ ...F, m: F.m.clone().multiply(new THREE.Matrix4().makeTranslation(0, y, z)) })
 	const see = (F, x0, x1, y0, y1, z) => put(clear, F, new THREE.PlaneGeometry(x1 - x0, y1 - y0).translate((x0 + x1) / 2, (y0 + y1) / 2, z))
 
-	// ---- the tall house: over each shop an arched window two storeys high between rusticated piers, a gable on top ----
-	for (const H of N.HOUSES) if (H.grand) for (const w of H.walls) {
+	// ---- the tall house (tallArches.mjs, but on phones and in light mode): over each shop an arched window two storeys high between rusticated piers, a low window under a flat hood on top ----
+	if (small) for (const H of N.HOUSES) if (H.grand) for (const w of H.walls) {
 		const F = frame(w.a, w.b), G = lift(F, h), n = w.bays.length, D = F.L / n, top = H.grand - h
 		for (let i = 0; i < n; i++) {
 			const x0 = i * D, x1 = x0 + D, c = (x0 + x1) / 2, o = 3.5
 			arched(G, x0, x1, top, o, 8.5, 0, 0.24, i % 2 ? STONE2 : STONE); pane(G, c - o / 2, c + o / 2, 0.7, 8.5, 0.05, 'clothes', 6, null, 1); block(G, c - o / 2, c + o / 2, 0, 0.7, 0.05, 0.2, TRIM)
 			for (const x of [-0.58, 0.58]) block(G, c + x - 0.04, c + x + 0.04, 0.7, 8.4, 0.05, 0.14, IRON, 0); for (const y of [2.6, 4.5, 6.4]) block(G, c - o / 2, c + o / 2, y, y + (y === 4.5 ? 0.35 : 0.08), 0.05, 0.14, IRON, 0)
-			const s = new THREE.Shape([[x0 + 0.5, 0], [x1 - 0.5, 0], [x1 - 0.5, 0.25], [c, 1.45], [x0 + 0.5, 0.25]].map(p => new THREE.Vector2(...p))); put(parts, G, paint(new THREE.ExtrudeGeometry(s, { depth: 0.4, bevelEnabled: false }).translate(0, top, 0), STONE2))
+			block(G, x0 + 1.2, x1 - 1.2, top, top + 0.95, 0, 0.3, STONE2); block(G, x0 + 1, x1 - 1, top + 0.95, top + 1.2, 0, 0.6, TRIM); block(G, x0 + 1.7, x1 - 1.7, top + 0.15, top + 0.8, 0.28, 0.33, IRON, 0) // the attic window under its flat hood
 		}
 		for (let i = 0; i <= n; i++) {
 			const x0 = Math.max(0, i * D - 0.55), x1 = Math.min(F.L, i * D + 0.55), c = (x0 + x1) / 2; pier(lift(F, h + 0.6), x0, x1, top - 1.2, 0.42)

@@ -12,7 +12,7 @@ export const KINDS = ['clothes', 'shoes', 'jewelry', 'pharmacy', 'optician', 'bo
 const shop = (kind, name = '', door = 0, look = 'dark') => ({ t: 'shop', kind, name, door, look })
 const P = { t: 'portal' }, B = { t: 'blank' }, V = { t: 'void' }
 // at: a point inside; h: metres, where photos show another height than the map's; rows/hang: the storeys above, as in
-// scripts/city_facades.json; walls: from a to b as seen from the street left to right, bays likewise
+// scripts/city_facades.json; walls: from a to b as seen from the street left to right, bays likewise; low: the roof behind a front in relief
 export const HOUSES = [
 	{ // the south-west corner: the jeweller's behind iron railings
 		at: [180, 172], h: 17, col: '#d2c3a2', win: [1.3, 2.2],
@@ -86,8 +86,8 @@ export const HOUSES = [
 			{ a: [105.4, 147.5], b: [120.5, 118.4], bays: [0, 1, 2, 3, 4, 5, 6].map(i => i === 3 ? P : { t: 'arch', kind: 'food', name: '', look: 'dark' }) }],
 	},
 	// ---- the block east to Gogol Street (Mardanov Brothers' south of it), from public 360° photos of 2018, 2021 and 2026 ----
-	{ // LC Waikiki: five tall arches between rusticated piers, a gable over each (nizamiEast.mjs draws the upper part)
-		at: [263, 196], keep: 1, grand: 14.6,
+	{ // LC Waikiki: five tall arches between rusticated piers; relief: tallArches.mjs, on phones nizamiEast.mjs draws the upper part
+		at: [263, 196], keep: 1, grand: 14.6, relief: 'tall', low: 13.2,
 		walls: [{ a: [275.5, 217.5], b: [246.4, 208.4], bays: [0, 1, 2, 3, 4].map(i => ({ t: 'arch', kind: 'clothes', name: 'LC WAIKIKI', look: 'blue', door: i === 2 })) }],
 	},
 	{ // the corner house of 1890: three storeys, iron balconies
@@ -336,6 +336,7 @@ export function prepare(buildings, fronts, { relief = false } = {}) { // relief:
 		const b = buildings.find(b => !b.mh && Math.abs(b.r[0][0] - 49.8395) < 0.003 && Math.abs(b.r[0][1] - 40.3726) < 0.002 && inside(H.at, b.r.slice(0, -1).map(toLocal)))
 		if (!b) continue
 		n++
+		if (H.low && relief) b.h = H.low
 		if (H.keep) continue
 		if (H.h) b.h = H.h
 		b.ph = 1
