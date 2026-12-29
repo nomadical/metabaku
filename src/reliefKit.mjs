@@ -7,7 +7,7 @@ import * as THREE from 'three'
 import { SKIN, Z0, ZR, Y0, YR, relief } from './reliefKitCore.mjs?v=1'
 
 export const STONE = 0xd6bc94, TRIMS = 0xdfc9a5, BASE = 0xa9967a, IRON = 0x17181a, PVC = 0xe9e8e3, WOOD = 0x8a4a22, GREY = 0x3b3c40
-export const WALL = 0, CARVED = 1, PAINTED = 2, METAL = 3, LEAF = 4 // what a surface is made of
+export const WALL = 0, CARVED = 1, PAINTED = 2, GLOWING = 2.5, METAL = 3, LEAF = 4 // what a surface is made of
 
 export function builder(strip, fine = true) { // triangles on a strip: position, normal, colour, what it is made of; fine: as seen from near by
 	const pos = [], nor = [], col = [], kind = [], c = new THREE.Color(), v = new THREE.Vector3(), stack = []
@@ -202,9 +202,16 @@ export function grain() {
 const num = v => v.toFixed(5)
 const RELIEF = `uniform sampler2D hRelief; uniform float hLong; varying vec3 hP; varying vec2 hT;
 	vec4 hAt(vec2 p) { vec4 t = textureLod(hRelief, vec2(p.x / hLong, (p.y - ${num(Y0)}) / ${num(YR)}), 0.0); t.rgb = t.rgb * ${num(ZR)} + ${num(Z0)}; return t; }
-	float hHollow(vec3 p) { vec4 t = hAt(p.xy); return (1.0 - 0.5 * clamp((t.g - p.z) / 0.12, 0.0, 1.0)) * (1.0 - 0.6 * clamp((t.b - p.z) / 0.55, 0.0, 1.0)); }
+	float hHollow(vec3 p) {
+	#ifdef HDEEP
+		if (p.z < -0.5) return p.y > HDEEP ? 1.0 : 0.62; // set back behind the front: the strip's relief says nothing there
+	#endif
+		vec4 t = hAt(p.xy); return (1.0 - 0.5 * clamp((t.g - p.z) / 0.12, 0.0, 1.0)) * (1.0 - 0.6 * clamp((t.b - p.z) / 0.55, 0.0, 1.0)); }
 	// the sun over the strip: 0 where the relief stands between it and p. A bracket or a sill counts as solid back to the wall
 	float hSun(vec3 p, vec3 l) {
+	#ifdef HDEEP
+		if (p.z < -0.5) return p.y > HDEEP ? 1.0 : l.z < 0.05 ? 0.0 : 1.0 - smoothstep(4.3, 4.7, p.y + l.y / l.z * (1.0 - p.z)); // under a porch: what comes in below its beam
+	#endif
 		if (l.z < 0.02) return 0.0;
 		float len = min((1.75 - p.z) / l.z, 3.2), lit = 1.0, j = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584))));
 		for (int i = 0; i < 44; i++) { float s = (float(i) + 0.5 + 0.5 * j) / 44.0; s = 0.03 + len * s * (0.3 + 0.7 * s); vec3 q = p + l * s; float over = textureLod(hRelief, vec2(q.x / hLong, (q.y - ${num(Y0)}) / ${num(YR)}), 0.0).r * ${num(ZR)} + ${num(Z0)} - q.z; lit = min(lit, 1.0 - smoothstep(0.015, 0.05 + 0.03 * s, over)); if (lit < 0.01) break; }
@@ -216,8 +223,8 @@ const SUNLIT = `#include <lights_fragment_begin>
 	#endif`
 const VERT = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aP; attribute vec2 aT; varying vec3 hP; varying vec2 hT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nhP = aP; hT = aT;') }
 
-function stoneMaterial(tex, long, uFlood, wash) {
-	const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, envMapIntensity: 0.4 })
+function stoneMaterial(tex, long, uFlood, wash, deep) {
+	const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, envMapIntensity: 0.4 }); if (deep) m.defines = { ...m.defines, HDEEP: deep.toFixed(2) }
 	m.onBeforeCompile = sh => {
 		Object.assign(sh.uniforms, { hRelief: { value: tex }, hLong: { value: long }, hGrain: { value: grain() }, uFlood, hWash: { value: new THREE.Vector3(...wash) } }); VERT(sh)
 		sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aK; varying float hK; varying vec3 hN; attribute vec3 aN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nhK = aK * 10.0; hN = aN;')
@@ -251,13 +258,13 @@ function stoneMaterial(tex, long, uFlood, wash) {
 			.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 			reflectedLight.indirectDiffuse *= hShade; reflectedLight.indirectSpecular *= hShade * hShade;`)
 			.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-			{ float u = hP.y < 4.7 ? 0.2 + 0.65 * max(0.0, hP.y / 4.7) : 1.0 - fract((hP.y - 4.7) / 4.05); /* lamps over the shops, and at each storey's foot */ if (hWash.z > 0.0) u = (hP.y < hWash.x ? max(0.0, 1.0 - (hWash.x - hP.y) / 3.6) : hP.y < hWash.y ? 0.3 : max(0.0, 1.0 - (hP.y - hWash.y) / hWash.z)) * (0.4 + 0.75 * smoothstep(0.33, 0.5, hP.z)); totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.7, 0.36) * uFlood * hShade * (0.08 + 0.62 * u * u * (0.55 + 0.45 * hN.z - 0.35 * hN.y)); }`)
+			{ float u = hP.y < 4.7 ? 0.2 + 0.65 * max(0.0, hP.y / 4.7) : 1.0 - fract((hP.y - 4.7) / 4.05); /* lamps over the shops, and at each storey's foot */ if (hWash.z > 0.0) u = (hP.y < hWash.x ? max(0.0, 1.0 - (hWash.x - hP.y) / 3.6) : hP.y < hWash.y ? 0.3 : max(0.0, 1.0 - (hP.y - hWash.y) / hWash.z)) * (0.4 + 0.75 * smoothstep(0.33, 0.5, hP.z)); totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.7, 0.36) * uFlood * hShade * (0.08 + 0.62 * u * u * (0.55 + 0.45 * hN.z - 0.35 * hN.y)); if (abs(hK - 2.5) < 0.1) totalEmissiveRadiance += diffuseColor.rgb * 2.2 * uFlood; }`)
 	}
-	m.customProgramCacheKey = () => 'relief-stone'
+	m.customProgramCacheKey = () => 'relief-stone' + (deep || '')
 	return m
 }
-function glassMaterial(tex, long, uNight, uOn) {
-	const m = new THREE.MeshStandardMaterial({ color: 0x0b0d0f, roughness: 0.04, envMapIntensity: 1.1 })
+function glassMaterial(tex, long, uNight, uOn, deep, mirror) {
+	const m = new THREE.MeshStandardMaterial({ color: mirror || 0x0b0d0f, metalness: mirror ? 0.85 : 0, roughness: 0.04, envMapIntensity: mirror ? 1.5 : 1.1 }); if (deep || mirror) m.defines = { ...m.defines, ...(deep && { HDEEP: deep.toFixed(2) }), ...(mirror && { HMIRROR: 1 }) }
 	m.onBeforeCompile = sh => {
 		Object.assign(sh.uniforms, { hRelief: { value: tex }, hLong: { value: long }, uNight, uOn }); VERT(sh)
 		sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aW; attribute float aS; varying vec4 hW; varying float hS; varying vec3 hV;').replace('#include <begin_vertex>', '#include <begin_vertex>\nhW = aW; hS = aS; hV = (modelMatrix * vec4(position, 1.0)).xyz - cameraPosition;')
@@ -273,6 +280,9 @@ function glassMaterial(tex, long, uNight, uOn) {
 				vec3 cloth = (r < 0.45 || r >= 0.62 ? mix(vec3(0.72, 0.68, 0.6), vec3(0.6, 0.5, 0.38), r2) * fold : vec3(0.68, 0.66, 0.6) * (0.9 + 0.1 * step(0.15, fract(c.y * 40.0))));
 				float on = step(fract(hS * 5.31), uOn) * uNight; hShade = hHollow(hP);
 				hRoom = mix(wall * (0.1 + 0.9 * on), cloth * (0.3 + 0.55 * on), drape) * mix(vec3(1.0), vec3(1.0, 0.76, 0.48), on); hRoom *= mix(hShade, 1.0, on);
+				#ifdef HMIRROR
+				hRoom *= mix(0.12, 0.7, on);
+				#endif
 			}`)
 			.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 			normal = normalize(normal + 0.018 * vec3(sin(hP.x * 5.0 + hS * 9.0), sin(hP.y * 4.0 + hS * 5.0), 0.0) + 0.03 * vec3(fract(hS * 7.7) - 0.5, fract(hS * 9.1) - 0.5, 0.0)); // old panes, none quite flat`)
@@ -285,7 +295,7 @@ function glassMaterial(tex, long, uNight, uOn) {
 			}`)
 			.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += hRoom;')
 	}
-	m.customProgramCacheKey = () => 'relief-glass'
+	m.customProgramCacheKey = () => 'relief-glass' + (deep || '') + (mirror ? 'm' : '')
 	return m
 }
 
@@ -294,8 +304,10 @@ export function sill(G, x, y, w) { G.as(CARVED, TRIMS); G.mould(x - w / 2 - 0.22
 // near, far: the same front from two builders, the second with fine = false; panes: [x0, x1, y0, y1, z, seed, and its
 // window's x0, x1, y0, y1]; at: metres east and north -> [x, z]; y: the paving's height.
 // wash: where lights shine on single piers and not on whole storeys: [below this height down it, from this one up, over so many metres].
+// deep: some of it is set back more than half a metre, open to the sky above this height and under a porch below it;
+// mirror: the colour of coated glass; a pane's eleventh number: z at its right side, where it stands askew
 // -> { group, materials, update(night 0..1, hour), far(eye, zoom: above 1 for a wide lens, below for a long one) }
-export function finish(strip, { near, far, panes, at, y, wash = [0, 0, 0] }) {
+export function finish(strip, { near, far, panes, at, y, wash = [0, 0, 0], deep = 0, mirror = 0 }) {
 	// a byte a number, four to a corner: -1..1 or 0..1
 	const small = (a, s, signed) => { const n = a.length / s, B = signed ? new Int8Array(n * 4) : new Uint8Array(n * 4), k = signed ? 127 : 255; for (let i = 0; i < n; i++) { B[i * 4 + 3] = k; for (let j = 0; j < s; j++) B[i * 4 + j] = Math.round(a[i * s + j] * k); } return new THREE.BufferAttribute(B, 4, true) }
 	const place = (P, N, extra) => {
@@ -306,10 +318,10 @@ export function finish(strip, { near, far, panes, at, y, wash = [0, 0, 0] }) {
 	const R = relief(strip.END, near.pos, i => near.kind[i * 3] < METAL), tex = new THREE.DataTexture(R.data, R.w, R.h); tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 4; tex.needsUpdate = true
 	const uFlood = { value: 0 }, uNight = { value: 0 }, uOn = { value: 0.5 }, group = new THREE.Group()
 	const pick = (G, f) => { const o = { pos: [], nor: [], col: [], kind: [] }; for (let i = 0; i < G.kind.length; i++) if (f(G.kind[i])) { o.kind.push(G.kind[i]); for (let j = 0; j < 3; j++) { o.pos.push(G.pos[i * 3 + j]); o.nor.push(G.nor[i * 3 + j]); o.col.push(G.col[i * 3 + j]) } } return o }
-	const mat = stoneMaterial(tex, strip.END, uFlood, wash), solid = (G, f) => { const o = pick(G, f), m = new THREE.Mesh(place(o.pos, o.nor, { color: small(o.col, 3, 0), aK: small(o.kind.map(k => k / 10), 1, 0), aN: small(o.nor, 3, 1) }), mat); m.receiveShadow = true; group.add(m); return m }
+	const mat = stoneMaterial(tex, strip.END, uFlood, wash, deep), solid = (G, f) => { const o = pick(G, f), m = new THREE.Mesh(place(o.pos, o.nor, { color: small(o.col, 3, 0), aK: small(o.kind.map(k => k / 10), 1, 0), aN: small(o.nor, 3, 1) }), mat); m.receiveShadow = true; group.add(m); return m }
 	const isIron = k => k === METAL || k === LEAF, body = solid(near, k => !isIron(k)), iron = solid(near, isIron), farBody = solid(far, () => true); body.name = 'stone-near'; iron.name = 'iron-near'; farBody.name = 'stone-far'; farBody.visible = false
-	const P = [], N = [], W = [], Q = []; for (const [x0, x1, y0, y1, z, s, a, b, c, d] of panes) { const X = near.cuts(x0, x1); for (let i = 1; i < X.length; i++) for (const [x, v] of [[X[i - 1], y0], [X[i], y0], [X[i], y1], [X[i - 1], y0], [X[i], y1], [X[i - 1], y1]]) { P.push(x, v, z); N.push(0, 0, 1); W.push(a, b, c, d); Q.push(s) } }
-	const glass = new THREE.Mesh(place(P, N, { aW: new THREE.Float32BufferAttribute(W, 4), aS: new THREE.Float32BufferAttribute(Q, 1) }), glassMaterial(tex, strip.END, uNight, uOn)); glass.receiveShadow = true; group.add(glass)
+	const P = [], N = [], W = [], Q = []; for (const [x0, x1, y0, y1, z, s, a, b, c, d, e = z] of panes) { const X = near.cuts(x0, x1); for (let i = 1; i < X.length; i++) for (const [x, v] of [[X[i - 1], y0], [X[i], y0], [X[i], y1], [X[i - 1], y0], [X[i], y1], [X[i - 1], y1]]) { P.push(x, v, z + (e - z) * (x - x0) / (x1 - x0)); { const l = Math.hypot(e - z, x1 - x0); N.push((z - e) / l, 0, (x1 - x0) / l) }; W.push(a, b, c, d); Q.push(s) } }
+	const glass = new THREE.Mesh(place(P, N, { aW: new THREE.Float32BufferAttribute(W, 4), aS: new THREE.Float32BufferAttribute(Q, 1) }), glassMaterial(tex, strip.END, uNight, uOn, deep, mirror)); glass.receiveShadow = true; group.add(glass)
 	const marks = Array.from({ length: Math.ceil(strip.END / 4) + 1 }, (_, i) => at(strip.bend(Math.min(strip.END, i * 4)).p)) // along the front, to tell how far off the eye is
 	group.userData = { triangles: near.kind.length / 3, afar: far.kind.length / 3 }
 	return {

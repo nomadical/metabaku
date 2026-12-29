@@ -39,7 +39,7 @@ The game is a web page with about 200,000 buildings, so this cannot be everywher
 ## Order of work (proposed)
 
 1. Turn Nizami 50's parts into a kit and make it cheaper. *Done 2026-12-28.*
-2. The arcade houses opposite, front and vaults. *Done 2026-12-28.* Then the two neighbours of Nizami 50: the five tall arches (LC Waikiki) *done 2026-12-29*, the house on Rəsul Rza next: *done 2026-12-29*, as the end of Nizami 50's wing, which it is. The 1890 corner house after the tall arches: *done 2026-12-29*.
+2. The arcade houses opposite, front and vaults. *Done 2026-12-28.* Then the two neighbours of Nizami 50: the five tall arches (LC Waikiki) *done 2026-12-29*, the house on Rəsul Rza next: *done 2026-12-29*, as the end of Nizami 50's wing, which it is. The Xaqani shopping centre next to it (ERNO, the shell porch, the ÇİNİCİ corner, the great entrance on Xaqani Street): *done 2026-12-29*. The 1890 corner house after the tall arches: *done 2026-12-29*.
 3. People.
 4. Shop windows (*done 2026-12-29*) and the rooms one can walk into.
 5. Street furniture, paving, trees, vehicles.

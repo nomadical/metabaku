@@ -21,12 +21,14 @@ import { buildArcadeHouses } from './arcadeHouses.mjs?v=1'
 import { buildTallArches } from './tallArches.mjs?v=1'
 import { WALLS as CUT } from './cutCornerCore.mjs?v=1'
 import { buildCutCorner } from './cutCorner.mjs?v=1'
+import { WALLS as XAQANI, NAMES as XAQANI_NAMES } from './xaqaniCore.mjs?v=1'
+import { buildXaqani } from './xaqani.mjs?v=1'
 import { buildArcadeInside } from './arcadeInside.mjs?v=1'
 import { grain } from './reliefKit.mjs?v=1'
 import { buildShopWindows } from './shopWindows.mjs?v=1'
 
 const STONE = 0xc9b48c, STONE2 = 0xd3c09a, TRIM = 0xdccba6, PLINTH = 0x9b8b70, IRON = 0x1d1d1e, WOOD = 0x5a3a22, UP = 0.2
-const LOOKS = { ink: [null, '#2b2a28'], dark: ['#1c1c1f', '#f4f1e8'], grey: ['#4b4d52', '#ffffff'], white: ['#f3f0e8', '#22201d'], green: ['#1f6b43', '#ffffff'], red: ['#a5231f', '#ffffff'], wood: ['#4a2d1a', '#f0d9a6'], urfa: ['#2a1d17', '#ff3a2a'], rozel: ['#a3174f', '#ffffff'], mini: ['#c8202f', '#ffffff'], blue: ['#f3f0e8', '#1b4f9c'], street: ['#1d3a66', '#ffffff'], bare: [null, '#ffffff'] } // bare: letters straight on the wall
+const LOOKS = { ink: [null, '#2b2a28'], dark: ['#1c1c1f', '#f4f1e8'], grey: ['#4b4d52', '#ffffff'], white: ['#f3f0e8', '#22201d'], green: ['#1f6b43', '#ffffff'], red: ['#a5231f', '#ffffff'], wood: ['#4a2d1a', '#f0d9a6'], urfa: ['#2a1d17', '#ff3a2a'], rozel: ['#a3174f', '#ffffff'], mini: ['#c8202f', '#ffffff'], blue: ['#f3f0e8', '#1b4f9c'], street: ['#1d3a66', '#ffffff'], bare: [null, '#ffffff'], erno: ['#bdbdc2', '#2b3f9c'], board: ['#a8794a', '#ffffff'], navy: ['#1f3f8a', '#ffffff'], orange: [null, '#e2571c'] } // bare: letters straight on the wall
 
 function lettering(list) { // every sign once, in one picture: cells of 512 x 96
 	const c = document.createElement('canvas'); c.width = 1024; c.height = 2 ** Math.ceil(Math.log2(Math.ceil(list.length / 2) * 96))
@@ -144,6 +146,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	for (const H of N.HOUSES) if (H.relief) for (const w of H.relief === 'cut' ? H.walls : H.walls.slice(0, 1)) for (const b of w.bays) if (b.name && b.t === 'shop') names.set(b.name + 'bare', [b.name, 'bare'])
 	for (const H of N.HOUSES) if (H.roofSign) names.set(H.roofSign + 'wood', [H.roofSign, 'wood'])
 	names.set('Rəsul Rza küçəsistreet', ['Rəsul Rza küçəsi', 'street']); names.set('COSTA COFFEEbare', ['COSTA COFFEE', 'bare']); names.set('Bershkabare', ['Bershka', 'bare']); names.set('McCafédark', ['McCafé', 'dark']); names.set('Çörək · Qəhvəwood', ['Çörək · Qəhvə', 'wood']); names.set('Fast fudred', ['Fast fud', 'red'])
+	for (const [n, l] of XAQANI_NAMES) names.set(n + l, [n, l])
 	for (const [, n] of N.LONG.shops) if (n) names.set(n + 'dark', [n, 'dark'])
 	const type = lettering([...names.values()])
 	const sign = (F, x0, x1, y0, y1, z, name, look) => { // lettering keeps its shape: 512 x 96
@@ -357,7 +360,9 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const tall = five && buildTallArches({ at, y: F5.y, bays: five.walls[0].bays, shop: (x0, x1, y0, y1, kind) => pane(F5, x0, x1, y0, y1, 0.06, kind, 6), sign: (x0, x1, y0, y1, z, b) => sign(F5, x0, x1, y0, y1, z, b.name, b.look) })
 	const edge90 = small ? null : N.HOUSES.find(H => H.relief === 'cut'), FC = edge90 && CUT.map(w => frame(...w)); if (FC) for (const F of FC) { F.y = FC[2].y; F.m.elements[13] = F.y } // one floor all round it
 	const cut = edge90 && buildCutCorner({ at, y: FC[2].y, bays: [edge90.walls[1].bays, edge90.walls[0].bays], shop: (k, x0, x1, y0, y1, kind) => pane(FC[k], x0, x1, y0, y1, 0.06, kind, 5), sign: (k, x0, x1, y0, y1, z, b) => sign(FC[k], x0, x1, y0, y1, z, b.name, 'bare') })
-	const reliefs = [n50, arc, tall, cut, inside].filter(Boolean) // shown, lit and thinned out alike
+	const FX = small ? null : XAQANI.map(w => frame(...w)); if (FX) for (const F of FX) { F.y = FX[0].y; F.m.elements[13] = F.y }
+	const xaqani = FX && buildXaqani({ at, y: FX[0].y, shop: (k, x0, x1, y0, y1, z, kind) => pane(FX[k], x0, x1, y0, y1, z, kind, 5), sign: (k, x0, x1, y0, y1, z, name, look) => sign(FX[k], x0, x1, y0, y1, z, name, look) })
+	const reliefs = [n50, arc, tall, cut, xaqani, inside].filter(Boolean) // shown, lit and thinned out alike
 	if (arc) { const G = frame([176, 199.3], N.ARC.o); sign(G, -1.05, -0.3, 2.95, 3.17, 0.36, 'Rəsul Rza küçəsi', 'street') }
 	if (n50) { const G = frame(bend(MID - 1).p, bend(MID + 1).p); sign(G, G.L / 2 - 0.85, G.L / 2 + 0.85, 2.42, 2.88, 0.3, 'Falez Optik', 'bare') }
 	// ---- the street ----
