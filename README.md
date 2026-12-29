@@ -67,7 +67,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
 - The face of the Hajibeyov monument before the Music Academy: ["Uzeyir Hajibeyov"](https://sketchfab.com/3d-models/uzeyir-hajibeyov-ed85523b89164a6b88c1c3746a1934a8) by noe-3d.at, a scan of his bust in Vienna's Donaupark, CC0; face and ears only, narrowed, simplified, glasses and part of the moustache smoothed away. The rest of the figure is our own (`scripts/build_hajibeyov.mjs`, which needs the scan as `raw/hajibeyov_bust.glb`).
 - Buildings from [SketchUp 3D Warehouse](https://3dwarehouse.sketchup.com/), used under its [General Model License](https://3dwarehouse.sketchup.com/tos), geolocated by their authors; ground plates (old Google Earth snapshots) removed, compressed by `scripts/import_warehouse.mjs`; their photo facades redrawn as flat colours of their own by `scripts/restyle_warehouse.mjs` (geometry unchanged):
   - Baku Business Centre: [model](https://3dwarehouse.sketchup.com/model/d79a1d0f7fad628c3b57208c4baa6192) by Tural C.
-  - 28 May metro station: [model](https://3dwarehouse.sketchup.com/model/b345e901084a729d02961446ff0cd83) by Tural C.
   - State Property Committee: [model](https://3dwarehouse.sketchup.com/model/3d257bb40f9c684c28d9312cf8e19ede) by Teymur H.
   - Chirag Plaza: [model](https://3dwarehouse.sketchup.com/model/46e7dd92804c082a2a3a2d6c0c07d411) by Teymur H.
   - Baku City Police Department: [model](https://3dwarehouse.sketchup.com/model/b27e1a4df26a0b6728d9312cf8e19ede) by Teymur H.
