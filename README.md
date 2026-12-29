@@ -90,7 +90,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
   - Дом около гостиницы "Бакы": [model](https://3dwarehouse.sketchup.com/model/aea02f8a9c32800f2a3a2d6c0c07d411) by Teymur H.
   - Жилой комплекс Azinko Holdinq (дом1): [model](https://3dwarehouse.sketchup.com/model/b8001f987534482c2a3a2d6c0c07d411) by Teymur H.
   - Kindergarden at Yasamal: [model](https://3dwarehouse.sketchup.com/model/e6ac346e8d93abe642dbb1ff8e17ac2) by Huseyn
-  - "Mirvari" kafesi ( кафе "Жемчужина"): [model](https://3dwarehouse.sketchup.com/model/5970b54bdc238b0228d9312cf8e19ede) by Teymur H.
   - House 3: [model](https://3dwarehouse.sketchup.com/model/cf1c6e78a7daaa744be97e2e28b1927d) by Alili Ramiz
   - Azerbaijan Republic State Migration Serv: [model](https://3dwarehouse.sketchup.com/model/a7bed5bc24a89b012a3a2d6c0c07d411) by Teymur H.
   - Жилой комплекс AZINKO: [model](https://3dwarehouse.sketchup.com/model/201d3b40a8fd237928d9312cf8e19ede) by Teymur H.

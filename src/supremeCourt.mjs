@@ -1,7 +1,7 @@
 // Draws the Supreme Court (measures and sources: supremeCourtCore.mjs) with buildKit.mjs. Guesses: the back, the roofs behind the
 // parapets, the rooms, the carving's finer lines.
 import * as THREE from 'three'
-import { raise, cypress, curve, T, facing, tube, ASHLAR, CUT, BANDED, WOOD, METAL, LEAF, PAVED, ROOF, PLASTER } from './buildKit.mjs?v=2'
+import { raise, cypress, curve, T, facing, tube, ASHLAR, CUT, BANDED, WOOD, METAL, LEAF, PAVED, ROOF, PLASTER } from './buildKit.mjs?v=3'
 import { plan } from './cityMosques.mjs?v=3'
 import * as K from './supremeCourtCore.mjs?v=1'
 
