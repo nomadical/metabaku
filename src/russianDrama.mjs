@@ -1,7 +1,7 @@
 // Draws the Russian Drama Theatre (measures and sources: russianDramaCore.mjs) with buildKit.mjs. Guesses: the roofs, the back and the yard's
 // walls, the far end of the side street's front, the rooms. The poet's head is a rough relief, not a likeness.
 import * as THREE from 'three'
-import { raise, T, facing, CUT, METAL, PLASTER, ROOF, WOOD } from './buildKit.mjs?v=2'
+import { raise, T, facing, CUT, METAL, PLASTER, ROOF, WOOD } from './buildKit.mjs?v=4'
 import { plan } from './cityMosques.mjs?v=4'
 import * as K from './russianDramaCore.mjs?v=4'
 

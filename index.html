@@ -338,6 +338,7 @@
 				<li>Eyyub Yaqubov (head scan): <a href="https://sketchfab.com/3d-models/eyyub-yaqubovs-head-0bcd15da9900446aa42b52e5712b4c8d" target="_blank" rel="noopener">Murad Nabiyev</a> (Sketchfab), simplified; also, for those who know the word, every face in the boulevard crowd</li>
 				<li>Üzeyir Hacıbəyov's monument (face): <a href="https://sketchfab.com/3d-models/uzeyir-hajibeyov-ed85523b89164a6b88c1c3746a1934a8" target="_blank" rel="noopener">noe-3d.at</a> (Sketchfab), CC0, a scan of his bust in Vienna, simplified</li>
 				<li>How the cars drive: <a href="https://github.com/jcllobet/volta" target="_blank" rel="noopener">Volta</a> by jcllobet (MIT)</li>
+				<li>Scans of asphalt, paving, earth, grass, stone and bark: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (CC0)</li>
 				<li>Metro car interior: <a href="https://sketchfab.com/3d-models/baku-metro-wagon-blender-cycles-47f31fe192d74c9fa48dc8cc7cdb9d26" target="_blank" rel="noopener">ruzgvr96</a> (CC BY 4.0)</li>
 				<li>Ministry of Labour and Social Protection: <a href="https://3dwarehouse.sketchup.com/model/b4de3e41343f1c162a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>AZURE Yeni Həyat: <a href="https://3dwarehouse.sketchup.com/model/89b1b5d0c346f36aafbf15b2d31b847d" target="_blank" rel="noopener">MikeIvy</a> (3D Warehouse)</li>
@@ -586,11 +587,11 @@
 		import { buildMetro, trainsAt } from './src/metroSim.mjs?v=6'
 		import { createMetroCars } from './src/metroCars.mjs?v=25'
 		import { createCinematic } from './src/cinematic.mjs?v=18'
-		import { createMetroInterior } from './src/metroInterior.mjs?v=32'
+		import { createMetroInterior } from './src/metroInterior.mjs?v=33'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=16'
 		import { pickNames } from './src/stationLabels.mjs?v=1'
 		import { createWalkStart } from './src/walkStart.mjs?v=1'
-		import { createWalk } from './src/walk.mjs?v=14'
+		import { createWalk } from './src/walk.mjs?v=15'
 		import { createPlay } from './src/play.mjs?v=1'
 		import { createPlayWorld } from './src/playWorld.mjs?v=1'
 		import { createCloseCars } from './src/closeCars.mjs?v=1'
@@ -607,10 +608,10 @@
 		import { buildRailPlatforms } from './src/railPlatforms.mjs?v=1'
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
 		import { buildTerrainLod, GROUND_CELLS, NEAR_MIN as STREETS_NEAR } from './src/terrainLod.mjs?v=8'
-		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=34'
+		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=35'
 		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=26'
 		import { buildTraffic } from './src/traffic.mjs?v=30'
-		import { buildPedestrians } from './src/pedestrians.mjs?v=31'
+		import { buildPedestrians } from './src/pedestrians.mjs?v=32'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
 		import { buildSlip } from './src/slip.mjs?v=8'
@@ -633,10 +634,10 @@
 		import { toonU, grade, paintSky } from './src/toon.mjs?v=7'
 		import { LOOK, installCelShading, inkLines } from './src/look.mjs?v=3'
 		import { crownTrees } from './src/crownSpecies.mjs?v=1'
-		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=25'
-		import { buildFountains } from './src/fountains.mjs?v=7'
+		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=26'
+		import { buildFountains } from './src/fountains.mjs?v=8'
 		import { buildMonuments } from './src/monuments.mjs?v=27'
-		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=20'
+		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=21'
 		import { buildBusModel, ikarusGeometry } from './src/busModel.mjs?v=3'
 		import { antennaSpots, buildAntennas } from './src/antennas.mjs?v=1'
 		import { lens } from './src/lens.mjs?v=2'
@@ -648,14 +649,14 @@
 		import { buildKiosks } from './src/kiosks.mjs?v=2'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
 		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=19'
-		import { podiumTop } from './src/flamePodium.mjs?v=17'
+		import { podiumTop } from './src/flamePodium.mjs?v=19'
 		import { buildFunicular } from './src/funicular.mjs?v=13'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=11'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=138'
-		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=12'
-		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=15'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=140'
+		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=13'
+		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=16'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=23'
-		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=17'
+		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=18'
 		import { jumaMosque } from './src/jumaMosque.mjs?v=6'
 		import { teaGarden } from './src/teaGarden.mjs?v=6'
 		import { oldMonuments } from './src/oldMonuments.mjs?v=11'
@@ -666,7 +667,7 @@
 		import { nearChoice, nearTest, nearRoads, nearBuildings, nearGreen, nearTrees } from './src/nearCity.mjs?v=2'
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=3'
 		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=12'
-		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=49'
+		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=50'
 		import { createWeather } from './src/weather.mjs?v=10'
 		import { createNightSky } from './src/nightSky.mjs?v=1'
 		import { uLit, setWindowHour } from './src/windowHours.mjs?v=1'
@@ -675,34 +676,35 @@
 		import { createPicker } from './src/pickPoint.mjs?v=1'
 		import { createSound } from './src/sound.mjs?v=14'
 		import { rainRate } from './src/surfaceWeatherCore.mjs?v=1'
-		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=1'
+		import { installSurfaceScans, wear } from './src/surfaceScan.mjs?v=1'
+		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=2'
 		import { installLightReach } from './src/lightReach.mjs?v=1'
 		import { installLampLight, lampDimmed, lampRoad, lampFlat, createLampLight } from './src/lampLight.mjs?v=5'
 		import { createTrails } from './src/trails.mjs?v=12'
 		import { createTinyCull } from './src/tinyCull.mjs?v=2'
-		import { detailGround, detailGrass, detailSea, FACADE_DAY, NOISE, AA_STEP } from './src/surfaceDetail.mjs?v=27'
-		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=38'
-		import { buildTunnelPortals } from './src/tunnels.mjs?v=25'
+		import { detailGround, detailGrass, detailSea, FACADE_DAY, NOISE, AA_STEP } from './src/surfaceDetail.mjs?v=28'
+		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=39'
+		import { buildTunnelPortals } from './src/tunnels.mjs?v=26'
 		import { junctionAsphalt } from './src/gores.mjs?v=4'
-		import { buildElevation } from './src/elevation.mjs?v=27'
+		import { buildElevation } from './src/elevation.mjs?v=28'
 		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=22'
 		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=15'
 		import { standOn } from './src/stand.mjs?v=1'
 		import { buildBalconies } from './src/balconies.mjs?v=7'
 		import { inside as insideRing, parapetSteps } from './src/oldHousesCore.mjs?v=5'
-		import { buildOldHouses } from './src/oldHouses.mjs?v=18'
+		import { buildOldHouses } from './src/oldHouses.mjs?v=19'
 		import { layLife, lifeLines, keptOff, SCENES } from './src/oldLifeCore.mjs?v=4'
-		import { buildOldLife } from './src/oldLife.mjs?v=17'
+		import { buildOldLife } from './src/oldLife.mjs?v=18'
 		import { palaceSolids } from './src/shirvanshahsCore.mjs?v=2'
 		import { monumentSolids, offMonuments } from './src/oldMonumentsCore.mjs?v=3'
 		import { landmarkSolids } from './src/oldLandmarksCore.mjs?v=4'
-		import { buildFountainsSquare } from './src/fountainsSquare.mjs?v=1'
+		import { buildFountainsSquare } from './src/fountainsSquare.mjs?v=2'
 		import { CornerShade, addShade } from './src/cornerShade.mjs?v=1'
 		import { createDress } from './src/dress.mjs?v=1'
 		import { awayShapes } from './src/awayShapes.mjs?v=1'
 		import { shed } from './src/lean.mjs?v=1'
-		import { buildNizami } from './src/nizami.mjs?v=1'
-		import { prepare as prepareNizami, clearPaving, LIONS, offSteps } from './src/nizamiCore.mjs?v=1'
+		import { buildNizami } from './src/nizami.mjs?v=2'
+		import { prepare as prepareNizami, clearPaving, LIONS, offSteps } from './src/nizamiCore.mjs?v=2'
 		import { inSquare, plant, toLocal, toLonLat } from './src/fountainsSquareCore.mjs?v=1'
 		import { oldCitySteps } from './src/oldCitySteps.mjs?v=7'
 		import { loadTerrain, installTerrain, terrainMode, baseOf, FootprintIndex, baseFromFootprints, baseConstant, drapeFine, liftBounds } from './src/terrain.mjs?v=17'
@@ -1052,7 +1054,7 @@
 		const CITY_R = nearChoice({ search: location.search, small: SMALL }), CITY_AT = proj(49.8367, 40.3708)
 		const streetsReq = new Promise(res => {
 			try {
-				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=17', location.href), { type: 'module' })
+				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=18', location.href), { type: 'module' })
 				const asked = new Map() // the detailed tiles are asked for one by one, and the worker stays with them
 				const done = d => { clearTimeout(late); if (!d.keys) { res(d); w.terminate(); return } res({ ...d, near: key => new Promise((ok, no) => { asked.set(key, [ok, no]); w.postMessage({ near: key }) }) }) }, late = setTimeout(() => done({ error: 'no answer in 30 s' }), 30000)
 				w.onmessage = ({ data: d }) => { if (!d.key) return done(d); const q = asked.get(d.key); asked.delete(d.key); if (q) d.tile ? q[0](d.tile) : q[1](new Error(d.error)) }
@@ -1095,6 +1097,7 @@
 		installLightReach() // far fires and the shaded side of walls: not worked out
 		installCelShading() // look.mjs
 		installSurfaceWeather() // rain and snow on every surface
+		if (!SMALL) installSurfaceScans(THREE, new URL('./data/surfaces/', location.href)) // asphalt, slabs, earth, grass and stone close up
 		const ground = terrain.ground
 		// the house build needs the ground under each footprint: start it now, alongside the rest of the loading
 		const gbaReady = LITE ? Promise.resolve(null) : buildHouses()
@@ -1484,10 +1487,11 @@
 		const uSig = { value: 0 } // traffic-light clock, s mod the cycle: the virtual clock at live speed
 		const signals = buildSignals(roadsDoc, proj, uSig)
 		scene.add(signals.group)
+		wear(buildingMat, 'wall')
 		detailGround(groundMat); surfaceKind(groundMat, 'soft')
 		const green = buildGreen(greenDoc, proj)
 		scene.add(green.mesh)
-		detailGrass(green.mesh.material); surfaceKind(green.mesh.material, 'soft')
+		detailGrass(green.mesh.material); surfaceKind(green.mesh.material, 'soft'); wear(green.mesh.material, 'grass')
 		// statues, busts and memorials in the parks and squares (OSM points, forms researched from photos)
 		const monuments = buildMonuments(await monumentsReq, proj, ground)
 		scene.add(monuments.group)

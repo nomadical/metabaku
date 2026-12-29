@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import earcut from '../lib/earcut-2.2.4.mjs'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { terrainMode } from './terrain.mjs?v=17'
-import { NOISE } from './surfaceDetail.mjs?v=27'
+import { NOISE } from './surfaceDetail.mjs?v=28'
 import * as K from './oldHousesCore.mjs?v=5'
 
 const TILE = 120, IN = 0.2, OUT = 0.05, BAND = 0.16 // m: panes set back, surrounds stood out, a surround's width

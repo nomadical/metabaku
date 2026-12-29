@@ -1,6 +1,7 @@
 // Lays the stone of dressCore.mjs on the walls of the plain blocks near the eye: a few shapes, each drawn many times over.
 // Coming nearer, the pieces grow out of the wall, so that none appears at a stroke. Not on phones or in light mode.
 import * as THREE from 'three'
+import { wear } from './surfaceScan.mjs?v=1'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { dress, styleOf } from './dressCore.mjs?v=1'
 import { terrainMode } from './terrain.mjs?v=17'
@@ -36,7 +37,7 @@ export function createDress({ scene, ground }) {
 	group.name = 'dress'
 	function make() {
 		made = true
-		const mat = new THREE.MeshStandardMaterial({ roughness: 0.88, metalness: 0.02, envMapIntensity: 0.35, flatShading: true, side: THREE.DoubleSide })
+		const mat = new THREE.MeshStandardMaterial({ roughness: 0.88, metalness: 0.02, envMapIntensity: 0.35, flatShading: true, side: THREE.DoubleSide }); wear(mat, 'wall')
 		mat.onBeforeCompile = sh => {
 			sh.uniforms.uDressEye = uEye
 			// far off a piece stands inside the wall and comes out as the eye nears

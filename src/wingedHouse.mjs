@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import * as K from './wingedHouseCore.mjs?v=1'
 import { SKIN } from './reliefKitCore.mjs?v=1'
-import { builder, finish, curve, tube, scroll, pierce, bands, pediment, cooler, joinery, foliage, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=1'
+import { builder, finish, curve, tube, scroll, pierce, bands, pediment, cooler, joinery, foliage, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
 import { sheet, lathe } from './xaqani.mjs?v=1'
 
 const S = SKIN, Y = K.Y, TINT = { [STONE]: 0xcdac84, [TRIMS]: 0xd4b691, [BASE]: 0xb49270 }, FIGURE = 0xc9aa86, PIPE = 0xd8c8a4, DARK = 0x2a2019

@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 import { KIOSK as Q, kioskAt } from './wingedHouseCore.mjs?v=1'
 import { strip, SKIN } from './reliefKitCore.mjs?v=1'
-import { builder, finish, curve, tube, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=1'
+import { builder, finish, curve, tube, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
 import { sheet, lathe } from './xaqani.mjs?v=1'
 
 const S = SKIN, BLACK = 0x1b1e1d, SOFT = 0x272b29, GREEN = 0x15584c, W = Q.w, D = S - Q.d, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z)

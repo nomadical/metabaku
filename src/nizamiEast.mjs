@@ -2,8 +2,8 @@
 // under the long house, the tall arches of the house across from it, and Miniso, which one can walk into.
 // k: the tools of nizami.mjs, which draws the plainer fronts of this block with all the others
 import * as THREE from 'three'
-import { paint, ball, box } from './fountainsSquare.mjs?v=1'
-import * as N from './nizamiCore.mjs?v=1'
+import { paint, ball, box } from './fountainsSquare.mjs?v=2'
+import * as N from './nizamiCore.mjs?v=2'
 
 const PLUSH = [0xf0b6c6, 0xf4f1ea, 0xa9c4e6, 0xf2d15c, 0xb79ad6, 0x9a6a45, 0xe88aa5, 0x7fc0b0, 0x3b3f4a], RED = 0xa81f2b, BLUE = 0x3f6f9f, WHITE = 0xf1efea
 

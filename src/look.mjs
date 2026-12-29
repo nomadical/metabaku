@@ -9,7 +9,7 @@ export const COZY = /[?&]look=90s\b/.test(globalThis.location?.search || '')
 const PLAIN_LOOK = {
 	// shade by day: sky light a little blue, and as much again thrown back warm by streets and walls of sandstone
 	hemiSky: 0xdfe3f2, hemiGround: 0x94795a, ambient: 0x4a5a70, ambientDay: 0.06, ambientNight: 0.85,
-	nightSky: 0x0a1533, fogDay: 0xa3c3e2, fogLow: 0xa3c3e2, fogDusk: 0x0c1633, fogNight: 0x0c1633, dusk: [0, -4.5], ground: 0x978a6e, groundNight: 0x0a0f15, road: 0x66615a, pave: 0x9a9284,
+	nightSky: 0x0a1533, fogDay: 0xa3c3e2, fogLow: 0xa3c3e2, fogDusk: 0x0c1633, fogNight: 0x0c1633, dusk: [0, -4.5], ground: 0x978a6e, groundNight: 0x0a0f15, road: 0x7a6f60, pave: 0xa89a82,
 	sun: day => [0.09 + day * 0.04, 0.6, 0.55 + day * 0.35], sea: [0.56, 0.6], seaNight: [0.012, 0.035, 0.065],
 	exposure: [0.78, 0.85], grade: [1, 0.35], bloom: 0.65,
 }
