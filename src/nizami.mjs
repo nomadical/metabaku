@@ -398,8 +398,8 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const over = FP && buildPassageHouse({ at, y: FP.y }), behind = FP && buildPassageHall({ at, y: FP.y, shop: (x0, x1, y0, y1, z, kind) => pane(FP, x0, x1, y0, y1, z, kind, 5), sign: (...a) => sign(FP, ...a) })
 	const FM = FP && MADO.map(w => frame(...w)), FN = FP && frame(...MADO_LINE); if (FM) for (const F of [...FM, FN]) { F.y = FP.y; F.m.elements[13] = FP.y } // and with the one over the passage
 	const mado = FM && buildMadoHouse({ at, y: FP.y, sign: (k, ...a) => sign(FM[k], ...a) }), cafe = FN && buildMadoHall({ at, y: FP.y, shop: (x0, x1, y0, y1, z, kind) => pane(FN, x0, x1, y0, y1, z, kind, 6), sign: (...a) => sign(FN, ...a) })
-	const FO = small ? null : CAFE.map(w => frame(...w)); if (FO) for (const F of FO) { F.y = FO[1].y; F.m.elements[13] = F.y } // one floor round the corner
-	const corner = FO && buildCornerCafe({ at, y: FO[1].y, shop: (k, x0, x1, y0, y1, z, kind) => pane(FO[k], x0, x1, y0, y1, z, kind, 5), sign: (k, ...a) => sign(FO[k], ...a) })
+	const FO = small ? null : CAFE.map(w => frame(...w)); if (FO) for (const F of FO) { F.y = FO[2].y; F.m.elements[13] = F.y } // one floor round the corner
+	const corner = FO && buildCornerCafe({ at, y: FO[2].y, shop: (k, x0, x1, y0, y1, z, kind) => pane(FO[k], x0, x1, y0, y1, z, kind, 5), sign: (k, ...a) => sign(FO[k], ...a) })
 	const FK = frame(...KIOSK_FRONT), press = small ? null : buildPressKiosk({ at, y: FK.y, sign: (x0, x1, y0, y1, z, name, look) => sign(FK, x0, x1, y0, y1, z, name, look) })
 	if (small) { // the kiosk in a few blocks
 		const { w, d, eaves, top, dome, tip, main } = KIOSK, z = 0.3 - d; block(FK, 0, main, -0.5, eaves, z, 0.2, 0x1b1e1d, 0); block(FK, main, w, -0.5, eaves - 0.12, z + 0.15, -0.4, 0x1b1e1d, 0); block(FK, -0.2, main + 0.1, eaves, top - 0.1, z - 0.2, 0.45, 0x232827, 0); block(FK, main + 0.1, w + 0.15, eaves - 0.12, top - 0.22, z, -0.15, 0x232827, 0); block(FK, 1.12, main - 0.12, 0.36, 2.42, 0.2, 0.24, 0x3a3d36, 0); sign(FK, 1.12, main - 0.12, 2.5, 2.92, 0.27, 'Kiosk Press', 'press')

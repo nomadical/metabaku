@@ -1,4 +1,4 @@
-// Draws the corner house on Fountains Square and the lane (layout and sources: cornerCafeCore.mjs) with the parts of
+// Draws the corner house on Nizami, Fountains Square and the lane (layout and sources: cornerCafeCore.mjs) with the parts of
 // reliefKit.mjs and grooved.mjs.
 import * as THREE from './three.mjs?v=1'
 import * as K from './cornerCafeCore.mjs?v=1'
@@ -31,7 +31,7 @@ function canopy(G, sign) {
 		G.box(e - 0.025, e + 0.025, 1.95, y0 + 0.05, S + 0.01, S + 0.05); bar([[e, 2.3, S + 0.05], [e, 2.95, S + 0.16], [e, 3.55, S + 0.55], [e, y0, z - 0.1]], 0.02, 24); bar([[e, 1.95, S + 0.03], [e, 1.86, S + 0.1], [e, 1.95, S + 0.16], [e, 2.04, S + 0.1]], 0.014, 14)
 		if (near) for (const [h, d, r] of [[3.72, 0.2, 0.17], [3.78, 0.56, 0.12], [3.2, 0.14, 0.1], [3.86, 0.83, 0.07]]) G.geo(new THREE.TorusGeometry(r, 0.011, 5, 20, Math.PI * 1.7).rotateY(Math.PI / 2).translate(e, h, S + d))
 	}
-	sign(0, K.ground[2].u - 1.5, K.ground[2].u + 1.5, y0 - 0.05, y1 + 0.07, z + 0.012, 'POPEYES', 'bare')
+	sign(K.CANOPY.side, K.CANOPY.u - 1.5, K.CANOPY.u + 1.5, y0 - 0.05, y1 + 0.07, z + 0.012, 'POPEYES', 'bare')
 }
 function planter(G, x0, x1) { // orange boards, flowers over the edge
 	const { z0, z1, h } = K.BOX, near = G.fine, n = Math.max(1, Math.round((x1 - x0) / 1.28)), w = (x1 - x0) / n
@@ -58,13 +58,13 @@ function draw(G, panes, shop, sign) {
 			const n = 6, w = h.x1 - h.x0; for (let i = 0; i <= n; i++) { const x = h.x0 + w * i / n, t = i === 0 || i === n ? 0.045 : i === 3 ? 0.035 : 0.018, u = Math.abs(x - h.x) / (w / 2); bar(Math.max(h.x0, x - t), Math.min(h.x1, x + t), 0.06, Y.spring + h.rise * Math.sqrt(Math.max(0, 1 - u * u)) - 0.01) } for (const [y, t] of [[0.09, 0.04], [0.8, 0.015], [1.5, 0.015], [2.18, 0.045], [2.78, 0.02]]) bar(h.x0, h.x1, y - t, y + t)
 			G.as(METAL, 0xb9b8b2); for (const s of [-1, 1]) G.box(h.x + s * 0.09 - 0.012, h.x + s * 0.09 + 0.012, 0.95, 1.45, 0.14, 0.18)
 		}
-		const steps = h.kind === 'door' ? [[2, 0.05, 0.4], [2.3, -0.1, 0.78], [2.6, -0.25, 1.16]] : h.kind === 'canopy' ? [[1.65, 0.05, 0.35], [2.0, -0.1, 0.72], [2.35, -0.25, 1.1]] : [[h.w / 2, 0.05, 0.1]]
-		if (h.kind === 'canopy') G.as(PAINTED, 0xc87432); else G.as(CARVED, BASE); G.box(h.x0, h.x1, -1.2, 0.05, 0, S); for (const [w, y, d] of steps) G.box(h.x - w, h.x + w, -1.2, y, S - 0.02, S + d)
+		const steps = h.kind === 'door' ? [[2, 0.05, 0.4], [2.3, -0.1, 0.78], [2.6, -0.25, 1.16]] : h.kind === 'canopy' ? [[1.65, 0.36, 0.35], [2.0, 0.24, 0.72], [2.35, 0.12, 1.1]] : [[h.w / 2, 0.05, 0.1]]
+		if (h.kind === 'canopy') G.as(PAINTED, 0xc87432); else G.as(CARVED, BASE); G.box(h.x0, h.x1, -1.2, steps[0][1], 0, S); for (const [w, y, d] of steps) G.box(h.x - w, h.x + w, -1.2, y, S - 0.02, S + d)
 		if (h.kind === 'rail') { // a balustrade, a round orange plate on a rod under the arch
 			stoneRail(G, h.x0, h.x1, S - 0.08); G.as(METAL, ORANGE); G.box(h.x0, h.x1, 2.62, 2.645, S - 0.1, S - 0.08); G.as(PAINTED, ORANGE); G.geo(new THREE.CylinderGeometry(0.24, 0.24, 0.04, near ? 28 : 10).rotateX(Math.PI / 2).translate(h.x, 2.63, S - 0.06)); if (near) { G.as(PAINTED, 0xf6efe4); G.geo(new THREE.TorusGeometry(0.12, 0.022, 5, 20, Math.PI * 1.4).rotateZ(2.6).translate(h.x, 2.63, S - 0.035)) }
 		} else if (h.kind === 'door') { G.as(METAL, 0xb9b8b2); for (const s of [-1, 1]) G.box(h.x + s * 0.1 - 0.012, h.x + s * 0.1 + 0.012, 0.8, 1.5, 0.15, 0.2); sign(h.side, h.u - 1.15, h.u + 1.15, 2.56, 2.98, 0.2, 'POPEYES', 'bare') }
 	}
-	for (const [a, b] of K.PIERS.slice(1, 5)) for (const x of [a + 0.17, b - 0.17]) { G.as(PAINTED, 0xf1eee6); G.box(x - 0.05, x + 0.05, 3.78, 3.84, S, S + 0.2); G.geo(new THREE.CylinderGeometry(0.055, 0.055, 0.24, near ? 14 : 6).translate(x, 3.8, S + 0.22)) } // white lamps in pairs, up and down the piers
+	for (const [a, b] of K.PIERS) if (b < K.ARCS[1][0] - 1) for (const x of [a + 0.17, b - 0.17]) { G.as(PAINTED, 0xf1eee6); G.box(x - 0.05, x + 0.05, 3.78, 3.84, S, S + 0.2); G.geo(new THREE.CylinderGeometry(0.055, 0.055, 0.24, near ? 14 : 6).translate(x, 3.8, S + 0.22)) } // white lamps in pairs, up and down the piers
 	canopy(G, sign); for (const [k, a, b] of K.PLANTERS) planter(G, K.on(k, a), K.on(k, b))
 	// ---- the ledge, the storey over it: windows in pairs with panels under them
 	G.as(CARVED, TRIMS); G.mould(0, E, Y.ledge, [[0, 0], [0.05, 0.02], [0.07, 0.09], [0.07, 0.17], ...curve(0.1, 0.18, 0.24, 0.32, -1, 4), [0.29, 0.34], [0.29, 0.44], [0.24, 0.48], [0, 0.54]], false)
@@ -73,8 +73,8 @@ function draw(G, panes, shop, sign) {
 		if (o.arch) { bands(G, o, o.y1 - o.rise, [[0.02, 0.12, 0.05]]); G.mould(o.x0 - 0.25, o.x1 + 0.25, o.y1 + 0.42, [[0, 0], [0.06, 0.02], [0.15, 0.09], [0.15, 0.16], [0, 0.2]]) } else G.frame(o.x0, o.x1, o.y0, o.y1, [[0.14, 0], [0.14, 0.05], [0.03, 0.06], [0, 0.02], [0, 0]], true)
 		G.mould(o.x0 - 0.2, o.x1 + 0.2, o.y0 - 0.13, [[0, 0], [0.05, 0], [0.13, 0.05], [0.13, 0.11], [-0.16, 0.13]])
 	})
-	for (const o of K.windows) if (o.second === (o.side ? 1 : 0)) { G.as(PAINTED, INKY); G.box(o.x0 + 0.03, o.x1 - 0.03, o.y1 - 0.66, o.y1 - 0.03, 0.17, 0.2); sign(o.side, o.u - 0.42, o.u + 0.42, o.y1 - 0.42, o.y1 - 0.262, 0.2, 'KHAN', 'khan') } else if (near && !o.side) stars(G, o)
-	for (let i = 0; i < K.windows.length; i += 2) { const a = K.windows[i], b = K.windows[i + 1], m = (a.x + b.x) / 2; if (K.BALCONIES.some(q => q.x0 < b.x1 && q.x1 > a.x0)) continue; G.as(CARVED, TRIMS); for (const q of a.side ? [m] : [a.x, b.x]) { const w = a.side ? 0.8 : 0.52; G.frame(q - w, q + w, Y.f2 + 0.14, Y.sill - 0.24, [[0.05, 0], [0.04, 0.035], [0, 0.035], [-0.03, 0]], false) } }
+	for (const o of K.windows) if (o.second === (o.side === 2 ? 1 : 0)) { G.as(PAINTED, INKY); G.box(o.x0 + 0.03, o.x1 - 0.03, o.y1 - 0.66, o.y1 - 0.03, 0.17, 0.2); sign(o.side, o.u - 0.42, o.u + 0.42, o.y1 - 0.42, o.y1 - 0.262, 0.2, 'KHAN', 'khan') } else if (near && o.side < 2) stars(G, o)
+	for (let i = 0; i < K.windows.length; i += 2) { const a = K.windows[i], b = K.windows[i + 1], m = (a.x + b.x) / 2; if (K.BALCONIES.some(q => q.x0 < b.x1 && q.x1 > a.x0)) continue; G.as(CARVED, TRIMS); for (const q of a.side === 2 ? [m] : [a.x, b.x]) { const w = a.side === 2 ? 0.8 : 0.52; G.frame(q - w, q + w, Y.f2 + 0.14, Y.sill - 0.24, [[0.05, 0], [0.04, 0.035], [0, 0.035], [-0.03, 0]], false) } }
 	for (const { x0, x1, out: o } of K.BALCONIES) { // a long slab on brackets, an iron rail, flowers
 		const y = Y.f2, z = S + o - 0.1, m = (x0 + x1) / 2; G.as(CARVED, TRIMS); round(G, x0 + 0.1, x1 - 0.1, y - 0.28, [[0, 0], [o - 0.18, 0], [o - 0.16, 0.05], ...curve(o - 0.14, 0.06, o - 0.04, 0.14, -1, 4), [o, 0.17], [o, 0.26], [0, 0.28]], o - 0.12); balusters(G, x0 + 0.05, x1 - 0.05, y, z); for (const x of [x0 + 0.5, m, x1 - 0.5]) scroll(G, x, y - 0.26, 0.24, 0.62, o - 0.25)
 		for (const [i, x] of [x0 + 0.6, m, x1 - 0.6].entries()) { G.as(PAINTED, 0xa4553a); G.geo(lathe([[0.02, 0], [0.13, 0], [0.18, 0.28], [0.2, 0.3], [0.14, 0.3]], near ? 16 : 6).translate(x, y, z - 0.3)); foliage(G, near ? 260 : 70, i + 15, (p, q, r) => { const u = p * 6.283, l = 0.3 * Math.sqrt(r) * (1.1 - q * 0.5); return [x + Math.cos(u) * l, y + 0.3 + q * (i === 1 ? 0.95 : 0.55), z - 0.3 + Math.sin(u) * l] }, 0.055) }
@@ -89,10 +89,10 @@ function draw(G, panes, shop, sign) {
 		const { posts: P, sign: Q, box: X, deep: D } = K.TERRACE, y = Y.top - 0.1, top = Y.roof, a = P[0] - 0.12, b = P.at(-1) + 0.12, rows = [y, y + 0.88, y + 1.76, top], bar = (x0, x1, y0, y1, z0 = -0.2, z1 = -0.06) => G.box(x0, x1, y0, y1, z0, z1)
 		G.as(METAL, STEEL); for (const x of P) bar(x - 0.07, x + 0.07, y - 0.4, top, -0.24, -0.02); for (const r of rows.slice(0, 3)) bar(a, b, r - 0.03, r + 0.03); G.box(a, b, top, top + 0.2, -0.5, 0.16)
 		for (let i = 1; i < P.length; i++) for (let j = 1; j < rows.length; j++) { const [p, q] = [P[i - 1] + 0.07, P[i] - 0.07]; panes.push([p, q, rows[j - 1], rows[j], -0.13, 40 + i * 1.7, p, q, y, top]) }
-		for (const [k, [p, q]] of [[a, K.ARCS[0][0]], [K.ARCS[0][1], X[1]]].entries()) { const h = top + 0.19 - k * 0.012; G.as(METAL, 0x8d9296); G.quad([p, h, -D], [q, h, -D], [q, h, -0.4], [p, h, -0.4], [0, 1, 0]); G.as(PAINTED, 0x3b3f44); G.quad([p, y - 0.5, -D], [q, y - 0.5, -D], [q, h, -D], [p, h, -D], [0, 0, -1]) }
+		for (const [k, [p, q]] of [[a, K.ARCS[0][0]], [K.ARCS[0][1], K.ARCS[1][0]], [K.ARCS[1][1], X[1]]].entries()) { const h = top + 0.19 - k * 0.012; G.as(METAL, 0x8d9296); G.quad([p, h, -D], [q, h, -D], [q, h, -0.4], [p, h, -0.4], [0, 1, 0]); G.as(PAINTED, 0x3b3f44); G.quad([p, y - 0.5, -D], [q, y - 0.5, -D], [q, h, -D], [p, h, -D], [0, 0, -1]) }
 		G.as(PAINTED, 0x3b3f44); G.quad([a, y - 0.5, -D], [a, y - 0.5, -0.1], [a, top, -0.1], [a, top, -D], [-1, 0, 0])
 		// the pub's name on a board along the top
-		G.as(PAINTED, INKY); bar(Q[0], Q[1], top - 0.92, top - 0.05, -0.05, 0); const u = q => q - K.on(1, 0), c = (u(Q[0]) + u(Q[1])) / 2; sign(1, c - 2.9, c + 2.9, top - 1.03, top + 0.06, 0.005, 'THE IRISH PUB CO', 'bare')
+		G.as(PAINTED, INKY); bar(Q[0], Q[1], top - 0.92, top - 0.05, -0.05, 0); const u = q => q - K.on(2, 0), c = (u(Q[0]) + u(Q[1])) / 2; sign(2, c - 2.9, c + 2.9, top - 1.03, top + 0.06, 0.005, 'THE IRISH PUB CO', 'bare')
 		G.as(PAINTED, 0xf1efe9); for (const s of [-1, 1]) for (const r of near ? [0.27, 0.18, 0.09] : [0.24]) G.geo(new THREE.TorusGeometry(r, 0.02, 4, near ? 26 : 9).translate((Q[0] + Q[1]) / 2 + s * 3.6, top - 0.48, 0.012))
 		// the dark glass box by the taller house
 		G.as(METAL, 0x24262a); G.box(X[0], X[1], y - 0.4, y + 0.05, -2.4, -0.1); G.box(X[0] - 0.05, X[1] + 0.05, 12.3, 12.45, -2.4, 0); for (let i = 0; i <= 3; i++) { const x = X[0] + (X[1] - X[0] - 0.07) * i / 3; G.box(x, x + 0.07, y, 12.3, -0.16, -0.06) } G.box(X[0], X[1], 11.15, 11.22, -0.16, -0.06); panes.push([X[0], X[1], y + 0.05, 12.3, -0.12, 4.4, X[0], X[1], y, 12.3])
