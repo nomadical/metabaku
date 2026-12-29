@@ -28,7 +28,7 @@
 "n11878621828": {"kind": "standing", "fh": 3, "ph": 3.5, "ped": "column", "stone": "lime", "metal": "dark", "coat": "coat", "arms": ["down", "forward"], "src": "Commons"},
 "n10792801008": {"kind": "stele", "shape": "slab", "fh": 1.5, "w": 1.2, "d": 0.4, "ph": 0.2, "note": "unidentified"},
 "n1845151385": {"kind": "standing", "fh": 6.5, "ph": 3, "ped": "rock", "stone": "pink", "metal": "grey", "coat": "robe", "arms": ["down", "out"], "src": "az.wikipedia Nəsiminin heykəli; Commons"},
-"n2041604165": {"kind": "seated", "fh": 2.9, "ph": 3.1, "ped": "column", "stone": "red", "metal": "dark", "arms": ["lap", "chin"], "seat": "chair", "src": "az.wikipedia Üzeyir Hacıbəyovun heykəli; Google Maps photo sphere, viewed 2026-12-12"},
+"n2041604165": {"at": [49.844433, 40.377631], "up": 1.14, "flowers": 0, "apron": 0, "pw": 3, "model": "hajibeyov_monument", "own": 1, "kind": "seated", "fh": 2.9, "ph": 3.1, "ped": "none", "metal": "dark", "src": "az.wikipedia Üzeyir Hacıbəyovun heykəli; Google Maps photo sphere, viewed 2026-12-12"},
 "n1908775935": {"kind": "standing", "fh": 4.5, "ph": 3.5, "ped": "tall", "stone": "lime", "metal": "lime", "coat": "coat", "src": "az.wikipedia Cəfər Cabbarlının heykəli; height from photos"},
 "n3034495926": {"kind": "standing", "fh": 5.2, "ph": 6, "ped": "tall", "stone": "red", "metal": "bronze", "coat": "coat", "arms": ["down", "wave"], "src": "az.wikipedia; OSM height 5.2; Google Maps photo sphere, viewed 2026-12-12"},
 "n1472897155": {"kind": "standing", "fh": 4, "ph": 6, "ped": "column", "stone": "red", "metal": "bronze", "arms": ["down", "down"], "src": "Google Maps photo sphere 2026-12-12: standing on a tall red granite column", "coat": "coat"},

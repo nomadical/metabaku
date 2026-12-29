@@ -8,8 +8,9 @@
 // or { error }.
 import { fetchJSON } from './packed.mjs?v=4'
 import { nearRoads, nearTest } from './nearCity.mjs?v=2'
-import { streetArrays } from './streetsCore.mjs?v=7'
-import { elevationProfiles } from './elevationCore.mjs?v=7'
+import { clearPaving } from './nizamiCore.mjs?v=1'
+import { streetArrays } from './streetsCore.mjs?v=8'
+import { elevationProfiles } from './elevationCore.mjs?v=8'
 import { makeGround } from './groundSample.mjs?v=5'
 import { curvature, tessellateArrays } from './drapeCore.mjs?v=6'
 
@@ -36,6 +37,7 @@ self.onmessage = async ({ data: m }) => {
 		if (!doc) throw new Error('roads failed to load')
 		const proj = (lon, lat) => [(lon - m.LON0) * m.KX, -(lat - m.LAT0) * m.KY]
 		if (m.near) nearRoads(doc, nearTest(proj, m.near.at, m.near.r)) // phones: as the page does
+		clearPaving(doc) // as the page does (nizamiCore.mjs)
 		if (detail.oldCity) doc.oldCity = detail.oldCity
 		const elev = elevationProfiles(doc, proj)
 		const t = await terrain, T = t.on ? { grid: t.grid, ground: makeGround(t.grid, t.data), K: curvature(t) } : null

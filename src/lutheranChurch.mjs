@@ -6,7 +6,7 @@
 // window, a balustrade, an eight-sided belfry with a gable on every side and a grey spire. A low wing fills each side of it.
 // Heights are from an old photo taken square to the front, scaled by the hall's width, give or take two metres. Guesses:
 // the apse (aerial imagery barely shows it), the back wall, the lighting. The court's railings and gate are not drawn.
-import { plan, tools } from './cityMosques.mjs?v=2'
+import { plan, tools } from './cityMosques.mjs?v=4'
 import { stone, STONE, PALE, TRIM, PAVE, ASHLAR, CARVED, PLAIN, UNLIT } from './stoneKit.mjs?v=3'
 
 const TILE = 0x86493c, SPIRE = 0x8d9698, GLASS = 0x35424a, WOOD = 0x40342c, IRON = 0x4a4e50

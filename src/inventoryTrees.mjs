@@ -6,12 +6,12 @@
 // Any measurement may be null. A missing one is estimated for the drawing only: the info card shows it as unknown.
 import * as THREE from 'three'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
-import { tileInstances } from './tiles.mjs?v=10'
+import { tileInstances } from './tiles.mjs?v=11'
 import { batchTiles } from './batch.mjs?v=4'
 import { lump, tinted, crownLight, swaying } from './toon.mjs?v=6'
 import { spreadTwins } from './treeFit.mjs?v=6'
 import { FORMS, speciesLook } from './crownSpecies.mjs?v=1'
-import { leafKind, foldingLumps, buildLeafTrees } from './leafTrees.mjs?v=9'
+import { leafKind, foldingLumps, buildLeafTrees } from './leafTrees.mjs?v=10'
 
 export { speciesLook }
 
@@ -126,7 +126,7 @@ export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1
 		if (!looks[sp] || !Number.isFinite(lon) || !Number.isFinite(lat)) continue
 		const condition = doc.conditions[cond]
 		const [x, z] = proj(lon, lat), look = looks[sp]
-		const t = { no: no == null ? null : String(no), row, x, z, species: doc.species[sp], height: num(height), trunk: num(trunk), age: num(age), condition, look, leaf: leafKind(doc.species[sp].latin), ...treeSize(look, height, trunk, age) }
+		const t = { no: no == null ? null : String(no), row, x, z, species: doc.species[sp], height: num(height), trunk: num(trunk), age: num(age), condition, look, leaf: leafKind(doc.species[sp].latin, look.form), ...treeSize(look, height, trunk, age) }
 		if (crown) t.r = Math.max(0.3, look.form === 'column' ? Math.min(crown, 0.2 * t.h + 0.3) : look.form === 'palm' ? Math.min(crown, 3) : crown) // measured
 		trees.push(t)
 	}

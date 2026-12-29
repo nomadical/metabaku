@@ -3,9 +3,9 @@
 // - Təzəpir (1905-1914): OSM's outline (w174900792) is the square domed hall; a broad ribbed sandstone dome
 //   on a drum ringed by small turrets, two minarets on the front corners, the portal facing the courtyard.
 import * as THREE from 'three'
-import { Mesher, material } from './stadiumMall.mjs?v=17'
+import { Mesher, material } from './stadiumMall.mjs?v=18'
 import { orientedBox } from './footprint.mjs?v=1'
-import { STONE, TRIM, LIT, lathe, dome, minaret, portal } from './heydarMosque.mjs?v=13'
+import { STONE, TRIM, LIT, lathe, dome, minaret, portal } from './heydarMosque.mjs?v=14'
 
 const ring = (r, proj) => r.slice(0, -1).map(([lon, lat]) => proj(lon, lat))
 const centre = P => P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0])

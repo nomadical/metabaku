@@ -3,7 +3,7 @@
 // Attributes match the building material: colour (with street-level darkening), normal, and
 // aB = (class, height, seed); class -1 marks inner parapet faces, which get no windows.
 import * as THREE from 'three'
-import earcut from 'https://esm.sh/earcut@2.2.4'
+import earcut from '../lib/earcut-2.2.4.mjs'
 import { orientedBox } from './footprint.mjs?v=1'
 
 const signedArea = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1] } return a / 2 }

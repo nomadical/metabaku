@@ -5,11 +5,12 @@
 // and the ships, which photographs show in numbers but not in these places. The Old City is today's.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import earcut from 'https://esm.sh/earcut@2.2.4'
-import { BuildingWriter } from './buildingGeo.mjs?v=14'
+import earcut from '../lib/earcut-2.2.4.mjs'
+import { BuildingWriter } from './buildingGeo.mjs?v=15'
 import { standOn } from './stand.mjs?v=1'
-import { buildEmbankment } from './embankment1898.mjs?v=1'
-import { terrainMode } from './terrain.mjs?v=16'
+import { buildTown } from './town1898.mjs?v=1'
+import { buildEmbankment } from './embankment1898.mjs?v=3'
+import { terrainMode } from './terrain.mjs?v=17'
 
 const OLD_STONE = 8 // the facade class of the centre's old stone houses (surfaceDetail.mjs)
 const NO_WINDOWS = 5
@@ -19,15 +20,22 @@ const rnd = i => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math
 const paint = (g, c) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const k = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g }
 
 function housesMesh(doc, ground, material, solids, [cx, cz]) { // cx, cz: the cathedral, whose own outline is a built plot too
-	const w = new BuildingWriter(), wall = new THREE.Color(), roof = new THREE.Color()
+	const w = new BuildingWriter(), wall = new THREE.Color(), roof = new THREE.Color(), stand = [] // each house's floor and height, for what is on it (town1898.mjs)
 	doc.houses.forEach(([st, q], i) => {
 		const P = pairs(q); if (P.some(([x, z]) => Math.hypot(x - cx, z - cz) < 30)) return
 		const h = STOREYS[st] + rnd(i + 0.3) * (st ? 0.9 : 0.4), s = standOn(ground, P, h)
 		if (s.foot < -9) return // a cliff under it: the plan and today's ground disagree there
 		w.base = s.base; w.foot = s.foot
-		wall.setHSL(0.09 + rnd(i) * 0.025, 0.2 + rnd(i + 0.5) * 0.18, 0.52 + rnd(i + 0.7) * 0.2) // Absheron limestone, bare or limewashed
-		roof.setHSL(0.085, 0.14, 0.2 + rnd(i + 0.9) * 0.14) // flat, coated in kir (asphalt and earth)
-		w.building(P, [], h, 0, st ? OLD_STONE : NO_WINDOWS, rnd(i + 0.1), wall, { kind: 'flat', colour: roof })
+		stand[i] = [s.base, h]
+		const wash = rnd(i + 0.7) // Absheron limestone, bare and weathered; or limewashed, white or tinted
+		if (wash < 0.62) wall.setHSL(0.075 + rnd(i) * 0.02, 0.3 + rnd(i + 0.5) * 0.16, 0.33 + rnd(i + 0.2) * 0.2)
+		else if (wash < 0.8) wall.setHSL(0.085, 0.24, 0.54 + rnd(i + 0.2) * 0.1)
+		else wall.setHSL([0.07, 0.09, 0.055, 0.1][Math.floor(rnd(i + 0.4) * 4)], 0.36, 0.42 + rnd(i + 0.2) * 0.1)
+		const works = q[0] > 1150 && q[1] < 0 && wash < 0.7 // among the refineries: sheds and stores without windows, black with soot
+		if (works) wall.setHSL(0.07, 0.22, 0.14 + rnd(i + 0.2) * 0.16)
+		roof.setHSL(0.075, 0.2, works ? 0.1 : 0.12 + rnd(i + 0.9) * 0.13) // flat, coated in kir (asphalt and earth)
+		w.building(P, [], h, 0, st && !works ? OLD_STONE : NO_WINDOWS, 1 + rnd(i + 0.1), wall, // a seed over 1: timber shutters (surfaceDetail.mjs)
+			 { kind: 'flat', colour: roof })
 		solids.push({ P, holes: [], bottom: s.base + s.foot, top: s.base + h })
 	})
 	const kir = new THREE.Color(0x8f8063)
@@ -44,7 +52,7 @@ function housesMesh(doc, ground, material, solids, [cx, cz]) { // cx, cz: the ca
 	const m = new THREE.Mesh(w.geometry(), material)
 	m.castShadow = m.receiveShadow = true
 	terrainMode(m, 'base')
-	return m
+	return { mesh: m, stand }
 }
 
 // the stone edge of the shore: from the water up to the ground behind it
@@ -143,7 +151,11 @@ export function patchGround(mat, map, box) {
 					if (pm.r > 0.5) discard;
 					float lum = dot(diffuseColor.rgb, vec3(0.4));
 					diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.40, 0.47, 0.22) * (0.5 + lum), pm.g * 0.75);
-					diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.60, 0.53, 0.42) * (0.55 + lum), smoothstep(0.15, 0.45, pm.b) * 0.7);
+					// open land: dry scrub in patches; streets: trodden earth, greyer, with ruts and puddle stains; oil on the refineries' ground
+					float scrub = smoothstep(0.42, 0.72, sdFbm(sdW.xz / 60.0)) * (1.0 - pm.g), road = smoothstep(0.12, 0.42, pm.b), worn = sdNoise(sdW.xz / 2.2), stain = sdFbm(sdW.xz / 26.0 + 5.0);
+					diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.35, 0.20) * (0.5 + lum), scrub * 0.45 * (1.0 - road));
+					diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.40, 0.34, 0.26) * (0.5 + lum) * (0.86 + 0.18 * worn + 0.1 * stain), road * 0.8);
+					diffuseColor.rgb *= 1.0 - 0.5 * smoothstep(0.38, 0.68, stain) * smoothstep(1100.0, 1300.0, sdW.x) * smoothstep(3000.0, 2700.0, sdW.x) * smoothstep(60.0, -60.0, sdW.z);
 					diffuseColor.rgb *= 1.0 - 0.45 * smoothstep(0.7, 0.95, pm.b);
 				}
 			}
@@ -154,12 +166,13 @@ export function patchGround(mat, map, box) {
 	return uPast
 }
 
-export async function buildBaku1898({ proj, ground, buildingMat, seaMat, groundMat, onTram, url = './data/' }) {
-	const [doc, map] = await Promise.all([fetch(url + 'baku1898.json?v=3').then(r => { if (!r.ok) throw new Error('baku1898.json ' + r.status); return r.json() }), new THREE.TextureLoader().loadAsync(url + 'baku1898_ground.png?v=3')])
+export async function buildBaku1898({ proj, ground, buildingMat, seaMat, groundMat, onTram, phone = false, url = './data/' }) {
+	const [doc, map, plan] = await Promise.all([fetch(url + 'baku1898.json?v=5').then(r => { if (!r.ok) throw new Error('baku1898.json ' + r.status); return r.json() }), new THREE.TextureLoader().loadAsync(url + 'baku1898_ground.png?v=5'), fetch(url + 'baku1898_town.json?v=1').then(r => { if (!r.ok) throw new Error('baku1898_town.json ' + r.status); return r.json() })])
 	map.flipY = false; map.generateMipmaps = false; map.minFilter = map.magFilter = THREE.LinearFilter; map.needsUpdate = true
 	const group = new THREE.Group(); group.name = 'baku1898'
 	const solids = [] // what a walker bumps into (walk.mjs)
-	group.add(housesMesh(doc, ground, buildingMat, solids, proj(...CATHEDRAL)))
+	const houses = housesMesh(doc, ground, buildingMat, solids, proj(...CATHEDRAL))
+	group.add(houses.mesh)
 	const P = doc.coast, tris = earcut(P), n = P.length / 2, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3)
 	for (let i = 0; i < n; i++) { pos[i * 3] = P[i * 2]; pos[i * 3 + 2] = P[i * 2 + 1]; nor[i * 3 + 1] = 1 }
 	const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setIndex(tris)
@@ -183,19 +196,21 @@ export async function buildBaku1898({ proj, ground, buildingMat, seaMat, groundM
 	const boxed = solids.map(c => ({ P: c.P, x0: Math.min(...c.P.map(p => p[0])), x1: Math.max(...c.P.map(p => p[0])), z0: Math.min(...c.P.map(p => p[1])), z1: Math.max(...c.P.map(p => p[1])) })).filter(b => b.x1 > -1350 && b.x0 < -950 && b.z1 > 880 && b.z0 < 1380 && b.x1 - b.x0 > 2)
 	const inRing = (x, z, R) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) if ((R[i][1] > z) !== (R[j][1] > z) && x < (R[j][0] - R[i][0]) * (z - R[i][1]) / (R[j][1] - R[i][1]) + R[i][0]) c = !c; return c }
 	const embankment = buildEmbankment({ ground, solids, onTram, sea: atSea, built: (x, z) => boxed.some(b => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && inRing(x, z, b.P)) })
-	group.add(embankment.group)
+	const town = buildTown({ plan, ground, solids, stand: houses.stand, phone })
+	group.add(embankment.group, town.group)
 	group.visible = false
-	return { embankment, shores: [[...S, S[0]]], solids, ground: (x, z) => atSea(x, z) ? -1.1 : ground(x, z), group, church, uPast: patchGround(groundMat, map, doc.box), houses: doc.houses.length }
+	return { embankment, town, shores: [[...S, S[0]]], solids, ground: (x, z) => atSea(x, z) ? -1.1 : ground(x, z), group, church, uPast: patchGround(groundMat, map, doc.box), houses: doc.houses.length }
 }
 
 // Two years through one camera: the scene pass runs once for each side of the line, each time with the other year's
 // things hidden. What both years share (sky, lights, ground, sea, the Old City) has userData.past.
-export function createTimeSplit({ scene, pass, composer, renderer, past }) {
+// enter, leave: what else to change for the time the past is drawn, and to put back
+export function createTimeSplit({ scene, pass, composer, renderer, past, enter: also, leave: undo }) {
 	const hidden = [], draw = pass.render
 	let split = 0 // the share of the screen, from the right, that is 1898
 	const hideIn = parent => { for (const o of parent.children) { if (o === past.group || o.isLight || o.userData.past === true || !o.visible) continue; if (o.userData.past === 'some') hideIn(o); else { o.visible = false; hidden.push(o) } } }
-	const enter = () => { hideIn(scene); past.group.visible = true; past.uPast.value = 1 }
-	const leave = () => { for (const o of hidden) o.visible = true; hidden.length = 0; past.group.visible = false; past.uPast.value = 0 }
+	const enter = () => { hideIn(scene); past.group.visible = true; past.uPast.value = 1; also?.() }
+	const leave = () => { for (const o of hidden) o.visible = true; hidden.length = 0; past.group.visible = false; past.uPast.value = 0; undo?.() }
 	const inPast = f => { enter(); try { f() } finally { leave() } }
 	pass.render = function (...a) {
 		if (split <= 0) return draw.apply(this, a)

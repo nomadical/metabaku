@@ -8,7 +8,7 @@
 // Heights are read off a photo of the corner and one square to the south front, against the fronts' lengths on the map:
 // good to two metres. Guesses: the backs, the roofs, how far porch, tower and balconies stand out, the lighting. Carving and
 // blue tiles are only hinted at; the shops' names are left out.
-import { plan, tools } from './cityMosques.mjs?v=2'
+import { plan, tools } from './cityMosques.mjs?v=4'
 import { stone, PAVE, ASHLAR, RUSTIC, CARVED, PLAIN, UNLIT, IRON } from './stoneKit.mjs?v=3'
 
 const PALE = 0xcfc3a6, TRIM = 0xb9aa8a, NEXT = 0xc6b898, METAL = 0x9ba1a4, SEAM = 0x868d92, GLASS = 0x34424b, WOOD = 0x573522, SHOP = 0x262c30, TILE = 0x6f8fa3

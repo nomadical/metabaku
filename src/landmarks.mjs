@@ -1,41 +1,49 @@
 // Landmarks: hand-made models placed on real OSM positions/footprints (data/landmarks.json):
 // TV Tower, National Flag Square flagpole + flag, Baku Eye, Crystal Hall LED facade,
 // Heydar Aliyev Center shell, and blinking aviation lights on tall buildings.
-import { isFlameTower, flameTips } from './nightLayers.mjs?v=17'
+import { isFlameTower, flameTips } from './nightLayers.mjs?v=19'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { terrainMode } from './terrain.mjs?v=16'
-import { bahramovStadium, ganjlikMall } from './stadiumMall.mjs?v=17'
-import { flamePodium, podiumTop } from './flamePodium.mjs?v=12'
-import { denizMall } from './denizMall.mjs?v=13'
-import { conventionCenter } from './conventionCenter.mjs?v=14'
-import { marriott } from './marriott.mjs?v=1'
-import { carpetMuseum } from './carpetMuseum.mjs?v=1'
-import { oldCityStation } from './oldCityStation.mjs?v=1'
-import { mughamCenter } from './mughamCenter.mjs?v=1'
-import { parkBulvar } from './parkBulvar.mjs?v=1'
-import { busTerminal } from './busTerminal.mjs?v=1'
-import { circus } from './circus.mjs?v=1'
-import { puppetTheatre } from './puppetTheatre.mjs?v=1'
-import { dalgaPlaza } from './dalgaPlaza.mjs?v=1'
-import { heydarMosque } from './heydarMosque.mjs?v=13'
-import { cityExecutive } from './cityExecutive.mjs?v=1'
-import { hajinskiHouse } from './hajinskiHouse.mjs?v=1'
-import { school6 } from './school6.mjs?v=1'
-import { railwaysHq } from './railwaysHq.mjs?v=1'
-import { kapitalBank } from './kapitalBank.mjs?v=1'
-import { museumCenter } from './museumCenter.mjs?v=1'
-import { centralBank } from './centralBank.mjs?v=1'
-import { isrPlaza } from './isrPlaza.mjs?v=1'
-import { oldStation } from './oldStation.mjs?v=1'
-import { heydarAliyevCenter } from './heydarAliyevCenter.mjs?v=1'
-import { lutheranChurch } from './lutheranChurch.mjs?v=1'
-import { martyrsMosque, siniqqala, bibiHeybat } from './cityMosques.mjs?v=2'
-import { tazaPir } from './mosques.mjs?v=14'
-import { gymnasticsArena } from './arenas.mjs?v=12'
+import { terrainMode } from './terrain.mjs?v=17'
+import { bahramovStadium, ganjlikMall } from './stadiumMall.mjs?v=18'
+import { flamePodium, podiumTop } from './flamePodium.mjs?v=18'
+import { denizMall } from './denizMall.mjs?v=14'
+import { conventionCenter } from './conventionCenter.mjs?v=15'
+import { marriott } from './marriott.mjs?v=2'
+import { carpetMuseum } from './carpetMuseum.mjs?v=2'
+import { oldCityStation } from './oldCityStation.mjs?v=3'
+import { mughamCenter } from './mughamCenter.mjs?v=2'
+import { parkBulvar } from './parkBulvar.mjs?v=2'
+import { busTerminal } from './busTerminal.mjs?v=2'
+import { circus } from './circus.mjs?v=2'
+import { puppetTheatre } from './puppetTheatre.mjs?v=3'
+import { dalgaPlaza } from './dalgaPlaza.mjs?v=3'
+import { heydarMosque } from './heydarMosque.mjs?v=14'
+import { cityExecutive } from './cityExecutive.mjs?v=3'
+import { hajinskiHouse } from './hajinskiHouse.mjs?v=3'
+import { school6 } from './school6.mjs?v=3'
+import { aliyevPalace } from './aliyevPalace.mjs?v=3'
+import { mirvari } from './mirvari.mjs?v=2'
+import { businessCentre } from './businessCentre.mjs?v=3'
+import { stateProperty } from './stateProperty.mjs?v=3'
+import { metro28May } from './metro28May.mjs?v=3'
+import { musicAcademy } from './musicAcademy.mjs?v=4'
+import { russianDrama } from './russianDrama.mjs?v=5'
+import { supremeCourt } from './supremeCourt.mjs?v=4'
+import { railwaysHq } from './railwaysHq.mjs?v=3'
+import { kapitalBank } from './kapitalBank.mjs?v=3'
+import { museumCenter } from './museumCenter.mjs?v=3'
+import { centralBank } from './centralBank.mjs?v=3'
+import { isrPlaza } from './isrPlaza.mjs?v=3'
+import { oldStation } from './oldStation.mjs?v=3'
+import { heydarAliyevCenter } from './heydarAliyevCenter.mjs?v=3'
+import { lutheranChurch } from './lutheranChurch.mjs?v=3'
+import { martyrsMosque, siniqqala, bibiHeybat } from './cityMosques.mjs?v=4'
+import { tazaPir } from './mosques.mjs?v=15'
+import { gymnasticsArena } from './arenas.mjs?v=13'
 import { loadGLB, solidify, cityLike, mergeByMaterial, atlasModel, atlasPending, joinAtlases, singlePass } from './glb.mjs?v=23'
-import { flagSquare, FLAG_BASE } from './flagSquare.mjs?v=15'
-import { hilton } from './boulevard.mjs?v=16'
+import { flagSquare, FLAG_BASE } from './flagSquare.mjs?v=16'
+import { hilton } from './boulevard.mjs?v=17'
 import { buildMaidenInside, uRave, RAVE_GLSL } from './maidenInside.mjs?v=1'
 
 const DEG = Math.PI / 180
@@ -55,7 +63,7 @@ const ringCentroid = r => {
 
 // buildings whose generic extrusion is replaced by a landmark model
 export function makeLandmarkFilter(doc) {
-	const rings = [doc.railwaysHq, doc.kapitalBank, doc.museumCenter, doc.centralBank, doc.isrPlaza, doc.school6, doc.hajinskiHouse, doc.cityExecutive, doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.marriott, doc.carpetMuseum, doc.mughamCenter, doc.dalgaPlaza, doc.puppetTheatre, doc.circus, doc.busTerminal, doc.martyrsMosque, doc.siniqqala, doc.lutheranChurch, doc.parkBulvar, doc.tazaPir, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
+	const rings = [doc.mirvari, doc.businessCentre, doc.stateProperty, doc.metro28May, doc.musicAcademy, doc.musicAcademy && { ring: doc.musicAcademy.opera }, doc.russianDrama, doc.aliyevPalace, doc.supremeCourt, doc.railwaysHq, doc.kapitalBank, doc.museumCenter, doc.centralBank, doc.isrPlaza, doc.school6, doc.hajinskiHouse, doc.cityExecutive, doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.marriott, doc.carpetMuseum, doc.mughamCenter, doc.dalgaPlaza, doc.puppetTheatre, doc.circus, doc.busTerminal, doc.martyrsMosque, doc.siniqqala, doc.lutheranChurch, doc.parkBulvar, doc.tazaPir, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
 	// the residence comb is matched by its exact outline: the mall interlocking with it has its centroid inside
 	const res = doc.portBakuResidence && doc.portBakuResidence.ring
 	const isRes = b => res && b.r.length === res.length && b.r[0][0] === res[0][0] && b.r[0][1] === res[0][1]
@@ -68,7 +76,9 @@ export function makeLandmarkFilter(doc) {
 	// the downloaded models' outlines (data/warehouse.json), kept apart: the page stands a plain building in for
 	// one whose model has not loaded yet (modelOf)
 	const wh = (doc.warehouse || []).flatMap(w => (w.rings || [w.ring]).filter(Boolean).map(ring => ({ ring, name: w.name })))
-	const fixed = b => isRes(b) || rings.some(r => pointInRing(ringCentroid(b.r), r)) || !!flag && b.r.some(p => pointInRing(p, flag))
+	// or its own outline: the middle of a comb can lie in its yard (the Russian Drama Theatre)
+	const own = (b, r) => b.r.length === r.length && b.r[0][0] === r[0][0] && b.r[0][1] === r[0][1]
+	const fixed = b => isRes(b) || rings.some(r => own(b, r) || pointInRing(ringCentroid(b.r), r)) || !!flag && b.r.some(p => pointInRing(p, flag))
 	const model = b => copies.get(`${b.r[0][0]},${b.r[0][1]}`) ?? wh.find(w => pointInRing(ringCentroid(b.r), w.ring))?.name ?? null
 	const f = b => fixed(b) || model(b) !== null
 	// the name of the downloaded model (or the model copied) that alone takes this building's place, else null
@@ -864,7 +874,7 @@ function aviationLights(points, uNight) {
 }
 
 // baseAt(x, z): ground height under a point (a building's base where one stands), for the aviation lights
-export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () => 0, ground = null) {
+export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () => 0, ground = null, small = false) {
 	const group = new THREE.Group()
 	const tv = tvTower(doc.tvTower.at, doc.tvTower.h, proj, uNight, uTime)
 	group.add(tv.mesh)
@@ -909,6 +919,14 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	if (doc.cityExecutive) group.add(cityExecutive(doc.cityExecutive, proj, uNight, ground))
 	if (doc.hajinskiHouse) group.add(hajinskiHouse(doc.hajinskiHouse, proj, uNight, ground))
 	if (doc.school6) group.add(school6(doc.school6, proj, uNight, ground))
+	if (doc.aliyevPalace) group.add(aliyevPalace(doc.aliyevPalace, proj, uNight, ground, { small }))
+	if (doc.mirvari) group.add(mirvari(doc.mirvari, proj, uNight, ground, { small }))
+	if (doc.businessCentre) group.add(businessCentre(doc.businessCentre, proj, uNight, ground, { small }))
+	if (doc.stateProperty) group.add(stateProperty(doc.stateProperty, proj, uNight, ground, { small }))
+	if (doc.metro28May) group.add(metro28May(doc.metro28May, proj, uNight, ground, { small }))
+	if (doc.musicAcademy) group.add(musicAcademy(doc.musicAcademy, proj, uNight, ground, { small }))
+	if (doc.russianDrama) group.add(russianDrama(doc.russianDrama, proj, uNight, ground, { small }))
+	if (doc.supremeCourt) group.add(supremeCourt(doc.supremeCourt, proj, uNight, ground, { small }))
 	if (doc.railwaysHq) group.add(railwaysHq(doc.railwaysHq, proj, uNight, ground))
 	if (doc.kapitalBank) group.add(kapitalBank(doc.kapitalBank, proj, uNight, ground))
 	if (doc.museumCenter) group.add(museumCenter(doc.museumCenter, proj, uNight, ground))
@@ -980,8 +998,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 		m.traverse(o => { o.matrixAutoUpdate = false })
 		m.matrixWorldAutoUpdate = false
 	}
-	// a model that brought its own piece of ground along (the Heydar Aliyev Palace stands on a slab of "relief" 10 m
-	// thick, which showed as a second base under its marble steps): the parts named in w.drop go, and the model is
+	// a model that brought its own piece of ground along: the parts named in w.drop go, and the model is
 	// lowered by w.dy to stand on the city's ground instead
 	const unbase = (m, w) => {
 		if (w.drop) { const out = []; m.traverse(o => { if (o.isMesh && w.drop.includes(o.material.name)) out.push(o) }); for (const o of out) { o.removeFromParent(); o.geometry.dispose() } }
@@ -1024,7 +1041,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 			loadGLB(new URL(`../${w.file}?v=6`, import.meta.url)).then(m => { if (m) { unbase(m, w); holder.add(solidify(m)); if (w.style) cityLike(m, w.win ? null : uNight); if (w.win) litWindows(m, uNight, w.win); if (w.glass) glassy(m, w.glass); mergeByMaterial(m); terrainMode(holder, 'off'); m.visible = false; const done = () => { terrainMode(holder, 'off'); const n = reuse.children.length; copyBlocks(w, m); settle(m); show(w.name, m, reuse.children.slice(n)) }; if (NO_ATLAS) done(); else atlasModel(m).then(done, e => { console.warn('atlas', w.name, e); done() }) } }).finally(() => whBusy--)
 		}
 	}
-	if (doc.flamePodium && ground) group.add(flamePodium(doc.flamePodium, proj, uNight, ground))
+	if (doc.flamePodium && ground) group.add(flamePodium(doc.flamePodium, proj, uNight, ground, { small, towers: buildings.filter(isFlameTower) }))
 	const maiden = doc.maidenTower ? maidenTower(doc.maidenTower, proj, uNight, new URL('../data/models/maiden_tower.bin?v=2', import.meta.url), ground) : null
 	if (maiden) group.add(maiden)
 
@@ -1043,6 +1060,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	for (const t of flameTips(buildings.filter(isFlameTower), proj)) { t.y += flameBase ?? baseAt(t.x, t.z); tops.push(t) }
 	const av = aviationLights(tops, uNight)
 	group.add(av.obj)
-	const api = { group, reuse, maiden, lights: av.obj, setWind: fp.setWind, onModel: null, prepare: null, waiting: () => whQueue.length, busy: () => whWanted + whBusy + whHidden + atlasPending() + (join === 'done' ? 0 : 1), update(cam) { fp.update(); eye.update(); av.update(uTime.value); if (cam && whQueue.length) whPump(cam); joinWhenIn() } }
+	const finer = group.children.filter(o => o.userData.update) // those with a full version for near by (buildKit.mjs)
+	const api = { group, reuse, maiden, lights: av.obj, setWind: fp.setWind, onModel: null, prepare: null, waiting: () => whQueue.length, busy: () => whWanted + whBusy + whHidden + atlasPending() + (join === 'done' ? 0 : 1), update(cam, zoom = 1) { fp.update(); eye.update(); av.update(uTime.value); if (cam) for (const o of finer) o.userData.update(cam, zoom); if (cam && whQueue.length) whPump(cam); joinWhenIn() } }
 	return api
 }

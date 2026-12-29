@@ -9,8 +9,10 @@ import { swaying } from './toon.mjs?v=6'
 const FILE = new URL('../data/models/leaf_trees.bin?v=5', import.meta.url)
 const KIND = { pinus: 'pine', platanus: 'plane', cupressus: 'cypress', mediterranean: 'cypress', leylandi: 'cypress', olea: 'olive' } // 'Mediterranean cypress', 'Leylandi': as the register writes them
 export const LEAFY = new URLSearchParams(globalThis.location?.search ?? '').get('trees') !== 'plain'
-export function leafKind(latin) {
-	return LEAFY && KIND[(latin || '').trim().toLowerCase().split(/\s+/)[0]] || null
+// the other broad-leaved trees borrow the plane's branches, the other narrow ones the cypress's: nearer the truth than lumps
+const LIKE = { broad: 'plane', spreading: 'plane', column: 'cypress' }
+export function leafKind(latin, form) {
+	return LEAFY && (KIND[(latin || '').trim().toLowerCase().split(/\s+/)[0]] || LIKE[form]) || null
 }
 
 // where the leaves were last sorted out from (x, z) and how far they reach (0: nowhere): the lumps of the same trees fold up within it

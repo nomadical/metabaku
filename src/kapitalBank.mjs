@@ -7,8 +7,8 @@
 // The plan is the roof's in aerial imagery, moved back to the walls' foot, good to two or three metres; it is some 4 m longer
 // and 3 m deeper than OSM's. Heights are scaled from a photo of the front: 44.5 m, good to about three metres (OSM says 38.4).
 // Guesses: the back's rows, the plain east side, the roof's plant, the door, the lighting. The signs are left out.
-import { plan } from './cityMosques.mjs?v=2'
-import { frontKit, PANE, DIM, LIT } from './frontKit.mjs?v=1'
+import { plan } from './cityMosques.mjs?v=4'
+import { frontKit, PANE, DIM, LIT } from './frontKit.mjs?v=3'
 import { stone, PAVE, PLAIN, UNLIT, IRON } from './stoneKit.mjs?v=3'
 
 const WHITE = 0xd9d8d2, JOINT = 0xb9b9b4, UNDER = 0xc9c9c3, NAVY = [0x2f3843, 0x2c343e, 0x333c47, 0x2a323c], BAR = 0x1c2229, SLAB = 0x3f3a38, SEAM = 0x322e2c, ROOF = 0x9a9892, GREY = 0x8b8d8f, FOOT_ = 0x4a4643

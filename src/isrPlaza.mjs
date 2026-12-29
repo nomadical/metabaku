@@ -6,8 +6,8 @@
 // square pillars over the steps to the street, blue barrel awnings round the foot, red and blue vaults on the roof.
 // The height is scaled from a photo square to the front, by the tower's width on the map and in aerial imagery: 51 m to the
 // parapet, good to four metres (OSM says 44.8). Guesses: how the roof's parts sit, the lighting. The sign is left out.
-import { plan } from './cityMosques.mjs?v=2'
-import { frontKit, PANE, DIM, LIT } from './frontKit.mjs?v=1'
+import { plan } from './cityMosques.mjs?v=4'
+import { frontKit, PANE, DIM, LIT } from './frontKit.mjs?v=3'
 import { stone, PAVE, ASHLAR, PLAIN, UNLIT, IRON } from './stoneKit.mjs?v=3'
 
 const ROSE = 0xc4b0a2, TRIM = 0xb39d8f, GRANITE = 0x7a4a3d, DEEP = 0x5e382f, RED = 0x8f3a4e, BLUE = 0x4d6a80, SLOT = 0x34434f, AWNING = 0x46699c, BAR = 0x2c3d4a, GREY = 0x9a9a98

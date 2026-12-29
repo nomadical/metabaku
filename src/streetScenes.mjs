@@ -10,8 +10,8 @@
 // - carpets out on a rack by the Maiden Tower, each woven from a few motifs by its own number.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { terrainMode } from './terrain.mjs?v=16'
-import { beside, LINES } from './mehelle.mjs?v=8'
+import { terrainMode } from './terrain.mjs?v=17'
+import { beside, LINES } from './mehelle.mjs?v=9'
 
 const BAKU = 4 * 3600e3, UP = 0.3
 const monthIn = (date, a, b) => { const m = new Date(+date + BAKU).getUTCMonth() + 1; return m >= a && m <= b }

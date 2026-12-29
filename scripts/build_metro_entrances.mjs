@@ -102,6 +102,7 @@ for (const line of fs.readFileSync(RAW, 'utf8').split('\n')) {
 	if (e.k === 'door' && onModel(e.p)) o.m = 0
 	out.push(o)
 }
+{ const e = out.find(e => e.st === '28 May' && e.k === 'door'); if (e) Object.assign(e, { lon: 49.848581, lat: 40.379632, a: 0.47, m: 0 }) } // before the doors by its foot (src/metro28May.mjs has the signs); OSM's point lies inside the hall
 fs.writeFileSync('data/metro_entrances.json', JSON.stringify({ source: 'OpenStreetMap contributors (ODbL)', entrances: out }))
 console.log(`${out.length} entrances: ${doors} pavilion doors, ${stairs} underpass stairs; ${far} too far from any station`)
 const by = {}; for (const e of out) by[e.st] = (by[e.st] || 0) + 1

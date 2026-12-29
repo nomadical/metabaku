@@ -123,6 +123,8 @@ export function createLampLight(lamps, { gain = 1 } = {}) {
 	return {
 		count: n, target: rt,
 		get view() { return uView.value },
+		get strength() { return nums[3] }, // until the next update: 0 while a year without these lamps is drawn
+		set strength(v) { nums[3] = v },
 		// each frame. night 0..1; dim, road: what the ground's colours and the asphalt's are multiplied by now; over: the camera's height over the ground
 		update(renderer, camera, night, dim, road, over) {
 			nums[3] = night > 0.01 ? night * gain : 0

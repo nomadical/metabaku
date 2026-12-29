@@ -4,9 +4,9 @@
 // A spot is dropped near junctions, crossings, signals, driveways, other carriageways, buildings,
 // bridges and the trees OSM already has.
 import * as THREE from 'three'
-import { hwOf, kerbLaneOf } from './streets.mjs?v=37'
+import { hwOf, kerbLaneOf } from './streets.mjs?v=38'
 import { junctionAsphalt } from './gores.mjs?v=4'
-import { lodOf, updateLod } from './tiles.mjs?v=10'
+import { lodOf, updateLod } from './tiles.mjs?v=11'
 
 const CELL = 24
 const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v) }

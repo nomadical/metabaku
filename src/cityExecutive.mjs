@@ -7,7 +7,7 @@
 // Heights are scaled from a photo taken square to the front by the front's length on the map, which gives 22 to 25 m to the
 // cornice; the side views say 20 to 22, so 21.5 is taken: good to two metres. Guesses: the court's walls, the tower's depth, the
 // roofs' pitch, the lighting. The carving is only hinted at.
-import { plan, tools } from './cityMosques.mjs?v=2'
+import { plan, tools } from './cityMosques.mjs?v=4'
 import { stone, PAVE, ASHLAR, RUSTIC, CARVED, PLAIN, UNLIT } from './stoneKit.mjs?v=3'
 
 const PALE = 0xcdc4af, TRIM = 0xb3a78c, BRICK = 0x6d473d, METAL = 0x9aa1a6, SEAM = 0x868e94, GLASS = 0x34424b, WOOD = 0x43332a, BAR = 0x4b4038, DIAL = 0xb9d2d0
