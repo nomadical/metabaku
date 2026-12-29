@@ -80,7 +80,7 @@ export async function loadPeople(who) {
 	const all = (await Promise.allSettled(who.map(async w => {
 		const [p, map] = await Promise.all([file(w.mesh), new THREE.TextureLoader().loadAsync(w.face)])
 		map.colorSpace = THREE.SRGBColorSpace; map.flipY = false; map.anisotropy = 4
-		return { ...w, map, shapes: [null, ...p.levels.map(shape)], sex: p.sex, child: p.child, phone: p.phone, low: p.low, height: p.height, skin: linear(p.skin), hair: linear(p.hair), min: p.min, size: p.size, clips: clips(p, { skirt: 0.78, longskirt: 0.62 }[p.low] ?? 1) }
+		return { ...w, person: p, map, shapes: [null, ...p.levels.map(shape)], sex: p.sex, child: p.child, phone: p.phone, low: p.low, height: p.height, skin: linear(p.skin), hair: linear(p.hair), min: p.min, size: p.size, clips: clips(p, { skirt: 0.78, longskirt: 0.62 }[p.low] ?? 1) }
 	}))).filter(r => r.value || console.warn('people:', r.reason?.message)).map(r => r.value) // a file that fails costs one person, not all
 	if (!all.length) throw new Error('none loaded')
 	const street = drawer(all, ROWS, [48, 128, 256])

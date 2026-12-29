@@ -23,6 +23,7 @@ import { WALLS as CUT } from './cutCornerCore.mjs?v=1'
 import { buildCutCorner } from './cutCorner.mjs?v=1'
 import { buildArcadeInside } from './arcadeInside.mjs?v=1'
 import { grain } from './reliefKit.mjs?v=1'
+import { buildShopWindows } from './shopWindows.mjs?v=1'
 
 const STONE = 0xc9b48c, STONE2 = 0xd3c09a, TRIM = 0xdccba6, PLINTH = 0x9b8b70, IRON = 0x1d1d1e, WOOD = 0x5a3a22, UP = 0.2
 const LOOKS = { ink: [null, '#2b2a28'], dark: ['#1c1c1f', '#f4f1e8'], grey: ['#4b4d52', '#ffffff'], white: ['#f3f0e8', '#22201d'], green: ['#1f6b43', '#ffffff'], red: ['#a5231f', '#ffffff'], wood: ['#4a2d1a', '#f0d9a6'], urfa: ['#2a1d17', '#ff3a2a'], rozel: ['#a3174f', '#ffffff'], mini: ['#c8202f', '#ffffff'], blue: ['#f3f0e8', '#1b4f9c'], street: ['#1d3a66', '#ffffff'], bare: [null, '#ffffff'] } // bare: letters straight on the wall
@@ -42,14 +43,14 @@ function lettering(list) { // every sign once, in one picture: cells of 512 x 96
 }
 
 // the glass: what is seen through it is worked out per pixel, in metres of the room behind
-function glassMaterial(uGlow, uUp) {
+function glassMaterial(uGlow, uUp, uNear) { // uNear: how near windows have real goods (shopWindows.mjs)
 	const m = new THREE.MeshStandardMaterial({ color: 0x050607, roughness: 0.06, metalness: 0, envMapIntensity: 0.55 })
 	m.onBeforeCompile = sh => {
-		sh.uniforms.uGlow = uGlow; sh.uniforms.uUp = uUp
+		sh.uniforms.uGlow = uGlow; sh.uniforms.uUp = uUp; sh.uniforms.uNear = uNear
 		sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aO; attribute vec4 aD; attribute vec2 aK; varying vec3 vO, vW; varying vec4 vD; varying vec2 vK;')
 			.replace('#include <begin_vertex>', '#include <begin_vertex>\nvO = aO; vD = aD; vK = aK; vW = (modelMatrix * vec4(position, 1.0)).xyz;')
 		sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-			varying vec3 vO, vW; varying vec4 vD; varying vec2 vK; uniform float uGlow, uUp;
+			varying vec3 vO, vW; varying vec4 vD; varying vec2 vK; uniform float uGlow, uUp; uniform vec2 uNear;
 			float nzH(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1)) + vK.y * 17.0) * 43758.5453); }
 			float nzIn(vec2 p, vec2 a, vec2 b, float e) { vec2 q = smoothstep(a - e, a + e, p) * (1.0 - smoothstep(b - e, b + e, p)); return q.x * q.y; }
 			vec3 nzHue(float h, int k) { // the goods' colours, by kind of shop
@@ -58,19 +59,23 @@ function glassMaterial(uGlow, uUp) {
 				if (k == 6) return mix(vec3(0.35, 0.16, 0.06), vec3(0.85, 0.6, 0.25), h);
 				if (k == 8) return h < 0.35 ? vec3(0.85, 0.12, 0.2) : h < 0.6 ? vec3(0.95, 0.75, 0.8) : h < 0.8 ? vec3(0.95, 0.8, 0.2) : vec3(0.95);
 				if (k == 0) return h < 0.3 ? vec3(0.08, 0.09, 0.13) : h < 0.5 ? vec3(0.2, 0.3, 0.5) : h < 0.65 ? vec3(0.6, 0.12, 0.12) : h < 0.85 ? vec3(0.75, 0.7, 0.62) : vec3(0.9);
+				if (k == 4) return h < 0.45 ? vec3(0.1) : h < 0.7 ? vec3(0.36, 0.2, 0.1) : h < 0.85 ? vec3(0.72, 0.6, 0.35) : vec3(0.18, 0.26, 0.42);
 				if (k == 1) return h < 0.4 ? vec3(0.1, 0.07, 0.06) : h < 0.7 ? vec3(0.42, 0.22, 0.11) : h < 0.85 ? vec3(0.7, 0.62, 0.5) : vec3(0.6, 0.1, 0.12);
-				return 0.5 + 0.42 * cos(6.2832 * (h + vec3(0.0, 0.33, 0.67)));
+				if (k == 5) return h < 0.18 ? vec3(0.5, 0.14, 0.14) : h < 0.36 ? vec3(0.14, 0.3, 0.42) : h < 0.5 ? vec3(0.9, 0.87, 0.8) : h < 0.62 ? vec3(0.82, 0.66, 0.24) : h < 0.76 ? vec3(0.18, 0.35, 0.26) : h < 0.9 ? vec3(0.18, 0.17, 0.22) : vec3(0.75, 0.38, 0.18);
+				if (k == 7) return h < 0.35 ? vec3(0.86, 0.84, 0.78) : h < 0.5 ? vec3(0.4, 0.52, 0.55) : h < 0.64 ? vec3(0.7, 0.36, 0.22) : h < 0.78 ? vec3(0.8, 0.68, 0.45) : h < 0.9 ? vec3(0.2, 0.26, 0.34) : vec3(0.55, 0.6, 0.48);
+				return mix(vec3(0.8, 0.77, 0.7), 0.5 + 0.42 * cos(6.2832 * (h + vec3(0.0, 0.33, 0.67))), 0.45);
 			}
 			// a wall of shelves (rails, for clothes): p metres along and up
 			vec3 nzShelf(vec2 p, vec3 wall, int k, float e) {
-				vec2 cell = k == 5 ? vec2(0.05, 0.36) : k == 0 ? vec2(0.09, 1.15) : k == 1 ? vec2(0.32, 0.36) : k == 4 ? vec2(0.2, 0.2) : k == 2 ? vec2(0.12, 0.34) : k == 3 ? vec2(0.13, 0.33) : k == 6 ? vec2(0.24, 0.42) : k == 8 ? vec2(0.3, 0.5) : vec2(0.28, 0.42);
-				float lo = k == 6 ? 0.95 : 0.25, hi = k == 0 ? 2.5 : 2.45;
+				vec2 cell = k == 5 ? vec2(0.05, 0.36) : k == 0 ? vec2(0.09, 1.15) : k == 1 ? vec2(0.32, 0.36) : k == 4 ? vec2(0.2, 0.2) : k == 2 ? vec2(0.12, 0.34) : k == 3 ? vec2(0.13, 0.33) : k == 6 ? vec2(0.13, 0.42) : k == 8 ? vec2(0.3, 0.5) : vec2(0.28, 0.42);
+				float lo = k == 6 ? 1.35 : 0.25, hi = k == 0 ? 2.5 : 2.45;
 				if (p.y < lo || p.y > hi) return wall;
-				vec2 i = floor(vec2(p.x, p.y - lo) / cell), f = fract(vec2(p.x, p.y - lo) / cell); float h = nzH(i), tall = k == 0 ? 0.55 + 0.3 * h : k == 1 ? 0.42 : k == 2 ? 0.16 + 0.22 * h : k == 4 ? 0.62 : 0.5 + 0.38 * h, gap = k == 5 || k == 0 ? 0.04 : 0.14;
+				vec2 i = floor(vec2(p.x, p.y - lo) / cell), f = fract(vec2(p.x, p.y - lo) / cell); float h = nzH(i), tall = k == 0 ? 0.55 + 0.3 * h : k == 1 ? 0.42 : k == 2 ? 0.16 + 0.22 * h : k == 4 ? 0.62 : 0.5 + 0.38 * h, gap = k == 5 || k == 0 ? 0.04 : k == 6 ? 0.24 : 0.14;
 				vec3 c = mix(wall * 0.72, k == 6 || k == 5 || k == 7 ? vec3(0.42, 0.27, 0.16) : wall * 0.9, 0.6);
 				vec2 a = vec2(gap, k == 0 ? 0.94 - tall : k == 4 ? 0.4 : 0.08), b = vec2(1.0 - gap, k == 0 ? 0.94 : k == 4 ? 0.62 : 0.08 + tall);
 				vec2 ee = e / cell; float in_ = smoothstep(a.x - ee.x, a.x + ee.x, f.x) * (1.0 - smoothstep(b.x - ee.x, b.x + ee.x, f.x)) * smoothstep(a.y - ee.y, a.y + ee.y, f.y) * (1.0 - smoothstep(b.y - ee.y, b.y + ee.y, f.y));
-				if (h > 0.08) c = mix(c, nzHue(fract(h * 7.3), k), in_ * (1.0 - smoothstep(0.3, 0.9, ee.x)));
+				float round_ = (f.x - a.x) / (b.x - a.x) * 2.0 - 1.0, near = 1.0 - smoothstep(0.1, 0.35, ee.x); c *= mix(1.0, 0.55 + 0.45 * smoothstep(1.0, 0.45, f.y), near); // the board above keeps the light off
+				if (h > 0.08) c = mix(c, nzHue(fract(h * 7.3), k) * mix(1.0, 0.62 + 0.42 * sqrt(max(0.0, 1.0 - round_ * round_)), near), in_ * (1.0 - smoothstep(0.3, 0.9, ee.x)));
 				if (h > 0.08) c = mix(c, mix(wall, nzHue(0.4, k), 0.5) * 0.8, 0.8 * smoothstep(0.3, 0.9, ee.x));
 				return mix(c, k == 0 ? vec3(0.3) : wall, step(f.y, 0.06)); // the boards
 			}
@@ -107,7 +112,7 @@ function glassMaterial(uGlow, uUp) {
 				else if (v.y > 0.0) { vec2 l = abs(mod(q.xz, vec2(1.2)) - 0.6); c = vec3(0.8) + 5.0 * (1.0 - smoothstep(0.07, 0.07 + far, length(l))); }
 				else c = (k == 3 || k == 4 || k == 2 ? vec3(0.7) : vec3(0.45, 0.31, 0.2) * (0.85 + 0.3 * nzH(floor(q.xz * vec2(7.0, 0.9)))));
 				c *= mix(1.0, 0.62, q.z / d) * (0.75 + 0.25 * smoothstep(0.0, 1.0, q.y));
-				float ts = 0.7 / v.z; if (ts < t) { vec4 s = nzShow((p + v * ts).xy, w, k, e * (1.0 + ts * 0.5)); c = mix(c, s.rgb * (0.8 + 0.25 * smoothstep(0.3, 1.6, p.y + v.y * ts)), s.a); }
+				float ts = 0.7 / v.z; if (ts < t && (up > 0.5 || distance(cameraPosition, vO) >= (k == 0 ? uNear.y : uNear.x))) { vec4 s = nzShow((p + v * ts).xy, w, k, e * (1.0 + ts * 0.5)); c = mix(c, s.rgb * (0.8 + 0.25 * smoothstep(0.3, 1.6, p.y + v.y * ts)), s.a); }
 				c = mix(c, min(c, vec3(1.7)), up); // no glare from the ceilings one looks up at
 				totalEmissiveRadiance += c * c * uGlow * mix(1.0, uUp, up) * (k == 6 ? vec3(1.0, 0.85, 0.66) : vec3(1.0, 0.96, 0.9)); // squared: the colours above are as seen, not linear
 			}`)
@@ -147,20 +152,20 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 		for (let i = 0; i < 4; i++) uv.setXY(i, u0 + (u1 - u0) * uv.getX(i), v0 + (v1 - v0) * uv.getY(i))
 		put(signs, F, g)
 	}
-	let seed = 0
+	let seed = 0; const shown = []
 	const pane = (F, x0, x1, y0, y1, z, kind, depth, shape = null, up = 0) => // up: an upper floor, dark behind its reflections by day
 		 {
 		const g = (shape || new THREE.PlaneGeometry(x1 - x0, y1 - y0).translate((x0 + x1) / 2, (y0 + y1) / 2, 0)).translate(0, 0, z).toNonIndexed(), n = g.attributes.position.count, fill = (k, v) => g.setAttribute(k, new THREE.Float32BufferAttribute(Array.from({ length: n }, () => v).flat(), v.length))
 		g.deleteAttribute('uv'); const o = new THREE.Vector3(x0, 0, z).applyMatrix4(F.m)
-		fill('aO', [o.x, o.y, o.z]); fill('aD', [F.r[0], F.r[1], x1 - x0, depth]); fill('aK', [N.KINDS.indexOf(kind) + 20 * up, (++seed * 0.618) % 1]); put(panes, F, g)
+		fill('aO', [o.x, o.y, o.z]); fill('aD', [F.r[0], F.r[1], x1 - x0, depth]); fill('aK', [N.KINDS.indexOf(kind) + 20 * up, (++seed * 0.618) % 1]); put(panes, F, g); if (!up && !shape) shown.push({ F, x0, x1, y0, y1, z, kind, own: seed * 0.618 % 1 })
 	}
 	const bars = (F, x0, x1, y0, y1, z, hex = IRON) => { for (const [a, b, c, d] of [[x0, x1, y0, y0 + 0.07], [x0, x1, y1 - 0.07, y1], [x0, x0 + 0.06, y0, y1], [x1 - 0.06, x1, y0, y1]]) block(F, a, b, c, d, z, z + 0.07, hex, 0) }
 	const shopfront = (F, x0, x1, b, h, z, depth = 5) => { // glass set back between the piers, its sign over it
 		const W = x1 - x0, side = Math.min(0.5, W * 0.12), a = x0 + side, c = x1 - side, top = 3.05
 		pier(F, x0, a, h, z); pier(F, c, x1, h, z); block(F, a, c, 3.8, h, 0, z, STONE2)
 		const dw = b.door ? Math.min(1.25, (c - a) * 0.42) : 0, m = c - dw
-		if (m - a > 0.5) { block(F, a, m, -0.6, 0.42, 0, z - 0.02, PLINTH); pane(F, a, m, 0.42, top, 0.05, b.kind, depth); bars(F, a, m, 0.42, top, 0.05) }
-		if (dw) { block(F, m, c, -0.6, 0.06, 0, z, PLINTH); pane(F, m, c, 0.06, top, 0.05, b.kind, depth); bars(F, m, c, 0.06, 2.45, 0.05); bars(F, m, c, 2.4, top, 0.05); block(F, m + 0.14, m + 0.18, 0.95, 1.45, 0.12, 0.18, 0xb8b8b8, 0) }
+		if (m - a > 0.5) { block(F, a, m, -0.6, 0.42, 0, z - 0.02, PLINTH); pane(F, a, m, 0.42, top, 0.09, b.kind, depth); bars(F, a, m, 0.42, top, 0.05) }
+		if (dw) { block(F, m, c, -0.6, 0.06, 0, z, PLINTH); pane(F, m, c, 0.06, top, 0.09, b.kind, depth); bars(F, m, c, 0.06, 2.45, 0.05); bars(F, m, c, 2.4, top, 0.05); block(F, m + 0.14, m + 0.18, 0.95, 1.45, 0.12, 0.18, 0xb8b8b8, 0) }
 		sign(F, a, c, top, 3.8, z + 0.05, b.name, b.look)
 	}
 	const archfront = (F, x0, x1, b, h, z, i, bare = false) => { // glass under an arch, the name across its head; bare: the wall is arcadeInside.mjs'
@@ -395,7 +400,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const headMat = new THREE.MeshStandardMaterial({ color: 0xf6eedc, emissive: 0xffd9a0, emissiveIntensity: 0.3 }), signMat = new THREE.MeshStandardMaterial({ map: type.t, alphaTest: 0.45, emissive: 0xffffff, emissiveMap: type.t, emissiveIntensity: 0, roughness: 0.6 })
 	const glass = new THREE.MeshStandardMaterial({ color: 0xdfe8ea, transparent: true, opacity: 0.16, roughness: 0.05, envMapIntensity: 1, depthWrite: false, side: THREE.DoubleSide }), wire = new THREE.LineBasicMaterial({ color: 0xc9c4b4 })
 	surfaceKind(glass, 'off'); surfaceKind(lit, 'off')
-	const stones = merge(parts, stone), room = merge(inner, lit), windows = merge(panes, glassMaterial(uGlow, uUp), false); merge(signs, signMat, false); merge(heads.map(plain), headMat, false); merge(clear.map(plain), glass, false)
+	const stones = merge(parts, stone), room = merge(inner, lit), display = small ? null : buildShopWindows(shown, uGlow), windows = merge(panes, glassMaterial(uGlow, uUp, display?.uNear ?? { value: new THREE.Vector2() }), false); merge(signs, signMat, false); merge(heads.map(plain), headMat, false); merge(clear.map(plain), glass, false)
 	const sprayMat = new THREE.MeshStandardMaterial({ color: 0xf2f8fc, emissive: 0xffd9a0, emissiveIntensity: 0, transparent: true, opacity: 0.55, roughness: 0.2, depthWrite: false }); surfaceKind(sprayMat, 'off')
 	{ const m = new THREE.MeshStandardMaterial({ color: 0x5fa3a6, roughness: 0.08, metalness: 0.15, envMapIntensity: 0.9 }); surfaceKind(m, 'off'); merge(pools.map(plain), m, false); merge(spray.map(plain), sprayMat, false) }
 	// the stone is floodlit at night, as the storeys above it are (oldHouses.mjs)
@@ -406,6 +411,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 		}`).replace('#include <common>', '#include <common>\nuniform float uFl; uniform sampler2D nzGrain; varying vec3 nzP, nzN;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.7, 0.36) * uFl;') }; stone.customProgramCacheKey = () => 'nizami-stone'
 	{ const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3)); level.add(new THREE.LineSegments(g, wire)) }
 	for (const r of reliefs) { for (const m of r.materials) surfaceKind(m, 'off'); level.add(r.group) }
+	if (display) { level.add(display.group); surfaceKind(display.material, 'off') }
 	terrainMode(level, 'off'); group.add(level)
 	for (const s of N.solids()) { const Q = s.P.map(at), y = ground(...(s.on ? at(s.on) : Q[0])) + UP; solids.push({ P: Q, holes: [], bottom: y + s.bottom, top: y + s.top }) }
 	const O0 = at([0, 0]), [ax] = at([1, 0]), [, bz] = at([0, 1]), toLocalXZ = (x, z) => [(x - O0[0]) / (ax - O0[0]), (z - O0[1]) / (bz - O0[1])], mallY = frame(N.MALL.walls[0].a, N.MALL.walls[0].b).y
@@ -417,6 +423,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	return {
 		group, flat, solids, lamps,
 		people: (t, hour, camera, real) => { // t in seconds; real: the people of people.mjs, once loaded; false: on their way
+			if (real) display?.people(real.who); display?.update(camera)
 			if (real && !folk) { folk = real.indoors(uIn); folk.group.name = 'shop people close by'; group.add(folk.group) }
 			folk?.begin(Math.min(0.25, Math.max(0, t - clock))); clock = t
 			for (const c of crowds) c.update(t, hour, camera, real === false ? false : folk ?? undefined)
@@ -435,7 +442,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 		// the paving and the dark glass, which gives the mall its look from afar; metres as a 50° lens sees them, so a long lens counts as nearer
 		far(camera) {
 			const p = camera.position, d = Math.hypot(p.x - mid[0], p.y - midY, p.z - mid[1]) * Math.tan(camera.fov * Math.PI / 360) / 0.466
-			for (const m of level.children) m.visible = d < 1400 || m === windows
+			for (const m of level.children) m.visible = m === display?.group ? display.shown > 0 : d < 1400 || m === windows
 			for (const r of reliefs) r.far(p, Math.tan(camera.fov * Math.PI / 360) / 0.466); stones.castShadow = d < 700; room.visible = d < 700
 		},
 		update(night, hour) { // shops shut at 22 and open at 9: a few lamps stay on
