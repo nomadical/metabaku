@@ -172,6 +172,11 @@ const SPLIT = [
 		{ h: 25.3, k: 8, ph: 1, rc: [0.1, 0.05, 0.6], r: [[49.841448, 40.373722], [49.841515, 40.373574], [49.841566, 40.373458], [49.841657, 40.373481], [49.841609, 40.37359], [49.841687, 40.37361], [49.841612, 40.373778], [49.841534, 40.373758], [49.841487, 40.373863], [49.841396, 40.37384], [49.841448, 40.373722]] },
 		{ h: 29.4, k: 8, ph: 1, rc: [0.1, 0.05, 0.6], r: [[49.841612, 40.373778], [49.841578, 40.373855], [49.841525, 40.373842], [49.841513, 40.37387], [49.841487, 40.373863], [49.841534, 40.373758], [49.841612, 40.373778]] },
 		{ h: 29.4, k: 8, ph: 1, rc: [0.1, 0.05, 0.6], r: [[49.841687, 40.37361], [49.841609, 40.37359], [49.841657, 40.373481], [49.841678, 40.373487], [49.841664, 40.373518], [49.841721, 40.373533], [49.841687, 40.37361]] }] },
+	// Odlar Yurdu University: five storeys, the middle of its front a storey higher (a photo of the place; the middle's depth is
+	// a guess)
+	{ name: 'Odlar Yurdu University', at: [49.857318, 40.397596], n: 10, parts: [
+		{ h: 21, k: 8, ph: 1, rc: [0.57, 0.08, 0.5], r: [[49.857318, 40.397596], [49.857769, 40.397975], [49.857961, 40.397842], [49.85789, 40.397782], [49.858031, 40.397685], [49.858102, 40.397746], [49.858294, 40.397613], [49.857835, 40.397227], [49.857674, 40.397338], [49.857986, 40.3976], [49.857881, 40.397672], [49.857785, 40.397739], [49.857481, 40.397483], [49.857318, 40.397596]] },
+		{ h: 25.5, k: 8, ph: 1, rc: [0.57, 0.08, 0.5], r: [[49.857961, 40.397842], [49.858102, 40.397746], [49.858031, 40.397685], [49.85789, 40.397782], [49.857961, 40.397842]] }] },
 ]
 const HEIGHT = [
 	// The first of the buildings most seen from the streets whose heights were satellite estimates. ph: its fronts are
@@ -185,8 +190,8 @@ const HEIGHT = [
 	// The next ones. İstiqlaliyyət 35 (mapped as two, one house under one roof): 14.4 m to the cornice against a passer-by at
 	// the corner, and an attic of 3 m. Qərb Universiteti (no. 27): 14.6 m the same way, the estimate fits. The boys'
 	// gymnasium: 23 m to the cornice, from the fall of the cornice along the front in a panorama, to about 2 m
-	{ name: 'İstiqlaliyyət 35', at: [49.831222, 40.367315], n: 9, h: 17.5, k: 8, ph: 1, rc: [0.58, 0.05, 0.5] },
-	{ name: 'İstiqlaliyyət 35, west part', at: [49.830812, 40.367405], n: 5, h: 17.5, k: 8, ph: 1, rc: [0.58, 0.05, 0.5] },
+	{ name: 'İstiqlaliyyət 35', at: [49.831222, 40.367315], n: 9, h: 14.4, k: 8, ph: 1, rc: [0.58, 0.05, 0.5] },
+	{ name: 'İstiqlaliyyət 35, west part', at: [49.830812, 40.367405], n: 5, h: 14.4, k: 8, ph: 1, rc: [0.58, 0.05, 0.5] },
 	{ name: 'Qərb Universiteti, İstiqlaliyyət 27', at: [49.83002, 40.365177], n: 20, k: 8, ph: 1, rc: [0.1, 0.06, 0.45] },
 	{ name: "Boys' gymnasium", at: [49.84035, 40.378664], n: 12, h: 23, k: 4, ph: 1, rc: [0.4, 0.05, 0.5] },
 	// seen in panoramas from the street: the estimates of their heights fit
@@ -328,6 +333,18 @@ const HEIGHT = [
 	{ name: 'the six storeys on Dilara Aliyeva street', at: [49.845445, 40.377077], n: 6, h: 22, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
 	{ name: 'the six storeys on Dilara Aliyeva street, their corner', at: [49.845406, 40.377161], n: 5, h: 22, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
 	{ name: 'the tower with the rounded balconies, Samad Vurgun street', at: [49.841808, 40.384553], n: 5, k: 8, ph: 1, rc: [0.1, 0.03, 0.6] },
+	// the next ten: 28 May 7 and its neighbour, Nizami 118, the seaport's offices, Afiyaddin Jalilov 5
+	// (visitors' panoramas and photos; heights from storeys)
+	{ name: '28 May 7', at: [49.845798, 40.376213], n: 12, h: 19, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'the three storeys between 28 May 7 and School 23', at: [49.846193, 40.376198], n: 6, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
+	{ name: 'the offices of the Baku seaport', at: [49.861818, 40.376884], n: 13, h: 13.5, k: 8, ph: 1, rc: [0.1, 0.04, 0.55] },
+	{ name: 'Nizami 118', at: [49.8614, 40.378748], n: 5, h: 18.5, k: 8, ph: 1, rc: [0.1, 0.03, 0.62] },
+	{ name: 'Afiyaddin Jalilov 5', at: [49.865554, 40.378253], n: 8, h: 18.5, k: 8, ph: 1, rc: [0.1, 0.03, 0.62] },
+	// the next ten: a five-storey block on Khagani street, the pavilion in the lawn by the Heydar Aliyev Center, and the
+	// Iranian embassy beside one of them (panoramas and Commons photos; heights from storeys)
+	{ name: 'the five storeys on Khagani by Keykab Safaraliyeva street', at: [49.857643, 40.377058], n: 7, h: 17.5, k: 8, ph: 1, rc: [0.1, 0.03, 0.6] },
+	{ name: 'the low pavilion in the lawn by the Heydar Aliyev Center', at: [49.867274, 40.398571], n: 7, h: 5.5, k: 5, rc: [0.1, 0.02, 0.5] },
+	{ name: 'the Iranian embassy, Bunyad Sardarov 4', at: [49.830615, 40.367646], n: 7, h: 12.5, k: 8, ph: 1, rc: [0.57, 0.2, 0.45] },
 	{ name: 'the old New Europe hotel (Lukoil), seven storeys', at: [49.838833, 40.369714], n: 10, h: 28, k: 8, ph: 1, rc: [0.55, 0.04, 0.6] },
 	{ name: 'Taghiyev 17', at: [49.838889, 40.370129], n: 13, h: 14, k: 8, ph: 1, rc: [0.1, 0.05, 0.6] },
 	{ name: 'Taghiyev 11', at: [49.838901, 40.36961], n: 7, h: 14.5, k: 8, ph: 1, rc: [0.0, 0.4, 0.42] },

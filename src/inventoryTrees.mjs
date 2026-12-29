@@ -8,10 +8,10 @@ import * as THREE from 'three'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 import { tileInstances } from './tiles.mjs?v=11'
 import { batchTiles } from './batch.mjs?v=4'
-import { lump, tinted, crownLight, swaying } from './toon.mjs?v=6'
+import { lump, tinted, crownLight, swaying } from './toon.mjs?v=7'
 import { spreadTwins } from './treeFit.mjs?v=6'
 import { FORMS, speciesLook } from './crownSpecies.mjs?v=1'
-import { leafKind, foldingLumps, buildLeafTrees } from './leafTrees.mjs?v=10'
+import { leafKind, foldingLumps, buildLeafTrees } from './leafTrees.mjs?v=11'
 
 export { speciesLook }
 

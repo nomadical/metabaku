@@ -94,14 +94,20 @@ export function grade(outputPass) {
 	return u
 }
 
+// the sky at the horizon: by day; with the sun low, on the side away from it and on its own (linear). The haze
+// (haze.mjs) takes the same colours, so that what is far off fades into the sky behind it
+export const HORIZON = COZY ? { day: [1.5, 1.3, 0.92], away: [0.72, 0.42, 0.4], sun: [1.25, 0.56, 0.16] }
+	: { day: [0.42, 0.66, 0.86], away: [0.46, 0.36, 0.5], sun: [1.05, 0.46, 0.17] } // ?look=plain
+
 // three's Sky, repainted while the sun is up: deep blue overhead, pale at the horizon, peach and violet when the sun is
 // low, warmest on its side. Where the sun is and how the light fades with it stay the real ones.
 export function paintSky(sky) {
+	const v = c => `vec3(${c.map(x => x.toFixed(3)).join(', ')})`
 	const m = sky.material, at = 'gl_FragColor = vec4( retColor, 1.0 );'
 	if (!m.fragmentShader.includes(at)) return
 	m.fragmentShader = m.fragmentShader.replace(at, `float tH = max(direction.y, 0.0), tS = vSunDirection.y, tLow = 1.0 - smoothstep(0.02, 0.34, tS);
 			float tSide = 0.5 + 0.5 * dot(normalize(direction.xz + 1e-5), normalize(vSunDirection.xz + 1e-5));
-			vec3 tHor = ${COZY ? 'mix(vec3(1.5, 1.3, 0.92), mix(vec3(0.72, 0.42, 0.4), vec3(1.25, 0.56, 0.16), tSide * tSide), tLow)' : 'mix(vec3(0.42, 0.66, 0.86), mix(vec3(0.46, 0.36, 0.5), vec3(1.05, 0.46, 0.17), tSide * tSide), tLow)'};
+			vec3 tHor = mix(${v(HORIZON.day)}, mix(${v(HORIZON.away)}, ${v(HORIZON.sun)}, tSide * tSide), tLow);
 			vec3 tTop = ${COZY ? 'mix(vec3(0.06, 0.5, 0.74), vec3(0.1, 0.27, 0.46), tLow)' : 'mix(vec3(0.045, 0.2, 0.62), vec3(0.07, 0.13, 0.4), tLow)'};
 			vec3 tSky = mix(tHor, tTop, pow(smoothstep(0.0, ${COZY ? '0.3' : '0.75'}, tH), ${COZY ? '0.7' : '0.62'}));
 			tSky += vec3(1.0, 0.75, 0.45) * (0.5 * pow(max(cosTheta, 0.0), 90.0) + 0.16 * pow(max(cosTheta, 0.0), 8.0)); // a glow round the sun

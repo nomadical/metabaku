@@ -44,6 +44,7 @@ const copies = new Set(here('data/block_reuse.json').copies.map(c => c.key))
 const fronts = ['city', 'old_city'].flatMap(f => here(`scripts/${f}_facades.json`).houses.map(h => [h.name || '', h.at]))
 for (const f of process.argv.slice(4)) for (const h of J(f).houses) if (!fronts.some(([n]) => n === h.name)) fronts.push([h.name || '', h.at, 'in a branch'])
 
+const isFlameTower = b => b.h >= 150 && Math.abs(b.r[0][0] - 49.8264) < 0.002 && Math.abs(b.r[0][1] - 40.36) < 0.0015 // as in src/nightLayers.mjs, which needs three
 const rows = [], seen = new Set()
 const shapes = [] // the drawn ones, for the ranking
 const row = (o, r, h, drawn, called = '', style = '') => {
@@ -63,6 +64,7 @@ for (const b of B) {
 	const s = sights.get(key(b.r[0]) + ':' + b.r.length)
 	let m
 	if (s !== undefined) row(o, b.r, b.h, 'own model', s)
+	else if (isFlameTower(b)) row(o, b.r, b.h, 'own model', 'Flame Tower')
 	else if (m = hit(own) || hit(sightRings)) row(o, b.r, b.h, 'own model', m[0])
 	else if (copies.has(`${b.r[0][0]},${b.r[0][1]}`)) row(o, b.r, b.h, 'copied model')
 	else if (m = hit(models)) row(o, b.r, b.h, 'downloaded model', m[0])
