@@ -6,7 +6,7 @@
 import { gbaTiler } from './gbaCore.mjs?v=7'
 import { fetchGba } from './packed.mjs?v=4'
 import { makeGround } from './groundSample.mjs?v=5'
-import { makePalette, Rgb } from './palette.mjs?v=12'
+import { makePalette, Rgb } from './palette.mjs?v=14'
 
 let doc = null, tiler = null
 const buffers = tiles => tiles.flatMap(t => [...(t.index ? [t.index.buffer] : []), ...t.attributes.map(([, a]) => a.array.buffer)])

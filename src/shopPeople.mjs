@@ -31,7 +31,7 @@ export function buildShopPeople(F, uIn, { STAFF, STANDING, SITTING, ROUNDS, mid:
 	const meshes = [0, 1, 3].map((f, kind) => {
 		const n = all.filter(p => p.kind === kind).length, g = figure(f), dyn = (k, size) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * size), size); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); return a }
 		dyn('aLow', 4); dyn('aWalk', 2); dyn('aIn', 1)
-		const m = new THREE.InstancedMesh(g, mat, Math.max(1, n)); m.setColorAt(0, new THREE.Color()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; group.add(m); return m
+		const m = new THREE.InstancedMesh(g, mat, Math.max(1, n)); m.setColorAt(0, new THREE.Color()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = n; m.visible = n > 0; group.add(m); return m
 	})
 	const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color(), mid = new THREE.Vector3(...middle).applyMatrix4(F.m)
 	let last = null

@@ -3,7 +3,7 @@
 // surfaceDetail.mjs (FACADE_DAY) on a grid of storeys and bays; this lays real stone on that same grid. The idea of a
 // painted wall far off and real mouldings near by, one set of rules a style, is Volta's (github.com/jcllobet/volta).
 // No three.js here. Drawn by dress.mjs.
-import { stoneGrid, STALIN, NEW_STONE } from './stoneStyle.mjs?v=4'
+import { stoneGrid, STALIN, NEW_STONE } from './stoneStyle.mjs?v=6'
 
 export const PLAIN = 1, HIST = 8 // the ordinary block; the oil-boom centre's houses that have no front of their own (oldHouses.mjs)
 export const styleOf = (cls, h) => cls === STALIN || cls === NEW_STONE ? cls : cls === 8 && h >= 6 ? HIST : cls >= 10 && cls < 13 ? Math.floor(cls) : cls >= 0 && cls < 5 && h >= 8 ? PLAIN : 0

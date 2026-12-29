@@ -1,7 +1,7 @@
 // Two stone styles the map data does not tell apart: Stalin-era blocks (facade class 13) and the new houses clad in
 // stone, often historicist (class 14). Drawn by surfaceDetail.mjs (FACADE_DAY) and lit at night by index.html, on the
 // grid below. No three.js here.
-import { isGlass } from './palette.mjs?v=12'
+import { isGlass } from './palette.mjs?v=14'
 
 export const STALIN = 13, NEW_STONE = 14
 // storeys and bays, the same in both shaders

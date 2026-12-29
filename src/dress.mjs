@@ -10,8 +10,17 @@ const REACH = 105, CELL = 48, MOVED = 9 // m
 // how many of each shape at most
 const ROOM = { box: 14000, sill: 5000, course: 3500, cornice: 700, bracket: 6000, arch: 1800, key: 1800, gable: 300, cooler: 700, pipe: 300, post: 120 }
 
+// a shape without its back: that lies on the wall itself, and across a roof or a courtyard the two would flicker
+function backless(g) {
+	const p = g.attributes.position, keep = []
+	for (let i = 0; i < p.count; i += 3) if (![0, 1, 2].every(k => Math.abs(p.getZ(i + k)) < 1e-6)) keep.push(i, i + 1, i + 2)
+	for (const k in g.attributes) { const a = g.attributes[k], s = a.itemSize, out = new Float32Array(keep.length * s); keep.forEach((v, j) => { for (let c = 0; c < s; c++) out[j * s + c] = a.array[v * s + c] }); g.setAttribute(k, new THREE.BufferAttribute(out, s)) }
+	g.clearGroups()
+	return g
+}
+
 // every shape: 1 wide about x = 0, 1 tall from y = 0, 1 out from the wall at z = 0
-function shapes() {
+export function shapes() {
 	const plain = g => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); return g }
 	// a section [out, up] drawn along x, closed at its ends
 	const mould = P => { const s = new THREE.Shape(P.map(([z, y]) => new THREE.Vector2(z, y))); return plain(new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }).rotateY(-Math.PI / 2).translate(0.5, 0, 0)) }
@@ -23,12 +32,14 @@ function shapes() {
 	const gable = (() => { const s = new THREE.Shape([[-0.5, 0], [0.5, 0], [0, 1]].map(p => new THREE.Vector2(...p))); s.holes.push(new THREE.Path([[-0.33, 0.14], [0, 0.78], [0.33, 0.14]].map(p => new THREE.Vector2(...p)))); return mergeGeometries([plain(new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false })), plain(new THREE.ShapeGeometry(new THREE.Shape([[-0.4, 0.05], [0.4, 0.05], [0, 0.9]].map(p => new THREE.Vector2(...p)))).translate(0, 0, 0.35))]) })()
 	const bracket = mould([[0, 0], [0.16, 0.02], [0.24, 0.14], ...round(0.24, 0.2, 0.86, 0.72, false, 6), [1, 0.78], [1, 1], [0, 1]])
 	const cooler = mergeGeometries([box, plain(new THREE.TorusGeometry(0.33, 0.02, 5, 24).scale(0.75, 1, 1).translate(-0.12, 0.5, 1.01)), plain(new THREE.TorusGeometry(0.18, 0.018, 5, 18).scale(0.75, 1, 1).translate(-0.12, 0.5, 1.01)), ...Array.from({ length: 6 }, (_, i) => plain(new THREE.BoxGeometry(0.22, 0.02, 0.03).translate(0.34, 0.2 + i * 0.12, 1.01))), ...[-0.35, 0.35].map(x => plain(new THREE.BoxGeometry(0.05, 0.05, 1.05).translate(x, -0.03, 0.5)))])
-	return {
+	const all = {
 		box, arch, key, bracket, gable, cooler, sill: mould([[0, 0], [0.55, 0.1], [0.62, 0.36], [1, 0.45], [1, 0.86], [0, 1]]),
 		course: mould([[0, 0], [0.3, 0.02], ...round(0.3, 0.12, 0.8, 0.52, true, 4), [1, 0.56], [1, 0.86], [0.88, 1], [0, 1]]),
 		cornice: mould([[0, 0], [0.14, 0.02], [0.18, 0.18], [0.3, 0.2], [0.34, 0.34], ...round(0.4, 0.38, 0.78, 0.6, false, 6), [0.86, 0.64], [0.86, 0.8], ...round(0.88, 0.82, 1, 0.94, true, 4), [1, 1], [0, 1]]),
 		pipe: plain(new THREE.CylinderGeometry(0.5, 0.5, 1, 10).translate(0, 0.5, 0.6)), post: plain(new THREE.CylinderGeometry(0.5, 0.5, 1, 8).translate(0, 0.5, 0)),
 	}
+	for (const k in all) backless(all[k])
+	return all
 }
 
 export function createDress({ scene, ground }) {
@@ -37,7 +48,7 @@ export function createDress({ scene, ground }) {
 	group.name = 'dress'
 	function make() {
 		made = true
-		const mat = new THREE.MeshStandardMaterial({ roughness: 0.88, metalness: 0.02, envMapIntensity: 0.35, flatShading: true, side: THREE.DoubleSide }); wear(mat, 'wall')
+		const mat = new THREE.MeshStandardMaterial({ roughness: 0.88, metalness: 0.02, envMapIntensity: 0.35, flatShading: true }); wear(mat, 'wall')
 		mat.onBeforeCompile = sh => {
 			sh.uniforms.uDressEye = uEye
 			// far off a piece stands inside the wall and comes out as the eye nears

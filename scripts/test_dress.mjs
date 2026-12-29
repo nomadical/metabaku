@@ -32,4 +32,21 @@ for (const [cls, h] of [[13, 19], [13, 27.3], [14, 28.8], [14, 9.6], [8, 13.8], 
 	n++
 }
 assert.equal(styleOf(6, 60), 0); assert.equal(styleOf(5, 12), 0); has('hw = door > 0.5 ? 1.05 : 0.62, y0 = door > 0.5 ? 0.15 : 0.95, y1 = door > 0.5 ? FH - 0.75 : FH - 1.0'); assert.equal(styleOf(1, 5), 0); assert.equal(styleOf(1, 12), PLAIN)
-console.log(`${n} houses dressed, no window covered`)
+
+// the shapes: no side on the wall itself (it would flicker with it), and the others face outward, as only outer sides are drawn
+{
+	const { registerHooks } = await import('node:module'), lib = new URL('../lib/three-0.187.0/', import.meta.url).href
+	registerHooks({ resolve: (s, c, next) => s === 'three' ? { url: lib + 'build/three.module.js', shortCircuit: true } : s.startsWith('three/addons/') ? { url: lib + 'examples/jsm/' + s.slice(13), shortCircuit: true } : next(s, c) })
+	const { shapes } = await import('../src/dress.mjs')
+	for (const [k, g] of Object.entries(shapes())) {
+		const p = g.attributes.position; let volume = 0
+		assert.ok(p.count > 0 && p.count % 3 === 0 && g.attributes.normal.count === p.count, k)
+		for (let i = 0; i < p.count; i += 3) {
+			const [A, B, C] = [0, 1, 2].map(j => [p.getX(i + j), p.getY(i + j), p.getZ(i + j)])
+			assert.ok(![A, B, C].every(q => Math.abs(q[2]) < 1e-6), `${k}: a side lies on the wall`)
+			volume += (A[0] * (B[1] * C[2] - B[2] * C[1]) + A[1] * (B[2] * C[0] - B[0] * C[2]) + A[2] * (B[0] * C[1] - B[1] * C[0])) / 6 // the missing back adds nothing: it goes through the origin
+		}
+		assert.ok(volume > 0.005, `${k} is inside out (${volume.toFixed(3)})`)
+	}
+}
+console.log(`${n} houses dressed, no window covered; no piece has a side on the wall`)
