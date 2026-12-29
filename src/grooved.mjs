@@ -3,7 +3,7 @@
 // and the pipes and lamps that have come since. K is a layout: { STRIP's END and on, LEN: its walls' lengths, ground: its arches }.
 import * as THREE from 'three'
 import { SKIN } from './reliefKitCore.mjs?v=1'
-import { curve, tube, scroll, bands, joinery, foliage, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=1'
+import { curve, tube, scroll, bands, round, joinery, foliage, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=1'
 import { sheet, lathe } from './xaqani.mjs?v=1'
 
 export const Y = { arch: 4.1, frieze: 4.5, ledge: 5.12, f2: 5.6, f3: 9.8, cornice: 13.55, top: 14.9 }, TINT = { [STONE]: 0xcdac84, [TRIMS]: 0xd4b691, [BASE]: 0xb49270 }, DARK = 0x2a2019
@@ -24,7 +24,7 @@ export function lattice(G, x0, x1, y, z) {
 	run([x0, z], [x1, z], x1 - x0); run([x0, S], [x0, z], z - S); run([x1, S], [x1, z], z - S)
 }
 export function slab(G, x0, x1, y, o, rail = true) { // a thick stone shelf, moulded at its edge
-	G.as(CARVED, TRIMS); G.mould(x0 + 0.12, x1 - 0.12, y - 0.34, [[0, 0], [o - 0.2, 0], [o - 0.18, 0.05], ...curve(o - 0.16, 0.07, o - 0.05, 0.17, -1, 4), [o - 0.02, 0.18], [o, 0.21], [o, 0.31], [o - 0.02, 0.34], [0, 0.34]]); if (rail) lattice(G, x0 + 0.03, x1 - 0.03, y, S + o - 0.1)
+	G.as(CARVED, TRIMS); round(G, x0 + 0.12, x1 - 0.12, y - 0.34, [[0, 0], [o - 0.2, 0], [o - 0.18, 0.05], ...curve(o - 0.16, 0.07, o - 0.05, 0.17, -1, 4), [o - 0.02, 0.18], [o, 0.21], [o, 0.31], [o - 0.02, 0.34], [0, 0.34]], o - 0.14); if (rail) lattice(G, x0 + 0.03, x1 - 0.03, y, S + o - 0.1)
 }
 export function stoneRail(G, x0, x1, z) { // turned balusters between a foot and a coping
 	G.as(CARVED, TRIMS); G.box(x0, x1, 0.06, 0.2, z - 0.12, z + 0.12); G.box(x0, x1, 0.82, 0.88, z - 0.1, z + 0.1); G.box(x0, x1, 0.88, 0.96, z - 0.14, z + 0.14)

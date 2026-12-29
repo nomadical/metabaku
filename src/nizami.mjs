@@ -29,6 +29,9 @@ import { WALLS as WINGED, KIOSK, kioskAt, STAIRS, LEN as WINGED_LEN } from './wi
 import { buildWingedHouse } from './wingedHouse.mjs?v=1'
 import { WALLS as LANE, STAIRS as LANE_STAIRS } from './laneHousesCore.mjs?v=1'
 import { buildLaneHouses } from './laneHouses.mjs?v=1'
+import { WALLS as SCROLL } from './scrollHouseCore.mjs?v=1'
+import { buildScrollHouse } from './scrollHouse.mjs?v=1'
+import { buildScrollHall, BACK } from './scrollHall.mjs?v=1'
 import { buildPressKiosk, FRONT as KIOSK_FRONT } from './pressKiosk.mjs?v=1'
 import { buildArcadeInside } from './arcadeInside.mjs?v=1'
 import { grain } from './reliefKit.mjs?v=1'
@@ -150,7 +153,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const names = new Map(); for (const H of N.HOUSES) for (const w of H.walls) for (const b of w.bays) if (b.name) { const look = b.look || 'dark'; names.set(b.name + look, [b.name, look]) }
 	for (const t of N.TERRACES) if (t.name) names.set(t.name + 'white', [t.name, 'white'])
 	for (const w of N.MALL.walls) for (const b of w.bays) for (const [n, l] of [[b.name, b.look], [b.up, 'bare'], [b.top, 'red']]) if (n) names.set(n + l, [n, l])
-	for (const H of N.HOUSES) if (H.relief) for (const w of H.relief === 'cut' ? H.walls : H.walls.slice(0, 1)) for (const b of w.bays) if (b.name && b.t === 'shop') names.set(b.name + 'bare', [b.name, 'bare'])
+	for (const H of N.HOUSES) if (H.relief) for (const w of ['cut', 'scroll'].includes(H.relief) ? H.walls : H.walls.slice(0, 1)) for (const b of w.bays) if (b.name && b.t === 'shop') names.set(b.name + 'bare', [b.name, 'bare'])
 	for (const H of N.HOUSES) if (H.roofSign) names.set(H.roofSign + 'wood', [H.roofSign, 'wood'])
 	names.set('Rəsul Rza küçəsistreet', ['Rəsul Rza küçəsi', 'street']); names.set('COSTA COFFEEbare', ['COSTA COFFEE', 'bare']); names.set('Bershkabare', ['Bershka', 'bare']); names.set('McCafédark', ['McCafé', 'dark']); names.set('Çörək · Qəhvəwood', ['Çörək · Qəhvə', 'wood']); names.set('Fast fudred', ['Fast fud', 'red'])
 	for (const [n, l] of [...XAQANI_NAMES, ['Entrée', 'gilt'], ['Entrée', 'gilded'], ['MARKET', 'market'], ...[...'MARKET'].map(c => [c, 'marketv']), ['N. Rəfibəyli 24', 'plaque'], ['Kiosk Press', 'press']]) names.set(n + l, [n, l])
@@ -377,12 +380,16 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const FL = small ? null : LANE.map(w => frame(...w)); if (FL) { const y = FG[1].y; for (const F of FL) { F.y = y; F.m.elements[13] = y } } // one floor all along
 	const lane = FL && buildLaneHouses({ at, y: FL[0].y, shop: (k, x0, x1, y0, y1, z, kind) => pane(FL[k], x0, x1, y0, y1, z, kind, 5) })
 	const down = FL && buildStairwell({ m: FL[0].m.clone().multiply(new THREE.Matrix4().makeTranslation(LANE_STAIRS.d, 0, 0)).multiply(new THREE.Matrix4().makeRotationY(Math.PI / 2)), x0: -LANE_STAIRS.z1, x1: -LANE_STAIRS.z0, z0: -LANE_STAIRS.w / 2, z1: LANE_STAIRS.w / 2, top: LANE_STAIRS.top, deep: LANE_STAIRS.deep, landing: 0.35, end: true }) // turned: its x runs in from the street
+	const FQ = small ? null : SCROLL.map(w => frame(...w)); if (FQ) { const y = FQ[1].y; for (const F of FQ) { F.y = y; F.m.elements[13] = y } }
+	const scrolls = FQ && buildScrollHouse({ at, y: FQ[1].y, bays: N.HOUSES.find(H => H.relief === 'scroll').walls.map(w => w.bays), shop: (k, x0, x1, y0, y1, z, kind) => pane(FQ[k], x0, x1, y0, y1, z, kind, 5), sign: (k, x0, x1, y0, y1, z, name, look) => sign(FQ[k], x0, x1, y0, y1, z, name, look) })
+	const FB = FQ && frame(...BACK); if (FB) { FB.y = FQ[1].y; FB.m.elements[13] = FB.y }
+	const through = FB && buildScrollHall({ at, y: FB.y, shop: (x0, x1, y0, y1, z) => pane(FB, x0, x1, y0, y1, z, 'food', 5) })
 	const FK = frame(...KIOSK_FRONT), press = small ? null : buildPressKiosk({ at, y: FK.y, sign: (x0, x1, y0, y1, z, name, look) => sign(FK, x0, x1, y0, y1, z, name, look) })
 	if (small) { // the kiosk in a few blocks
 		const { w, d, eaves, top, dome, tip, main } = KIOSK, z = 0.3 - d; block(FK, 0, main, -0.5, eaves, z, 0.2, 0x1b1e1d, 0); block(FK, main, w, -0.5, eaves - 0.12, z + 0.15, -0.4, 0x1b1e1d, 0); block(FK, -0.2, main + 0.1, eaves, top - 0.1, z - 0.2, 0.45, 0x232827, 0); block(FK, main + 0.1, w + 0.15, eaves - 0.12, top - 0.22, z, -0.15, 0x232827, 0); block(FK, 1.12, main - 0.12, 0.36, 2.42, 0.2, 0.24, 0x3a3d36, 0); sign(FK, 1.12, main - 0.12, 2.5, 2.92, 0.27, 'Kiosk Press', 'press')
 		put(parts, FK, paint(lathe([[0.86, top - 0.1], [0.8, top + 0.2], [0.95, top + 0.3], [0.78, top + 0.32], [0.66, top + 0.8], [0.4, dome - 0.12], [0.06, dome], [0.03, dome + 0.35], [0.01, tip]], 12).translate(main / 2 + 0.25, 0, (z + 0.3) / 2), 0x2b302f))
 	}
-	const reliefs = [n50, arc, tall, cut, xaqani, winged, hall, stairs, down, lane, press, inside].filter(Boolean) // shown, lit and thinned out alike
+	const reliefs = [n50, arc, tall, cut, xaqani, winged, hall, stairs, down, lane, scrolls, through, press, inside].filter(Boolean) // shown, lit and thinned out alike
 	if (arc) { const G = frame([176, 199.3], N.ARC.o); sign(G, -1.05, -0.3, 2.95, 3.17, 0.36, 'Rəsul Rza küçəsi', 'street') }
 	if (n50) { const G = frame(bend(MID - 1).p, bend(MID + 1).p); sign(G, G.L / 2 - 0.85, G.L / 2 + 0.85, 2.42, 2.88, 0.3, 'Falez Optik', 'bare') }
 	// ---- the street ----

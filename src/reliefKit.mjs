@@ -138,7 +138,7 @@ export function foliage(G, n, seed, where, r) {
 }
 // brackets: false where there is no wall under it to carry them (over a shop's glass): short stones close under the slab
 export function balcony(G, x, y, w, d, seed, brackets = true) { // y: its floor
-	G.as(CARVED, TRIMS); G.mould(x - w / 2 + 0.16, x + w / 2 - 0.16, y - 0.3, [[0, 0], [d - 0.36, 0], [d - 0.34, 0.05], ...curve(d - 0.33, 0.06, d - 0.2, 0.17, -1, 4), [d - 0.16, 0.18], [d - 0.16, 0.28], [d - 0.18, 0.3], [0, 0.3]])
+	G.as(CARVED, TRIMS); round(G, x - w / 2 + 0.16, x + w / 2 - 0.16, y - 0.3, [[0, 0], [d - 0.36, 0], [d - 0.34, 0.05], ...curve(d - 0.33, 0.06, d - 0.2, 0.17, -1, 4), [d - 0.16, 0.18], [d - 0.16, 0.28], [d - 0.18, 0.3], [0, 0.3]], d - 0.32) // no wider than its rail
 	if (brackets) for (const s of [-1, 1]) scroll(G, x + s * (w / 2 - 0.42), y - 0.3, 0.3, 1.15, d - 0.4)
 	else { const n = Math.max(3, Math.round((w - 0.5) / 0.55)); G.as(CARVED, TRIMS); for (let i = 0; i < n; i++) { const c = x + (i / (n - 1) - 0.5) * (w - 0.6); G.box(c - 0.08, c + 0.08, y - 0.36, y - 0.3, SKIN - 0.02, SKIN + d - 0.42); G.box(c - 0.065, c + 0.065, y - 0.43, y - 0.36, SKIN - 0.02, SKIN + (d - 0.42) * 0.6) } }
 	balusters(G, x - w / 2 + 0.07, x + w / 2 - 0.07, y, SKIN + d - 0.23)
