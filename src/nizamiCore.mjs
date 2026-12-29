@@ -10,7 +10,8 @@ import { CORNER, P as CUT0, Q as CUT1 } from './cutCornerCore.mjs?v=1'
 import { hollowed } from './xaqaniCore.mjs?v=1'
 import { opened, KIOSK, kioskAt, PASSAGE, solids as wingedSolids } from './wingedHouseCore.mjs?v=1'
 import { opened as openedScroll, solids as scrollSolids, PASSAGE as THROUGH } from './scrollHouseCore.mjs?v=1'
-import { opened as openedPassage, solids as passageSolids, PASSAGE as BEHIND } from './passageHouseCore.mjs?v=1'
+import { opened as openedPassage, solids as passageSolids } from './passageHouseCore.mjs?v=1'
+import { opened as openedMado, solids as madoSolids, split, PASSAGE as MADO } from './madoHouseCore.mjs?v=1'
 import { opened as openedLane, solids as laneSolids, MIDDLE, PASSAGE as ONWARD } from './laneHousesCore.mjs?v=1'
 
 export const GH = 4.4 // the ground storey's height
@@ -111,6 +112,16 @@ export const HOUSES = [
 		faces: [{ at: [136.3, 164.4], alone: 1, rows: ['....', 'rffr', 'rffr', 'rffr'], hang: [['balcony', 1, 1, 3], ['balcony', 2, 1, 2], ['balcony', 2, 2, 3], ['balcony', 3, 1, 2]] }],
 		walls: [{ a: [143.6, 168.4], b: [129.1, 160.4], bays: [shop('food', 'Sapphire Hotel', 0), { ...P, name: 'Sapphire Hotel' }, B, shop('food', '', 0)] }],
 	},
+	{ // the four-storey house on the lane with the café Mado; relief: madoHouse.mjs. One with the next on the plan (split)
+		at: [146, 140], relief: 'mado', h: 17.6, col: '#d2c3a2', win: [1.3, 2.2],
+		faces: [{ at: [148.8, 126.25], rows: ['....', 'rrfr', 'frfr', 'frrr'], hang: [['balcony', 1, 2, 2], ['balcony', 2, 0, 0], ['balcony', 2, 2, 2], ['balcony', 3, 0, 0]] }],
+		walls: [{ a: [140.7, 123.5], b: [156.9, 129], bays: [shop('food', 'MADO', 0, 'blue'), shop('food', '', 1), shop('food', 'MADO', 0, 'blue'), shop('food')] }],
+	},
+	{ // the narrow house beside it
+		at: [154, 142], relief: 'mado', h: 17.6, col: '#d2c3a2', win: [1.3, 2.2],
+		faces: [{ at: [160.45, 130.3], rows: ['..', 'rr', 'rf', 'rr'], hang: [['balcony', 2, 1, 1]] }],
+		walls: [{ a: [156.9, 129], b: [164, 131.6], bays: [shop('food', '', 1), shop('food')] }],
+	},
 	{ // a narrow front with glazed balconies one above the other
 		at: [130, 152], h: 12, col: '#d4c8ac', win: [1.1, 2.1],
 		faces: [{ at: [125.7, 158.6], alone: 1, rows: ['..', 'ff', 'ff'], hang: [['box', 1, 0, 1], ['box', 2, 0, 1]] }],
@@ -120,10 +131,11 @@ export const HOUSES = [
 		at: [119, 141], h: 9.6, col: '#d9d2be', win: [1.3, 2.4], roof: 3.4, roofSign: 'Khan',
 		faces: [
 			{ at: [113.9, 152.2], alone: 1, rows: ['....', 'rppr'] },
-			{ at: [113, 133], alone: 1, rows: ['.......', 'rprprpr'] }],
+			{ at: [113, 133], alone: 1, rows: ['.......', 'rprprpr'] }, { at: [130.05, 122], front: 1, rows: ['........', 'rrrrrrrr'], hang: [['balcony', 1, 2, 5]] }],
 		walls: [
 			{ a: [122.3, 156.8], b: [105.4, 147.5], bays: [0, 1, 2, 3].map(i => ({ t: 'arch', kind: 'food', name: 'Down Burger', look: 'red', door: i === 1 })) },
-			{ a: [105.4, 147.5], b: [120.5, 118.4], bays: [0, 1, 2, 3, 4, 5, 6].map(i => i === 3 ? P : { t: 'arch', kind: 'food', name: '', look: 'dark' }) }],
+			{ a: [105.4, 147.5], b: [120.5, 118.4], bays: [0, 1, 2, 3, 4, 5, 6].map(i => i === 3 ? P : { t: 'arch', kind: 'food', name: '', look: 'dark' }) },
+			{ a: [120.5, 118.4], b: [139.6, 125.6], relief: 1, bays: [0, 1, 2, 3].map(i => ({ t: 'arch', kind: 'food', name: i % 3 ? '' : 'Corner', look: 'dark', door: i === 2 })) }], // the café on the lane; relief: cornerCafe.mjs
 	},
 	// ---- the block east to Gogol Street (Mardanov Brothers' south of it), from public 360° photos of 2018, 2021 and 2026 ----
 	{ // LC Waikiki: five tall arches between rusticated piers; relief: tallArches.mjs, on phones nizamiEast.mjs draws the upper part
@@ -287,7 +299,7 @@ export function offSteps(p) {
 	return onTerrace(Math.max(0, u), Math.min(13.5, Math.max(u > COSTA.u[0] - 1 ? COSTA.d + 1.3 : 4.6, d)))
 }
 // names read off public street photos and maps of 2018 to 2026, not in OpenStreetMap at the time
-export const SEEN = ['Entrée', 'MARKET', 'ERNO', 'Damat Tween', 'Xaqani Ticarət Mərkəzi', 'Kafeden', 'Çinici', 'Salam Baku', 'Brands', 'Podium', 'Baku Center Inn', 'Unotendenza', 'Azari Parfum', 'Austin Hotel', 'Əhli Keyf Baku', 'Pizza House', 'Ulduz Market', 'URFA', 'SOFRASI', 'Bahçe Store', 'Matti Aksesuar', 'Love Lokum & Baklava', 'Bargello', 'ROZEL', 'TENDENZA', 'Shaurma №1', 'Urfa Sofrası', 'LC WAIKIKI', 'MINISO', 'DERIMOD', 'RR Butik', 'Biju Mall', 'Central Bazaar', 'Namlı Kebap', 'Caravan Baku', 'Royal Love', 'Nizami Center Hostel', 'Chinar Sweet', 'By Hollywood', 'Bambi', 'Tokyo Plaza', 'NARGIZ MALL', 'COSTA COFFEE', 'Down Burger', 'Khan', "Happy Moon's", "Frankie's"]
+export const SEEN = ['Entrée', 'Corner', 'MARKET', 'ERNO', 'Damat Tween', 'Xaqani Ticarət Mərkəzi', 'Kafeden', 'Çinici', 'Salam Baku', 'Brands', 'Podium', 'Baku Center Inn', 'Unotendenza', 'Azari Parfum', 'Austin Hotel', 'Əhli Keyf Baku', 'Pizza House', 'Ulduz Market', 'URFA', 'SOFRASI', 'Bahçe Store', 'Matti Aksesuar', 'Love Lokum & Baklava', 'Bargello', 'ROZEL', 'TENDENZA', 'Shaurma №1', 'Urfa Sofrası', 'LC WAIKIKI', 'MINISO', 'DERIMOD', 'RR Butik', 'Biju Mall', 'Central Bazaar', 'Namlı Kebap', 'Caravan Baku', 'Royal Love', 'Nizami Center Hostel', 'Chinar Sweet', 'By Hollywood', 'Bambi', 'Tokyo Plaza', 'NARGIZ MALL', 'COSTA COFFEE', 'Down Burger', 'Khan', "Happy Moon's", "Frankie's"]
 // the arcade house's own frame: u along its Nizami front from the west corner, v into the house
 export const ARC = { o: [179.5, 198.5], to: [208.4, 208.7], len: 30.65, end: 30.65, depth: 4, arches: 7, wall: 0.5, room: [7.7, 11.4], door: [1.4, 2.7], window: [3.5, 7] }
 const R = [(208.4 - 179.5) / 30.65, (208.7 - 198.5) / 30.65]
@@ -339,7 +351,7 @@ export function solids() {
 		const w = LONG.len / LONG.arches, q = (u0, u1, v0, v1) => [longUV(u0, v0), longUV(u1, v0), longUV(u1, v1), longUV(u0, v1)]
 		for (let i = 0; i <= LONG.arches; i++) { const u0 = Math.max(0, i * w - 0.78), u1 = Math.min(LONG.len, i * w + 0.78); add(q(u0, u1, 0, d), GH); if (i) add(q(Math.max(0, i * w - 0.3), Math.min(LONG.len, i * w + 0.3), 3.5, LONG.depth), GH) }
 	}
-	for (const [P, top] of [...laneSolids(), ...wingedSolids(), ...scrollSolids(), ...passageSolids()]) add(P, top)
+	for (const [P, top] of [...laneSolids(), ...wingedSolids(), ...scrollSolids(), ...passageSolids(), ...madoSolids()]) add(P, top)
 	const p = ARC.depth
 	add([uv(west(p), p), uv(ARC.door[0], p), uv(ARC.door[0], p + 0.2), uv(west(p), p + 0.2)], GH); add(quad(ARC.door[1], p, ARC.room[0], p + 0.2), GH)
 	add(quad(...COUNTER), 1.1)
@@ -369,13 +381,14 @@ export function street() {
 		...[[108, 163.5], [107.5, 180], [131, 184.5], [108, 138], [101, 125]].map(p => ({ k: 'lamp', p, yaw: 0.33, r: 0.32, h: 4.4 }))]
 }
 // the street's own paving, wall to wall round the crossing: scales like the square's
-export const PAVED = [[97.4, 178], [98.6, 188.6], [115.1, 194.1], [119.7, 191.8], [133.4, 196.3], [138.7, 195.1], [143.1, 186.8], [167.4, 199.7], [161.9, 210], [158.8, 208.4], [150.2, 224.4], [161.6, 224.4], [176, 199.3], [179.5, 198.5], [208.4, 208.7], [273.2, 231.8], [271.1, 237.7], [299.3, 247.2], [312.3, 251.1], [314.3, 248.6], [316.4, 247.8], [319.8, 247.2], [373.2, 264.5], [368.5, 278.3], [377.1, 283], [409.5, 293.8], [415, 278], [405.8, 263.5], [355.9, 246.2], [321.9, 233.8], [319.7, 230.4], CORNER, CUT0, CUT1, [275.5, 217.5], [246.4, 208.4], [190.1, 190.1], [187.1, 188.3], [187.1, 184.6], [195.7, 169.8], [204.6, 153.8], [224.1, 125.2], [214.7, 120.2], ...PASSAGE, ...ONWARD, [148.3, 113.2], [146.3, 108.6], [142.5, 109.5], [140.7, 123.5], [156.9, 129], ...BEHIND.slice(0, 2), ...THROUGH.slice(1), [175.2, 181.7], [169.7, 182.8], [159, 176.9], [143.6, 168.4], [129.1, 160.4], [122.3, 156.8], [105.4, 147.5], [120.5, 118.4], [118, 111], [113.8, 107.8], [101.3, 109.1], [90.2, 145.2], [93.5, 156], [97, 160]]
+export const PAVED = [[97.4, 178], [98.6, 188.6], [115.1, 194.1], [119.7, 191.8], [133.4, 196.3], [138.7, 195.1], [143.1, 186.8], [167.4, 199.7], [161.9, 210], [158.8, 208.4], [150.2, 224.4], [161.6, 224.4], [176, 199.3], [179.5, 198.5], [208.4, 208.7], [273.2, 231.8], [271.1, 237.7], [299.3, 247.2], [312.3, 251.1], [314.3, 248.6], [316.4, 247.8], [319.8, 247.2], [373.2, 264.5], [368.5, 278.3], [377.1, 283], [409.5, 293.8], [415, 278], [405.8, 263.5], [355.9, 246.2], [321.9, 233.8], [319.7, 230.4], CORNER, CUT0, CUT1, [275.5, 217.5], [246.4, 208.4], [190.1, 190.1], [187.1, 188.3], [187.1, 184.6], [195.7, 169.8], [204.6, 153.8], [224.1, 125.2], [214.7, 120.2], ...PASSAGE, ...ONWARD, [148.3, 113.2], [146.3, 108.6], [142.5, 109.5], [136.2, 103.8], [131.3, 103], [119, 97.3], [114.4, 107.9], [113.8, 107.8], [118, 111], [120.5, 118.4], [139.6, 125.6], [140.7, 123.5], ...MADO, ...THROUGH.slice(1), [175.2, 181.7], [169.7, 182.8], [159, 176.9], [143.6, 168.4], [129.1, 160.4], [122.3, 156.8], [105.4, 147.5], [120.5, 118.4], [118, 111], [113.8, 107.8], [101.3, 109.1], [90.2, 145.2], [93.5, 156], [97, 160]]
 
 // Changes the city's documents before anything is built from them: the five houses' upper storeys are laid out like the
 // other houses copied from photos (b.ph, fronts), and the arcade house is cut in two, its ground floor without the
 // arcade and the bakery. -> how many of the five were found
 export function prepare(buildings, fronts, { relief = false } = {}) { // relief: the fronts nizami50.mjs and arcadeHouses.mjs stand before are left blank
 	let n = 0; const cut = []
+	{ const b = buildings.find(b => !b.mh && b.r.length === 8 && Math.hypot(...toLocal(b.r[0]).map((v, i) => v - [156.9, 129][i])) < 1), two = b && split(b.r.map(toLocal)); if (two) { b.r = [...two[0], two[0][0]].map(toLonLat); buildings.push({ ...b, r: [...two[1], two[1][0]].map(toLonLat) }) } } // the wing on Nizami and the taller part on the lane
 	for (const H of HOUSES) {
 		const b = buildings.find(b => !b.mh && Math.abs(b.r[0][0] - 49.8395) < 0.003 && Math.abs(b.r[0][1] - 40.3726) < 0.002 && inside(H.at, b.r.slice(0, -1).map(toLocal)))
 		if (!b) continue
@@ -387,10 +400,11 @@ export function prepare(buildings, fronts, { relief = false } = {}) { // relief:
 		if (H.relief === 'lane' && relief) { const R = openedLane(b.r.slice(0, -1).map(toLocal)); if (R) { buildings.push({ h: GH, k: 8, r: [...R, R[0]].map(toLonLat) }); b.mh = GH } }
 		if (H.relief === 'scroll' && relief) { const R = openedScroll(b.r.slice(0, -1).map(toLocal)); if (R) { buildings.push({ h: GH, k: 8, r: [...R, R[0]].map(toLonLat) }); b.mh = GH } }
 		if (H.relief === 'passage' && relief) { const R = openedPassage(b.r.slice(0, -1).map(toLocal)); if (R) { buildings.push({ h: GH, k: 8, r: [...R, R[0]].map(toLonLat) }); b.mh = GH } }
+		if (H.relief === 'mado' && relief) { const R = openedMado(b.r.slice(0, -1).map(toLocal)); if (R) { buildings.push({ h: GH, k: 8, r: [...R, R[0]].map(toLonLat) }); b.mh = GH } }
 		if (H.relief === 'cut' && relief) { const R = b.r.slice(0, -1), i = R.findIndex(p => Math.hypot(...toLocal(p).map((v, k) => v - CORNER[k])) < 0.6), back = Math.hypot(...toLocal(R.at(i - 1)).map((v, k) => v - CUT0[k])) < Math.hypot(...toLocal(R.at(i - 1)).map((v, k) => v - CUT1[k])); R.splice(i, 1, ...(back ? [CUT0, CUT1] : [CUT1, CUT0]).map(toLonLat)); b.r = [...R, R[0]] }
 		if (H.keep) continue
 		b.ph = 1
-		fronts.push({ name: 'Nizami', at: toLonLat(H.at), kind: 'ashlar', col: H.col, frame: 'white', even: 1, bay: 4, win: H.win, arched: false, faces: H.faces.map(f => ({ ...f, ...(relief && H.relief && !f.yard && { rows: f.rows.map(r => r.replace(/./g, '.')), hang: [] }), at: toLonLat(f.at) })) })
+		fronts.push({ name: 'Nizami', at: toLonLat(H.at), kind: 'ashlar', col: H.col, frame: 'white', even: 1, bay: 4, win: H.win, arched: false, faces: H.faces.map(f => ({ ...f, ...(relief && (H.relief || f.front) && !f.yard && { rows: f.rows.map(r => r.replace(/./g, '.')), hang: [] }), at: toLonLat(f.at) })) })
 		if (H.long || H.walls.some(w => w.bays.some(b => b.t === 'real'))) cut.push([b, H])
 		if (!H.arcade) continue
 		const ring = b.r.slice(0, -1).map(toLocal), near = q => ring.findIndex(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.6)
