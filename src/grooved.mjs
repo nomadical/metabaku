@@ -3,7 +3,7 @@
 // and the pipes and lamps that have come since. K is a layout: { STRIP's END and on, LEN: its walls' lengths, ground: its arches }.
 import * as THREE from 'three'
 import { SKIN } from './reliefKitCore.mjs?v=1'
-import { curve, tube, scroll, bands, round, joinery, foliage, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=1'
+import { curve, tube, scroll, bands, round, joinery, foliage, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
 import { sheet, lathe } from './xaqani.mjs?v=1'
 
 export const Y = { arch: 4.1, frieze: 4.5, ledge: 5.12, f2: 5.6, f3: 9.8, cornice: 13.55, top: 14.9 }, TINT = { [STONE]: 0xcdac84, [TRIMS]: 0xd4b691, [BASE]: 0xb49270 }, DARK = 0x2a2019

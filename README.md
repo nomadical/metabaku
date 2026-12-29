@@ -66,12 +66,8 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
 - Metro car interior: ["Baku metro wagon blender cycles"](https://sketchfab.com/3d-models/baku-metro-wagon-blender-cycles-47f31fe192d74c9fa48dc8cc7cdb9d26) by ruzgvr96, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); simplified, compressed, window panes and outer box hidden.
 - People in the streets close by (not on phones): bodies from [MakeHuman](https://github.com/makehumancommunity/makehuman)'s base mesh and shapes, CC0 1.0; clothes, hair, faces and walk made for MetaBaku (`scripts/people`).
 - Eyyub Yaqubov walking the boulevard: ["Eyyub Yaqubov's head"](https://sketchfab.com/3d-models/eyyub-yaqubovs-head-0bcd15da9900446aa42b52e5712b4c8d) by Murad Nabiyev, Sketchfab Standard licence; simplified, glasses lenses removed, texture reduced, with a body grown from it (`scripts/build_eyyub.mjs`); the same head, cut at the neck, is on every walker near the camera (`scripts/build_crowd.mjs`) once the cheat code `eyyubyagubovich` is typed on the map (again to undo).
+- The face of the Hajibeyov monument before the Music Academy: ["Uzeyir Hajibeyov"](https://sketchfab.com/3d-models/uzeyir-hajibeyov-ed85523b89164a6b88c1c3746a1934a8) by noe-3d.at, a scan of his bust in Vienna's Donaupark, CC0; face and ears only, narrowed, simplified, glasses and part of the moustache smoothed away. The rest of the figure is our own (`scripts/build_hajibeyov.mjs`, which needs the scan as `raw/hajibeyov_bust.glb`).
 - Buildings from [SketchUp 3D Warehouse](https://3dwarehouse.sketchup.com/), used under its [General Model License](https://3dwarehouse.sketchup.com/tos), geolocated by their authors; ground plates (old Google Earth snapshots) removed, compressed by `scripts/import_warehouse.mjs`; their photo facades redrawn as flat colours of their own by `scripts/restyle_warehouse.mjs` (geometry unchanged):
-  - Baku Business Centre: [model](https://3dwarehouse.sketchup.com/model/d79a1d0f7fad628c3b57208c4baa6192) by Tural C.
-  - 28 May metro station: [model](https://3dwarehouse.sketchup.com/model/b345e901084a729d02961446ff0cd83) by Tural C.
-  - Hajibeyov Baku Music Academy: [model](https://3dwarehouse.sketchup.com/model/6dee648e05bcb68d2a3a2d6c0c07d411) by Teymur H.
-  - State Property Committee: [model](https://3dwarehouse.sketchup.com/model/3d257bb40f9c684c28d9312cf8e19ede) by Teymur H.
-  - State Russian Drama Theatre: [model](https://3dwarehouse.sketchup.com/model/2c2c8c33375a462c2a3a2d6c0c07d411) by Teymur H.
   - Chirag Plaza: [model](https://3dwarehouse.sketchup.com/model/46e7dd92804c082a2a3a2d6c0c07d411) by Teymur H.
   - Baku City Police Department: [model](https://3dwarehouse.sketchup.com/model/b27e1a4df26a0b6728d9312cf8e19ede) by Teymur H.
   - Altes Plaza: [model](https://3dwarehouse.sketchup.com/model/90e58a8b45003f1dce9383f68b37e018) by Tural C.
@@ -96,7 +92,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
   - Дом около гостиницы "Бакы": [model](https://3dwarehouse.sketchup.com/model/aea02f8a9c32800f2a3a2d6c0c07d411) by Teymur H.
   - Жилой комплекс Azinko Holdinq (дом1): [model](https://3dwarehouse.sketchup.com/model/b8001f987534482c2a3a2d6c0c07d411) by Teymur H.
   - Kindergarden at Yasamal: [model](https://3dwarehouse.sketchup.com/model/e6ac346e8d93abe642dbb1ff8e17ac2) by Huseyn
-  - "Mirvari" kafesi ( кафе "Жемчужина"): [model](https://3dwarehouse.sketchup.com/model/5970b54bdc238b0228d9312cf8e19ede) by Teymur H.
   - House 3: [model](https://3dwarehouse.sketchup.com/model/cf1c6e78a7daaa744be97e2e28b1927d) by Alili Ramiz
   - Azerbaijan Republic State Migration Serv: [model](https://3dwarehouse.sketchup.com/model/a7bed5bc24a89b012a3a2d6c0c07d411) by Teymur H.
   - Жилой комплекс AZINKO: [model](https://3dwarehouse.sketchup.com/model/201d3b40a8fd237928d9312cf8e19ede) by Teymur H.

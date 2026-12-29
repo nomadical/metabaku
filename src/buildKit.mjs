@@ -143,12 +143,12 @@ export function foliage(G, x, y, z, rx, ry, seed, n = 500, size = 0.22, tones = 
 }
 export function tree(G, x, z, y, h, seed) { const R = chance(seed), r = h * 0.3, top = y + h * 0.42; G.as(WOOD, 0x6a5a48); G.geo(tube([[x, y - 0.1, z], [x + 0.1 * R(1), y + h * 0.2, z], [x + 0.2 * (R(2) - 0.5), top + 0.5, z + 0.2 * (R(3) - 0.5)]], h * 0.02, 6, 7)); for (let i = 0; i < 4; i++) { const a = i * 1.57 + R(i + 9), c = [x + Math.cos(a) * r * 0.5, top + h * (0.2 + 0.1 * R(i + 4)), z + Math.sin(a) * r * 0.5]; G.as(WOOD, 0x6a5a48); G.geo(tube([[x, top - 0.2, z], [(x + c[0]) / 2, top + h * 0.06, (z + c[2]) / 2], c], h * 0.011, 4, 5)); foliage(G, ...c, r * 0.66, r * 0.56, seed + i * 3.3, 260) } }
 
-function solidMaterial(uNight, shade) {
+function solidMaterial(uNight, shade, bounce = 0) {
 	const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, envMapIntensity: 0.4 })
 	mat.onBeforeCompile = sh => {
 		Object.assign(sh.uniforms, { uNight, bkGrain: { value: grain() } }, shade?.uniforms)
 		sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aK; attribute vec2 aU; attribute vec4 aGlow; varying vec2 bkU; varying float bkK; varying vec3 bkGlow; varying vec3 csN;' + (shade ? 'attribute float aSky; varying vec3 csP;' : '') + ' varying float bkSkyV;')
-			.replace('#include <begin_vertex>', '#include <begin_vertex>\nbkU = aU; bkK = floor(aK.x * 255.0 + 0.5); bkGlow = aGlow.rgb; csN = normal; bkSkyV = ' + (shade ? 'aSky; csP = position;' : '1.0;'))
+			.replace('#include <begin_vertex>', '#include <begin_vertex>\nbkU = aU; bkK = floor(aK.x * 255.0 + 0.5); bkGlow = aGlow.rgb; csN = normal; bkSkyV = ' + (shade ? `mix(${bounce.toFixed(3)}, 1.0, aSky); csP = position;` : '1.0;'))
 		sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 			uniform sampler2D bkGrain; uniform float uNight; varying vec2 bkU; varying float bkK, bkSkyV; varying vec3 bkGlow, csN; ${shade ? CLOSE_SUN : ''}
 			#define bkSky clamp(bkSkyV, 0.0, 1.0)
@@ -204,7 +204,7 @@ function solidMaterial(uNight, shade) {
 			{ float o = 0.12 + 0.88 * pow(bkSky, 1.25); reflectedLight.indirectDiffuse *= o * mix(vec3(1.06, 0.98, 0.88), vec3(1.0), bkSky); reflectedLight.indirectSpecular *= o * o; }`)
 			.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * bkGlow * uNight * 2.4 * (0.35 + 0.65 * bkSky);')
 	}
-	mat.customProgramCacheKey = () => 'buildkit-solid' + (shade ? 1 : 0)
+	mat.customProgramCacheKey = () => 'buildkit-solid' + (shade ? 1 + bounce : 0)
 	return mat
 }
 
@@ -269,15 +269,15 @@ function meshes(G) {
 
 // draw(G): the building, in the coordinates of `matrix`. A simple version always stands there; the full one is built when the eye first
 // comes within `near` metres and shown from there on inwards. small: the simple one only (phones, light mode).
-// also(): more geometry that throws shadows on it, in the page's coordinates
-export function raise(draw, { matrix = null, uNight, small = false, near = 220, also = null, up = 0, glass = {}, px = 3072, name = 'building' }) {
+// bounce: the light pale surfaces throw into each other's hollows, 0..1. also(): more geometry that throws shadows on it, in the page's coordinates
+export function raise(draw, { matrix = null, uNight, small = false, near = 220, also = null, up = 0, bounce = 0, glass = {}, px = 3072, name = 'building' }) {
 	const make = fine => { const G = builder(fine, matrix); draw(G); return meshes(G) }
 	const group = new THREE.Group(), far = make(false), mats = [solidMaterial(uNight, null), glassMaterial(uNight, null, glass), clearMaterial()]; group.name = name
 	far.forEach(m => { const k = m.userData.k; m.material = mats[k]; m.castShadow = k < 2; m.receiveShadow = true; m.name = name + '-far'; group.add(m) })
 	if (small) return group
 	const box = new THREE.Box3().setFromObject(far[0]), eye = new THREE.Vector3(); let full = null
 	const build = () => {
-		full = make(true); const shade = closeShade(full.filter(m => m.userData.k < 2), { also: also ? also() : [], px, up }), near = [solidMaterial(uNight, shade), glassMaterial(uNight, shade, glass), clearMaterial()], base = far[0].geometry.attributes.aTBase?.array[0]
+		full = make(true); const shade = closeShade(full.filter(m => m.userData.k < 2), { also: also ? also() : [], px, up }), near = [solidMaterial(uNight, shade, bounce), glassMaterial(uNight, shade, glass), clearMaterial()], base = far[0].geometry.attributes.aTBase?.array[0]
 		full.forEach(m => {
 			m.material = near[m.userData.k]; m.material.defines = { ...m.material.defines, ...far[0].material.defines }; m.name = name + '-near'; m.castShadow = m.userData.k === 0; m.receiveShadow = false; m.visible = false
 			if (base !== undefined) m.geometry.setAttribute('aTBase', new THREE.BufferAttribute(new Float32Array(m.geometry.attributes.position.count).fill(base), 1))

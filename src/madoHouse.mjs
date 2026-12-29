@@ -7,7 +7,7 @@ import { SKIN } from './reliefKitCore.mjs?v=1'
 import { TINT, potted, stoneRail } from './grooved.mjs?v=1'
 import { lathe } from './xaqani.mjs?v=1'
 import { street, storeys, pipe } from './scrollHouse.mjs?v=1'
-import { builder, finish, scroll, tube, curve, column, cooler, foliage, STONE, TRIMS, IRON, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=1'
+import { builder, finish, scroll, tube, curve, column, cooler, foliage, STONE, TRIMS, IRON, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
 
 const S = SKIN, Y = K.Y, STEEL = 0x6f7c8c, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), RZ = a => new THREE.Matrix4().makeRotationZ(a)
 // sign(wall, x0, x1, y0, y1, z, name, look), x along that wall -> as reliefKit.mjs' finish()

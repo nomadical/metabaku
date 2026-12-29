@@ -4,7 +4,7 @@ import * as K from './cornerCafeCore.mjs?v=1'
 import { SKIN } from './reliefKitCore.mjs?v=1'
 import { TINT, potted, stoneRail, courses } from './grooved.mjs?v=1'
 import { lathe } from './xaqani.mjs?v=1'
-import { builder, finish, pierce, curve, tube, scroll, bands, round, balusters, joinery, foliage, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=1'
+import { builder, finish, pierce, curve, tube, scroll, bands, round, balusters, joinery, foliage, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
 
 const S = SKIN, Y = K.Y, E = K.END, PINK = 0xd8486c, STEEL = 0x8b96a4, DARK = 0x2a2420, WOODEN = 0x8a4a22
 export const CORNER_NAMES = [['Corner', 'bare'], ['CHILL', 'chill'], ['OUT', 'chill'], ['TERRACE', 'bare']]

@@ -277,10 +277,10 @@ export function buildMonuments(doc, proj, ground) {
 		g.setAttribute('aTBase', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(base), 1))
 		return g
 	})
-	const spots = [], models = []
+	const spots = [], models = [], bronzes = []
 	for (const m of doc.monuments || []) {
 		const [x, z] = proj(...m.at), ry = Math.PI - (m.f || 0) * Math.PI / 180 // bearing -> rotation of local +z
-		const parts = monumentParts(m), base = ground(x, z)
+		const parts = monumentParts(m), base = ground(x, z) + (m.up ?? 0)
 		metal.push(...place(parts.metal, x, z, ry, base)); stone.push(...place(parts.stone, x, z, ry, base))
 		spots.push({ x, z, r: Math.max(1.2, (m.pw || 2) * 0.8) })
 		if (m.model) models.push({ m, x, z, ry, base })
@@ -304,14 +304,20 @@ export function buildMonuments(doc, proj, ground) {
 		const holder = new THREE.Group()
 		holder.position.set(x, base + (m.ph ?? 0), z); holder.rotation.y = ry
 		group.add(holder)
-		loadGLB(new URL(`../data/models/${m.model}.glb?v=1`, import.meta.url)).then(obj => {
+		loadGLB(new URL(`../data/models/${m.model}.glb?v=4`, import.meta.url)).then(obj => {
 			if (!obj) return
+			if (m.own) { // our own model, to scale, its origin on the pedestal's middle, its bronze as it should look (scripts/build_hajibeyov.mjs)
+				obj.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.envMapIntensity = 0.26; o.material.emissive.copy(o.material.color); bronzes.push(o.material) } })
+				holder.add(obj); terrainMode(holder, 'off')
+				for (const b of bronzes) { const was = b.onBeforeCompile; b.onBeforeCompile = function (s, r) { was?.call(this, s, r); s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= vColor.rgb * (0.12 + 0.88 * max(0.0, dot(normal, vec3(0.35, -0.45, 0.82))));') }; b.customProgramCacheKey = () => 'own-bronze' } // lit from below in front
+				return
+			}
 			const box = new THREE.Box3().setFromObject(obj), c = box.getCenter(new THREE.Vector3()), k = (m.fh || 2.5) / (box.max.y - box.min.y)
 			obj.position.set(-c.x, -box.min.y, -c.z)
 			const fit = new THREE.Group(); fit.scale.setScalar(k); fit.add(obj); holder.add(solidify(fit))
 			terrainMode(holder, 'off')
 		})
 	}
-	const update = night => { metalMat.emissiveIntensity = 0.09 * night; stoneMat.emissiveIntensity = 0.05 * night }
+	const update = night => { for (const b of bronzes) b.emissiveIntensity = 1.1 * night; metalMat.emissiveIntensity = 0.09 * night; stoneMat.emissiveIntensity = 0.05 * night }
 	return { group, spots, update, count: (doc.monuments || []).length }
 }

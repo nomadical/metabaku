@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import * as K from './laneHousesCore.mjs?v=1'
 import { SKIN } from './reliefKitCore.mjs?v=1'
 import { groundFloor, storeys, terrace, slab, lattice, downpipe, spots, potted, rnd, Y, TINT, DARK } from './grooved.mjs?v=1'
-import { builder, finish, curve, tube, scroll, pierce, cooler, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=1'
+import { builder, finish, curve, tube, scroll, pierce, cooler, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=2'
 import { sheet, lathe } from './xaqani.mjs?v=1'
 
 const S = SKIN, PVC = 0xe9e8e3, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z)
