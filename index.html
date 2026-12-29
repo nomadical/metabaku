@@ -698,6 +698,7 @@
 		import { landmarkSolids } from './src/oldLandmarksCore.mjs?v=4'
 		import { buildFountainsSquare } from './src/fountainsSquare.mjs?v=1'
 		import { CornerShade, addShade } from './src/cornerShade.mjs?v=1'
+		import { createDress } from './src/dress.mjs?v=1'
 		import { shed } from './src/lean.mjs?v=1'
 		import { buildNizami } from './src/nizami.mjs?v=1'
 		import { prepare as prepareNizami, clearPaving, LIONS, offSteps } from './src/nizamiCore.mjs?v=1'
@@ -1150,6 +1151,7 @@
 			const far = buildFarCity({ roads: farCity.roads, buildings: farCity.buildings.filter(b => !isFlameTower(b) && !isLandmark(b) && !isDetail(b)).map(b => ({ P: ring(b), h: b.h })).filter(b => b.P.length > 2), proj, ground, hwOf, uNight })
 			scene.add(far); farCity = null
 		}
+		const dressed = SMALL ? null : createDress({ scene, ground }) // real stone on the plain blocks near by (dress.mjs)
 		const standIns = {} // per downloaded model, the plain buildings standing in for it (below)
 		for (const b of buildingsDoc.buildings) {
 			if (isFlameTower(b)) { flameTowers.push(b); continue } // replaced by lofted flames below
@@ -1190,6 +1192,7 @@
 			bw.base = b.base || 0; bw.foot = b.foot || 0
 			const roof = pitch || { kind: 'flat', colour: roofColour(b, r1, r2) }
 			try { bw.building(ring, holes, b.h, mh, isGlass(b) ? GLASS_K : sov ? sov.cls : st || b.k, r1, wall, roof, tiers, sov && sov.edges, !!(b.oc || b.ph), stepOf.get(b)) } catch (e) { continue }
+			if (dressed && !b.oc && !b.ph && !mh && !tiers && !pitch && !isGlass(b)) dressed.add({ P: ring, h: b.h, cls: sov ? sov.cls : st || b.k, seed: r1, edges: sov && sov.edges, wall, base: bw.base })
 			if (b.oc || b.ph) oldHouses.push({ id: b, front: fronts.find(f => insideRing(...f.p, ring)), P: ring, holes, h: b.h, base: bw.base, foot: bw.foot, from: mh, wall })
 			if (sov) {
 				// lift machine rooms on the roof over each stairwell of the taller blocks (the shader's stair bays)
@@ -2925,6 +2928,7 @@
 			prof.mark('lamps, glints')
 			{ const f = camera.getWorldDirection(new THREE.Vector3()); if (play.bus) roadBuses.push(play.bus); const low = !longAgo() && camera.position.y - ground(camera.position.x, camera.position.z) < 45; closeCars.begin(dtSec, camera.position, playWorld?.loose ?? [], low); if (playWorld && cine.mode !== 'drive') playWorld.update(dtSec, camera.position.x, camera.position.z); play.foot(dtSec, cine.mode === 'walk' && !longAgo()); traffic.update(dtSec, { finer: closeCars.finer, player: play.bus, cam: camera.position, sig: uSig.value, hour: virtual / 3600000 + 4, night: uNight.value, viewportHeight: renderer.domElement.height / baseDpr, fwd: [f.x, f.z], buses: roadBuses }); closeCars.end() }
 			prof.mark('traffic')
+			dressed?.update(camera.position, !longAgo())
 			pedestrians.update(dtSec, { car: play.player, cam: camera.position, hour: virtual / 3600000 + 4, above: camera.position.y - ground(camera.position.x, camera.position.z) })
 			prof.mark('pedestrians')
 			let hall = null
@@ -3059,7 +3063,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { parked: parkedCars, ground, play, theWorld, closeCars, walk, prof, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), houseTiles: () => gbaLod && gbaLod.stats(), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { dressed, parked: parkedCars, ground, play, theWorld, closeCars, walk, prof, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), houseTiles: () => gbaLod && gbaLod.stats(), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>

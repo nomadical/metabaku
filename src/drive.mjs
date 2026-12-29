@@ -150,6 +150,7 @@ export function createDrive({ scene, camera, world, walk, ground, input, sound, 
 			at.set(body.x - dx * far, y + up, body.z - dz * far)
 			let t = 1; for (let i = 3; i <= 12; i++) { const q = i / 12, x = mix(aim.x, at.x, q), z = mix(aim.z, at.z, q), h = mix(aim.y, at.y, q); if (walk.stops(x, z, h - 0.15, 0.3, 0.25, 0)) { t = (i - 1.2) / 12; break } }
 			at.lerpVectors(aim, at, Math.max(0.2, t))
+			{ const near = clamp((3.4 - Math.hypot(at.x - body.x, at.z - body.z)) / 1.6, 0, 1); at.y = Math.max(at.y, y + 2.75 * near) } // a wall close behind: over the roof, not into the car
 			at.y = Math.max(at.y, ground(at.x, at.z) + 0.75)
 			if (cut >= 0.99 && camAt.distanceTo(at) > 30) camAt.copy(at)
 			camAt.lerp(at, 1 - Math.exp(-dt * 16)); if (camAt.distanceTo(at) > 12) camAt.copy(at)
