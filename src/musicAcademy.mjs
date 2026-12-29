@@ -17,6 +17,7 @@ export function musicAcademy(spec, proj, uNight, ground = null, { small = false 
 
 // after photos at night: warm light up the pylons, the attics and the columns, the Opera Studio left to the street
 function flood(x, y, z, n) {
+	if (Math.abs(x) < 1.7 && Math.abs(z - MONUMENT.z) < 1.9 && y > PLAZA + 0.31 && n.y < 0.75) { const k = 0.09 * (0.45 + 0.55 * Math.max(0, n.z)); return [k, 0.84 * k, 0.6 * k] } // the monument's stone
 	if (z > 0.7 || n.y > 0.75) return null
 	if (z < -49.05) return y < OPERA.canopy && x < OPERA.x0 + 3 ? [0.16, 0.14, 0.1] : [0.022, 0.023, 0.025]
 	const fall = (from, reach, k) => k * Math.max(0, 1 - Math.max(0, y - from) / reach) ** 1.4
@@ -193,8 +194,7 @@ function forecourt(G) {
 	const r = PLAZA / n; G.as(CUT, 0xc9c1b4); G.face([-X, PLAZA - r, F], [X, PLAZA - r, F], [X, PLAZA, F], [-X, PLAZA, F]); for (let i = 1; i < n; i++) G.box(-X, X, i === n - 1 ? LOW : PLAZA - r * (i + 1), PLAZA - r * i, F - 0.05 + TREAD * (i - 1), F + TREAD * i, 'kb')
 	// reddish bands laid in the square's paving
 	if (G.fine) { G.as(CUT, PINK); const zc = MONUMENT.z, tie = (P, w = 0.34) => { for (let i = 1; i < P.length; i++) G.strut([P[i - 1][0], PLAZA + 0.002, P[i - 1][1]], [P[i][0], PLAZA + 0.002, P[i][1]], w, 0.008, [0, 1, 0]) }; for (const s of [-1, 1]) { tie([[s * 4.2, end + 0.3], [s * 7, zc - 3], [s * 7, zc + 3], [s * 4.2, F - 0.4]]); tie([[s * 7, zc], [s * 10, zc], [s * 10, zc - 4], [s * 14, zc - 4], [s * 14, zc + 4], [s * 18, zc + 4], [s * 18, zc - 4], [s * 23, zc - 4], [s * 23, zc + 4], [s * 26.5, zc + 4]]); tie([[s * 10, zc], [s * 10, zc + 4], [s * 14, zc + 4]]) } }
-	// the monument's slab; the figure on its column stands on it (data/monuments.json)
-	G.as(CUT, 0x8d7670); G.box(-MONUMENT.slab, MONUMENT.slab, PLAZA, PLAZA + 0.14, MONUMENT.z - MONUMENT.slab, MONUMENT.z + MONUMENT.slab, 'b')
+	monument(G)
 	// planted terraces either side: low walls stepping down outwards, grass, shrubs, firs, lamps
 	for (const s of [-1, 1]) {
 		const B = [[FLIGHTS[0][0], 17.5, 2.55, -0.02, 4.6], [FLIGHTS[1][0], 20.5, 1.95, 4.6, 8.2], [17.5, bed, 1.6, WING.z + 0.6, 4.6], [20.5, bed, 1.3, 4.6, 11.4]]
@@ -203,4 +203,23 @@ function forecourt(G) {
 		;[[11.8, 2.2, 0.95, 1.25, 3.2], [14.4, 1.8, 1.1, 1.4, 3.3], [17.6, 6.4, 0.7, 0.55, 2.2], [19.3, 6.3, 0.6, 0.5, 2.15]].forEach(([x, zt, rx, ry, yt], i) => foliage(G, s * x, yt, zt, rx, ry, 11 * i + s, 420, 0.2, [0x4a6236, 0x5b7540, 0x3f562f, 0x67804a]))
 		for (const [x, zt, y0] of [[18.6, 10, PLAZA], [18.6, 20.4, PLAZA]]) { G.as(METAL, 0xb9bdbd); G.turn(s * x, zt, [[0.16, 0], [0.16, 0.2], [0.07, 0.35], [0.05, 3.1]], 12, y0); for (const [dx, h] of [[-0.55, 2.9], [0, 3.25], [0.55, 2.9]]) { G.as(METAL, 0xb9bdbd); if (dx) G.strut([s * x, y0 + 2.6, zt], [s * x + dx, y0 + h - 0.12, zt], 0.05, 0.05, UP); G.as(PLASTER, 0xf4f2ea); const f = G.L.length; G.geo(new THREE.SphereGeometry(0.19, G.fine ? 14 : 6, G.fine ? 10 : 4).translate(s * x + dx, y0 + h + 0.08, zt)); for (let i = f; i < G.L.length; i += 3) { G.L[i] = 1; G.L[i + 1] = 0.94; G.L[i + 2] = 0.82 } } }
 	}
+}
+
+// ---------- the Hajibeyov monument's stone: a platform of two low steps, a drum of red granite with a square back, the name in gold.
+// The bronze figure on it: data/models/hajibeyov_monument.glb (scripts/build_hajibeyov.mjs), put there by data/monuments.json
+function monument(G) {
+	const { z: Z, step, steps, h, r, zc, side, panel, back } = MONUMENT, GRANITE = 0x75564e, PALE = 0x8a7068, n = G.fine ? 28 : 8
+	const cap = (S, y) => { for (let i = 0; i < S.length; i++) { const a = S[i], b = S[(i + 1) % S.length]; G.tri([0, y, Z], [a[0], y, a[1]], [b[0], y, b[1]], [0, 1, 0]) } }
+	const arc = (R, c, half, k) => Array.from({ length: k + 1 }, (_, i) => { const a = -half + 2 * half * i / k; return [Math.sin(a) * R, Z + c + Math.cos(a) * R] })
+	for (let i = 0; i < steps; i++) { // the lower step reaches further; corners stand out to the sides
+		const o = (steps - 1 - i) * 0.34, y = PLAZA + step * i, half = 0.86, S = [[-3.75 - o, Z - 2 - o], [-3.3 - o, Z + 1.75], [-3.05 - o, Z + 2.75 + o * 0.4], ...arc(3.55 + o, 0, half, n), [3.05 + o, Z + 2.75 + o * 0.4], [3.3 + o, Z + 1.75], [3.75 + o, Z - 2 - o]]
+		G.as(PLASTER, i ? GRANITE : PALE); G.mould(S, y, [[0, 0], [0, step - 0.02], [-0.02, step]]); G.as(CUT, i ? PALE : 0x9c857c); cap(S.map(([x, z]) => [x * 0.994, z]), y + step)
+	}
+	const y0 = PLAZA + step * steps, a = Math.asin(MONUMENT.front[0] / r), S = [...arc(r, zc, a, n), [side, Z + 0.68], [side, Z - 0.3], [panel, Z - 0.3], [panel, Z + back], [-panel, Z + back], [-panel, Z - 0.3], [-side, Z - 0.3], [-side, Z + 0.68]]
+	const Q = G.fine ? [[0.3, 0], [0.3, 0.26], [0.27, 0.3], [0.295, 0.35], [0.3, 0.41], [0.28, 0.48], [0.22, 0.53], [0.16, 0.56], [0.12, 0.63], [0.09, 0.73], [0.085, 0.78], [0.115, 0.8], [0.125, 0.84], [0.115, 0.88], [0.06, 0.9], [0.02, 0.95], [0, 1.02], [0, 2.74], [-0.02, 2.77], [0.015, 2.79], [0.025, 2.83], [0.015, 2.87], [-0.04, 2.9], [-0.045, h]] : [[0.3, 0], [0.3, 0.46], [0.09, 0.75], [0, 1], [0, 2.8], [-0.045, h]]
+	G.as(PLASTER, GRANITE); G.mould(S, y0, Q); cap(S.map(([x, z]) => [x * 0.965, Z + (z - Z) * 0.965]), y0 + h)
+	if (!G.fine) return
+	// the name follows the drum's curve
+	G.as(METAL, 0xc9a24a); const on = (x, y) => [Math.sin(x / r) * (r + 0.002), y0 + y, Z + zc + Math.cos(x / r) * (r + 0.002)]
+	K.CARVED.forEach((t, i) => { const size = [0.125, 0.165, 0.085][i], y = [2.2, 1.95, 1.8][i], { strokes, w } = line(t); for (const [a, b, e, f] of strokes) { const x0 = (a - w / 2) * size, x1 = (e - w / 2) * size, m = (x0 + x1) / 2 / r; G.strut(on(x0, y + b * size), on(x1, y + f * size), size * 0.13, 0.012, [Math.sin(m), 0, Math.cos(m)]) } })
 }

@@ -16,5 +16,5 @@ export const OPERA = { x0: -35.9, x1: 33.9, z0: -77.3, z1: -49.1, top: 19.2, low
 // the forecourt: flights [half width, highest floor, steps, where the top step's edge lies]
 export const FLIGHTS = [[10.6, FLOOR, 3, 3.3], [15.5, FLOOR - 0.45, 7, 5.9]], RISE = 0.15, TREAD = 0.36
 export const SQUARE = { half: 27, front: 23.2, steps: 5, bed: 33 }
-export const MONUMENT = { z: 15.2, slab: 3.6, r: 1.32, h: 3.2 }
-export const NAME = ['BAKI MUSİQİ AKADEMİYASI', 'ÜZEYİR HACIBƏYLİ ADINA'], SCHOOL = ['İXTİSAS MUSİQİ', 'MƏKTƏB-STUDİYASI'], STUDIO = ['OPERA', 'STUDİYASI']
+export const MONUMENT = { z: 13.3, step: 0.15, steps: 2, h: 3.1, r: 1.22, zc: 0.27, front: [1.12, 0.75], side: 1.2, panel: 1.13, back: -1.08 } // its platform's steps; the stone: a round front about zc, flat sides
+export const NAME = ['BAKI MUSİQİ AKADEMİYASI', 'ÜZEYİR HACIBƏYLİ ADINA'], SCHOOL = ['İXTİSAS MUSİQİ', 'MƏKTƏB-STUDİYASI'], STUDIO = ['OPERA', 'STUDİYASI'], CARVED = ['ҮЗЕЈИР', 'ҺАҸЫБƏЈОВ', '1885-1948'] // on the monument, in the alphabet of 1960

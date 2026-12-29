@@ -969,7 +969,7 @@
 		// canopy map, and 34% still do when all are moved 25 m aside
 		const REGISTER = /[?&]register\b/.test(location.search) && !LITE
 		const parkDetailReq = fetchJSON('./data/park_detail.json?v=5')
-		const monumentsReq = fetch('./data/monuments.json?v=8').then(r => r.ok ? r.json() : {}).catch(() => ({}))
+		const monumentsReq = fetch('./data/monuments.json?v=9').then(r => r.ok ? r.json() : {}).catch(() => ({}))
 		const terrainReq = loadTerrain(new URLSearchParams(location.search).has('flat') ? null : './data/terrain') // ?flat: the old flat city, for comparison
 		// the GBA houses: downloaded, parsed and built into tiles by a worker (gbaWorker.mjs), started now
 		const GBA_URL = new URL('./data/buildings_gba.json?v=25', location.href).href
