@@ -5,8 +5,8 @@
 // and its signed distance to the nearest crossing; extra vertices sit wherever those functions kink, so
 // linear interpolation between vertices is exact.
 import * as THREE from 'three'
-import { NOISE } from './surfaceDetail.mjs?v=27'
-import { surfaceKind } from './surfaceWeather.mjs?v=1'
+import { NOISE } from './surfaceDetail.mjs?v=28'
+import { surfaceKind } from './surfaceWeather.mjs?v=2'
 import { streetArrays } from './streetsCore.mjs?v=8'
 export { key, lanesOf, travelHwOf, sideOf, hwOf, kerbLaneOf, streetArrays } from './streetsCore.mjs?v=8'
 

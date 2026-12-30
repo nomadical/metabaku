@@ -46,12 +46,13 @@ export function createTouchPad({ canvas, walk, onMode, onStart, coarse }) {
 	function setMode(m) {
 		mode = m
 		el.dataset.mode = m
-		const first = m === 'walk' || m === 'fly'
+		el.dataset.body = String(['walk', 'fly', 'drive', 'bird', 'cat'].includes(m))
+		const first = m === 'walk' || m === 'fly' || m === 'drive' || m === 'bird' || m === 'cat'
 		show(first && (coarse || !el.hidden))
 	}
 
 	canvas.addEventListener('pointerdown', e => {
-		if (mode !== 'walk' && mode !== 'fly') return
+		if (el.dataset.body !== 'true') return
 		if (e.pointerType === 'mouse') { show(false); return } // back to the mouse and keys
 		if (el.hidden) show(true)
 		const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top

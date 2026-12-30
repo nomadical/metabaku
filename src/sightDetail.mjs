@@ -4,7 +4,7 @@
 // roof and pitch, fountains, gate towers). Footprints are OSM (data/city_detail.json `sights`, built by
 // scripts/build_sight_detail.mjs); the forms are hand-modelled from photos and approximate.
 import * as THREE from 'three'
-import { surfaceKind } from './surfaceWeather.mjs?v=1'
+import { surfaceKind } from './surfaceWeather.mjs?v=2'
 import { heydarFoundation } from './heydarFoundation.mjs?v=1'
 import { STATELY } from './stately.mjs?v=3'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'

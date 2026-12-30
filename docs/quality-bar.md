@@ -19,12 +19,12 @@ What follows is how to get there, learnt from that house. It is a working method
 | What | The bar | Now |
 |---|---|---|
 | Fronts | Nizami 50 | It, the two arcade houses opposite, the five tall arches next to it (`src/tallArches.mjs`) and the 1890 house on the corner of Gogol Street (`src/cutCorner.mjs`). The other neighbours are flat |
-| Ground, kerbs, furniture | Setts, joints, wear; benches and lamps with real joints and castings | Nizami's paving recoloured only |
+| Ground, kerbs, furniture | Setts, joints, wear; benches and lamps with real joints and castings | Scanned asphalt, slabs, earth and grass near by (`src/surfaceScan.mjs`); kerbs and furniture still plain |
 | Shop windows | Real goods and displays with depth, lit as shops are | Within 34 m real goods and dressed dummies behind the glass, by the kind of shop (`src/shopWindows.mjs`); the shelves on the rooms' walls, far windows, phones and light mode are still painted |
 | Interiors | Skirting, door frames, fittings, lamps that light the room, things on the tables | The arcade's vaults (`src/arcadeInside.mjs`) are there; rooms are plain boxes |
 | People | Natural proportions, faces, clothes with folds, varied age and build, natural walk and idling | Twelve people within 150 m, young and old, slim and heavy, a boy and a girl, some with bags or phones, walking, standing, talking, and in Nizami's walk-in shops and cafés sitting, eating, browsing, serving (`src/people.mjs`, `src/shopPeople.mjs`). Still to come: more faces, children in the shops; cartoon figures remain on phones and further off |
 | Cars, buses, trains | Panel gaps, glass, wheels, lights, interiors seen through the windows | To be reviewed |
-| Trees and plants | Bark, branches, leaves with light through them | Rounded low-poly lumps |
+| Trees and plants | Bark, branches, leaves with light through them | Near by: scanned bark, branches, life-size leaves the sun shines through, on trees, palms and shrubs (`src/leafTrees.mjs`, `src/leafShapes.mjs`). Beyond 250 m, on phones and in light mode: rounded low-poly lumps |
 
 ## What it may cost
 

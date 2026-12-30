@@ -193,6 +193,13 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 	function whistle() { if (!on) return; note('sine', 1700, 2700, 0, 0.28, 0.16); note('sine', 1900, 3000, 0.36, 0.4, 0.16) }
 	// a wedding convoy's horns (streetLife.mjs): two cars, short short long, twice
 	function horns() { if (!on) return; [0, 0.22, 0.44, 1.3, 1.52, 1.74].forEach((t, i) => { const long = i % 3 === 2 ? 0.5 : 0.14; for (const f of i < 3 ? [392, 494] : [440, 554]) note('square', f, f, t, long, 0.07) }) }
+	// the player's horn (drive.mjs), and a pigeon's wings and voice (bird.mjs)
+	function beep() { if (!on) return; for (const f of [415, 522]) note('square', f, f, 0, 0.32, 0.09) }
+	function flap() { if (!on) return; knock(620, 0.22, 0.07, A.master); knock(1900, 0.07, 0.05, A.master, 0.02) }
+	function coo() { if (!on) return; note('sine', 330, 395, 0, 0.22, 0.12); note('sine', 400, 350, 0.24, 0.5, 0.14) }
+	// a job done, or missed (jobs.mjs)
+	function done() { if (!on) return; [523, 659, 784].forEach((f, i) => note('triangle', f, f, i * 0.11, 0.24, 0.16)) }
+	function missed() { if (!on) return; note('triangle', 330, 247, 0, 0.5, 0.16) }
 	// a cat (cats.mjs): a rising, falling cry with a waver in it
 	function miaow() {
 		if (!on) return
@@ -219,5 +226,5 @@ export function createSound({ shores, jets, ground, button, onChange }) {
 	function kick() { if (!on) return; knock(190, 0.7, 0.1, A.master); knock(900, 0.2, 0.04, A.master) }
 	// a tea glass set down on its saucer (glasses.mjs)
 	function clink() { if (!on) return; note('sine', 2350, 2350, 0, 0.16, 0.1); note('sine', 3520, 3520, 0.01, 0.12, 0.05) }
-	return { update, set, thud, miaow, dice, whistle, horns, bell, splash, kick, clink, toggle() { saved = null; set(!on) }, get on() { return on }, get graph() { return A }, get heard() { return heard.size } }
+	return { beep, flap, coo, done, missed, update, set, thud, miaow, dice, whistle, horns, bell, splash, kick, clink, toggle() { saved = null; set(!on) }, get on() { return on }, get graph() { return A }, get heard() { return heard.size } }
 }

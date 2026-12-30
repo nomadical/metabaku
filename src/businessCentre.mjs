@@ -1,9 +1,9 @@
 // Draws Baku Business Centre (measures and sources: businessCentreCore.mjs) with buildKit.mjs.
 // Guesses: the rooms, the plant on the roof, how it is lit at night.
 import * as THREE from 'three'
-import { raise, foliage, tube, CUT, METAL, PAVED, PLASTER, ROOF, WOOD } from './buildKit.mjs?v=4'
+import { raise, foliage, tube, CUT, METAL, PAVED, PLASTER, ROOF, WOOD } from './buildKit.mjs?v=5'
 import { plan } from './cityMosques.mjs?v=4'
-import { line } from './letters.mjs?v=2'
+import { line } from './letters.mjs?v=3'
 import * as K from './businessCentreCore.mjs?v=1'
 
 const DARK = 0x807b77, SEAM = 0xb4b7ba, UNDER = 0x6a6b6d, TOP = 0xb4b4b6, WHITE = 0xe6e6e1, PALE = 0xd9d3c5, GAP = 0xaaa498, STEEL = 0xb0b3b6, FRAME = 0x9aa3a3, BLACK = 0x1b1d20, BRONZE = 0x4a352b

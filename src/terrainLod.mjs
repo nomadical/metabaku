@@ -10,9 +10,10 @@
 import * as THREE from 'three'
 import { makeGround } from './groundSample.mjs?v=5'
 
-const TAU = 0.0008, NEAR_MIN = 1100, MARGIN = 0.3
+export const GROUND_CELLS = 64, NEAR_MIN = 1100 // grid cells to a tile, and where the coarse ground and streets begin (m)
+const TAU = 0.0008, MARGIN = 0.3
 
-export function buildTerrainLod(terrain, material, { base = 1, cells = 64, levels = 4 } = {}) {
+export function buildTerrainLod(terrain, material, { base = 1, cells = GROUND_CELLS, levels = 4 } = {}) {
 	const { x0, z0, step, w, h, patches } = terrain.grid
 	// the finer pieces in the grid's own cells: their tiles' nearest versions are drawn at a piece's step there
 	const fine = (patches || []).map(patch => ({ i0: (patch.x0 - x0) / step, i1: (patch.x0 - x0 + (patch.w - 1) * patch.step) / step, j0: (patch.z0 - z0) / step, j1: (patch.z0 - z0 + (patch.h - 1) * patch.step) / step, n: Math.round(step / patch.step), at: makeGround({ ...patch, patches: null }, patch.data) }))

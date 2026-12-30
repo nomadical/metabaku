@@ -1,6 +1,6 @@
 // Ground detail from OSM: asphalt road surfaces, parks/green areas, and instanced trees.
 import * as THREE from 'three'
-import { crownLight } from './toon.mjs?v=7'
+import { crownLight } from './toon.mjs?v=8'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 import earcut from '../lib/earcut-2.2.4.mjs'
 

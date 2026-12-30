@@ -3,10 +3,11 @@
 // is there all along and stays until the detailed one has come. No three.js here: `show` and `drop` do that part.
 // farTiles: meshes with userData.tile "i,j"; keys: every tile of the grid of `size` that has detail;
 // build(key): a promise of the tile (null if empty); show(tile): its meshes, hidden; drop(mesh): off the scene and the GPU.
+// origin: the corner of the grid. The detailed streets come and go the same way (streetWorker.mjs).
 // Detail shows within `dist` (+ half the camera height), is asked for `ahead` m before that and dropped `keep` m beyond.
-export function houseStream(farTiles, keys, { size, dist, ahead = 800, keep = 2000, most = 2, build, show, drop }) {
+export function houseStream(farTiles, keys, { size, origin = [0, 0], dist, ahead = 800, keep = 2000, most = 2, build, show, drop }) {
 	const tiles = new Map(), waiting = []
-	const slot = k => { let t = tiles.get(k); if (!t) { const [i, j] = k.split(',').map(Number); tiles.set(k, t = { key: k, near: null, far: [], x0: i * size, z0: j * size, detail: false, asked: false, isFar: null, tries: 0, d: Infinity }) } return t }
+	const slot = k => { let t = tiles.get(k); if (!t) { const [i, j] = k.split(',').map(Number); tiles.set(k, t = { key: k, near: null, far: [], x0: origin[0] + i * size, z0: origin[1] + j * size, detail: false, asked: false, isFar: null, tries: 0, d: Infinity }) } return t }
 	for (const m of farTiles) slot(m.userData.tile).far.push(m)
 	for (const k of keys) slot(k).detail = true
 	let force = null, asked = 0

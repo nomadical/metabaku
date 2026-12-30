@@ -5,7 +5,7 @@ import { uLit } from './windowHours.mjs?v=1'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { batchTiles } from './batch.mjs?v=4'
+import { batchTiles } from './batch.mjs?v=5'
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 export const loadGLB = url => new Promise(res => loader.load(String(url), g => res(fixNormals(g.scene)), undefined, e => { console.warn('model failed', String(url), e); res(null) }))

@@ -6,6 +6,7 @@
 // The numbers sit in one Float32Array: three clones the library's uniforms per material, but keeps a typed
 // array by reference, so writing to it here reaches every material.
 import * as THREE from 'three'
+import { wear } from './surfaceScan.mjs?v=1'
 
 const wx = new Float32Array(12) // wet, puddle, snow, rain | sky r, g, b, time | snow r, g, b, -
 export const wxUniform = { value: wx }
@@ -105,8 +106,8 @@ export function installSurfaceWeather() {
 
 // a material, or everything under an object
 export function surfaceKind(o, kind) {
-	const def = 'WX_' + kind.toUpperCase()
-	const set = m => { m.defines = { ...m.defines, [def]: '' }; m.needsUpdate = true }
+	const def = 'WX_' + kind.toUpperCase(), ground = kind === 'road' || kind === 'pave' || kind === 'soft'
+	const set = m => { m.defines = { ...m.defines, [def]: '' }; m.needsUpdate = true; if (ground) wear(m) }
 	if (o.isMaterial) set(o)
 	else o.traverse(x => { if (x.material) for (const m of Array.isArray(x.material) ? x.material : [x.material]) set(m) })
 	return o
