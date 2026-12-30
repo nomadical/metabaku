@@ -24,7 +24,7 @@ const two = K.split([...big, big[0]]); ok('the plan falls in two without loss', 
 const cut = area(two[1]) - area(K.opened(two[1])) + area(slim) - area(K.opened(slim)), room = area([...K.PASSAGE, K.WALLS[2][1]])
 ok(`the passage alone is cut out (${cut.toFixed(1)} of ${room.toFixed(1)} m²)`, Math.abs(cut - room) < 2.5); ok('turned the other way, the same', Math.abs(area(K.opened([...slim].reverse())) - area(K.opened(slim))) < 0.1 && Math.abs(area(K.split([...big].reverse())[1]) - area(two[1])) < 0.1)
 const relief = read(), phones = read(), n = city.length; prepare(relief, [], { relief: true }); prepare(phones, [])
-const at = (B, p) => B.filter(b => inside(p, b.r.map(toLocal))); ok('the wing on Nizami stays lower than the house on the lane', [relief, phones].every(B => at(B, [126.5, 156]).some(b => b.h === 12) && at(B, [146, 140]).some(b => b.h === 17.6)))
+const at = (B, p) => B.filter(b => inside(p, b.r.map(toLocal))); ok('the wing on Nizami stays lower than the house on the lane', [[relief, 11], [phones, 12]].every(([B, h]) => at(B, [126.5, 156]).some(b => b.h === h) && at(B, [146, 140]).some(b => b.h === 17.6)))
 ok('on phones the houses stay closed', phones.length > n && at(phones, K.hall(8, -2)).some(b => !b.mh)); ok('else one walks in under them', !at(relief, K.hall(8, -2)).some(b => !(b.mh > 4)))
 // ---- on foot
 const S = [...K.solids(), ...NEXT.solids()], R = relief.filter(b => !(b.mh > 4)).map(b => b.r.map(toLocal)).filter(r => Math.hypot(r[0][0] - 150, r[0][1] - 125) < 120), clear = p => !R.some(r => inside(p, r)) && !S.some(([P]) => inside(p, P))

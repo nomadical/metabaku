@@ -39,6 +39,8 @@ import { buildMadoHouse } from './madoHouse.mjs?v=1'
 import { buildMadoHall, MADO_NAMES } from './madoHall.mjs?v=1'
 import { WALLS as CAFE } from './cornerCafeCore.mjs?v=1'
 import { buildCornerCafe, CORNER_NAMES } from './cornerCafe.mjs?v=1'
+import { HOTEL, LINK, glass as cafeGlass } from './sapphireHousesCore.mjs?v=1'
+import { buildSapphire, buildBrasserie, SAPPHIRE_NAMES } from './sapphireHouses.mjs?v=1'
 import { buildScrollHall, BACK } from './scrollHall.mjs?v=1'
 import { buildPressKiosk, FRONT as KIOSK_FRONT } from './pressKiosk.mjs?v=1'
 import { buildArcadeInside } from './arcadeInside.mjs?v=2'
@@ -46,7 +48,7 @@ import { grain } from './reliefKit.mjs?v=2'
 import { buildShopWindows } from './shopWindows.mjs?v=1'
 
 const STONE = 0xc9b48c, STONE2 = 0xd3c09a, TRIM = 0xdccba6, PLINTH = 0x9b8b70, IRON = 0x1d1d1e, WOOD = 0x5a3a22, UP = 0.2
-const LOOKS = { ink: [null, '#2b2a28'], dark: ['#1c1c1f', '#f4f1e8'], grey: ['#4b4d52', '#ffffff'], white: ['#f3f0e8', '#22201d'], green: ['#1f6b43', '#ffffff'], red: ['#a5231f', '#ffffff'], wood: ['#4a2d1a', '#f0d9a6'], urfa: ['#2a1d17', '#ff3a2a'], rozel: ['#a3174f', '#ffffff'], mini: ['#c8202f', '#ffffff'], blue: ['#f3f0e8', '#1b4f9c'], street: ['#1d3a66', '#ffffff'], mado: [null, '#1f3fd6'], khan: [null, '#f2b31b'], bare: [null, '#ffffff'], erno: ['#bdbdc2', '#2b3f9c'], board: ['#a8794a', '#ffffff'], navy: ['#1f3f8a', '#ffffff'], orange: [null, '#e2571c'], gilt: ['#8a6d2c', '#f7ecd0'], gilded: [null, '#f7ecd0'], market: ['#e9e4e4', '#b5202c'], marketv: [null, '#c5203c'], plaque: [null, '#7d6240'], press: ['#15695c', '#eef2ec'] } // bare: letters straight on the wall
+const LOOKS = { ink: [null, '#2b2a28'], dark: ['#1c1c1f', '#f4f1e8'], grey: ['#4b4d52', '#ffffff'], white: ['#f3f0e8', '#22201d'], green: ['#1f6b43', '#ffffff'], red: ['#a5231f', '#ffffff'], wood: ['#4a2d1a', '#f0d9a6'], urfa: ['#2a1d17', '#ff3a2a'], rozel: ['#a3174f', '#ffffff'], mini: ['#c8202f', '#ffffff'], blue: ['#f3f0e8', '#1b4f9c'], street: ['#1d3a66', '#ffffff'], mado: [null, '#1f3fd6'], khan: [null, '#f2b31b'], bare: [null, '#ffffff'], brass: [null, '#d3b06a'], erno: ['#bdbdc2', '#2b3f9c'], board: ['#a8794a', '#ffffff'], navy: ['#1f3f8a', '#ffffff'], orange: [null, '#e2571c'], gilt: ['#8a6d2c', '#f7ecd0'], gilded: [null, '#f7ecd0'], market: ['#e9e4e4', '#b5202c'], marketv: [null, '#c5203c'], plaque: [null, '#7d6240'], press: ['#15695c', '#eef2ec'] } // bare: letters straight on the wall
 
 function lettering(list) { // every sign once, in one picture: cells of 512 x 96
 	const c = document.createElement('canvas'); c.width = 1024; c.height = 2 ** Math.ceil(Math.log2(Math.ceil(list.length / 2) * 96))
@@ -54,7 +56,7 @@ function lettering(list) { // every sign once, in one picture: cells of 512 x 96
 	list.forEach(([text, look], i) => {
 		const x = (i % 2) * 512, y = Math.floor(i / 2) * 96, [back, ink] = LOOKS[look]
 		if (back) { g.fillStyle = back; g.fillRect(x, y, 512, 96) } g.fillStyle = ink
-		let px = look === 'mado' || look === 'khan' ? 118 : 58; do g.font = look === 'press' ? `italic ${px + 14}px "Snell Roundhand", "Segoe Script", cursive` : look.startsWith('gil') ? `italic 500 ${px}px Georgia, serif` : `600 ${px}px "Helvetica Neue", Arial, sans-serif`; while (g.measureText(text).width > 460 && px-- > 12)
+		let px = look === 'mado' || look === 'khan' ? 118 : 58; do g.font = look === 'press' ? `italic ${px + 14}px "Snell Roundhand", "Segoe Script", cursive` : look === 'brass' ? `500 ${px}px Georgia, serif` : look.startsWith('gil') ? `italic 500 ${px}px Georgia, serif` : `600 ${px}px "Helvetica Neue", Arial, sans-serif`; while (g.measureText(text).width > 460 && px-- > 12)
 		g.fillText(text, x + 256, y + 50)
 		cells[text + look] = [(x + 1) / 1024, 1 - (y + 95) / c.height, (x + 511) / 1024, 1 - (y + 1) / c.height]
 	})
@@ -164,7 +166,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	for (const H of N.HOUSES) if (H.relief) for (const w of ['cut', 'scroll'].includes(H.relief) ? H.walls : H.walls.slice(0, 1)) for (const b of w.bays) if (b.name && b.t === 'shop') names.set(b.name + 'bare', [b.name, 'bare'])
 	for (const H of N.HOUSES) if (H.roofSign) names.set(H.roofSign + 'wood', [H.roofSign, 'wood'])
 	names.set('Rəsul Rza küçəsistreet', ['Rəsul Rza küçəsi', 'street']); names.set('COSTA COFFEEbare', ['COSTA COFFEE', 'bare']); names.set('Bershkabare', ['Bershka', 'bare']); names.set('McCafédark', ['McCafé', 'dark']); names.set('Çörək · Qəhvəwood', ['Çörək · Qəhvə', 'wood']); names.set('Fast fudred', ['Fast fud', 'red'])
-	for (const [n, l] of [...XAQANI_NAMES, ...HALL_NAMES, ...MADO_NAMES, ...CORNER_NAMES, ['Entrée', 'gilt'], ['Entrée', 'gilded'], ['MARKET', 'market'], ...[...'MARKET'].map(c => [c, 'marketv']), ['N. Rəfibəyli 24', 'plaque'], ['Kiosk Press', 'press']]) names.set(n + l, [n, l])
+	for (const [n, l] of [...XAQANI_NAMES, ...HALL_NAMES, ...MADO_NAMES, ...CORNER_NAMES, ...SAPPHIRE_NAMES, ['Entrée', 'gilt'], ['Entrée', 'gilded'], ['MARKET', 'market'], ...[...'MARKET'].map(c => [c, 'marketv']), ['N. Rəfibəyli 24', 'plaque'], ['Kiosk Press', 'press']]) names.set(n + l, [n, l])
 	for (const [, n] of N.LONG.shops) if (n) names.set(n + 'dark', [n, 'dark'])
 	const type = lettering([...names.values()])
 	const sign = (F, x0, x1, y0, y1, z, name, look) => { // lettering keeps its shape: 512 x 96
@@ -234,10 +236,10 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	// ---- the café terraces: an awning on posts, a row of planters, tables and chairs ----
 	const row = (F, x0, x1, z, hex, seedy) => { const n = Math.max(1, Math.round((x1 - x0) / 1.5)); for (let i = 0; i < n; i++) { const a = x0 + (x1 - x0) * i / n + 0.04, b = x0 + (x1 - x0) * (i + 1) / n - 0.04; block(F, a, b, -0.1, 0.55, z, z + 0.55, hex, 0.05); for (let k = 0; k < 5; k++) put(parts, F, paint(ball(0.24, a + (b - a) * (k + 0.5) / 5, 0.62 + 0.08 * ((k * 3 + i) % 3), z + 0.28, 1, 0.9, 1, 6), 0x4c7a34, 0.25)); if ((i + seedy) % 2) for (let k = 0; k < 7; k++) put(parts, F, paint(ball(0.07, a + (b - a) * (k + 0.5) / 7, 0.84 + 0.05 * (k % 3), z + 0.42 - 0.1 * (k % 2), 1, 1, 1, 5), [0xd8b12e, 0xc22a34, 0xe9e4da][k % 3])) } }
 	N.TERRACES.forEach((t, ti) => {
-		const F = frame(t.a, t.b), { from: x0, to: x1, depth: d } = t; row(F, x0, x1, d, t.box, ti)
-		const A = new THREE.BoxGeometry(x1 - x0, 0.05, Math.hypot(d - 0.4, 0.55)).rotateX(Math.atan2(0.55, d - 0.4)).translate((x0 + x1) / 2, 2.82, (d + 0.4) / 2); put(parts, F, paint(A, t.awning, 0.03)); block(F, x0, x1, 2.28, 2.56, d - 0.02, d + 0.02, t.awning, 0.02)
-		if (t.name) sign(F, (x0 + x1) / 2 - 1.6, (x0 + x1) / 2 + 1.6, 2.26, 2.58, d + 0.03, t.name, 'white')
-		for (let x = x0 + 0.05; x <= x1; x += (x1 - x0 - 0.1) / Math.max(1, Math.round((x1 - x0) / 5))) block(F, x - 0.04, x + 0.04, 0, 2.55, d - 0.1, d - 0.02, 0xe6e2d8, 0)
+		const F = frame(t.a, t.b), { from: x0, to: x1, depth: d } = t; row(F, x0, x1, d, t.box, ti); const open = small || !t.glazed
+		if (open) { const A = new THREE.BoxGeometry(x1 - x0, 0.05, Math.hypot(d - 0.4, 0.55)).rotateX(Math.atan2(0.55, d - 0.4)).translate((x0 + x1) / 2, 2.82, (d + 0.4) / 2); put(parts, F, paint(A, t.awning, 0.03)); block(F, x0, x1, 2.28, 2.56, d - 0.02, d + 0.02, t.awning, 0.02) }
+		if (t.name && open) sign(F, (x0 + x1) / 2 - 1.6, (x0 + x1) / 2 + 1.6, 2.26, 2.58, d + 0.03, t.name, 'white')
+		if (open) for (let x = x0 + 0.05; x <= x1; x += (x1 - x0 - 0.1) / Math.max(1, Math.round((x1 - x0) / 5))) block(F, x - 0.04, x + 0.04, 0, 2.55, d - 0.1, d - 0.02, 0xe6e2d8, 0)
 		const nx = Math.floor((x1 - x0) / 2.1); for (let i = 0; i < nx; i++) for (let j = 0; j < 2; j++) {
 			const x = x0 + (x1 - x0) * (i + 0.5) / nx, z = 1.15 + j * (d - 2), g = [paint(box(0.75, 0.04, 0.75, 0, 0.72), 0xe4ded0), paint(new THREE.CylinderGeometry(0.03, 0.03, 0.72, 6).translate(0, 0.36, 0), IRON), paint(box(0.4, 0.03, 0.4), IRON), ...[-1, 1].flatMap(s => [paint(box(0.44, 0.05, 0.44, s * 0.68, 0.42), t.chair), paint(box(0.05, 0.42, 0.44, s * 0.9, 0.46), t.chair), ...[[0.5, -0.18], [0.5, 0.18], [0.86, -0.18], [0.86, 0.18]].map(([a, b]) => paint(box(0.03, 0.42, 0.03, s * a, 0, b), IRON))])]
 			for (const q of g) put(parts, F, q.rotateY(0.15 * Math.sin(i * 5 + j * 3)).translate(x, 0, z))
@@ -400,12 +402,14 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const mado = FM && buildMadoHouse({ at, y: FP.y, sign: (k, ...a) => sign(FM[k], ...a) }), cafe = FN && buildMadoHall({ at, y: FP.y, shop: (x0, x1, y0, y1, z, kind) => pane(FN, x0, x1, y0, y1, z, kind, 6), sign: (...a) => sign(FN, ...a) })
 	const FO = small ? null : CAFE.map(w => frame(...w)); if (FO) for (const F of FO) { F.y = FO[2].y; F.m.elements[13] = F.y } // one floor round the corner
 	const corner = FO && buildCornerCafe({ at, y: FO[2].y, shop: (k, x0, x1, y0, y1, z, kind) => pane(FO[k], x0, x1, y0, y1, z, kind, 5), sign: (k, ...a) => sign(FO[k], ...a) })
+	const FSH = frame(...HOTEL.WALL), FSL = frame(...LINK.WALL), hotel = small ? null : buildSapphire({ at, y: FSH.y, sign: (...a) => sign(FSH, ...a) }), link = small ? null : buildBrasserie({ at, y: FSL.y, shop: (x0, x1, y0, y1, z, kind) => pane(FSL, x0, x1, y0, y1, z, kind, 5), sign: (...a) => sign(FSL, ...a) })
+	if (link) for (const [p, q] of cafeGlass()) { const w = Math.hypot(q[0] - p[0], q[1] - p[1]), h = LINK.CAFE.top - 0.1; put(clear, FSL, new THREE.PlaneGeometry(w, h).rotateY(Math.atan2(p[1] - q[1], q[0] - p[0])).translate((p[0] + q[0]) / 2, 0.1 + h / 2, (p[1] + q[1]) / 2)) }
 	const FK = frame(...KIOSK_FRONT), press = small ? null : buildPressKiosk({ at, y: FK.y, sign: (x0, x1, y0, y1, z, name, look) => sign(FK, x0, x1, y0, y1, z, name, look) })
 	if (small) { // the kiosk in a few blocks
 		const { w, d, eaves, top, dome, tip, main } = KIOSK, z = 0.3 - d; block(FK, 0, main, -0.5, eaves, z, 0.2, 0x1b1e1d, 0); block(FK, main, w, -0.5, eaves - 0.12, z + 0.15, -0.4, 0x1b1e1d, 0); block(FK, -0.2, main + 0.1, eaves, top - 0.1, z - 0.2, 0.45, 0x232827, 0); block(FK, main + 0.1, w + 0.15, eaves - 0.12, top - 0.22, z, -0.15, 0x232827, 0); block(FK, 1.12, main - 0.12, 0.36, 2.42, 0.2, 0.24, 0x3a3d36, 0); sign(FK, 1.12, main - 0.12, 2.5, 2.92, 0.27, 'Kiosk Press', 'press')
 		put(parts, FK, paint(lathe([[0.86, top - 0.1], [0.8, top + 0.2], [0.95, top + 0.3], [0.78, top + 0.32], [0.66, top + 0.8], [0.4, dome - 0.12], [0.06, dome], [0.03, dome + 0.35], [0.01, tip]], 12).translate(main / 2 + 0.25, 0, (z + 0.3) / 2), 0x2b302f))
 	}
-	const reliefs = [n50, arc, tall, cut, xaqani, winged, hall, stairs, down, lane, scrolls, through, over, behind, mado, cafe, corner, press, inside].filter(Boolean) // shown, lit and thinned out alike
+	const reliefs = [n50, arc, tall, cut, xaqani, winged, hall, stairs, down, lane, scrolls, through, over, behind, mado, cafe, corner, hotel, link, press, inside].filter(Boolean) // shown, lit and thinned out alike
 	if (arc) { const G = frame([176, 199.3], N.ARC.o); sign(G, -1.05, -0.3, 2.95, 3.17, 0.36, 'Rəsul Rza küçəsi', 'street') }
 	if (n50) { const G = frame(bend(MID - 1).p, bend(MID + 1).p); sign(G, G.L / 2 - 0.85, G.L / 2 + 0.85, 2.42, 2.88, 0.3, 'Falez Optik', 'bare') }
 	// ---- the street ----

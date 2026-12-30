@@ -18,6 +18,7 @@ import { buildPassageHall } from './passageHall.mjs?v=1'
 import { buildMadoHouse } from './madoHouse.mjs?v=1'
 import { buildMadoHall } from './madoHall.mjs?v=1'
 import { buildCornerCafe } from './cornerCafe.mjs?v=1'
+import { buildSapphire, buildBrasserie } from './sapphireHouses.mjs?v=1'
 import { buildPressKiosk } from './pressKiosk.mjs?v=1'
 
 export const FRONTS = { // by the name front() was given
@@ -36,6 +37,8 @@ export const FRONTS = { // by the name front() was given
 	'mado-house': buildMadoHouse,
 	'mado-hall': buildMadoHall,
 	'corner-cafe': buildCornerCafe,
+	'sapphire': buildSapphire,
+	'brasserie': buildBrasserie,
 	'press-kiosk': buildPressKiosk,
 }
 export const make = ({ name, args, y, O, ex, ez }) => near(() => FRONTS[name]({ wing: {}, ...args, y, at: p => [O[0] + p[0] * ex, O[1] + p[1] * ez] }))
