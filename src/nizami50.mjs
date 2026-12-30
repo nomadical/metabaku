@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import * as K from './nizami50Core.mjs?v=2'
 import { SKIN } from './reliefKitCore.mjs?v=1'
-import { builder, finish, curve, tube, scroll, pediment, balusters, plants, balcony, cooler, column, pilaster, joinery, sill, pierce, shopHole, shopFront, barredHole, barred, doorHole, doorway, doorStone, foliage, COURSE, SURROUND, STONE, TRIMS, BASE, IRON, GREY, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=2'
+import { builder, finish, curve, tube, scroll, pediment, balusters, plants, balcony, cooler, column, pilaster, joinery, sill, pierce, shopHole, shopFront, barredHole, barred, doorHole, doorway, doorStone, foliage, COURSE, SURROUND, STONE, TRIMS, BASE, IRON, GREY, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=3'
 
 // at: metres round the square's ORIGIN -> [x, z]; y: the paving's height; shop: what draws a shop window's glass and
 // lettering on the first, straight wall (nizami.mjs); wing: { bays, shop, sign }, the same for the one down Rəsul Rza, x along

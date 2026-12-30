@@ -320,7 +320,7 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 				im.setMatrixAt(k, M)
 				im.setColorAt(k, kin(part) === 'box' ? c.setRGB(...f.wood) : Array.isArray(f.tint) ? c.setRGB(...f.tint) : c.setScalar(part === 'ac' || part === 'pot' ? 0.8 + 0.3 * ((k * 0.618) % 1) : 1))
 			})
-			im.position.set(tl.o[0], 0, tl.o[1]); im.receiveShadow = true; im.name = 'old-houses-' + part; im.userData.past = tl.oc && part !== 'ac' && part !== 'dish'
+			im.position.set(tl.o[0], 0, tl.o[1]); im.receiveShadow = true; im.name = 'old-houses-' + part; im.userData.past = tl.oc && !['ac', 'dish', 'tank'].includes(part)
 			im.computeBoundingSphere(); group.add(im); parts.push([part, im])
 			if (FAR[kin(part)]) { im.userData.near = geos[part]; im.userData.plain = geos[part + '-far'] ||= mergeGeometries(FAR[kin(part)]()) }
 			count[part] = (count[part] || 0) + F.length

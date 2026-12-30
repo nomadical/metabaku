@@ -8,7 +8,7 @@
 import { toLonLat, toLocal, inside, edgeDist } from './fountainsSquareCore.mjs?v=1'
 import { CORNER, P as CUT0, Q as CUT1 } from './cutCornerCore.mjs?v=1'
 import { hollowed } from './xaqaniCore.mjs?v=1'
-import { opened, KIOSK, kioskAt } from './wingedHouseCore.mjs?v=1'
+import { opened, KIOSK, kioskAt } from './wingedHouseCore.mjs?v=2'
 
 export const GH = 4.4 // the ground storey's height
 export const KINDS = ['clothes', 'shoes', 'jewelry', 'pharmacy', 'optician', 'books', 'food', 'houseware', 'flowers']

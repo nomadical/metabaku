@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import * as K from './tallArchesCore.mjs?v=1'
 import { SKIN } from './reliefKitCore.mjs?v=1'
-import { builder, finish, curve, tube, scroll, pierce, bands, round, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=2'
+import { builder, finish, curve, tube, scroll, pierce, bands, round, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=3'
 
 const S = SKIN, BRONZE = 0x2b2622, rnd = (a, b) => { const v = Math.sin(a * 91.7 + b * 12.9898) * 43758.5453; return v - Math.floor(v) }
 
