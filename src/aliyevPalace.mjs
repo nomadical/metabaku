@@ -1,7 +1,7 @@
 // Draws the Heydar Aliyev Palace (measures and sources: aliyevPalaceCore.mjs) with buildKit.mjs. Guesses: the north side (taken as the south
 // side's mirror image), the roof's fittings, the rooms.
 import * as THREE from 'three'
-import { raise, curve, CUT, CLAD, METAL, PAVED, ROOF, PLASTER } from './buildKit.mjs?v=5'
+import { raise, curve, CUT, CLAD, METAL, PAVED, ROOF, PLASTER } from './buildKit.mjs?v=4'
 import { plan } from './cityMosques.mjs?v=4'
 import * as K from './aliyevPalaceCore.mjs?v=1'
 
