@@ -415,6 +415,13 @@ const HEIGHT = [
 	{ name: 'glass tower on Heydər Əliyev pr. (w669648025)', at: [49.903525, 40.414388], n: 5, g: 1 },
 	{ name: 'glass tower by the Ana Harayı memorial (w389885586)', at: [49.873564, 40.38263], n: 5, g: 1 },
 	{ name: 'blue glass offices west of Port Baku (w152193798)', at: [49.858304, 40.375745], n: 5, g: 1 },
+	// their downloaded models went (docs/realism-plan.md, list A); the map does not say what they are: schools and an office, not flats
+	{ name: 'school 225', at: [49.818682, 40.367329], n: 9, k: 4 },
+	{ name: 'school 141', at: [49.975151, 40.3956], n: 19, k: 4 },
+	{ name: 'kindergarten in Yasamal', at: [49.817941, 40.368245], n: 9, k: 4 },
+	{ name: 'Neftqaztikinti trust', at: [49.95379, 40.353803], n: 5, k: 2 },
+	{ name: 'Neftqaztikinti trust, its low wing', at: [49.953447, 40.354006], n: 5, k: 2 },
+	{ name: 'Neftqaztikinti trust, its tall end', at: [49.953818, 40.35383], n: 7, k: 2 },
 ]
 
 // local metres (x east, z south)
