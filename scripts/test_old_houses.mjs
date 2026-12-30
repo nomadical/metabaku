@@ -28,6 +28,12 @@ none('no two openings of a wall touch', open.filter(({ w, o }) => w.openings.som
 none('none opens into a neighbour', open.filter(({ b, w, o }) => roofs(...at(w, o.u, 0.4), b.id) > o.y0).map(id))
 none('none is under the ground', open.filter(({ w, o }) => ground(...at(w, o.u, 0.35)) > o.y0).map(id))
 none('every door opens at the ground', open.filter(({ w, o }) => (o.type === K.DOOR || o.type === K.SHOP) && Math.abs(o.y0 - ground(...at(w, o.u, 0.35))) > 0.75).map(id))
+{ // the flat panes that stand for the openings from afar
+	const area = R => Math.abs(R.reduce((n, [x, y], i) => { const [u, v] = R[(i + 1) % R.length]; return n + x * v - u * y }, 0)) / 2
+	const real = o => o.arch ? o.w * (o.y1 - o.y0) - o.w * o.w / 2 * (1 - Math.PI / 4) : o.w * (o.y1 - o.y0)
+	none('each plain pane fills its opening and no more', open.filter(({ o }) => { const R = K.plainOutline(o); return Math.abs(area(R) / real(o) - 1) > 0.08 || R.some(([u, y]) => Math.abs(u - o.u) > o.w / 2 + 1e-6 || y < o.y0 - 1e-6 || y > o.y1 + 1e-6) }).map(id))
+	none('its surround goes round it', open.filter(({ o }) => { const R = K.plainOutline(o, 0.16); return area(R) <= area(K.plainOutline(o)) || Math.max(...R.map(q => q[1])) > o.y1 + 0.16 + 1e-6 }).map(id))
+}
 const copied = houses.filter(h => h.b.front)
 check('every house copied from photos is found', copied.length === F.length, `${copied.length} of ${F.length}`)
 const want = f => f.faces.reduce((s, e) => s + e.rows.reduce((t, r) => t + [...r].reduce((n, c) => n + (c === '.' ? 0 : c === '2' ? 2 : 1), 0), 0), 0)

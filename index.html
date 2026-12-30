@@ -689,9 +689,9 @@
 		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=15'
 		import { standOn } from './src/stand.mjs?v=1'
 		import { buildBalconies } from './src/balconies.mjs?v=8'
-		import { inside as insideRing, parapetSteps } from './src/oldHousesCore.mjs?v=6'
+		import { inside as insideRing, parapetSteps } from './src/oldHousesCore.mjs?v=7'
 		import { buildOldHouses } from './src/oldHouses.mjs?v=20'
-		import { layLife, lifeLines, keptOff, SCENES } from './src/oldLifeCore.mjs?v=5'
+		import { layLife, lifeLines, keptOff, SCENES } from './src/oldLifeCore.mjs?v=6'
 		import { buildOldLife } from './src/oldLife.mjs?v=19'
 		import { palaceSolids } from './src/shirvanshahsCore.mjs?v=2'
 		import { monumentSolids, offMonuments } from './src/oldMonumentsCore.mjs?v=3'
@@ -1062,7 +1062,7 @@
 		const CITY_R = nearChoice({ search: location.search, small: SMALL }), CITY_AT = proj(49.8367, 40.3708)
 		const streetsReq = new Promise(res => {
 			try {
-				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=18', location.href), { type: 'module' })
+				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=19', location.href), { type: 'module' })
 				const asked = new Map() // the detailed tiles are asked for one by one, and the worker stays with them
 				const done = d => { clearTimeout(late); if (!d.keys) { res(d); w.terminate(); return } res({ ...d, near: key => new Promise((ok, no) => { asked.set(key, [ok, no]); w.postMessage({ near: key }) }) }) }, late = setTimeout(() => done({ error: 'no answer in 30 s' }), 30000)
 				w.onmessage = ({ data: d }) => { if (!d.key) return done(d); const q = asked.get(d.key); asked.delete(d.key); if (q) d.tile ? q[0](d.tile) : q[1](new Error(d.error)) }
@@ -2535,6 +2535,7 @@
 		if (terrain.on) liftBounds(scene, ground)
 		// the relief seen only from under 62 m waits in a worker (awayShapes.mjs)
 		const away = awayShapes(); if (!/[?&]noaway\b/.test(location.search)) nizami.group.traverse(o => { if (o.name === 'stone-near' || o.name === 'iron-near') away.send(o) })
+		const awayWalls = awayShapes({ come: 380, go: 600, most: 4 }); if (!/[?&]noaway\b/.test(location.search)) for (const m of oldTown.walls) awayWalls.send(m) // the old houses' walls with their windows cut out, seen from under 300 m
 		for (const o of [nizami.group, square.group, oldTown.group, kiosks && kiosks.group]) if (o) shed(o) // draped and measured: only the graphics card needs them now
 		// tiles sharing a material drawn as one (batch.mjs): visible ranges in a single multi-draw
 		if (BATCH) {
@@ -2943,7 +2944,7 @@
 			if (oilTanks) oilTanks.userData.night(uNight.value)
 			prof.mark('landmarks, fountains')
 			if (groundLod) groundLod.update(camera.position)
-			streetLod?.update(camera.position); away.update(camera.position)
+			streetLod?.update(camera.position); away.update(camera.position); awayWalls.update(camera.position)
 			prof.mark('ground lod')
 			antennas.update(camera.position)
 			const castersChanged = balconies.update(camera.position) | (kiosks ? kiosks.update(camera.position) : false) | (bikes ? bikes.update(camera.position) : false) | oldTown.update(camera.position) | (oldLife ? oldLife.update(camera.position) : false) | streetTrees.update(camera.position) | parkedCars.update(camera.position) | (parkDetail ? parkDetail.update(camera.position, uNight.value) : false) | parkTrees.update(camera.position) | (inventory ? inventory.update(camera.position) : false) | (gbaLod ? gbaLod.update(camera.position) : false)

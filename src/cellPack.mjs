@@ -7,7 +7,7 @@ const lanes = (b, w, back) => {
 	return o
 }
 const through = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer())
-const KINDS = { Float32Array, Uint32Array, Uint16Array, Int16Array, Uint8Array, Int8Array }
+const KINDS = { Float32Array, Uint32Array, Uint16Array, Int16Array, Uint8Array, Uint8ClampedArray, Int8Array }
 
 // list: [[array, numbers to a vertex]] -> what unpack turns into the same arrays
 export async function pack(list) {

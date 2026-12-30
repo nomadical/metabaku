@@ -2,7 +2,7 @@
 // Cells come out of their packing as they went in, and small; the streamer shows, drops and asks again on any grid.
 //   node scripts/test_cell_pack.mjs
 import assert from 'node:assert/strict'
-import { packTile, unpackTile } from '../src/cellPack.mjs'
+import { pack, unpack, packTile, unpackTile } from '../src/cellPack.mjs'
 import { splitTiles } from '../src/tileSplit.mjs'
 import { houseStream } from '../src/houseStream.mjs'
 
@@ -18,6 +18,8 @@ for (const t of T) {
 	same(back.index, t.index); t.attributes.forEach(([name, a], i) => { assert.equal(back.attributes[i][0], name); assert.equal(back.attributes[i][1].itemSize, a.itemSize); same(back.attributes[i][1].array, a.array); raw += a.array.byteLength }); small += q.data.bytes.length
 }
 assert.ok(small < raw * 0.5, `packed to ${(small / raw * 100).toFixed()}%`)
+
+for (const T of [Float32Array, Uint32Array, Uint16Array, Int16Array, Uint8Array, Uint8ClampedArray, Int8Array]) { const [b] = await unpack(await pack([[T.from([1, 2, 3, 100, 5, 6, 7, 120]), 4]])); assert.deepEqual(b, T.from([1, 2, 3, 100, 5, 6, 7, 120]), `${T.name} comes back`) }
 
 // a grid with its corner elsewhere: the cell under the camera comes, the one left behind goes
 const mesh = tile => ({ userData: { tile }, visible: true, castShadow: false }), far = T.map(t => mesh(t.key)), gone = [], built = []
