@@ -58,6 +58,14 @@ export function batchTiles(tiles, { minPx = 0 } = {}) {
 	return out
 }
 
+// directions in a byte an axis (half a degree) and not four: a third of the memory. A fourth byte, unused, because a Mac's
+// browser keeps a second, unpacked copy of whatever does not come in fours
+export function small(normals) {
+	const n = normals.length / 3, out = new Int8Array(n * 4)
+	for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) out[i * 4 + c] = Math.round(Math.max(-1, Math.min(1, normals[i * 3 + c])) * 127)
+	return new THREE.BufferAttribute(out, 4, true)
+}
+
 function merge(list, minPx) {
 	const parent = list[0].parent
 	parent.updateMatrixWorld(true)
@@ -70,7 +78,7 @@ function merge(list, minPx) {
 		const arr = new a.array.constructor(nv * a.itemSize)
 		let o = 0
 		for (const m of list) { const s = m.geometry.attributes[n].array; arr.set(s, o); o += s.length }
-		geo.setAttribute(n, new THREE.BufferAttribute(arr, a.itemSize, a.normalized))
+		geo.setAttribute(n, n === 'normal' && arr instanceof Float32Array && a.itemSize === 3 ? small(arr) : new THREE.BufferAttribute(arr, a.itemSize, a.normalized))
 	}
 	const index = new Uint32Array(ni), tiles = []
 	let v = 0, i = 0

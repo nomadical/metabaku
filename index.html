@@ -581,7 +581,7 @@
 		import { gbaTiler, GBA_TILE, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=17'
 		import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
 		import { buildMetro, trainsAt } from './src/metroSim.mjs?v=6'
-		import { createMetroCars } from './src/metroCars.mjs?v=25'
+		import { createMetroCars } from './src/metroCars.mjs?v=26'
 		import { createCinematic } from './src/cinematic.mjs?v=18'
 		import { createMetroInterior } from './src/metroInterior.mjs?v=33'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=16'
@@ -597,7 +597,7 @@
 		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=18'
 		import { houseStream } from './src/houseStream.mjs?v=2'
 		import { tileMesh, adoptTiles, tileInstances } from './src/tiles.mjs?v=11'
-		import { batchTiles, batching } from './src/batch.mjs?v=4'
+		import { batchTiles, batching } from './src/batch.mjs?v=5'
 		const BATCH = !new URLSearchParams(location.search).has('nobatch') // ?nobatch: one draw per tile, for comparison
 		import { stoneStyle, stoneSeen, stonePale, stoneGrid, STALIN } from './src/stoneStyle.mjs?v=6'
 		import { makePalette, isGlass } from './src/palette.mjs?v=14'
@@ -647,13 +647,13 @@
 		import { buildKiosks } from './src/kiosks.mjs?v=2'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
 		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=19'
-		import { podiumTop } from './src/flamePodium.mjs?v=19'
+		import { podiumTop } from './src/flamePodium.mjs?v=20'
 		import { buildFunicular } from './src/funicular.mjs?v=13'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=11'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=141'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=142'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=13'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=16'
-		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=23'
+		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=24'
 		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=18'
 		import { jumaMosque } from './src/jumaMosque.mjs?v=6'
 		import { teaGarden } from './src/teaGarden.mjs?v=6'
@@ -698,6 +698,7 @@
 		import { landmarkSolids } from './src/oldLandmarksCore.mjs?v=4'
 		import { buildFountainsSquare } from './src/fountainsSquare.mjs?v=2'
 		import { CornerShade, addShade } from './src/cornerShade.mjs?v=1'
+		import { inView } from './src/viewSieve.mjs?v=1'
 		import { createDress } from './src/dress.mjs?v=1'
 		import { awayShapes } from './src/awayShapes.mjs?v=1'
 		import { shed } from './src/lean.mjs?v=1'
@@ -845,6 +846,7 @@
 			onHopeless: () => { if (!LITE && mayAuto({ search: location.search, saved: readSaved() })) switchLite(true, true) } })
 		// the view cut short on a slow computer (dpr.reach): farther from higher up, and haze where it ends
 		const FAR = camera.far
+		const viewDir = new THREE.Vector3()
 		const VIEW = Number(new URLSearchParams(location.search).get('view')) // ?view=2500: cut to so many metres on any computer, to look at
 		function cutView(fog) {
 			const far = Math.min(FAR, (VIEW || dpr.reach) + 3 * Math.max(camera.position.y, 0))
@@ -901,6 +903,11 @@
 		sun.position.set(-1, 1, 1)
 		sun.castShadow = !LITE
 		sun.shadow.mapSize.setScalar(SMALL ? 2048 : 4096)
+		{ // the shadow map as three.js would make it, but its colour, which nobody reads, in one byte a pixel and not four: 48 MB less
+			const n = sun.shadow.mapSize.x, map = sun.shadow.map = new THREE.WebGLRenderTarget(n, n, { format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter })
+			const d = map.depthTexture = new THREE.DepthTexture(n, n, THREE.UnsignedIntType); d.name = '.shadowMap'; d.format = THREE.DepthFormat
+			d.compareFunction = renderer.state.buffers.depth.getReversed() ? THREE.GreaterEqualCompare : THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter
+		}
 		sun.shadow.camera.near = 100; sun.shadow.camera.far = 22000
 		sun.shadow.camera.left = -3600; sun.shadow.camera.right = 3600
 		sun.shadow.camera.top = 3600; sun.shadow.camera.bottom = -3600
@@ -2928,6 +2935,7 @@
 			toonU.uToon.value = uTime.value; toonU.uSway.value = weather.state.ok ? Math.min(0.25 + weather.state.windSpeed / 9, 1.6) : 0.5
 			// lights follow the virtual clock the buses obey; in time-lapse they run at real speed instead of flickering
 			uSig.value = speed === 1 ? (virtual / 1000) % SIG_CYCLE : (uSig.value + dtSec) % SIG_CYCLE
+			inView.look(camera.position, camera.getWorldDirection(viewDir), camera.fov, camera.aspect); landmarks.siftReuse()
 			landmarks.update(camera.position, Math.tan(camera.fov * Math.PI / 360) / Math.tan(Math.PI / 6))
 			shaderQueue.update()
 			landmarkTiny.update(camera, renderer.domElement.clientHeight)

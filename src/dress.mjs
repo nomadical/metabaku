@@ -6,9 +6,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { dress, styleOf } from './dressCore.mjs?v=1'
 import { terrainMode } from './terrain.mjs?v=17'
 
-const REACH = 105, CELL = 48, MOVED = 9 // m
+const REACH = 105, FINE = 32, CELL = 48, MOVED = 9 // m; FINE: arches and brackets are rounder nearer than that
 // how many of each shape at most
-const ROOM = { box: 14000, sill: 5000, course: 3500, cornice: 700, bracket: 6000, arch: 1800, key: 1800, gable: 300, cooler: 700, pipe: 300, post: 120 }
+const ROOM = { box: 14000, sill: 5000, course: 3500, cornice: 700, bracket: 1500, arch: 500, archFar: 1800, bracketFar: 6000, key: 1800, gable: 300, cooler: 700, pipe: 300, post: 120 }
 
 // a shape without its back: that lies on the wall itself, and across a roof or a courtyard the two would flicker
 function backless(g) {
@@ -26,14 +26,14 @@ export function shapes() {
 	const mould = P => { const s = new THREE.Shape(P.map(([z, y]) => new THREE.Vector2(z, y))); return plain(new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }).rotateY(-Math.PI / 2).translate(0.5, 0, 0)) }
 	const round = (z0, y0, z1, y1, out, n = 5) => Array.from({ length: n + 1 }, (_, i) => { const a = i / n * Math.PI / 2; return out ? [z0 + (z1 - z0) * Math.sin(a), y0 + (y1 - y0) * (1 - Math.cos(a))] : [z0 + (z1 - z0) * (1 - Math.cos(a)), y0 + (y1 - y0) * Math.sin(a)] })
 	const box = plain(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0.5))
-	const arch = (() => { const s = new THREE.Shape(), n = 1.16; s.absarc(0, 0, n, 0, Math.PI, false); s.absarc(0, 0, 1, Math.PI, 0, true); return plain(new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false, curveSegments: 16 })) })()
+	const archOf = curveSegments => { const s = new THREE.Shape(), n = 1.16; s.absarc(0, 0, n, 0, Math.PI, false); s.absarc(0, 0, 1, Math.PI, 0, true); return plain(new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false, curveSegments })) }
 	const key = (() => { const s = new THREE.Shape([[-0.32, 0], [0.32, 0], [0.5, 1], [-0.5, 1]].map(p => new THREE.Vector2(...p))); return plain(new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false })) })()
 	// a pediment: a raised rim round a sunk field
 	const gable = (() => { const s = new THREE.Shape([[-0.5, 0], [0.5, 0], [0, 1]].map(p => new THREE.Vector2(...p))); s.holes.push(new THREE.Path([[-0.33, 0.14], [0, 0.78], [0.33, 0.14]].map(p => new THREE.Vector2(...p)))); return mergeGeometries([plain(new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false })), plain(new THREE.ShapeGeometry(new THREE.Shape([[-0.4, 0.05], [0.4, 0.05], [0, 0.9]].map(p => new THREE.Vector2(...p)))).translate(0, 0, 0.35))]) })()
-	const bracket = mould([[0, 0], [0.16, 0.02], [0.24, 0.14], ...round(0.24, 0.2, 0.86, 0.72, false, 6), [1, 0.78], [1, 1], [0, 1]])
+	const bracketOf = n => mould([[0, 0], [0.16, 0.02], [0.24, 0.14], ...round(0.24, 0.2, 0.86, 0.72, false, n), [1, 0.78], [1, 1], [0, 1]])
 	const cooler = mergeGeometries([box, plain(new THREE.TorusGeometry(0.33, 0.02, 5, 24).scale(0.75, 1, 1).translate(-0.12, 0.5, 1.01)), plain(new THREE.TorusGeometry(0.18, 0.018, 5, 18).scale(0.75, 1, 1).translate(-0.12, 0.5, 1.01)), ...Array.from({ length: 6 }, (_, i) => plain(new THREE.BoxGeometry(0.22, 0.02, 0.03).translate(0.34, 0.2 + i * 0.12, 1.01))), ...[-0.35, 0.35].map(x => plain(new THREE.BoxGeometry(0.05, 0.05, 1.05).translate(x, -0.03, 0.5)))])
 	const all = {
-		box, arch, key, bracket, gable, cooler, sill: mould([[0, 0], [0.55, 0.1], [0.62, 0.36], [1, 0.45], [1, 0.86], [0, 1]]),
+		box, arch: archOf(16), archFar: archOf(6), key, bracket: bracketOf(6), bracketFar: bracketOf(2), gable, cooler, sill: mould([[0, 0], [0.55, 0.1], [0.62, 0.36], [1, 0.45], [1, 0.86], [0, 1]]),
 		course: mould([[0, 0], [0.3, 0.02], ...round(0.3, 0.12, 0.8, 0.52, true, 4), [1, 0.56], [1, 0.86], [0.88, 1], [0, 1]]),
 		cornice: mould([[0, 0], [0.14, 0.02], [0.18, 0.18], [0.3, 0.2], [0.34, 0.34], ...round(0.4, 0.38, 0.78, 0.6, false, 6), [0.86, 0.64], [0.86, 0.8], ...round(0.88, 0.82, 1, 0.94, true, 4), [1, 1], [0, 1]]),
 		pipe: plain(new THREE.CylinderGeometry(0.5, 0.5, 1, 10).translate(0, 0.5, 0.6)), post: plain(new THREE.CylinderGeometry(0.5, 0.5, 1, 8).translate(0, 0.5, 0)),
@@ -80,8 +80,9 @@ export function createDress({ scene, ground }) {
 		for (let i = Math.floor((cam.x - r) / CELL); i <= Math.floor((cam.x + r) / CELL); i++) for (let j = Math.floor((cam.z - r) / CELL); j <= Math.floor((cam.z + r) / CELL); j++) for (const b of houses.get(i + ',' + j) || []) near.add(b)
 		for (const b of near) for (const q of worked(b)) {
 			if (Math.abs(q.x - cam.x) > REACH || Math.abs(q.z - cam.z) > REACH) { if (q.part !== 'cornice' && q.part !== 'course' && q.part !== 'box') continue; if (Math.hypot(q.x - cam.x, q.z - cam.z) > REACH + q.m[0] ** 2 + q.m[2] ** 2) continue }
-			const m = meshes[q.part], i = n[q.part]; if (i >= ROOM[q.part]) continue
-			m.instanceMatrix.array.set(q.m, i * 16); m.instanceColor.array.set(q.c, i * 3); n[q.part]++
+			const part = (q.part === 'arch' || q.part === 'bracket') && Math.hypot(q.x - cam.x, q.m[13] - cam.y, q.z - cam.z) > FINE ? q.part + 'Far' : q.part
+			const m = meshes[part], i = n[part]; if (i >= ROOM[part]) continue
+			m.instanceMatrix.array.set(q.m, i * 16); m.instanceColor.array.set(q.c, i * 3); n[part]++
 		}
 		for (const k in meshes) { const m = meshes[k]; m.count = n[k]; m.visible = n[k] > 0; for (const [a, s] of [[m.instanceMatrix, 16], [m.instanceColor, 3]]) { a.clearUpdateRanges(); a.addUpdateRange(0, n[k] * s); a.needsUpdate = true } }
 		for (const b of pieces.keys()) if (!near.has(b)) pieces.delete(b)

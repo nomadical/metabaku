@@ -1,7 +1,7 @@
 // Draws the Mirvari café (measures and sources: mirvariCore.mjs) with buildKit.mjs, as it has looked since about 2021: all white, glass
 // round the terrace, pergolas before it. Guesses: the stair's place, what stands on the terrace, the rooms below, the light at night.
 import * as THREE from 'three'
-import { raise, foliage, CUT, LEAF, METAL, PAVED, PLASTER, TURF, WOOD } from './buildKit.mjs?v=4'
+import { raise, foliage, CUT, LEAF, METAL, PAVED, PLASTER, TURF, WOOD } from './buildKit.mjs?v=5'
 import { plan } from './cityMosques.mjs?v=4'
 import * as K from './mirvariCore.mjs?v=1'
 

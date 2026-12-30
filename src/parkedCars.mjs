@@ -230,6 +230,7 @@ export function buildParkedCars(spots, { y = 0.3 } = {}) {
 		// spot i's car is not drawn (someone took it, or it is drawn finer close by, closeCars.mjs), or is again
 		show(i, on) { const p = place[i]; p.mesh.setMatrixAt(p.j, m.compose(v.set(p.x, y, p.z), q.setFromAxisAngle(up, p.h), on ? one : none)); p.mesh.instanceMatrix.needsUpdate = true },
 		// true when the set of shadow casters changed (the cached shadow map is stale)
-		update: cam => updateLod(list, cam, LOD, FAR, SHADOW),
+		// (LOD as the crow flies: updateLod's own grows with height, and from above every car in sight was drawn in full, 4 pixels long)
+		update: cam => { const y = Math.max(cam.y, 0); return updateLod(list, cam, Math.sqrt(Math.max(LOD * LOD - y * y, 0)) - y * 0.5, FAR, SHADOW) },
 	}
 }

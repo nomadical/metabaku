@@ -15,11 +15,12 @@
 // scripts/build_crowd.mjs, loaded only then): men, women in dresses with long hair, boys and girls with the
 // head a third bigger, all in their own colours, broader or slighter. Further out, until that has loaded, and
 // without the code, they are the box figures.
+import { inView } from './viewSieve.mjs?v=1'
 import * as THREE from 'three'
 import { surfaceKind } from './surfaceWeather.mjs?v=2'
 import { lampLit } from './lampLight.mjs?v=5'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { loadGLB, solidify } from './glb.mjs?v=23'
+import { loadGLB, solidify } from './glb.mjs?v=24'
 import { toonU, rim } from './toon.mjs?v=8'
 import { loadPeople, REACH } from './people.mjs?v=2'
 import { cityPaths, walking } from './cityWalkCore.mjs?v=7'
@@ -560,6 +561,7 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 					if (real.add(who, { x: m.x, y: (E.y ?? y) + (lift ? lift(m.x, m.z) : 0), z: m.z, h: m.h, size, wide: 0.97 + (m.wide - 0.86) * 0.12, top: child ? m.top : worn(0), low: worn(1), tone: m.tone, ph: m.ph, go: Math.min(1, w.v / 0.7), talks: still && w.n > 1 && i % 2 === 0, own }, d)) return
 				}
 				if (coming && !faces && d < REACH) return
+				if (!inView.sees(m.x, cam.y - above, m.z, 12)) return // (12 m: the ground is not level)
 				m.near = d2 < (m.near ? FACE2 * 1.1 : FACE2 * 0.9) // a margin, so no one flickers between the two at FACE
 				let kind = faces && m.face > 2 && m.near ? m.face : m.kind
 				if (n[kind] >= caps[kind]) kind = m.kind // the face builds full: a box figure

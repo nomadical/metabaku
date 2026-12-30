@@ -1,13 +1,14 @@
 // Landmarks: hand-made models placed on real OSM positions/footprints (data/landmarks.json):
 // TV Tower, National Flag Square flagpole + flag, Baku Eye, Crystal Hall LED facade,
 // Heydar Aliyev Center shell, and blinking aviation lights on tall buildings.
+import { inView } from './viewSieve.mjs?v=1'
 import { isFlameTower, flameTips } from './nightLayers.mjs?v=19'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { tvTower, crystalHall } from './skyline.mjs?v=1'
 import { terrainMode } from './terrain.mjs?v=17'
 import { bahramovStadium, ganjlikMall } from './stadiumMall.mjs?v=18'
-import { flamePodium, podiumTop } from './flamePodium.mjs?v=19'
+import { flamePodium, podiumTop } from './flamePodium.mjs?v=20'
 import { denizMall } from './denizMall.mjs?v=14'
 import { conventionCenter } from './conventionCenter.mjs?v=15'
 import { marriott } from './marriott.mjs?v=2'
@@ -23,12 +24,12 @@ import { heydarMosque } from './heydarMosque.mjs?v=14'
 import { cityExecutive } from './cityExecutive.mjs?v=3'
 import { hajinskiHouse } from './hajinskiHouse.mjs?v=3'
 import { school6 } from './school6.mjs?v=3'
-import { aliyevPalace } from './aliyevPalace.mjs?v=4'
-import { supremeCourt } from './supremeCourt.mjs?v=5'
-import { mirvari } from './mirvari.mjs?v=3'
-import { businessCentre } from './businessCentre.mjs?v=4'
-import { stateProperty } from './stateProperty.mjs?v=4'
-import { metro28May } from './metro28May.mjs?v=4'
+import { aliyevPalace } from './aliyevPalace.mjs?v=5'
+import { supremeCourt } from './supremeCourt.mjs?v=6'
+import { mirvari } from './mirvari.mjs?v=4'
+import { businessCentre } from './businessCentre.mjs?v=5'
+import { stateProperty } from './stateProperty.mjs?v=5'
+import { metro28May } from './metro28May.mjs?v=5'
 import { railwaysHq } from './railwaysHq.mjs?v=3'
 import { kapitalBank } from './kapitalBank.mjs?v=3'
 import { museumCenter } from './museumCenter.mjs?v=3'
@@ -38,10 +39,10 @@ import { oldStation } from './oldStation.mjs?v=3'
 import { heydarAliyevCenter } from './heydarAliyevCenter.mjs?v=3'
 import { lutheranChurch } from './lutheranChurch.mjs?v=3'
 import { martyrsMosque, siniqqala, bibiHeybat } from './cityMosques.mjs?v=4'
-import { musicAcademy } from './musicAcademy.mjs?v=5'
-import { russianDrama } from './russianDrama.mjs?v=6'
+import { musicAcademy } from './musicAcademy.mjs?v=6'
+import { russianDrama } from './russianDrama.mjs?v=7'
 import { gymnasticsArena } from './arenas.mjs?v=13'
-import { loadGLB, solidify, cityLike, mergeByMaterial, atlasModel, atlasPending, joinAtlases, singlePass } from './glb.mjs?v=23'
+import { loadGLB, solidify, cityLike, mergeByMaterial, atlasModel, atlasPending, joinAtlases, singlePass } from './glb.mjs?v=24'
 import { flagSquare, FLAG_BASE } from './flagSquare.mjs?v=16'
 import { hilton } from './boulevard.mjs?v=18'
 import { buildMaidenInside, uRave, RAVE_GLSL } from './maidenInside.mjs?v=1'
@@ -856,7 +857,11 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 			const im = new THREE.InstancedMesh(o.geometry, o.material, place.length)
 			place.forEach((P, i) => im.setMatrixAt(i, M.multiplyMatrices(P, rel)))
 			im.castShadow = im.receiveShadow = true
-			im.computeBoundingSphere()
+			// only the copies in sight, or near enough to throw a shadow into it, are drawn (siftReuse)
+			if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere()
+			const b = o.geometry.boundingSphere, all = im.instanceMatrix.array.slice(), P = new THREE.Vector3()
+			im.userData.copies = { all, at: place.map((_, i) => { im.getMatrixAt(i, M); P.copy(b.center).applyMatrix4(M); return [P.x, P.y, P.z, b.radius * M.getMaxScaleOnAxis()] }), drawn: place.map((_, i) => i).join() }
+			im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
 			reuse.add(im)
 		})
 		terrainMode(reuse, 'off')
@@ -943,6 +948,15 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	const av = aviationLights(tops, uNight)
 	group.add(av.obj)
 	const finer = group.children.filter(o => o.userData.update) // those with a full version for near by (buildKit.mjs)
-	const api = { group, reuse, maiden, lights: av.obj, setWind: fp.setWind, onModel: null, prepare: null, waiting: () => whQueue.length, busy: () => whWanted + whBusy + whHidden + atlasPending() + (join === 'done' ? 0 : 1), update(cam, zoom = 1) { fp.update(); eye.update(); av.update(uTime.value); if (cam) for (const o of finer) o.userData.update(cam, zoom); if (cam && whQueue.length) whPump(cam); joinWhenIn() } }
+	const siftReuse = () => {
+		for (const im of reuse.children) {
+			const c = im.userData.copies; if (!c) continue
+			const on = []; c.at.forEach((p, i) => { if (inView.sees(p[0], p[1], p[2], p[3], 450)) on.push(i) })
+			const key = on.join(); if (key === c.drawn) continue
+			c.drawn = key; on.forEach((i, j) => im.instanceMatrix.array.set(c.all.subarray(i * 16, i * 16 + 16), j * 16))
+			im.count = on.length; im.visible = on.length > 0; im.instanceMatrix.needsUpdate = true
+		}
+	}
+	const api = { group, reuse, siftReuse, maiden, lights: av.obj, setWind: fp.setWind, onModel: null, prepare: null, waiting: () => whQueue.length, busy: () => whWanted + whBusy + whHidden + atlasPending() + (join === 'done' ? 0 : 1), update(cam, zoom = 1) { fp.update(); eye.update(); av.update(uTime.value); if (cam) for (const o of finer) o.userData.update(cam, zoom); if (cam && whQueue.length) whPump(cam); joinWhenIn() } }
 	return api
 }
