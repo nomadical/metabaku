@@ -18,9 +18,9 @@ What follows is how to get there, learnt from that house. It is a working method
 
 | What | The bar | Now |
 |---|---|---|
-| Fronts | Nizami 50 | It and the two arcade houses opposite. The neighbours are flat |
+| Fronts | Nizami 50 | It, the two arcade houses opposite, the five tall arches next to it (`src/tallArches.mjs`) and the 1890 house on the corner of Gogol Street (`src/cutCorner.mjs`). The other neighbours are flat |
 | Ground, kerbs, furniture | Setts, joints, wear; benches and lamps with real joints and castings | Nizami's paving recoloured only |
-| Shop windows | Real goods and displays with depth, lit as shops are | Drawn in the shader, dummies like cut-outs |
+| Shop windows | Real goods and displays with depth, lit as shops are | Within 34 m real goods and dressed dummies behind the glass, by the kind of shop (`src/shopWindows.mjs`); the shelves on the rooms' walls, far windows, phones and light mode are still painted |
 | Interiors | Skirting, door frames, fittings, lamps that light the room, things on the tables | The arcade's vaults (`src/arcadeInside.mjs`) are there; rooms are plain boxes |
 | People | Natural proportions, faces, clothes with folds, varied age and build, natural walk and idling | Twelve people within 150 m, young and old, slim and heavy, a boy and a girl, some with bags or phones, walking, standing, talking, and in Nizami's walk-in shops and cafés sitting, eating, browsing, serving (`src/people.mjs`, `src/shopPeople.mjs`). Still to come: more faces, children in the shops; cartoon figures remain on phones and further off |
 | Cars, buses, trains | Panel gaps, glass, wheels, lights, interiors seen through the windows | To be reviewed |
@@ -31,7 +31,7 @@ What follows is how to get there, learnt from that house. It is a working method
 The game is a web page with about 200,000 buildings, so this cannot be everywhere at once.
 
 - **By distance:** full detail near the eye, simpler further off, the present look far away.
-- **As kits:** stone fronts are put together from `src/reliefKit.mjs` (laid out on the strip of `src/reliefKitCore.mjs`). A bracket, a window, a balcony or a coat is made once and used many times. Build the kit before the third copy.
+- **As kits:** stone fronts are put together from `src/reliefKit.mjs` (laid out on the strip of `src/reliefKitCore.mjs`). A bracket, a window, a balcony or a coat is made once and used many times. Build the kit before the third copy. A new front goes through `front()` there and onto the list in `src/reliefWorker.mjs`: the page starts with it as seen from far off, and the full one is made in the background when somebody comes within 95 m and dropped beyond 140 m.
 - **In order of what is seen:** the walkable centre first, then by share of the view (`scripts/list_buildings.mjs`).
 - **Measured:** frame time and load time before and after each piece, several runs each. Switch the piece on and off many times in one page: separate runs vary by more than a house costs. Nizami 50 costs about 1.5 ms a frame close up at Retina size (within the noise), with 267,000 triangles near and 74,000 beyond about 60 m.
 - **Phones and light mode** keep a lighter version, and are checked.
@@ -39,9 +39,9 @@ The game is a web page with about 200,000 buildings, so this cannot be everywher
 ## Order of work (proposed)
 
 1. Turn Nizami 50's parts into a kit and make it cheaper. *Done 2026-12-28.*
-2. The arcade houses opposite, front and vaults. *Done 2026-12-28.* Then the two neighbours of Nizami 50.
+2. The arcade houses opposite, front and vaults. *Done 2026-12-28.* Then the two neighbours of Nizami 50: the five tall arches (LC Waikiki) *done 2026-12-29*, the house on Rəsul Rza next: *done 2026-12-29*, as the end of Nizami 50's wing, which it is. The Xaqani shopping centre next to it (ERNO, the shell porch, the ÇİNİCİ corner, the great entrance on Xaqani Street): *done 2026-12-29*. The house opposite at N. Rəfibəyli 24 (harpies under the corner balcony, the café behind open arches) and the domed press kiosk in the street: *done 2026-12-29*. Down the lane to Fountains Square the two houses beyond it, their terraces and the stairs to a shop below ground, *done 2026-12-29*. Across from it the four-storey house of scrolls, from the lane round its open corner and up Rəsul Rza to Nizami, with the passage through its corner: *done 2026-12-29*. Next to it down the lane the house over the covered passage, with Passage 145, the hotel stairs and the souvenir shop behind its arches: *done 2026-12-29* (its upper storeys are a guess from the houses on both sides). The last fronts to the square, from a public 360° photo of July 2021 and visitors' photos up to 2026: the four-storey house over the café Mado with its columned doorway and glass roof terrace, the narrow one beside it (a guess), the café on the corner; the covered passage now runs under them all, from Mado's tables to Rəsul Rza: *done 2026-12-29*. The corner house again, now with its front on Fountains Square and as it is in December 2026 (Popeyes, Khan, the Irish pub on its glazed roof): *done 2026-12-29*; its third and last bay on the square are guesses. Its front on Nizami, from two 360° photos of 2019 and one of December 2026 (Popeyes' door under the iron canopy, tables on both sides): *done 2026-12-29*; how far the tables reach is a guess. The 1890 corner house after the tall arches: *done 2026-12-29*.
 3. People.
-4. Shop windows and the rooms one can walk into.
+4. Shop windows (*done 2026-12-29*) and the rooms one can walk into.
 5. Street furniture, paving, trees, vehicles.
 6. The rest of the centre with the kit.
 
