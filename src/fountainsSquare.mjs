@@ -5,8 +5,9 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import earcut from '../lib/earcut-2.2.4.mjs'
 import { terrainMode } from './terrain.mjs?v=17'
-import { surfaceKind } from './surfaceWeather.mjs?v=1'
-import { NOISE, detailGrass } from './surfaceDetail.mjs?v=27'
+import { wear } from './surfaceScan.mjs?v=1'
+import { surfaceKind } from './surfaceWeather.mjs?v=2'
+import { NOISE, detailGrass } from './surfaceDetail.mjs?v=28'
 import * as S from './fountainsSquareCore.mjs?v=1'
 
 const PAVE_Y = 0.2, WALL_H = 0.55
@@ -105,7 +106,7 @@ export function buildFountainsSquare(proj, ground, { small = false } = {}) {
 	// ---- the ground, the beds and their walls: they follow the slope ----
 	const pave = new THREE.Mesh(sheet(S.SQUARE, PAVE_Y), paving(O)); surfaceKind(pave.material, 'pave')
 	const lawn = new THREE.Mesh(mergeGeometries(S.BEDS.map(b => paint(sheet(b, WALL_H - 0.1), 0x39552a))), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, envMapIntensity: 0.3 }))
-	detailGrass(lawn.material); surfaceKind(lawn.material, 'soft')
+	detailGrass(lawn.material); surfaceKind(lawn.material, 'soft'); wear(lawn.material, 'grass')
 	const stream = new THREE.Mesh(sheet(S.CHANNEL, 0.36), new THREE.MeshStandardMaterial({ color: 0x4f8a86, roughness: 0.1, metalness: 0.15, envMapIntensity: 0.8 })); surfaceKind(stream.material, 'off')
 	pave.receiveShadow = lawn.receiveShadow = stream.receiveShadow = true
 	flat.add(pave, lawn, stream); group.add(flat)

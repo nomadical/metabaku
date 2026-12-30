@@ -23,7 +23,8 @@ const KEYS = [
 const DRONE_SECONDS = 150
 
 // ground(x, z): terrain height (terrain.mjs); every height above is relative to it
-export function createCinematic({ camera, controls, canvas, proj, walk, onChange, onTarget, onSight, onCut, director = null, film = () => ({}), ground = () => 0 }) {
+// play: the bodies one can have besides one's own (play.mjs): at the wheel, a pigeon, a cat
+export function createCinematic({ play = null, camera, controls, canvas, proj, walk, onChange, onTarget, onSight, onCut, director = null, film = () => ({}), ground = () => 0 }) {
 	const lift = ([x, y, z]) => new THREE.Vector3(x, y + ground(x, z), z)
 	const posCurve = new THREE.CatmullRomCurve3(KEYS.map(k => lift(k[0])), true, 'centripetal')
 	const lookCurve = new THREE.CatmullRomCurve3(KEYS.map(k => lift(k[1])), true, 'centripetal')
@@ -38,12 +39,20 @@ export function createCinematic({ camera, controls, canvas, proj, walk, onChange
 	const focus = new THREE.Vector3(), goal = new THREE.Vector3()
 	const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 
-	const firstPerson = x => x === 'walk' || x === 'fly'
+	const onFoot = x => x === 'walk' || x === 'fly', played = x => !!play?.has(x), firstPerson = x => onFoot(x) || played(x)
 	function setMode(m) {
 		if (m === mode) return
 		// walk <-> fly: same body, take off or drop to the ground where you are
-		if (firstPerson(mode) && firstPerson(m)) { mode = m; walk.setFlying(m === 'fly'); info = ''; onChange?.(mode); return }
-		if (firstPerson(mode)) {
+		if (onFoot(mode) && onFoot(m)) { mode = m; walk.setFlying(m === 'fly'); info = ''; onChange?.(mode); return }
+		if (played(mode) || played(m)) {
+			// from one body into another, or into one from anywhere: play.mjs knows where
+			const from = camera.position.clone(), was = mode
+			if (played(mode)) { play.ahead(look); play.exit() } else if (onFoot(mode)) { walk.ahead(look); walk.exit() } else if (mode === 'free') look.copy(controls.target)
+			if (played(m)) { mode = m; controls.enabled = false; target = sight = null; info = ''; play.enter(m, { from, look: look.clone(), was, foot: onFoot(was) ? walk.at : null }); onChange?.(mode); return }
+			if (onFoot(m)) { mode = m; controls.enabled = false; walk.enter(from, look.clone(), m === 'fly'); play.stepOut(m); info = ''; onChange?.(mode); return }
+			const h = ground(look.x + 60, look.z + 60)
+			if (camera.position.y < h + 45) camera.position.set(look.x + 60, 45 + h, look.z + 60)
+		} else if (firstPerson(mode)) {
 			const flew = walk.flying
 			walk.ahead(look)
 			walk.exit()
@@ -128,6 +137,7 @@ export function createCinematic({ camera, controls, canvas, proj, walk, onChange
 
 	function update(dt, trains, fleet = {}) {
 		dt = Math.min(dt, 0.1) // no lurch after a stalled frame or a background tab
+		if (played(mode)) { play.update(dt); return }
 		if (firstPerson(mode)) { walk.update(dt); return }
 		if (mode === 'note') { camera.lookAt(look); return }
 		if (mode === 'film') {
@@ -217,5 +227,5 @@ export function createCinematic({ camera, controls, canvas, proj, walk, onChange
 	// jump to a point of the flight (0..1); handy for recording a specific shot
 	function seek(t) { droneT = ((t % 1) + 1) % 1; camera.position.copy(posCurve.getPoint(droneT)); look.copy(lookCurve.getPoint(droneT)) }
 
-	return { update, setMode, seek, follow, visit, hold, nextSight, sights: SIGHTS, get sight() { return sight }, get mode() { return mode }, get info() { return info }, get target() { return target }, get current() { return mode === 'follow' ? current : null }, get riding() { return mode === 'ride' ? riding : null }, set inside(b) { inside = b }, get inside() { return inside } }
+	return { update, setMode, seek, follow, visit, hold, nextSight, sights: SIGHTS, get sight() { return sight }, get mode() { return mode }, get body() { return firstPerson(mode) },  get info() { return info }, get target() { return target }, get current() { return mode === 'follow' ? current : null }, get riding() { return mode === 'ride' ? riding : null }, set inside(b) { inside = b }, get inside() { return inside } }
 }

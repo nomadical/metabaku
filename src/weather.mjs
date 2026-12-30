@@ -5,9 +5,9 @@
 // Weather is always "now": time-lapse and scrubbing move the sun, not the weather.
 // ?weather=rain (or storm, wet, snow, clear) shows that weather instead of the real one.
 import * as THREE from 'three'
-import { buildClouds } from './toonClouds.mjs?v=7'
+import { buildClouds } from './toonClouds.mjs?v=8'
 import { isSnow, rainRate, surfaceFrom } from './surfaceWeatherCore.mjs?v=1'
-import { setSurfaceWeather } from './surfaceWeather.mjs?v=1'
+import { setSurfaceWeather } from './surfaceWeather.mjs?v=2'
 
 const URL = 'https://api.open-meteo.com/v1/forecast?latitude=40.375&longitude=49.85'
 	+ '&current=temperature_2m,cloud_cover,wind_speed_10m,wind_direction_10m,precipitation,weather_code,visibility,snow_depth'
@@ -96,6 +96,14 @@ export function createWeather({ scene, camera, uTime, onChange }) {
 			varying vec3 vW;
 			void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w;
 				#include <logdepthbuf_vertex>
+				// from below it is behind everything: not cut off where a slow computer's view ends (cutView in index.html)
+				if (cameraPosition.y < 2000.0) {
+					#ifdef USE_REVERSED_DEPTH_BUFFER
+					gl_Position.z = 1e-6 * gl_Position.w;
+					#else
+					gl_Position.z = 0.999999 * gl_Position.w;
+					#endif
+				}
 			}`,
 		fragmentShader: `
 			#include <logdepthbuf_pars_fragment>

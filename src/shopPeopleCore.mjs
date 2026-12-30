@@ -2,7 +2,7 @@
 // guests at the tables, and shoppers who go round the racks, stand a while at each, pay and step out before the door.
 // In the axes of the mall's south wall: u along it, d out from it. Everyone follows from the clock alone, so
 // scripts/test_shop_people.mjs can check that no one walks through a rack or another person. No three.js.
-import { ROOMS, COSTA, MINI, URFA as GRILL } from './nizamiCore.mjs?v=2'
+import { ROOMS, COSTA, MINI, URFA as GRILL } from './nizamiCore.mjs?v=3'
 
 const { food, shop, young } = ROOMS, IN = Math.PI, OUT = 0 // facing the back wall, facing the street
 export const PACE = 0.85 // m/s

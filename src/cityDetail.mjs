@@ -3,7 +3,7 @@
 // Positions and outlines are OSM (data/city_detail.json); the forms are generic, hand-modelled.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { buildSightDetail, sightBuildingKeys, sightKey } from './sightDetail.mjs?v=30'
+import { buildSightDetail, sightBuildingKeys, sightKey } from './sightDetail.mjs?v=31'
 import { palaceSolids } from './shirvanshahsCore.mjs?v=2'
 import { landmarkSolids } from './oldLandmarksCore.mjs?v=4'
 import { yanarDagSolids } from './yanarDagCore.mjs?v=3'

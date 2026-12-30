@@ -5,11 +5,12 @@
 // daily curve). Cars live within RADIUS of the camera: one that falls behind is placed again ahead. Headlights
 // and tail lights at night. Models are the parked cars' (parkedCars.mjs); the taxis are yellow
 // saloons, as in the 1990s.
+import { inView } from './viewSieve.mjs?v=1'
 import * as THREE from 'three'
-import { carGeometry, carMaterial, PAINT as CAR_PAINT } from './parkedCars.mjs?v=26'
+import { carGeometry, carMaterial, PAINT as CAR_PAINT } from './parkedCars.mjs?v=27'
 import { lanesOf, travelHwOf, medianLimits } from './streetsCore.mjs?v=8'
 import { CYCLE, GREEN, AMBER } from './signalsCore.mjs?v=8'
-import { createTraffic } from './trafficSim.mjs?v=4'
+import { createTraffic } from './trafficSim.mjs?v=5'
 
 const TAXI = 0xf2b21f
 const PAINT = [...CAR_PAINT, [TAXI, 9]]
@@ -31,8 +32,9 @@ export function buildTraffic(roadsDoc, proj, { elev = null, signalNodes = null, 
 	const group = new THREE.Group()
 	group.name = 'traffic'
 	const material = carMaterial()
-	const meshes = [0, 1, 2].map(k => {
-		const m = new THREE.InstancedMesh(carGeometry(k), material, capacity)
+	const PLAIN = 350 // m: beyond it a car is a few pixels, and drawn as two boxes like the parked ones
+	const meshes = [0, 1, 2, 3, 4, 5].map(k => {
+		const m = new THREE.InstancedMesh(carGeometry(k % 3, k > 2), material, capacity)
 		m.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
 		m.count = 0; m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true
 		group.add(m)
@@ -75,18 +77,22 @@ export function buildTraffic(roadsDoc, proj, { elev = null, signalNodes = null, 
 	const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v3 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0), colr = new THREE.Color()
 
 	// buses: see trafficSim's update
-	function update(dt, { cam, sig, hour, night, viewportHeight, fwd, buses }) {
-		sim.update(dt, { cam, sig, hour, fwd, buses })
+	function update(dt, { cam, sig, hour, night, viewportHeight, fwd, buses, finer = null, player = null }) {
+		sim.update(dt, { cam, sig, hour, fwd, buses, player })
 		// draw
-		const n = [0, 0, 0]
-		let nl = 0
+		const n = [0, 0, 0, 0, 0, 0]
+		let nl = 0, total = 0
 		for (const c of cars) {
 			if (!c.on || c.under) continue // in a tunnel: on its way, unseen
 			const p = c // trafficSim keeps each car's place and heading on it
-			const mesh = meshes[c.kind], j = n[c.kind]++
 			const y = 0.3 + p.h
+			if (!finer?.(c)) { // closeCars.mjs draws those close by
+			total++
+			const gy = ground(p.x, p.z) + y; if (!inView.sees(p.x, gy, p.z, 4)) continue // its lamps are out of sight with it
+			const k = c.kind + (Math.hypot(p.x - cam.x, gy - cam.y, p.z - cam.z) > PLAIN ? 3 : 0), mesh = meshes[k], j = n[k]++
 			mesh.setMatrixAt(j, m4.compose(v3.set(p.x, y, p.z), q.setFromAxisAngle(up, Math.atan2(p.dx, p.dz)), one))
 			mesh.setColorAt(j, colr.setHex(c.col))
+			}
 			if (night > 0.02) {
 				const g = ground(p.x, p.z) + y + 0.72, rx = p.dz * 0.62, rz = -p.dx * 0.62
 				const braking = c.v < c.vmax * 0.5 ? 1.6 : 1
@@ -96,12 +102,12 @@ export function buildTraffic(roadsDoc, proj, { elev = null, signalNodes = null, 
 				}
 			}
 		}
-		meshes.forEach((m, k) => { m.count = n[k]; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true })
+		meshes.forEach((m, k) => { m.count = n[k]; m.visible = n[k] > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true })
 		lg.setDrawRange(0, nl)
 		lg.attributes.position.needsUpdate = true; lg.attributes.color.needsUpdate = true
 		lampMat.uniforms.uNight.value = night; lampMat.uniforms.uScale.value = viewportHeight / 2
 		lamps.visible = night > 0.02
-		return n[0] + n[1] + n[2]
+		return total
 	}
 	return { group, sim, update, get count() { return cars.reduce((a, c) => a + c.on, 0) } }
 }
