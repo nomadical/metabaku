@@ -5,19 +5,21 @@
 //
 //   node scripts/scan_flicker.mjs                                   round every sight, from two sides
 //   node scripts/scan_flicker.mjs --at 40.3661,49.8372 --radius 300   a grid over one area, from two sides
+//   … --close                                                     the same from 50 m, where the stone laid on plain blocks shows (dress.mjs: 105 m)
 //   node scripts/scan_flicker.mjs --sight flame-towers              one sight (src/sights.mjs)
 //   options: --list 40 (how many to print)  --json out.json  --base https://… (the links' address)
 //
 // "speckled" places show both surfaces at once; in "swaps" ones a single surface won from that view, but close up or
 // from elsewhere the other may (the stadium's windows did). Ctrl+C stops early and prints what was found so far.
 //
-// Needs Chrome (CHROME=<path> picks another binary); no server and no packages: Chrome gets the files from disk over
-// its DevTools protocol. About half a second a view, after up to a minute of loading. Exits 0 whatever it finds: a place is a lead, look at it first.
+// Needs Chrome (CHROME=<path> picks another binary); no packages: it serves the files itself, on this computer only, while
+// it runs (the page's workers, which bring streets and stone, get nothing over the DevTools protocol). About half a second a view, after up to a minute of loading. Exits 0 whatever it finds: a place is a lead, look at it first.
 import { spawn } from 'node:child_process'
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, dirname, extname, normalize } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createServer } from 'node:http'
 import { places } from '../src/flickerCore.mjs'
 import { viewHash } from '../src/notesCore.mjs'
 import { SIGHTS } from '../src/sights.mjs'
@@ -31,13 +33,20 @@ const NOON = Date.UTC(2026, 5, 15, 8) // 12:00 in Baku in June: lit from high up
 // views: { name, at: [x, z], y: height looked at, r: distance, up, a: bearing of the camera from there }
 const views = [], both = v => { for (const a of [0.7, 0.7 + Math.PI]) views.push({ ...v, a }) }
 if (arg('at')) {
-	const [lat, lon] = arg('at').split(',').map(Number), R = Number(arg('radius', 200)), STEP = 150, [cx, cz] = xz([lon, lat])
+	const [lat, lon] = arg('at').split(',').map(Number), R = Number(arg('radius', 200)), close = process.argv.includes('--close'), STEP = close ? 60 : 150, [cx, cz] = xz([lon, lat])
 	if (![lat, lon, R].every(Number.isFinite)) { console.error('--at takes latitude,longitude and --radius metres'); process.exit(2) }
 	const n = Math.floor(R / STEP)
-	for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) both({ name: `${i},${j}`, at: [cx + i * STEP, cz + j * STEP], y: 5, r: 120, up: 80 })
+	for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) both({ name: `${i},${j}`, at: [cx + i * STEP, cz + j * STEP], y: 5, ...(close ? { r: 42, up: 24 } : { r: 120, up: 80 }) })
 } else for (const s of SIGHTS) if (s.id.includes(arg('sight', ''))) both({ name: s.name, at: xz(s.at), y: s.y, r: s.r, up: s.up })
 
-const url = 'http://metabaku.localhost/index.html', TYPES = { '.html': 'text/html', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary' }
+const TYPES = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/javascript', '.webp': 'image/webp', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary' }
+const files = createServer((q, r) => {
+	const path = normalize(decodeURIComponent(new URL(q.url, 'http://localhost').pathname))
+	let body = null; try { body = readFileSync(join(root, path)) } catch {}
+	r.writeHead(body ? 200 : 404, { 'Content-Type': TYPES[extname(path)] || 'application/octet-stream' }); r.end(body)
+})
+await new Promise(r => files.listen(0, '127.0.0.1', r))
+const url = `http://127.0.0.1:${files.address().port}/index.html`
 const port = 9300 + Math.floor(Math.random() * 600), profile = mkdtempSync(join(tmpdir(), 'baku-flicker-')), sleep = ms => new Promise(r => setTimeout(r, ms))
 const proc = spawn(process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
 	'--window-size=1280,800', '--force-device-scale-factor=1', '--ignore-gpu-blocklist', '--enable-gpu', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: 'ignore' })
@@ -65,16 +74,10 @@ ws.onmessage = e => {
 	if (m.method === 'Runtime.exceptionThrown') errors.add(p.exceptionDetails.exception?.description || p.exceptionDetails.text)
 	if (m.method === 'Runtime.consoleAPICalled' && p.type === 'error') errors.add(p.args.map(a => a.value ?? a.description).join(' '))
 	if (m.method === 'Log.entryAdded' && p.entry.level === 'error' && !/404/.test(p.entry.text)) errors.add(p.entry.text)
-	if (m.method === 'Fetch.requestPaused') {
-		const path = normalize(decodeURIComponent(new URL(p.request.url).pathname))
-		let body = null; try { body = readFileSync(join(root, path)) } catch {}
-		send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: body ? 200 : 404, responseHeaders: [{ name: 'Content-Type', value: TYPES[extname(path)] || 'application/octet-stream' }], body: (body || Buffer.alloc(0)).toString('base64') })
-	}
 }
 const run = async expr => { const r = (await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true })).result; if (r?.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r?.result?.value }
 
 await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable')
-await send('Fetch.enable', { patterns: [{ urlPattern: 'http://metabaku.localhost/*' }] })
 await send('Page.navigate', { url: url + '?scan&weather=clear' })
 for (let t = Date.now(); !(await run(`!!window.__scene && !document.getElementById('loading')`).catch(() => false));) {
 	const failed = await run(`document.getElementById('loading')?.dataset.failed && document.getElementById('loading').textContent`).catch(() => '')

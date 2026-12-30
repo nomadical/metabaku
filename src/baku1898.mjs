@@ -55,6 +55,18 @@ function housesMesh(doc, ground, material, solids, [cx, cz]) { // cx, cz: the ca
 	return { mesh: m, stand }
 }
 
+// the Old City's roofs: its walls are shown in both years (oldHouses.mjs), but today's roofs are part of today's city, hidden
+// here. The same shapes and parapets, all coated in kir
+function oldCityRoofs(houses) {
+	const w = new BuildingWriter(), roof = new THREE.Color()
+	houses.forEach((b, i) => {
+		w.base = b.base; w.foot = b.foot
+		roof.setHSL(0.075, 0.2, 0.14 + rnd(i + 0.9) * 0.13)
+		try { w.building(b.P, b.holes, b.h, b.from, 9, rnd(i), b.wall, { kind: 'flat', colour: roof }, null, null, true, b.step) } catch { /* an outline that crosses itself has none today either */ }
+	})
+	return w.geometry()
+}
+
 // the stone edge of the shore: from the water up to the ground behind it
 function quay(coast, ground, mat) {
 	const pos = [], P = pairs(coast)
@@ -166,13 +178,18 @@ export function patchGround(mat, map, box) {
 	return uPast
 }
 
-export async function buildBaku1898({ proj, ground, buildingMat, seaMat, groundMat, onTram, phone = false, url = './data/' }) {
+export async function buildBaku1898({ proj, ground, buildingMat, seaMat, groundMat, onTram, oldCity = [], phone = false, url = './data/' }) {
 	const [doc, map, plan] = await Promise.all([fetch(url + 'baku1898.json?v=5').then(r => { if (!r.ok) throw new Error('baku1898.json ' + r.status); return r.json() }), new THREE.TextureLoader().loadAsync(url + 'baku1898_ground.png?v=5'), fetch(url + 'baku1898_town.json?v=1').then(r => { if (!r.ok) throw new Error('baku1898_town.json ' + r.status); return r.json() })])
 	map.flipY = false; map.generateMipmaps = false; map.minFilter = map.magFilter = THREE.LinearFilter; map.needsUpdate = true
 	const group = new THREE.Group(); group.name = 'baku1898'
 	const solids = [] // what a walker bumps into (walk.mjs)
 	const houses = housesMesh(doc, ground, buildingMat, solids, proj(...CATHEDRAL))
 	group.add(houses.mesh)
+	if (oldCity.length) {
+		const m = new THREE.Mesh(oldCityRoofs(oldCity), buildingMat); m.name = 'old-city-roofs-1898'
+		m.castShadow = m.receiveShadow = true
+		terrainMode(m, 'base'); group.add(m)
+	}
 	const P = doc.coast, tris = earcut(P), n = P.length / 2, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3)
 	for (let i = 0; i < n; i++) { pos[i * 3] = P[i * 2]; pos[i * 3 + 2] = P[i * 2 + 1]; nor[i * 3 + 1] = 1 }
 	const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setIndex(tris)

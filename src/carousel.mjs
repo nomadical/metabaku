@@ -3,7 +3,7 @@
 // awning of earlier photos were gone by 2025. Guesses: three of the shields, how the upper floor is laid out, which beast rides where.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { raise, ASHLAR, CUT, METAL, PAVED, PLASTER, WOOD } from './buildKit.mjs?v=4'
+import { raise, ASHLAR, CUT, METAL, PAVED, PLASTER, WOOD } from './buildKit.mjs?v=5'
 import { plan } from './cityMosques.mjs?v=4'
 import { herd, horse, giraffe, pig, tub, pole } from './carouselBeasts.mjs?v=1'
 import { CELLS, OUTLINE, SIZE, paint } from './carouselSigns.mjs?v=1'

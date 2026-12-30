@@ -2,8 +2,8 @@
 // (people.mjs; until those have loaded, and on phones, the box figures of pedestrians.mjs with one more that sits).
 // Indoors they are lit by the room's lamps, as its furniture is.
 import * as THREE from 'three'
-import { figure, material, SUNK, wornBy } from './pedestrians.mjs?v=33'
-import { onRound, share, open, PACE } from './shopPeopleCore.mjs?v=3'
+import { figure, material, SUNK, wornBy } from './pedestrians.mjs?v=34'
+import { onRound, share, open, PACE } from './shopPeopleCore.mjs?v=4'
 
 const TOPS = [0x2f6f8f, 0x8a1c1c, 0xc9b79c, 0x3f6b4a, 0xd4883a, 0x7c3f7a, 0x9fb8d0, 0x2c3e66, 0xe0c341, 0xb34d6b], LOWS = [0x1f2a44, 0x23262b, 0x6b5b45, 0x2e3a59, 0x8b6f47], DRESS = [0x8a1c1c, 0x2c3e66, 0xc9b79c, 0x3f6b4a, 0xc46a3a, 0xb34d6b]
 // who can be whom: no backpack or skirt on a chair (nor a child alone), no bag or cap behind a counter
@@ -31,7 +31,7 @@ export function buildShopPeople(F, uIn, { STAFF, STANDING, SITTING, ROUNDS, mid:
 	const meshes = [0, 1, 3].map((f, kind) => {
 		const n = all.filter(p => p.kind === kind).length, g = figure(f), dyn = (k, size) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * size), size); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); return a }
 		dyn('aLow', 4); dyn('aWalk', 2); dyn('aIn', 1)
-		const m = new THREE.InstancedMesh(g, mat, Math.max(1, n)); m.setColorAt(0, new THREE.Color()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; group.add(m); return m
+		const m = new THREE.InstancedMesh(g, mat, Math.max(1, n)); m.setColorAt(0, new THREE.Color()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = n; m.visible = n > 0; group.add(m); return m
 	})
 	const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color(), mid = new THREE.Vector3(...middle).applyMatrix4(F.m)
 	let last = null

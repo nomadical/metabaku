@@ -148,6 +148,18 @@
 		.filming #film::before, .filming #film::after { transform: none; }
 		#film p { position: absolute; margin: 0; bottom: calc(var(--bar, 12vh) + 18px); left: 26px; font: 600 15px/1.3 "Trebuchet MS", "Segoe UI", Arial, sans-serif; letter-spacing: .08em; color: #fff4dc; text-shadow: 0 1px 3px #000; opacity: 0; transition: opacity .6s; }
 		.filming #film p.on { opacity: 1; }
+		#modes { flex-wrap: wrap; }
+		.playing :is(#hud, #past, #scale) { visibility: hidden; }
+		#play { position: absolute; inset: 0; z-index: 4; pointer-events: none; color: #fff4dc; text-shadow: 0 1px 3px #000, 0 0 12px rgba(0, 0, 0, .5); font: 600 15px/1.3 "Trebuchet MS", "Segoe UI", Arial, sans-serif; }
+		#play[hidden], #play [hidden], #prompt[hidden] { display: none !important; }
+		#play .job { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 20px; background: rgba(28, 18, 10, .62); white-space: nowrap; }
+		#play .job i { width: 0; height: 0; border: 7px solid transparent; border-top-width: 0; border-bottom: 17px solid #ffb52e; }
+		#play small { color: #f3c776; font-size: 13px; }
+		#play .dial { position: absolute; right: 84px; bottom: 78px; text-align: right; }
+		#play .dial b { display: block; font: italic 800 46px/1 "Trebuchet MS", "Segoe UI", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+		#play .dial b:not(:empty)::after { content: " km/h"; font-size: 15px; font-weight: 600; }
+		#prompt { position: absolute; left: 50%; bottom: 21%; transform: translateX(-50%); z-index: 4; padding: 5px 12px; border-radius: 16px; background: rgba(28, 18, 10, .7); color: #fff4dc; font-size: 14px; pointer-events: none; }
+		#prompt kbd { font: inherit; background: #3b2818; border: 1px solid #7d5c3a; border-radius: 4px; padding: 0 5px; margin-right: 4px; }
 		.filming :is(#hud, #nav, #scale, #radar, #notes, .title) { visibility: hidden; }
 		.legend-open #nav, .legend-open #scale { right: 358px; }
 		@media (max-width: 640px), (max-height: 690px) { #radar { display: none; } } /* no room under the panel */
@@ -325,6 +337,8 @@
 				<li>Karabakh horses: <a href="https://sketchfab.com/3d-models/the-horse-ecfe459c6baa4377b487f89c57569d5c" target="_blank" rel="noopener">aaadragon</a> (CC BY 4.0)</li>
 				<li>Eyyub Yaqubov (head scan): <a href="https://sketchfab.com/3d-models/eyyub-yaqubovs-head-0bcd15da9900446aa42b52e5712b4c8d" target="_blank" rel="noopener">Murad Nabiyev</a> (Sketchfab), simplified; also, for those who know the word, every face in the boulevard crowd</li>
 				<li>Üzeyir Hacıbəyov's monument (face): <a href="https://sketchfab.com/3d-models/uzeyir-hajibeyov-ed85523b89164a6b88c1c3746a1934a8" target="_blank" rel="noopener">noe-3d.at</a> (Sketchfab), CC0, a scan of his bust in Vienna, simplified</li>
+				<li>How the cars drive: <a href="https://github.com/jcllobet/volta" target="_blank" rel="noopener">Volta</a> by jcllobet (MIT)</li>
+				<li>Scans of asphalt, paving, earth, grass, stone and bark: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (CC0)</li>
 				<li>Metro car interior: <a href="https://sketchfab.com/3d-models/baku-metro-wagon-blender-cycles-47f31fe192d74c9fa48dc8cc7cdb9d26" target="_blank" rel="noopener">ruzgvr96</a> (CC BY 4.0)</li>
 				<li>Ministry of Labour and Social Protection: <a href="https://3dwarehouse.sketchup.com/model/b4de3e41343f1c162a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>AZURE Yeni Həyat: <a href="https://3dwarehouse.sketchup.com/model/89b1b5d0c346f36aafbf15b2d31b847d" target="_blank" rel="noopener">MikeIvy</a> (3D Warehouse)</li>
@@ -397,6 +411,9 @@
 				<dt><kbd>3</kbd></dt><dd>ride a metro train</dd>
 				<dt><kbd>4</kbd></dt><dd>walk</dd>
 				<dt><kbd>5</kbd></dt><dd>fly</dd>
+				<dt><kbd>7</kbd></dt><dd>drive (on foot: <kbd>E</kbd> by any car)</dd>
+				<dt><kbd>8</kbd></dt><dd>be a pigeon</dd>
+				<dt><kbd>9</kbd></dt><dd>be a cat</dd>
 				<dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>sightseeing: previous / next landmark</dd>
 				<dt><kbd>Esc</kbd></dt><dd>stop following or sightseeing</dd>
 				<dt><kbd>T</kbd></dt><dd>a whole day in 60 s</dd>
@@ -428,6 +445,41 @@
 				<dt><kbd>Shift</kbd></dt><dd>boost ×4</dd>
 				<dt>wheel</dt><dd>cruise speed; faster the higher you are</dd>
 				<dt><kbd>F</kbd></dt><dd>land and walk</dd>
+			</dl>
+		</section>
+		<section data-for="drive">
+			<h3>Drive</h3>
+			<dl>
+				<dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>throttle, brake and reverse, steer</dd>
+				<dt><kbd>Space</kbd></dt><dd>handbrake</dd>
+				<dt><kbd>C</kbd></dt><dd>behind, at the wheel, over the bonnet</dd>
+				<dt><kbd>H</kbd></dt><dd>horn</dd>
+				<dt><kbd>J</kbd></dt><dd>a job: taxi fare, deliveries, a race; again gives it up</dd>
+				<dt><kbd>B</kbd></dt><dd>back on the road</dd>
+				<dt><kbd>E</kbd></dt><dd>get out; on foot, into any car near by</dd>
+			</dl>
+		</section>
+		<section data-for="bird">
+			<h3>Pigeon</h3>
+			<dl>
+				<dt>mouse, <kbd>A</kbd><kbd>D</kbd></dt><dd>bank</dd>
+				<dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>down, up</dd>
+				<dt><kbd>Space</kbd></dt><dd>beat the wings; take off</dd>
+				<dt><kbd>Shift</kbd></dt><dd>tuck them and dive</dd>
+				<dt>land</dt><dd>come down slowly on anything: a roof, a wall, a car</dd>
+				<dt><kbd>J</kbd></dt><dd>rings from tower to tower</dd>
+				<dt><kbd>E</kbd></dt><dd>coo</dd>
+			</dl>
+		</section>
+		<section data-for="cat">
+			<h3>Cat</h3>
+			<dl>
+				<dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>move</dd>
+				<dt><kbd>Shift</kbd></dt><dd>run</dd>
+				<dt><kbd>Space</kbd></dt><dd>leap, and climb what it can reach</dd>
+				<dt><kbd>C</kbd></dt><dd>creep</dd>
+				<dt><kbd>J</kbd></dt><dd>supper: fish about the Old City</dd>
+				<dt><kbd>E</kbd></dt><dd>miaow</dd>
 			</dl>
 		</section>
 		<section>
@@ -472,6 +524,9 @@
 			<button data-mode="walk" aria-pressed="false" title="4: walk the streets">walk</button>
 			<button data-mode="fly" aria-pressed="false" title="5: fly">fly</button>
 			<button data-mode="film" aria-pressed="false" title="6: the city as a film">film</button>
+			<button data-mode="drive" aria-pressed="false" title="7: drive a Zhiguli">drive</button>
+			<button data-mode="bird" aria-pressed="false" title="8: be a pigeon">bird</button>
+			<button data-mode="cat" aria-pressed="false" title="9: be a cat">cat</button>
 		</div>
 		<div id="sights">
 			<button id="sightPrev" title="[ previous sight" aria-label="previous sight">‹</button>
@@ -525,38 +580,41 @@
 		import { gbaTiler, GBA_TILE, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=17'
 		import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
 		import { buildMetro, trainsAt } from './src/metroSim.mjs?v=6'
-		import { createMetroCars } from './src/metroCars.mjs?v=25'
-		import { createCinematic } from './src/cinematic.mjs?v=17'
-		import { createMetroInterior } from './src/metroInterior.mjs?v=32'
+		import { createMetroCars } from './src/metroCars.mjs?v=26'
+		import { createCinematic } from './src/cinematic.mjs?v=18'
+		import { createMetroInterior } from './src/metroInterior.mjs?v=33'
 		import { buildMetroEntrances } from './src/metroEntrances.mjs?v=16'
 		import { pickNames } from './src/stationLabels.mjs?v=1'
 		import { createWalkStart } from './src/walkStart.mjs?v=1'
-		import { createWalk } from './src/walk.mjs?v=14'
-		import { createTouchPad } from './src/touchPad.mjs?v=3'
+		import { createWalk } from './src/walk.mjs?v=15'
+		import { createPlay } from './src/play.mjs?v=1'
+		import { createPlayWorld } from './src/playWorld.mjs?v=1'
+		import { createCloseCars } from './src/closeCars.mjs?v=1'
+		import { createTouchPad } from './src/touchPad.mjs?v=4'
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=2'
 		import { createNav } from './src/nav.mjs?v=1'
-		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=17'
-		import { houseStream } from './src/houseStream.mjs?v=1'
+		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=18'
+		import { houseStream } from './src/houseStream.mjs?v=2'
 		import { tileMesh, adoptTiles, tileInstances } from './src/tiles.mjs?v=11'
-		import { batchTiles, batching } from './src/batch.mjs?v=4'
+		import { batchTiles, batching } from './src/batch.mjs?v=5'
 		const BATCH = !new URLSearchParams(location.search).has('nobatch') // ?nobatch: one draw per tile, for comparison
-		import { stoneStyle, stoneSeen, stonePale, stoneGrid, STALIN } from './src/stoneStyle.mjs?v=5'
-		import { makePalette, isGlass } from './src/palette.mjs?v=13'
-		import { seenLook } from './src/seenLooks.mjs?v=2'
+		import { stoneStyle, stoneSeen, stonePale, stoneGrid, STALIN } from './src/stoneStyle.mjs?v=6'
+		import { makePalette, isGlass } from './src/palette.mjs?v=14'
 		import { buildRailPlatforms } from './src/railPlatforms.mjs?v=1'
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
-		import { buildTerrainLod } from './src/terrainLod.mjs?v=7'
-		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=34'
-		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=26'
-		import { buildTraffic } from './src/traffic.mjs?v=30'
-		import { buildPedestrians } from './src/pedestrians.mjs?v=33'
+		import { buildTerrainLod, GROUND_CELLS, NEAR_MIN as STREETS_NEAR } from './src/terrainLod.mjs?v=8'
+		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=35'
+		import { seenLook } from './src/seenLooks.mjs?v=2'
+		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=27'
+		import { buildTraffic } from './src/traffic.mjs?v=31'
+		import { buildPedestrians } from './src/pedestrians.mjs?v=34'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
 		import { buildSlip } from './src/slip.mjs?v=8'
 		import { buildCats } from './src/cats.mjs?v=8'
 		import { buildMehelle } from './src/mehelle.mjs?v=9'
 		import { buildTirtir } from './src/tirtir.mjs?v=8'
-		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=22'
+		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=23'
 		import { buildScenes } from './src/streetScenes.mjs?v=9'
 		import { buildGhostTram } from './src/ghostTram.mjs?v=7'
 		import { buildPumpjacks } from './src/pumpjacks.mjs?v=7'
@@ -569,15 +627,15 @@
 		import { installProfiler } from './src/profiler.mjs?v=5'
 		import { seaGlints, flameTowerLights } from './src/seaGlints.mjs?v=5'
 		import { fitTrees, fitTreesToHouses } from './src/treeFit.mjs?v=6'
-		import { toonU, grade, paintSky } from './src/toon.mjs?v=7'
-		import { LOOK, installCelShading, inkLines } from './src/look.mjs?v=2'
+		import { toonU, grade, paintSky } from './src/toon.mjs?v=8'
+		import { LOOK, installCelShading, inkLines } from './src/look.mjs?v=3'
 		import { crownTrees } from './src/crownSpecies.mjs?v=1'
-		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=26'
-		import { buildFountains } from './src/fountains.mjs?v=7'
-		import { buildMonuments } from './src/monuments.mjs?v=26'
-		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=20'
+		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=27'
+		import { buildFountains } from './src/fountains.mjs?v=8'
+		import { buildMonuments } from './src/monuments.mjs?v=27'
+		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=21'
 		import { buildBusModel, ikarusGeometry } from './src/busModel.mjs?v=3'
-		import { installHaze, updateHaze, cityGlow } from './src/haze.mjs?v=1'
+		import { installHaze, updateHaze, cityGlow, HAZE } from './src/haze.mjs?v=2'
 		import { antennaSpots, buildAntennas } from './src/antennas.mjs?v=1'
 		import { lens } from './src/lens.mjs?v=2'
 		import { createDirector, crownTest } from './src/director.mjs?v=1'
@@ -588,14 +646,14 @@
 		import { buildKiosks } from './src/kiosks.mjs?v=2'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
 		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=19'
-		import { podiumTop } from './src/flamePodium.mjs?v=19'
+		import { podiumTop } from './src/flamePodium.mjs?v=20'
 		import { buildFunicular } from './src/funicular.mjs?v=13'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=11'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=141'
-		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=12'
-		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=15'
-		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=23'
-		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=17'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=142'
+		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=13'
+		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=16'
+		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=24'
+		import { littleVenice, boulevardRail } from './src/boulevard.mjs?v=18'
 		import { jumaMosque } from './src/jumaMosque.mjs?v=6'
 		import { teaGarden } from './src/teaGarden.mjs?v=6'
 		import { oldMonuments } from './src/oldMonuments.mjs?v=11'
@@ -606,39 +664,45 @@
 		import { nearChoice, nearTest, nearRoads, nearBuildings, nearGreen, nearTrees } from './src/nearCity.mjs?v=2'
 		import { keepsNumber } from './src/oldMonumentsCore.mjs?v=3'
 		import { shirvanshahsPalace } from './src/shirvanshahs.mjs?v=12'
-		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=50'
-		import { createWeather } from './src/weather.mjs?v=10'
+		import { buildCityDetail, makeDetailFilter, walkColliders, BAY_LOOPS } from './src/cityDetail.mjs?v=51'
+		import { createWeather } from './src/weather.mjs?v=11'
 		import { createNightSky } from './src/nightSky.mjs?v=1'
 		import { uLit, setWindowHour } from './src/windowHours.mjs?v=1'
 		import { createNotes } from './src/notes.mjs?v=1'
 		import { parseView } from './src/notesCore.mjs?v=1'
 		import { createPicker } from './src/pickPoint.mjs?v=1'
-		import { createSound } from './src/sound.mjs?v=13'
+		import { createSound } from './src/sound.mjs?v=14'
 		import { rainRate } from './src/surfaceWeatherCore.mjs?v=1'
-		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=1'
+		import { installSurfaceScans, wear } from './src/surfaceScan.mjs?v=1'
+		import { installSurfaceWeather, surfaceKind, buildLampStreaks } from './src/surfaceWeather.mjs?v=2'
 		import { installLightReach } from './src/lightReach.mjs?v=1'
 		import { installLampLight, lampDimmed, lampRoad, lampFlat, createLampLight } from './src/lampLight.mjs?v=5'
 		import { createTrails } from './src/trails.mjs?v=12'
 		import { createTinyCull } from './src/tinyCull.mjs?v=2'
-		import { detailGround, detailGrass, detailSea, FACADE_DAY, NOISE, AA_STEP } from './src/surfaceDetail.mjs?v=27'
-		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=38'
-		import { buildTunnelPortals } from './src/tunnels.mjs?v=25'
+		import { detailGround, detailGrass, detailSea, FACADE_DAY, NOISE, AA_STEP } from './src/surfaceDetail.mjs?v=28'
+		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=39'
+		import { buildTunnelPortals } from './src/tunnels.mjs?v=26'
 		import { junctionAsphalt } from './src/gores.mjs?v=4'
-		import { buildElevation } from './src/elevation.mjs?v=27'
+		import { buildElevation } from './src/elevation.mjs?v=28'
 		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=22'
 		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=15'
 		import { standOn } from './src/stand.mjs?v=1'
-		import { buildBalconies } from './src/balconies.mjs?v=7'
-		import { inside as insideRing, parapetSteps } from './src/oldHousesCore.mjs?v=6'
-		import { buildOldHouses } from './src/oldHouses.mjs?v=19'
-		import { layLife, lifeLines, keptOff, SCENES } from './src/oldLifeCore.mjs?v=5'
-		import { buildOldLife } from './src/oldLife.mjs?v=18'
+		import { buildBalconies } from './src/balconies.mjs?v=8'
+		import { inside as insideRing, parapetSteps } from './src/oldHousesCore.mjs?v=7'
+		import { buildOldHouses } from './src/oldHouses.mjs?v=20'
+		import { layLife, lifeLines, keptOff, SCENES } from './src/oldLifeCore.mjs?v=6'
+		import { buildOldLife } from './src/oldLife.mjs?v=19'
 		import { palaceSolids } from './src/shirvanshahsCore.mjs?v=2'
 		import { monumentSolids, offMonuments } from './src/oldMonumentsCore.mjs?v=3'
 		import { landmarkSolids } from './src/oldLandmarksCore.mjs?v=4'
-		import { buildFountainsSquare } from './src/fountainsSquare.mjs?v=1'
-		import { buildNizami } from './src/nizami.mjs?v=4'
-		import { prepare as prepareNizami, clearPaving, LIONS, offSteps } from './src/nizamiCore.mjs?v=3'
+		import { buildFountainsSquare } from './src/fountainsSquare.mjs?v=2'
+		import { CornerShade, addShade } from './src/cornerShade.mjs?v=1'
+		import { inView } from './src/viewSieve.mjs?v=1'
+		import { createDress } from './src/dress.mjs?v=1'
+		import { awayShapes } from './src/awayShapes.mjs?v=1'
+		import { shed } from './src/lean.mjs?v=1'
+		import { buildNizami } from './src/nizami.mjs?v=5'
+		import { prepare as prepareNizami, clearPaving, LIONS, offSteps } from './src/nizamiCore.mjs?v=4'
 		import { inSquare, plant, toLocal, toLonLat } from './src/fountainsSquareCore.mjs?v=1'
 		import { oldCitySteps } from './src/oldCitySteps.mjs?v=7'
 		import { loadTerrain, installTerrain, terrainMode, baseOf, FootprintIndex, baseFromFootprints, baseConstant, drapeFine, liftBounds } from './src/terrain.mjs?v=17'
@@ -648,7 +712,7 @@
 		import { GlowPass, addGlow } from './src/glow.mjs?v=1'
 		import { adaptiveResolution } from './src/adaptiveRes.mjs?v=7'
 		import { fetchJSON, fetchGba } from './src/packed.mjs?v=4'
-		import { buildBaku1898, createTimeSplit } from './src/baku1898.mjs?v=6'
+		import { buildBaku1898, createTimeSplit } from './src/baku1898.mjs?v=7'
 		import { PHOTOS, fitPhoto } from './src/photo1898.mjs?v=1'
 		import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 		await window.__mayStart // no graphics card: once the visitor says so (the script after #loading)
@@ -769,6 +833,8 @@
 		addGlow(outputPass, bloom)
 		const uInk = inkLines(composer, outputPass, camera, REVERSED_Z) // brown lines round things (look.mjs)
 		const glass = lens(outputPass, camera, { rays: !SMALL }) // the sun in the lens, grain (lens.mjs)
+		// corners in shade (cornerShade.mjs), not on phones or in light mode; ?noshade to compare
+		if (REVERSED_Z && !SMALL && !/[?&]noshade\b/.test(location.search)) { const shade = new CornerShade(camera, composer.readBuffer); composer.insertPass(shade, 1); addShade(outputPass, shade) }
 		composer.addPass(outputPass)
 		// fewer pixels while frames run long, back up when they don't (adaptiveRes.mjs): at most half the
 		// screen's ratio, never under 0.75
@@ -779,9 +845,11 @@
 			onHopeless: () => { if (!LITE && mayAuto({ search: location.search, saved: readSaved() })) switchLite(true, true) } })
 		// the view cut short on a slow computer (dpr.reach): farther from higher up, and haze where it ends
 		const FAR = camera.far
+		const viewDir = new THREE.Vector3()
+		const VIEW = Number(new URLSearchParams(location.search).get('view')) // ?view=2500: cut to so many metres on any computer, to look at
 		function cutView(fog) {
-			const far = Math.min(FAR, dpr.reach + 3 * Math.max(camera.position.y, 0))
-			if (far < FAR) fog.density = Math.max(fog.density, 2.3 / far)
+			const far = Math.min(FAR, (VIEW || dpr.reach) + 3 * Math.max(camera.position.y, 0))
+			if (far < FAR && !HAZE) fog.density = Math.max(fog.density, 2.3 / far) // (haze.mjs fades out the end alone)
 			if (Math.abs(far - camera.far) > camera.far * 0.03 || (far === FAR && camera.far !== FAR)) { camera.far = far; camera.updateProjectionMatrix() }
 		}
 		const labelRenderer = new CSS2DRenderer()
@@ -834,6 +902,11 @@
 		sun.position.set(-1, 1, 1)
 		sun.castShadow = !LITE
 		sun.shadow.mapSize.setScalar(SMALL ? 2048 : 4096)
+		{ // the shadow map as three.js would make it, but its colour, which nobody reads, in one byte a pixel and not four: 48 MB less
+			const n = sun.shadow.mapSize.x, map = sun.shadow.map = new THREE.WebGLRenderTarget(n, n, { format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter })
+			const d = map.depthTexture = new THREE.DepthTexture(n, n, THREE.UnsignedIntType); d.name = '.shadowMap'; d.format = THREE.DepthFormat
+			d.compareFunction = renderer.state.buffers.depth.getReversed() ? THREE.GreaterEqualCompare : THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter
+		}
 		sun.shadow.camera.near = 100; sun.shadow.camera.far = 22000
 		sun.shadow.camera.left = -3600; sun.shadow.camera.right = 3600
 		sun.shadow.camera.top = 3600; sun.shadow.camera.bottom = -3600
@@ -978,7 +1051,7 @@
 		// the GBA houses: downloaded, parsed and built into tiles by a worker (gbaWorker.mjs), started now
 		const GBA_URL = new URL('./data/buildings_gba.json?v=26', location.href).href
 		let gbaWorker = null
-		if (!LITE) try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=25', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
+		if (!LITE) try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=26', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
 		// the bus lane worker (laneWorker.mjs), started now so it has loaded by the time it gets the roads: a
 		// worker's script loads through this thread, which is then busy building the city for seconds
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
@@ -988,9 +1061,10 @@
 		const CITY_R = nearChoice({ search: location.search, small: SMALL }), CITY_AT = proj(49.8367, 40.3708)
 		const streetsReq = new Promise(res => {
 			try {
-				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=20', location.href), { type: 'module' })
-				const done = d => { clearTimeout(late); res(d); w.terminate() }, late = setTimeout(() => done({ error: 'no answer in 30 s' }), 30000)
-				w.onmessage = e => done(e.data)
+				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=21', location.href), { type: 'module' })
+				const asked = new Map() // the detailed tiles are asked for one by one, and the worker stays with them
+				const done = d => { clearTimeout(late); if (!d.keys) { res(d); w.terminate(); return } res({ ...d, near: key => new Promise((ok, no) => { asked.set(key, [ok, no]); w.postMessage({ near: key }) }) }) }, late = setTimeout(() => done({ error: 'no answer in 30 s' }), 30000)
+				w.onmessage = ({ data: d }) => { if (!d.key) return done(d); const q = asked.get(d.key); asked.delete(d.key); if (q) d.tile ? q[0](d.tile) : q[1](new Error(d.error)) }
 				w.onerror = e => { e.preventDefault(); done({ error: e.message || 'worker error' }) }
 				w.postMessage({ roadsUrl: new URL(ROADS_URL, location.href).href, detailUrl: new URL(DETAIL_URL, location.href).href, LON0, LAT0, KX, KY, far: true, near: isFinite(CITY_R) ? { at: CITY_AT, r: CITY_R } : null })
 			} catch (e) { res({ error: String(e) }) }
@@ -1034,12 +1108,13 @@
 		}
 		roadsDoc.plazas.push(...parkPaving)
 		// the street worker drapes the streets itself (as drapeFine below); it reads the roads itself too, so the parks' paving goes with the terrain
-		streetWorker?.postMessage({ plazas: parkPaving, terrain: { on: terrain.on, grid: terrain.grid, data: terrain.data, tol: SMALL ? 0.05 : 0.02, farTol: 0.25 } })
+		streetWorker?.postMessage({ plazas: parkPaving, terrain: { on: terrain.on, grid: terrain.grid, data: terrain.data, tol: SMALL ? 0.05 : 0.02, farTol: 0.25, cell: /[?&]allstreets\b/.test(location.search) ? 0 : GROUND_CELLS } })
 		installTerrain(terrain)
 		installLampLight({ size: SMALL ? 1024 : 2048 }) // the lamps' light on the ground and the walls by them, at night
 		installLightReach() // far fires and the shaded side of walls: not worked out
 		installCelShading() // look.mjs
 		installSurfaceWeather() // rain and snow on every surface
+		if (!SMALL) installSurfaceScans(THREE, new URL('./data/surfaces/', location.href)) // asphalt, slabs, earth, grass and stone close up
 		installHaze() // the air: low, lit from the sun's side, the city's glow in it at night (haze.mjs)
 		const ground = terrain.ground
 		// the house build needs the ground under each footprint: start it now, alongside the rest of the loading
@@ -1099,6 +1174,7 @@
 			const far = buildFarCity({ roads: farCity.roads, buildings: farCity.buildings.filter(b => !isFlameTower(b) && !isLandmark(b) && !isDetail(b)).map(b => ({ P: ring(b), h: b.h })).filter(b => b.P.length > 2), proj, ground, hwOf, uNight })
 			scene.add(far); farCity = null
 		}
+		const dressed = SMALL ? null : createDress({ scene, ground }) // real stone on the plain blocks near by (dress.mjs)
 		const standIns = {} // per downloaded model, the plain buildings standing in for it (below)
 		for (const b of buildingsDoc.buildings) {
 			if (isFlameTower(b)) { flameTowers.push(b); continue } // replaced by lofted flames below
@@ -1140,7 +1216,8 @@
 			bw.base = b.base || 0; bw.foot = b.foot || 0
 			const roof = pitch || { kind: 'flat', colour: roofColour(b, r1, r2) }
 			try { bw.building(ring, holes, b.h, mh, isGlass(b) ? GLASS_K : sov ? sov.cls : st || b.k, r1, wall, roof, tiers, sov && sov.edges, !!(b.oc || b.ph), stepOf.get(b)) } catch (e) { continue }
-			if (b.oc || b.ph) oldHouses.push({ id: b, front: fronts.find(f => insideRing(...f.p, ring)), P: ring, holes, h: b.h, base: bw.base, foot: bw.foot, from: mh, wall })
+			if (dressed && !b.oc && !b.ph && !mh && !tiers && !pitch && !isGlass(b)) dressed.add({ P: ring, h: b.h, cls: sov ? sov.cls : st || b.k, seed: r1, edges: sov && sov.edges, wall, base: bw.base })
+			if (b.oc || b.ph) oldHouses.push({ id: b, front: fronts.find(f => insideRing(...f.p, ring)), P: ring, holes, h: b.h, base: bw.base, foot: bw.foot, from: mh, wall, step: stepOf.get(b) })
 			if (sov) {
 				// lift machine rooms on the roof over each stairwell of the taller blocks (the shader's stair bays)
 				if (sov.cls >= 11) sovietMachineRooms(ring, sov, b.h, r1, wall, roof.colour)
@@ -1415,16 +1492,18 @@
 		// coarse ground tiles: no marking vertices (sharing the materials)
 		const streetSurf = { group: new THREE.Group(), ...streetMaterials() }
 		scene.add(streetSurf.group)
+		let streetLod = null // the detailed streets, near by only
 		const streetsFar = groundLod ? { group: new THREE.Group() } : null
 		if (streetsFar) scene.add(streetsFar.group)
 		// traffic lights at the mapped signal nodes, cycling on the real clock
 		const uSig = { value: 0 } // traffic-light clock, s mod the cycle: the virtual clock at live speed
 		const signals = buildSignals(roadsDoc, proj, uSig)
 		scene.add(signals.group)
+		wear(buildingMat, 'wall')
 		detailGround(groundMat); surfaceKind(groundMat, 'soft')
 		const green = buildGreen(greenDoc, proj)
 		scene.add(green.mesh)
-		detailGrass(green.mesh.material); surfaceKind(green.mesh.material, 'soft')
+		detailGrass(green.mesh.material); surfaceKind(green.mesh.material, 'soft'); wear(green.mesh.material, 'grass')
 		// statues, busts and memorials in the parks and squares (OSM points, forms researched from photos)
 		const monuments = buildMonuments(await monumentsReq, proj, ground)
 		scene.add(monuments.group)
@@ -1998,8 +2077,27 @@
 			onMode: m => cine.setMode(m)
 		})
 		let padMet = false
+		// the other bodies: a Zhiguli, a pigeon, a cat (play.mjs), and what they meet (playWorld.mjs), made when first wanted
+		let playWorld = null
+		const theWorld = () => playWorld ??= createPlayWorld({
+			ground, ways: traffic.sim.ways, solids: walk.solids, cars: traffic.sim.cars, take: traffic.sim.take,
+			parked: parkedCars.spots, unpark: i => { parkedCars.show(i, false); return parkedCars.colour(i) },
+			posts: streets.lamps.map(([x, , z]) => [x, z, 0.12]),
+			trees: { n: inventory ? inventory.trees.length : rowSpots.length, x: inventory ? Float32Array.from(inventory.trees, t => t.x) : Float32Array.from(rowSpots, t => t[0]), z: inventory ? Float32Array.from(inventory.trees, t => t.z) : Float32Array.from(rowSpots, t => t[1]) },
+		})
+		const closeCars = createCloseCars({ parked: parkedCars, ground, spotsBy: (...at) => theWorld().spotsBy(...at), gone: i => !!playWorld?.gone(i) })
+		scene.add(closeCars.group)
+		const oldMid = detailDoc.oldCity?.map(p => proj(...p)).reduce((a, p, i, L) => [a[0] + p[0] / L.length, a[1] + p[1] / L.length], [0, 0])
+		const play = createPlay({
+			scene, camera, canvas: renderer.domElement, world: theWorld, walk, ground, proj, oldCity: oldMid,
+			sound: { get on() { return sound.on }, get graph() { return sound.graph }, ...Object.fromEntries(['beep', 'flap', 'coo', 'done', 'missed', 'miaow', 'kick', 'thud', 'clink'].map(k => [k, () => sound[k]()])) },
+			toast: m => toast(m), onMode: m => cine.setMode(m),
+			onHelp: html => { if (html) elWalkHelp.innerHTML = html; elWalkHelp.hidden = !html; elCross.hidden = true },
+			places: SIGHTS.map(s => { const [x, z] = proj(...s.at); return { name: s.name, x, z, y: s.y, r: s.r } }).filter(p => Math.hypot(p.x - CENTRE[0], p.z - CENTRE[1]) < 5500),
+			env: { night: () => uNight.value, wet: () => Math.min(1, rainRate(weather.state.code)), starts: (x, z) => walkStarts(x, z, 60), paved: () => 0.2 },
+		})
 		const pad = createTouchPad({
-			canvas: renderer.domElement, walk, coarse: matchMedia('(pointer: coarse)').matches, onMode: m => cine.setMode(m),
+			canvas: renderer.domElement, walk: Object.fromEntries(['setTouch', 'stick', 'look', 'press'].map(k => [k, (...a) => { walk[k](...a); play[k](...a) }])), coarse: matchMedia('(pointer: coarse)').matches, onMode: m => cine.setMode(m),
 			onStart: () => { setHud(false); if (!padMet) { padMet = true; toast('left thumb moves · right thumb looks') } }
 		})
 		if (landmarks.maiden) landmarks.maiden.userData.onReady = () => walk.resetColliders()
@@ -2107,7 +2205,7 @@
 				update(now, dt) {
 					wide += ((cine.mode === 'film' ? 1 : 0) - wide) * Math.min(1, dt * 3)
 					shown()
-					const foot = cine.mode === 'walk' || cine.mode === 'fly', high = camera.position.y - ground(camera.position.x, camera.position.z)
+					const foot = cine.body, high = camera.position.y - ground(camera.position.x, camera.position.z)
 					camera.getWorldDirection(look)
 					// where you are: on foot the spot itself, from above the ground in the middle of the picture
 					const ahead = foot ? 0 : Math.min(high / Math.max(-look.y, 0.15), cine.mode === 'free' ? camera.position.distanceTo(controls.target) : Infinity), p = { x: camera.position.x + look.x * ahead, z: camera.position.z + look.z * ahead }
@@ -2121,10 +2219,10 @@
 		let s0 = { dir: sunDir } // the sun, as of this frame
 		const cine = createCinematic({
 			director, film: () => ({ fast: speed !== 1, sun: s0.dir }), onCut: s => stage.cut(s),
-			camera, controls, canvas: renderer.domElement, proj, walk, ground,
+			camera, controls, canvas: renderer.domElement, proj, walk, ground, play,
 			onChange: m => {
 				modeButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)))
-				labelRenderer.domElement.style.display = m === 'drone' || m === 'walk' || m === 'fly' || m === 'film' ? 'none' : '' // clean frames
+				labelRenderer.domElement.style.display = m === 'drone' || cine.body || m === 'film' ? 'none' : '' // clean frames
 				legendHere(m)
 				stage.mode(m)
 				pad.setMode(m)
@@ -2193,7 +2291,7 @@
 		let down = null
 		renderer.domElement.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() } })
 		renderer.domElement.addEventListener('pointerup', e => {
-			if (cine.mode === 'walk' || cine.mode === 'fly' || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5 || performance.now() - down.t > 400) return
+			if (cine.body || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5 || performance.now() - down.t > 400) return
 			if (notes.armed) return // placed on the click below
 			const hit = pick(e.clientX, e.clientY)
 			if (hit) followVehicle(hit)
@@ -2208,7 +2306,7 @@
 		})
 		let hoverPending = false
 		renderer.domElement.addEventListener('pointermove', e => {
-			if (hoverPending || e.buttons || cine.mode === 'walk' || cine.mode === 'fly') return
+			if (hoverPending || e.buttons || cine.body) return
 			hoverPending = true
 			requestAnimationFrame(() => { hoverPending = false; renderer.domElement.style.cursor = pick(e.clientX, e.clientY) ? 'pointer' : '' })
 		})
@@ -2226,10 +2324,10 @@
 		modeButtons.forEach(b => b.addEventListener('click', () => cine.setMode(b.dataset.mode)))
 		addEventListener('keydown', e => {
 			if (e.target === elSightSel) return
-			const m = { 1: 'free', 2: 'drone', 3: 'ride', 4: 'walk', 5: 'fly', 6: 'film' }[e.key]
+			const m = { 1: 'free', 2: 'drone', 3: 'ride', 4: 'walk', 5: 'fly', 6: 'film', 7: 'drive', 8: 'bird', 9: 'cat' }[e.key]
 			if (m) cine.setMode(m)
 			if (e.key === 'l' || e.key === 'L' || e.key === '?') toggleLegend()
-			if (cine.mode === 'walk' || cine.mode === 'fly') return
+			if (cine.body) return
 			if (e.key === ']') cine.nextSight(1)
 			if (e.key === '[') cine.nextSight(-1)
 			const nk = { '+': () => nav.zoom(0.5), '=': () => nav.zoom(0.5), '-': () => nav.zoom(2), _: () => nav.zoom(2), q: () => nav.rotate(-Math.PI / 4), e: () => nav.rotate(Math.PI / 4), n: () => nav.north(), g: () => nav.tilt(), h: () => nav.reset(), f: () => nav.fullscreen() }[e.key.toLowerCase()]
@@ -2355,7 +2453,7 @@
 			else if (e.key === 'Escape' && !$('notes').hidden) notes.open(false)
 			if ((e.key !== 'p' && e.key !== 'P') || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, select, textarea')) return
 			if (interior.active) { toast('Step out of the car to pin a note'); return }
-			if (cine.mode !== 'walk' && cine.mode !== 'fly') { notes.arm(!notes.armed); return }
+			if (!cine.body) { notes.arm(!notes.armed); return }
 			e.preventDefault() // or the P lands in the note
 			notes.placeAt(renderer.domElement.clientWidth / 2, renderer.domElement.clientHeight / 2)
 			if (notes.editing) document.exitPointerLock?.()
@@ -2393,14 +2491,15 @@
 		const elClock = document.getElementById('clock'), elCount = document.getElementById('count'), elSun = document.getElementById('sun'), elTrains = document.getElementById('trains'), elRail = document.getElementById('rail')
 
 		// the streets from their worker, or built here if it failed
-		let streetsDraped = false
+		let streetsDraped = false, streetCells = null // ?allstreets: the whole city's at once, to compare
 		{
 			const got = await streetsReq
 			streetsDraped = !got.error && got.draped
 			if (got.error) console.warn('streets: built on the main thread', got.error)
-			const near = got.error ? buildStreets(roadsDoc, proj, elev, { mats: streetSurf }) : streetMeshes(got.near, { mats: streetSurf })
-			streetSurf.group.add(...near.group.children)
+			if (got.keys) streetCells = { keys: got.keys, near: got.near }
+			else streetSurf.group.add(...(got.error ? buildStreets(roadsDoc, proj, elev, { mats: streetSurf }) : streetMeshes(got.near, { mats: streetSurf })).group.children)
 			if (streetsFar) streetsFar.group.add(...(got.error || !got.far ? buildStreets(roadsDoc, proj, elev, { far: true, mats: streetSurf }) : streetMeshes(got.far, { mats: streetSurf })).group.children)
+			got.far = null; if (!got.keys) got.near = null // the promise keeps its answer for good: 250 MB that are on the graphics card by now
 		}
 		// draped overlays split where the ground curves, so centimetre-thin layers keep their order on slopes;
 		// the street lamps' own point shader gets the lookup; culling bounds move up onto the ground
@@ -2423,12 +2522,21 @@
 		for (const o of [buildingMesh, green.mesh, streets.group, ...(groundLod ? [] : [streetSurf.group])]) o.traverse(m => { if (m.isMesh && !m.isInstancedMesh) big.push(m) })
 		for (const m of big) tileMesh(m, { free: true }) // points are picked on the GPU (pickPoint.mjs): nothing reads them here again
 		// streets on the ground tiles' grid: near or far version with the tile's level
-		if (groundLod) for (const [grp, far] of [[streetSurf.group, false], [streetsFar.group, true]]) for (const m of [...grp.children]) {
+		if (streetCells) {
+			// the detailed tiles come from the worker near the camera and go again behind it (houseStream.mjs)
+			const far = [...streetsFar.group.children].flatMap(m => tileMesh(m, { size: groundLod.size, origin: groundLod.origin, free: !BATCH }))
+			const near = [streetSurf.asphaltMat, streetSurf.paveMat].map(mat => { const m = new THREE.Mesh(new THREE.BufferGeometry(), mat); m.receiveShadow = true; streetSurf.group.add(m); return m })
+			streetLod = houseStream(far, streetCells.keys, { size: groundLod.size, origin: groundLod.origin, dist: STREETS_NEAR, ahead: 500, keep: 900, most: 3, build: streetCells.near,
+				show: tile => tile.flatMap((t, i) => { if (!t) return []; const T = adoptTiles(near[i], [t], { free: true }); for (const m of T) { m.visible = false; liftBounds(m, ground) } return T }),
+				drop: m => { m.removeFromParent(); m.geometry.dispose() } })
+		} else if (groundLod) for (const [grp, far] of [[streetSurf.group, false], [streetsFar.group, true]]) for (const m of [...grp.children]) {
 			const ts = tileMesh(m, { size: groundLod.size, origin: groundLod.origin })
 			if (!ts.length) { if (far) m.visible = false; continue }
 			for (const t of ts) if (!groundLod.attach(t.userData.tile, far ? [] : [t], far ? [t] : [])) t.visible = !far
 		}
 		if (terrain.on) liftBounds(scene, ground)
+		const awayWalls = awayShapes({ come: 380, go: 600, most: 4 }); if (!/[?&]noaway\b/.test(location.search)) for (const m of oldTown.walls) awayWalls.send(m) // the old houses' walls with their windows cut out, seen from under 300 m
+		for (const o of [nizami.group, square.group, oldTown.group, kiosks && kiosks.group]) if (o) shed(o) // draped and measured: only the graphics card needs them now
 		// tiles sharing a material drawn as one (batch.mjs): visible ranges in a single multi-draw
 		if (BATCH) {
 			const tiles = []
@@ -2437,6 +2545,7 @@
 		}
 		freeze(balconies.group, antennas.group, kiosks && kiosks.group, oldTown.group, oldLife && oldLife.group, streetTrees.mesh, parkedCars.mesh, parkTrees.group, inventory && inventory.group, groundLod && groundLod.group, streetSurf.group, streetsFar && streetsFar.group, buildingMesh, green.mesh)
 		singlePass(scene)
+		if (streetLod) for (const t0 = performance.now(); performance.now() - t0 < 3000;) { streetLod.update(camera.position); if (!streetLod.stats().asked) break; await new Promise(r => setTimeout(r, 15)) } // those in view, before the curtain goes up
 		await warmUp()
 		document.getElementById('loading').remove()
 		setTimeout(warmLater, 0) // after the first frame
@@ -2689,7 +2798,7 @@
 			const s = s0 = updateSun(date)
 			weather.update({ sun, hemi, fog: scene.fog, night: s.night, dark: uNight.value })
 			cutView(scene.fog)
-			updateHaze({ dir: s.dir, dark: s.dark, cloud: weather.state.ok ? weather.state.cloud : 0, fog: scene.fog, hemi, hemiSky: HEMI_SKY }); glowDome.update()
+			updateHaze({ dir: s.dir, dark: s.dark, cloud: weather.state.ok ? weather.state.cloud : 0, fog: scene.fog, hemi, hemiSky: HEMI_SKY, end: camera.far < FAR ? camera.far : Infinity }); glowDome.update()
 			nightSky.update({ date, dark: s.dark, sun: s.dir, moonDir, moonAlt: s.moonAlt, fraction: s.moonLit, px: renderer.getPixelRatio() })
 			if (now - lastEnv > (speed > 1 || Math.abs(s.alt - envAlt) > 0.01 ? 400 : 15000)) { refreshEnv(); lastEnv = now; envAlt = s.alt } // sky changes fast in time-lapse
 			prof.mark('sun, weather')
@@ -2792,7 +2901,7 @@
 			prof.mark('detail (boats, flags…)')
 			for (const b of detail.boats) trails.add(b, 110, 5, 0.3, 0xdfe9f0, 0.35 + 0.5 * uNight.value) // wakes
 			trails.end()
-			trails.mesh.visible = cine.mode !== 'film' // from the kerb they are walls of light
+			trails.mesh.visible = cine.mode !== 'film' && camera.position.y - ground(camera.position.x, camera.position.z) > 25 // from the kerb they are walls of light
 			prof.mark('trails')
 			buses.instanceMatrix.needsUpdate = true
 			if (buses.instanceColor) buses.instanceColor.needsUpdate = true
@@ -2807,7 +2916,7 @@
 				const tg = ground(controls.target.x, controls.target.z)
 				if (controls.target.y < tg) { const gap = tg - controls.target.y, dy = gap < 0.01 ? gap : gap * Math.min(1, dtSec * 4); controls.target.y += dy; camera.position.y += dy }
 			} else cine.update(dtSec, tl, fleet)
-			if (cine.mode !== 'walk' && cine.mode !== 'fly' && cine.mode !== 'note' && cine.mode !== 'film') { const gc = ground(camera.position.x, camera.position.z) + 6; if (camera.position.y < gc) camera.position.y = gc }
+			if (!cine.body && cine.mode !== 'note' && cine.mode !== 'film') { const gc = ground(camera.position.x, camera.position.z) + 6; if (camera.position.y < gc) camera.position.y = gc }
 			if (cine.mode === 'ride' || cine.mode === 'follow' || cine.mode === 'sight') elRide.textContent = cine.info
 			else if (cine.mode === 'walk') elRide.textContent = walk.noclip ? 'noclip' : walk.locked ? `on foot · ${(walk.speed * 3.6).toFixed(0)} km/h` : ''
 			else if (cine.mode === 'fly') elRide.textContent = walk.locked ? `flying · ${(walk.speed * 3.6).toFixed(0)} km/h · ${walk.altitude.toFixed(0)} m up` : ''
@@ -2827,6 +2936,7 @@
 			toonU.uToon.value = uTime.value; toonU.uSway.value = weather.state.ok ? Math.min(0.25 + weather.state.windSpeed / 9, 1.6) : 0.5
 			// lights follow the virtual clock the buses obey; in time-lapse they run at real speed instead of flickering
 			uSig.value = speed === 1 ? (virtual / 1000) % SIG_CYCLE : (uSig.value + dtSec) % SIG_CYCLE
+			inView.look(camera.position, camera.getWorldDirection(viewDir), camera.fov, camera.aspect); landmarks.siftReuse()
 			landmarks.update(camera.position, Math.tan(camera.fov * Math.PI / 360) / Math.tan(Math.PI / 6))
 			shaderQueue.update()
 			landmarkTiny.update(camera, renderer.domElement.clientHeight)
@@ -2834,6 +2944,7 @@
 			if (oilTanks) oilTanks.userData.night(uNight.value)
 			prof.mark('landmarks, fountains')
 			if (groundLod) groundLod.update(camera.position)
+			streetLod?.update(camera.position); awayWalls.update(camera.position)
 			prof.mark('ground lod')
 			antennas.update(camera.position)
 			const castersChanged = balconies.update(camera.position) | (kiosks ? kiosks.update(camera.position) : false) | (bikes ? bikes.update(camera.position) : false) | oldTown.update(camera.position) | (oldLife ? oldLife.update(camera.position) : false) | streetTrees.update(camera.position) | parkedCars.update(camera.position) | (parkDetail ? parkDetail.update(camera.position, uNight.value) : false) | parkTrees.update(camera.position) | (inventory ? inventory.update(camera.position) : false) | (gbaLod ? gbaLod.update(camera.position) : false)
@@ -2848,9 +2959,10 @@
 			oldLampHeads.update(uNight.value, renderer.domElement.height / baseDpr)
 			if (uNight.value > 0.01) glints.update(camera.position, uTime.value)
 			prof.mark('lamps, glints')
-			{ const f = camera.getWorldDirection(new THREE.Vector3()); traffic.update(dtSec, { cam: camera.position, sig: uSig.value, hour: virtual / 3600000 + 4, night: uNight.value, viewportHeight: renderer.domElement.height / baseDpr, fwd: [f.x, f.z], buses: roadBuses }) }
+			{ const f = camera.getWorldDirection(new THREE.Vector3()); if (play.bus) roadBuses.push(play.bus); const low = !longAgo() && camera.position.y - ground(camera.position.x, camera.position.z) < 45; closeCars.begin(dtSec, camera.position, playWorld?.loose ?? [], low); if (playWorld && cine.mode !== 'drive') playWorld.update(dtSec, camera.position.x, camera.position.z); play.foot(dtSec, cine.mode === 'walk' && !longAgo()); traffic.update(dtSec, { finer: closeCars.finer, player: play.bus, cam: camera.position, sig: uSig.value, hour: virtual / 3600000 + 4, night: uNight.value, viewportHeight: renderer.domElement.height / baseDpr, fwd: [f.x, f.z], buses: roadBuses }); closeCars.end() }
 			prof.mark('traffic')
-			pedestrians.update(dtSec, { cam: camera.position, hour: virtual / 3600000 + 4, above: camera.position.y - ground(camera.position.x, camera.position.z) })
+			dressed?.update(camera.position, !longAgo())
+			pedestrians.update(dtSec, { car: play.player, cam: camera.position, hour: virtual / 3600000 + 4, above: camera.position.y - ground(camera.position.x, camera.position.z) })
 			prof.mark('pedestrians')
 			let hall = null
 			if (longAgo()) tirtirHeard = trioHeard = null // none of these was about in 1898
@@ -2897,7 +3009,7 @@
 
 		// Baku in 1898 (baku1898.mjs), right of a line that is dragged across the screen; loaded when first asked for
 		let loading98 = null
-		const load98 = () => loading98 ??= buildBaku1898({ phone: TOUCH, proj, ground, buildingMat, seaMat, groundMat, onTram: () => { sound.bell(); toast('Konka · the horse tram of the 1890s') } }).then(past => {
+		const load98 = () => loading98 ??= buildBaku1898({ phone: TOUCH, proj, ground, oldCity: oldHouses.filter(h => h.id.oc), buildingMat, seaMat, groundMat, onTram: () => { sound.bell(); toast('Konka · the horse tram of the 1890s') } }).then(past => {
 			liftBounds(past.group, ground)
 			freeze(past.group)
 			scene.add(past.group)
@@ -2984,7 +3096,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { prof, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), houseTiles: () => gbaLod && gbaLod.stats(), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { dressed, awayWalls, get streetLod() { return streetLod }, parked: parkedCars, ground, play, theWorld, closeCars, walk, prof, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), houseTiles: () => gbaLod && gbaLod.stats(), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>

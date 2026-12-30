@@ -4,7 +4,7 @@
 //   square windows, and the rounded glass drum in the middle of its seaward face that rises above the slab
 //   to the revolving 360 Bar.
 import * as THREE from 'three'
-import { surfaceKind } from './surfaceWeather.mjs?v=1'
+import { surfaceKind } from './surfaceWeather.mjs?v=2'
 import { Mesher, material } from './stadiumMall.mjs?v=18'
 import { orientedBox } from './footprint.mjs?v=1'
 

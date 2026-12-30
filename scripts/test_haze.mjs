@@ -17,7 +17,7 @@ registerHooks({
 let bad = 0
 const check = (what, ok, more = '') => { console.log(ok ? 'ok  ' : 'FAIL', what, more); if (!ok) bad++ }
 
-const THREE = await import('three'), { cover, thickness, clearness, installHaze, updateHaze, LAYER } = await import('../src/haze.mjs')
+const THREE = await import('three'), { cover, thickness, clearness, ending, installHaze, updateHaze, LAYER } = await import('../src/haze.mjs')
 const CLEAR = 3 / 24000, FOG = 3 / 500
 check('nothing in front of the eye', cover(CLEAR, 0, 2, 2) === 0)
 let last = 0, up = true
@@ -45,5 +45,12 @@ check('at sunset much warmer on the sun\'s side than on the other', eve[8] / eve
 check('no warm side under a grey sky', Math.abs(grey[8] - grey[4]) < 0.2 * Math.abs(eve[8] - eve[4]))
 check('the city glows at night only', noon[12] === 0 && night[12] > 0 && night[3] === 0)
 check('all numbers finite', [noon, eve, night, grey].flat().every(Number.isFinite))
+// a shortened view: clear nearby, gone where it ends, and nothing of it in the numbers when it is not shortened
+check('a shortened view: clear nearby, gone where it ends', ending(1200, 2500) === 0 && ending(2400, 2500) === 1 && ending(1800, 2500) > 0.1 && ending(1800, 2500) < 0.9 && ending(9000, Infinity) === 0)
+{
+	const o = { dir: new THREE.Vector3(1, 0, 0), dark: 0, fog, hemi, hemiSky: sky }
+	updateHaze({ ...o, end: 2500 }); const cut = n[11]; updateHaze(o)
+	check('the shader knows the end, and that there is none', Math.abs(cut - 1 / 2500) < 1e-9 && n[11] === 0)
+}
 console.log(bad ? `${bad} failed` : 'all good')
 process.exit(bad ? 1 : 0)

@@ -2,10 +2,11 @@
 // enclosures most Baku blocks have grown since the 1990s. Instanced per 300 m tile; tiles further than
 // MAX_DIST from the camera are hidden, the rest are frustum-culled by three.
 import * as THREE from 'three'
-import { toonU } from './toon.mjs?v=7'
+import { lodOf } from './tiles.mjs?v=11'
+import { toonU } from './toon.mjs?v=8'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 
-const W = 3.4, D = 1.25, TILE = 300, MAX_DIST = 950, SHADOW_DIST = 350, WASH_DIST = 550 // only nearby tiles cast shadows: the far ones cost a lot for nothing visible
+const W = 3.4, D = 1.25, TILE = 300, MAX_DIST = 950, SHADOW_DIST = 350, PLAIN_DIST = 420, WASH_DIST = 550 // only nearby tiles cast shadows: the far ones cost a lot for nothing visible
 
 // box in balcony space: x along the wall, y up from the floor level, z out of the wall
 function box(x0, x1, y0, y1, z0, z1, rgb) {
@@ -84,11 +85,22 @@ const HANGS = 0.3 // the share of open balconies with washing out
 const TINTS = [[0.82, 0.8, 0.76], [0.62, 0.62, 0.6], [0.74, 0.66, 0.54], [0.5, 0.6, 0.66], [0.52, 0.6, 0.5], [0.38, 0.3, 0.24]]
 
 // slots: flat array from balconySlots, 7 numbers per balcony
+// further than PLAIN_DIST, a few pixels wide: the sides one can see, no thickness; a seventh of the triangles
+function plainOpen() { return shell([[-0.18, 0, D, SLAB], [0, 1.06, D, PANEL]]) }
+function plainGlazed() { return BufferGeometryUtils.mergeGeometries([shell([[-0.18, 0, D, SLAB], [0, 1.01, D, PANEL], [2.56, 2.74, D + 0.06, SLAB]]), shell([[1.01, 2.56, D - 0.02, GLASS]])], true) }
+// storeys of a box open at the back, each: from y, to y, how far out, colour
+function shell(rows) {
+	const g = BufferGeometryUtils.mergeGeometries(rows.map(([y0, y1, d, c]) => box(x0, x1, y0, y1, 0, d, c)), false), I = g.index.array, N = g.attributes.normal, keep = []
+	for (let i = 0; i < I.length; i += 3) if (N.getZ(I[i]) > -0.5) keep.push(I[i], I[i + 1], I[i + 2])
+	g.setIndex(keep)
+	return g
+}
+
 export function buildBalconies(slots, uNight) {
 	const group = new THREE.Group()
 	const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0.05, envMapIntensity: 0.35 })
 	const glassMat = new THREE.MeshStandardMaterial({ color: 0x1d2630, roughness: 0.12, metalness: 0.5, envMapIntensity: 0.9, emissive: 0xffbd6b, emissiveIntensity: 0 })
-	const geos = [openGeometry(), glazedGeometry()], mats = [mat, [mat, glassMat]]
+	const geos = [openGeometry(), glazedGeometry()], plain = [plainOpen(), plainGlazed()], mats = [mat, [mat, glassMat]]
 	const lines = LINES.map(washing), clothMat = washingMaterial()
 	const pick = i => { const v = Math.sin(slots[i] * 12.99 + slots[i + 1] * 78.23 + slots[i + 4] * 37.7) * 43758.5453; return v - Math.floor(v) }
 	const tiles = new Map()
@@ -102,7 +114,7 @@ export function buildBalconies(slots, uNight) {
 	for (const [key, kinds] of tiles) {
 		const [tx, tz] = key.split(',').map(Number)
 		const centre = new THREE.Vector3((tx + 0.5) * TILE, 0, (tz + 0.5) * TILE)
-		const meshes = []
+		const meshes = [], fars = []
 		kinds.forEach((idx, kind) => {
 			if (!idx.length) return
 			const mesh = new THREE.InstancedMesh(geos[kind], mats[kind], idx.length)
@@ -117,7 +129,8 @@ export function buildBalconies(slots, uNight) {
 			})
 			mesh.castShadow = false; mesh.receiveShadow = true
 			mesh.computeBoundingSphere()
-			group.add(mesh); meshes.push(mesh)
+			const far = lodOf(mesh, plain[kind])
+			group.add(mesh, far); meshes.push(mesh); fars.push(far)
 		})
 		// the washing: open balconies only, each line its own set
 		const wash = LINES.map(() => [])
@@ -131,7 +144,7 @@ export function buildBalconies(slots, uNight) {
 			mesh.computeBoundingSphere()
 			group.add(mesh); cloths.push(mesh)
 		})
-		list.push({ centre, meshes, cloths })
+		list.push({ centre, meshes, fars, cloths })
 	}
 	const count = slots.length / 7
 	return {
@@ -143,9 +156,10 @@ export function buildBalconies(slots, uNight) {
 			let changed = false // did a tile start or stop casting shadows (the cached shadow map is stale)?
 			for (const tl of list) {
 				const dx = tl.centre.x - cam.x, dz = tl.centre.z - cam.z
-				const d2 = dx * dx + dz * dz, vis = d2 < reach * reach, shade = d2 < SHADOW_DIST * SHADOW_DIST
+				const d2 = dx * dx + dz * dz, vis = d2 < reach * reach, shade = d2 < SHADOW_DIST * SHADOW_DIST, plainly = d2 + Math.max(cam.y, 0) ** 2 > PLAIN_DIST * PLAIN_DIST
 				for (const c of tl.cloths) c.visible = d2 < WASH_DIST * WASH_DIST
-				for (const ms of tl.meshes) { if (ms.castShadow !== shade) changed = true; ms.visible = vis; ms.castShadow = shade }
+				for (const ms of tl.meshes) { if (ms.castShadow !== shade) changed = true; ms.visible = vis && !plainly; ms.castShadow = shade }
+				for (const f of tl.fars) f.visible = vis && plainly
 			}
 			return changed
 		},

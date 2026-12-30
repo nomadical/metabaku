@@ -44,6 +44,7 @@ export function detailGrass(mat) {
 		float m = sdFbm(sdW.xz / 28.0);
 		float worn = smoothstep(0.62, 0.8, sdFbm(sdW.xz / 90.0 + 7.3));
 		diffuseColor.rgb *= mix(mix(0.72, 1.15, m), 1.0, sdFar * 0.6);
+		diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))) * vec3(1.12, 1.02, 0.62), diffuseColor.rgb, 0.68); // dry air and hard water: never a billiard table
 		diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.38, 0.3) * length(diffuseColor.rgb), worn * 0.45 * (1.0 - sdFar));`)
 }
 

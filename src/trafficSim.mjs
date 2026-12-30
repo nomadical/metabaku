@@ -547,7 +547,7 @@ export function createTraffic(roads, proj, { lanesOf, travelHwOf, medianLimits, 
 
 	let lastFwd = [0, 1], removed = 0
 	// buses: [{ x, z, h, dx, dz }], h the height above the ground, dx, dz the unit heading; the same object for the same bus every time
-	function update(dt, { cam, sig, hour, fwd, buses: busList = [] }) {
+	function update(dt, { cam, sig, hour, fwd, player = null, buses: busList = [] }) {
 		dt = Math.min(Math.max(dt, 0), 0.25)
 		clock++; time += dt
 		const cx = cam.x, cz = cam.z
@@ -574,6 +574,8 @@ export function createTraffic(roads, proj, { lanesOf, travelHwOf, medianLimits, 
 			if (c.bus || !c.on || c.seen === clock) continue
 			c.seen = clock; c.blocked = false; c.k = ways[c.w].k
 			look(c, a[i - 1], sig)
+			// the player's car, whichever way it stands: nobody drives into it
+			if (player && Math.abs(player.x - c.x) < 24 && Math.abs(player.z - c.z) < 24) { const dx = player.x - c.x, dz = player.z - c.z, on = dx * c.dx + dz * c.dz, turned = Math.abs(player.dx * c.dz - player.dz * c.dx); if (on > 0 && Math.abs(dz * c.dx - dx * c.dz) < 1.75 + 1.25 * turned) { const gap = on - HALF - 2.9 + 1.2 * turned; if (gap < c.limit) { c.limit = Math.max(0, gap); c.blocked = true } } }
 			// speed for the free distance (stopping distance), easing up and down
 			const target = Math.min(c.cap, Math.sqrt(2 * DEC * Math.max(c.limit, 0)))
 			c.v = target > c.v ? Math.min(target, c.v + ACC * dt) : Math.max(target, c.v - DEC * 2 * dt)
@@ -608,5 +610,5 @@ export function createTraffic(roads, proj, { lanesOf, travelHwOf, medianLimits, 
 		}
 		zebrasAfter()
 	}
-	return { ways, nodes, cars, update, clash, crossings, get buses() { return buses }, get removed() { return removed } }
+	return { take: c => { if (c.on) remove(c) }, ways, nodes, cars, update, clash, crossings, get buses() { return buses }, get removed() { return removed } }
 }

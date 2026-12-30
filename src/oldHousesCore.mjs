@@ -277,3 +277,9 @@ export function layHouse(house, ground, roofs) {
 	}
 	return { style: S, walls, fits, kit }
 }
+
+// what is seen of an opening from afar: a rectangle, an arch cut to three sides
+export function plainOutline(o, grow = 0) {
+	const a = o.w / 2 + grow, y0 = o.y0 - grow, y1 = o.y1 + grow, R = [[o.u - a, y0], [o.u + a, y0]]
+	return R.concat(o.arch ? [[o.u + a, y1 - a], [o.u + a * 0.62, y1 - a * 0.05], [o.u - a * 0.62, y1 - a * 0.05], [o.u - a, y1 - a]] : [[o.u + a, y1], [o.u - a, y1]])
+}
