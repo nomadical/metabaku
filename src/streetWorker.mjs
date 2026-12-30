@@ -3,7 +3,8 @@
 // The roads and the Old City's outline are read here (the page reads them too: the second request comes from
 // the cache), the bridges' profiles worked out again (elevationCore). Then, once the page has sent the
 // terrain, both versions are draped here too (drapeCore: what terrain.drapeFine does on the page).
-// Messages in: { roadsUrl, detailUrl, LON0, LAT0, KX, KY, far, near }, then { terrain: { on, grid, data, tol, farTol } }.
+// Messages in: { roadsUrl, detailUrl, LON0, LAT0, KX, KY, far, near }, then { terrain: { on, grid, data, tol, farTol }, plazas }:
+// plazas is the paving the page adds to the roads' own (parks paved between their lawns).
 // The answer: { near, far, draped }, each version { asphalt, pave } typed arrays for streets.streetMeshes,
 // or { error }.
 // With terrain.cell (a tile's size in steps of the terrain's grid) the detailed version stays here instead, cut into tiles and,
@@ -51,7 +52,7 @@ async function answer(key) {
 }
 
 self.onmessage = async ({ data: m }) => {
-	if (m.terrain) { gotTerrain(m.terrain); return }
+	if (m.terrain) { gotTerrain(m); return }
 	if (m.near && typeof m.near === 'string') { answer(m.near); return }
 	try {
 		const [doc, detail] = await Promise.all([
@@ -64,7 +65,9 @@ self.onmessage = async ({ data: m }) => {
 		clearPaving(doc) // as the page does (nizamiCore.mjs)
 		if (detail.oldCity) doc.oldCity = detail.oldCity
 		const elev = elevationProfiles(doc, proj)
-		const t = await terrain, T = t.on ? { grid: t.grid, ground: makeGround(t.grid, t.data), K: curvature(t) } : null
+		const { terrain: t, plazas = [] } = await terrain
+		doc.plazas = [...doc.plazas || [], ...plazas]
+		const T = t.on ? { grid: t.grid, ground: makeGround(t.grid, t.data), K: curvature(t) } : null
 		// one version at a time, draped before the next is built: both at once took over 1 GB
 		const make = (opts, tol) => { const s = streetArrays(doc, proj, elev, opts); if (T) for (const a of [s.asphalt, s.pave]) drape(a, T, tol); return s }
 		const near = make({}, t.tol), far = m.far ? make({ far: true }, t.farTol) : null

@@ -1,17 +1,15 @@
 // Draws Nizami 50 (layout and sources: nizami50Core.mjs) with the parts of reliefKit.mjs.
-import * as THREE from 'three'
+import * as THREE from './three.mjs?v=1'
 import * as K from './nizami50Core.mjs?v=2'
 import { SKIN } from './reliefKitCore.mjs?v=1'
-import { builder, finish, curve, tube, scroll, pediment, balusters, plants, balcony, cooler, column, pilaster, joinery, sill, pierce, shopHole, shopFront, barredHole, barred, doorHole, doorway, doorStone, foliage, COURSE, SURROUND, STONE, TRIMS, BASE, IRON, GREY, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=3'
+import { front, curve, tube, scroll, pediment, balusters, plants, balcony, cooler, column, pilaster, joinery, sill, pierce, shopHole, shopFront, barredHole, barred, doorHole, doorway, doorStone, foliage, COURSE, SURROUND, STONE, TRIMS, BASE, IRON, GREY, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=2'
 
 // at: metres round the square's ORIGIN -> [x, z]; y: the paving's height; shop: what draws a shop window's glass and
 // lettering on the first, straight wall (nizami.mjs); wing: { bays, shop, sign }, the same for the one down Rəsul Rza, x along
-// it from its end at the corner. -> reliefKit.mjs' finish()
+// it from its end at the corner. -> reliefKit.mjs' front()
 export function buildNizami50({ at, y, shop, sign, bays, wing }) {
-	const near = builder(K.STRIP), far = builder(K.STRIP, false), panes = []
-	const none = () => {}, o = K.STRIP.on(1, 0), along = f => (x0, x1, ...more) => f(x0 - o, x1 - o, ...more)
-	draw(near, panes, shop, sign, bays, { bays: wing.bays, shop: along(wing.shop), sign: along(wing.sign) }); draw(far, [], none, none, bays, { bays: wing.bays, shop: none, sign: none })
-	const house = finish(K.STRIP, { near, far, panes, at, y }); house.group.name = 'nizami-50'; return house
+	const o = K.STRIP.on(1, 0), along = f => (x0, x1, ...more) => f(x0 - o, x1 - o, ...more)
+	return front('nizami-50', K.STRIP, { args: { bays, wing: { bays: wing.bays } }, at, y, paint: (G, panes, on) => draw(G, panes, on(shop), on(sign), bays, { bays: wing.bays, shop: on(along(wing.shop)), sign: on(along(wing.sign)) }) })
 }
 function draw(G, panes, shop, sign, bays, wing) {
 	const O = K.openings(), [, F1, F2, F3, FC] = K.FLOORS, S = SKIN

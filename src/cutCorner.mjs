@@ -1,20 +1,18 @@
 // Draws the house of 1890 with a cut corner on Nizami and Gogol Street (layout and sources: cutCornerCore.mjs) with the
 // parts of reliefKit.mjs: a banded ground floor, a pedimented porch of pilasters on each side and on the corner, plain
 // balconies on boards, and the pipes, coolers and patched window frames that have come since.
-import * as THREE from 'three'
+import * as THREE from './three.mjs?v=1'
 import * as K from './cutCornerCore.mjs?v=1'
 import { SKIN } from './reliefKitCore.mjs?v=1'
-import { builder, finish, curve, tube, scroll, pierce, bands, round, pediment, balusters, plants, cooler, pilaster, joinery, sill, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=3'
+import { front, curve, tube, scroll, pierce, bands, round, pediment, balusters, plants, cooler, pilaster, joinery, sill, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=2'
 
 const S = SKIN, TINT = { [STONE]: 0xccba9b, [TRIMS]: 0xd9ccb2, [BASE]: 0x9f8764 }, BOARDS = 0x7d3d26, DOOR = 0x3a2115 // greyer than its neighbours, brown at the foot (photo)
 const rnd = (a, b) => { const v = Math.sin(a * 91.7 + b * 12.9898) * 43758.5453; return v - Math.floor(v) }
 
 // bays: [Gogol Street's, Nizami's] shops (nizamiCore.mjs); shop(side, x0, x1, y0, y1, kind), sign(side, x0, x1, y0, y1, z, b):
-// their glass and lettering, x along that wall (nizami.mjs). -> reliefKit.mjs' finish()
+// their glass and lettering, x along that wall (nizami.mjs). -> reliefKit.mjs' front()
 export function buildCutCorner({ at, y, shop, sign, bays }) {
-	const near = builder(K.STRIP), far = builder(K.STRIP, false), panes = []
-	near.tint = far.tint = TINT; draw(near, panes, shop, sign, bays); draw(far, [], () => {}, () => {}, bays)
-	const house = finish(K.STRIP, { near, far, panes, at, y }); house.group.name = 'cut-corner'; return house
+	return front('cut-corner', K.STRIP, { args: { bays }, tint: TINT, at, y, paint: (G, panes, on) => draw(G, panes, on(shop), on(sign), bays) })
 }
 function balcony(G, b, i) { // boards on iron beams, a plain rail
 	const y = b.f === 1 ? K.Y.f1 : K.Y.f2, d = b.f === 1 ? 1.15 : 1, z = S + d, w = b.x1 - b.x0

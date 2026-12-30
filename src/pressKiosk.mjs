@@ -1,19 +1,18 @@
 // The black press kiosk with a dome in the middle of Rəsul Rza (place, size and source: wingedHouseCore.mjs): shutter down
 // as in the photo, bulbs round it, a drinks fridge in the lower box beside it.
-import * as THREE from 'three'
-import { KIOSK as Q, kioskAt } from './wingedHouseCore.mjs?v=2'
+import * as THREE from './three.mjs?v=1'
+import { KIOSK as Q, kioskAt } from './wingedHouseCore.mjs?v=1'
 import { strip, SKIN } from './reliefKitCore.mjs?v=1'
-import { builder, finish, curve, tube, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=3'
-import { sheet, lathe } from './xaqani.mjs?v=2'
+import { front, curve, tube, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
+import { sheet, lathe } from './xaqani.mjs?v=1'
 
 const S = SKIN, BLACK = 0x1b1e1d, SOFT = 0x272b29, GREEN = 0x15584c, W = Q.w, D = S - Q.d, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z)
 const rnd = (a, b = 0) => { const v = Math.sin(a * 91.7 + b * 12.9898) * 43758.5453; return v - Math.floor(v) }
 export const FRONT = [kioskAt(-W / 2, Q.d / 2 - S), kioskAt(W / 2, Q.d / 2 - S)] // the line its front is laid out on, S behind it
 
-// sign(x0, x1, y0, y1, z, name, look): lettering on its front (nizami.mjs) -> reliefKit.mjs' finish()
+// sign(x0, x1, y0, y1, z, name, look): lettering on its front (nizami.mjs) -> reliefKit.mjs' front()
 export function buildPressKiosk({ at, y, sign }) {
-	const line = strip([FRONT], 0.02), near = builder(line), far = builder(line, false); draw(near, sign); draw(far, () => {})
-	const k = finish(line, { near, far, panes: [[2, 2.01, 1, 1.01, 0.02, 1, 2, 2.01, 1, 1.01]], at, y, wash: [0, 0, 6], deep: -10 }); k.group.name = 'press-kiosk'; return k // it stands free: lit all round
+	return front('press-kiosk', strip([FRONT], 0.02), { panes: [[2, 2.01, 1, 1.01, 0.02, 1, 2, 2.01, 1, 1.01]], at, y, wash: [0, 0, 6], deep: -10, paint: (G, _, on) => draw(G, on(sign)) }) // it stands free: lit all round
 }
 function crest(G, x0, x1, y, z, turn = 0) { // a wavy board with a shell on every wave, along the edge of the roof
 	const L = x1 - x0, n = Math.max(1, Math.round(L / 1.3)), m = n * (G.fine ? 16 : 6), h = i => 0.07 + 0.13 * Math.pow(Math.abs(Math.cos(Math.PI * i / m * n)), 3), row = (f, zz) => Array.from({ length: m + 1 }, (_, i) => [x0 + L * i / m, y + f(i), zz])
@@ -56,7 +55,7 @@ function draw(G, sign) {
 		box(0.6, 1.45, 0x5e93c4, 0.01); box(0.6, 0.82, 0x86a565, 0.014); { const C = [[0.24, 0.83], [0.32, 0.93], [0.4, 0.99], [0.46, 1.1], [0.51, 1.22], [0.56, 1.27], [0.61, 1.2], [0.65, 1.04], [0.71, 0.95], [0.78, 0.92], [0.87, 0.83]]; for (let i = 1; i < C.length; i++) flat([[C[i - 1][0], 0.8], [C[i][0], 0.8], C[i], C[i - 1]], 0xf3f3ef, 0.018) }
 	}
 	// the plank bench before it
-	for (const [x0, x1, y] of [[1.0, 2.5, 0.27], [2.52, 3.95, 0.25]]) { B(x0, x1, y, y + 0.035, S + 0.02, S + 0.36, 0xb9b6ad); for (const x of [x0 + 0.06, x1 - 0.1]) B(x, x + 0.05, -0.2, y, S + 0.06, S + 0.3, 0xa7a399) }; B(1.15, 1.95, 0.31, 0.36, S + 0.05, S + 0.3, 0xe5e1d6); B(1.2, 1.5, 0.36, 0.385, S + 0.07, S + 0.28, 0xc9c4b8)
+	for (const [x0, x1, y] of [[0.9, 2.1, 0.27], [2.12, 3.3, 0.25]]) { B(x0, x1, y, y + 0.035, S + 0.02, S + 0.36, 0xb9b6ad); for (const x of [x0 + 0.06, x1 - 0.1]) B(x, x + 0.05, -0.2, y, S + 0.06, S + 0.3, 0xa7a399) }; B(1.15, 1.95, 0.31, 0.36, S + 0.05, S + 0.3, 0xe5e1d6); B(1.2, 1.5, 0.36, 0.385, S + 0.07, S + 0.28, 0xc9c4b8)
 	{ // the fridge, its shelves of bottles, and the box's door standing open beside it
 		const x0 = M + 0.12, x1 = x0 + 0.58, z = S - 0.72, f = z + 0.52, RED = 0xb3211f; B(x0, x1, -0.3, 0.24, z, f - 0.02, 0xe3e1da); B(x0, x1, 0.24, 0.42, z, f, RED); B(x0, x1, 2.0, 2.24, z, f, RED); for (const x of [x0, x1 - 0.05]) B(x, x + 0.05, 0.42, 2.0, z, f, RED); B(x0 + 0.05, x1 - 0.05, 0.42, 2.0, z, z + 0.04, 0xe9eef0)
 		for (let s = 0; s < 5; s++) { const y = 0.46 + s * 0.31; B(x0 + 0.05, x1 - 0.05, y - 0.02, y, z + 0.04, f - 0.06, 0xdfe3e4); if (near) for (let i = 0; i < 7; i++) { G.as(PAINTED, [0x8f1a1a, 0x2f6b34, 0xd8792a, 0x1f4c9a, 0x3a2016, 0xd9c53b][(i + s * 2) % 6]); G.geo(lathe([[0.028, 0], [0.029, 0.13], [0.012, 0.18], [0.012, 0.21]], 8).translate(x0 + 0.1 + i * 0.064, y, f - 0.13)) } }

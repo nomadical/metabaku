@@ -1,19 +1,17 @@
 // Draws the house with five tall arches on Nizami (layout and sources: tallArchesCore.mjs) with the parts of reliefKit.mjs:
 // rusticated piers cut in two, pairs of scrolled brackets carrying pairs of flat pilasters, stepped arches round iron
 // windows two storeys high, and an attic window under a flat hood over each.
-import * as THREE from 'three'
+import * as THREE from './three.mjs?v=1'
 import * as K from './tallArchesCore.mjs?v=1'
 import { SKIN } from './reliefKitCore.mjs?v=1'
-import { builder, finish, curve, tube, scroll, pierce, bands, round, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=3'
+import { front, curve, tube, scroll, pierce, bands, round, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=2'
 
 const S = SKIN, BRONZE = 0x2b2622, rnd = (a, b) => { const v = Math.sin(a * 91.7 + b * 12.9898) * 43758.5453; return v - Math.floor(v) }
 
 // bays: the shops (nizamiCore.mjs); shop(x0, x1, y0, y1, kind), sign: the glass and the lettering of the shop windows (nizami.mjs).
-// -> reliefKit.mjs' finish()
+// -> reliefKit.mjs' front()
 export function buildTallArches({ at, y, shop, sign, bays }) {
-	const near = builder(K.STRIP), far = builder(K.STRIP, false), panes = []
-	draw(near, panes, shop, sign, bays); draw(far, [], () => {}, () => {}, bays)
-	const house = finish(K.STRIP, { near, far, panes, at, y, wash: [K.Y.pier, K.Y.pilaster, 5.2] }); house.group.name = 'tall-arches'; return house
+	return front('tall-arches', K.STRIP, { args: { bays }, at, y, wash: [K.Y.pier, K.Y.pilaster, 5.2], paint: (G, panes, on) => draw(G, panes, on(shop), on(sign), bays) })
 }
 const bar = (G, x0, x1, y0, y1, z = 0.08, d = 0.09) => G.box(x0, x1, y0, y1, z, z + d)
 

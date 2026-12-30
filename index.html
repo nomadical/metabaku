@@ -376,7 +376,6 @@
 				<li>Дом возле Гагаринсокого моста: <a href="https://3dwarehouse.sketchup.com/model/c894cb02c8f17ea62a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>ARAL GROUP  ,ESRA PLAZA,   BAKI  AZERBAY: <a href="https://3dwarehouse.sketchup.com/model/aec702aeb0476f997ea30b45d1e6f8c4" target="_blank" rel="noopener">Tural C.</a> (3D Warehouse)</li>
 				<li>Residential block: <a href="https://3dwarehouse.sketchup.com/model/10ed808d6b2ebd962a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
-				<li>Boulevard carousel: <a href="https://3dwarehouse.sketchup.com/model/a24b5f02dfb59d092a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>AFEN Plaza: <a href="https://3dwarehouse.sketchup.com/model/11ef962d202dba0030929c39ef04fbc5" target="_blank" rel="noopener">SH M.</a> (3D Warehouse)</li>
 				<li>Crystal Plaza: <a href="https://3dwarehouse.sketchup.com/model/d8d5584613efe65428d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Azinko residential complex, tower 2: <a href="https://3dwarehouse.sketchup.com/model/ef27eef7d01b1e612a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
@@ -1056,7 +1055,7 @@
 		// the bus lane worker (laneWorker.mjs), started now so it has loaded by the time it gets the roads: a
 		// worker's script loads through this thread, which is then busy building the city for seconds
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
-		const ROADS_URL = './data/roads.json?v=15', DETAIL_URL = './data/city_detail.json?v=49'
+		const ROADS_URL = './data/roads.json?v=16', DETAIL_URL = './data/city_detail.json?v=49'
 		let streetWorker = null
 		// phones and light mode: the city within a few km of the centre only (nearCity.mjs)
 		const CITY_R = nearChoice({ search: location.search, small: SMALL }), CITY_AT = proj(49.8367, 40.3708)
@@ -1082,7 +1081,7 @@
 			fetch('./data/metro.json').then(r => r.json()),
 			must(ROADS_URL),
 			must('./data/green.json?v=6'),
-			fetch('./data/landmarks.json?v=57').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=54').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
+			fetch('./data/landmarks.json?v=58').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=55').then(r => r.json()).then(w => fetch('./data/block_reuse.json?v=2').then(r => r.ok ? r.json() : { copies: [] }).catch(() => ({ copies: [] })).then(c => ({ ...d, warehouse: w.models, blockReuse: c.copies })))),
 			must('./data/rail.json?v=2'),
 			fetch('./data/piers.json?v=2').then(r => r.ok ? r.json() : { areas: [], lines: [] }).catch(() => ({ areas: [], lines: [] })),
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),
@@ -1098,8 +1097,18 @@
 		let gbaLod = null; const GBA_FAR = 3500 // houses: roofs standing in for them beyond this (m, + half the camera height)
 		// topography: heights go on in the vertex shader (terrain.mjs); ground(x, z) is the same lookup on the CPU
 		const terrain = await terrainReq
-		// the street worker drapes the streets itself (as drapeFine below)
-		streetWorker?.postMessage({ terrain: { on: terrain.on, grid: terrain.grid, data: terrain.data, tol: SMALL ? 0.05 : 0.02, farTol: 0.25, cell: /[?&]allstreets\b/.test(location.search) ? 0 : GROUND_CELLS } })
+		// parks paved between their mapped lawns (the Seaside Boulevard): paving under the lawns
+		// Fountains Square is paved too: its beds, fountains and scale paving are a model of their own (fountainsSquare.mjs)
+		for (const p of greenDoc.parks) if (p.k === 0 && Math.abs(p.r[0][0] - 49.835557) < 1e-5 && Math.abs(p.r[0][1] - 40.371143) < 1e-5) p.k = 3
+		const parkPaving = []
+		for (const p of greenDoc.parks) if (p.k === 3) {
+			// open where the carousel's terrace stands, which uphill lies lower than the paving round it (build_carousel_ground.mjs)
+			parkPaving.push({ r: p.r, y: 0.06, i: roadsDoc.plazas.filter(q => q.own && q.i?.length && insideRing(...proj(...q.i[0][0]), p.r.map(c => proj(...c)))).flatMap(q => q.i) })
+			for (const q of shoreStrip(p.r, waterDoc.sea)) parkPaving.push({ r: q, y: 0.06 })
+		}
+		roadsDoc.plazas.push(...parkPaving)
+		// the street worker drapes the streets itself (as drapeFine below); it reads the roads itself too, so the parks' paving goes with the terrain
+		streetWorker?.postMessage({ plazas: parkPaving, terrain: { on: terrain.on, grid: terrain.grid, data: terrain.data, tol: SMALL ? 0.05 : 0.02, farTol: 0.25, cell: /[?&]allstreets\b/.test(location.search) ? 0 : GROUND_CELLS } })
 		installTerrain(terrain)
 		installLampLight({ size: SMALL ? 1024 : 2048 }) // the lamps' light on the ground and the walls by them, at night
 		installLightReach() // far fires and the shaded side of walls: not worked out
@@ -1459,13 +1468,6 @@
 		if (groundLod) { groundLod.group.userData.past = true; scene.add(groundLod.group) }
 
 		// ground detail: streets with markings, sidewalks, crossings, footpaths and squares; parks, trees
-		// parks paved between their mapped lawns (the Seaside Boulevard): paving under the lawns
-		// Fountains Square is paved too: its beds, fountains and scale paving are a model of their own (fountainsSquare.mjs)
-		for (const p of greenDoc.parks) if (p.k === 0 && Math.abs(p.r[0][0] - 49.835557) < 1e-5 && Math.abs(p.r[0][1] - 40.371143) < 1e-5) p.k = 3
-		for (const p of greenDoc.parks) if (p.k === 3) {
-			roadsDoc.plazas.push({ r: p.r, y: 0.06 })
-			for (const q of shoreStrip(p.r, waterDoc.sea)) roadsDoc.plazas.push({ r: q, y: 0.06 })
-		}
 		// bridges: decks by OSM layer, ramps down the approaches; streets, lamps, trees and buses follow
 		const elev = buildElevation(roadsDoc, proj)
 		scene.add(elev.mesh)
@@ -2533,8 +2535,6 @@
 			for (const t of ts) if (!groundLod.attach(t.userData.tile, far ? [] : [t], far ? [t] : [])) t.visible = !far
 		}
 		if (terrain.on) liftBounds(scene, ground)
-		// the relief seen only from under 62 m waits in a worker (awayShapes.mjs)
-		const away = awayShapes(); if (!/[?&]noaway\b/.test(location.search)) nizami.group.traverse(o => { if (o.name === 'stone-near' || o.name === 'iron-near') away.send(o) })
 		const awayWalls = awayShapes({ come: 380, go: 600, most: 4 }); if (!/[?&]noaway\b/.test(location.search)) for (const m of oldTown.walls) awayWalls.send(m) // the old houses' walls with their windows cut out, seen from under 300 m
 		for (const o of [nizami.group, square.group, oldTown.group, kiosks && kiosks.group]) if (o) shed(o) // draped and measured: only the graphics card needs them now
 		// tiles sharing a material drawn as one (batch.mjs): visible ranges in a single multi-draw
@@ -2944,7 +2944,7 @@
 			if (oilTanks) oilTanks.userData.night(uNight.value)
 			prof.mark('landmarks, fountains')
 			if (groundLod) groundLod.update(camera.position)
-			streetLod?.update(camera.position); away.update(camera.position); awayWalls.update(camera.position)
+			streetLod?.update(camera.position); awayWalls.update(camera.position)
 			prof.mark('ground lod')
 			antennas.update(camera.position)
 			const castersChanged = balconies.update(camera.position) | (kiosks ? kiosks.update(camera.position) : false) | (bikes ? bikes.update(camera.position) : false) | oldTown.update(camera.position) | (oldLife ? oldLife.update(camera.position) : false) | streetTrees.update(camera.position) | parkedCars.update(camera.position) | (parkDetail ? parkDetail.update(camera.position, uNight.value) : false) | parkTrees.update(camera.position) | (inventory ? inventory.update(camera.position) : false) | (gbaLod ? gbaLod.update(camera.position) : false)
@@ -3096,7 +3096,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { dressed, away, get streetLod() { return streetLod }, parked: parkedCars, ground, play, theWorld, closeCars, walk, prof, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), houseTiles: () => gbaLod && gbaLod.stats(), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { dressed, awayWalls, get streetLod() { return streetLod }, parked: parkedCars, ground, play, theWorld, closeCars, walk, prof, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), houseTiles: () => gbaLod && gbaLod.stats(), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>

@@ -1,21 +1,19 @@
 // Draws the Xaqani shopping centre (layout and sources: xaqaniCore.mjs) with the parts of reliefKit.mjs: white arches on
 // fluted columns, bands of panels with stone diamonds, blue glass, the shell over the porch on Rəsul Rza and the great
 // entrance on Xaqani with the curved glass set back over it.
-import * as THREE from 'three'
+import * as THREE from './three.mjs?v=1'
 import * as K from './xaqaniCore.mjs?v=1'
 import { SKIN } from './reliefKitCore.mjs?v=1'
-import { builder, finish, curve, tube, pierce, bands, round, cooler, foliage, STONE, TRIMS, BASE, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=3'
+import { front, curve, tube, pierce, bands, round, cooler, foliage, STONE, TRIMS, BASE, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=2'
 
 const S = SKIN, Y = K.Y, PALE = 0xb7babb, WHITE = 0xe6dfd4, CREAM = 0xd2c7b1, LEDGE = 0xcbbda2, NAVY = 0x1c2c49, INK = 0x17181c, BLUE = 0x93a7c0, MARBLE = 0xcfc4b8
 const T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), rnd = (a, b = 0) => { const v = Math.sin(a * 91.7 + b * 12.9898) * 43758.5453; return v - Math.floor(v) }
 
 // shop(wall, x0, x1, y0, y1, z, kind), sign(wall, x0, x1, y0, y1, z, name, look): the shops' glass and
-// their lettering, x along the wall (nizami.mjs); the big letters are solid and made here. -> reliefKit.mjs' finish()
+// their lettering, x along the wall (nizami.mjs); the big letters are solid and made here. -> reliefKit.mjs' front()
 export function buildXaqani({ at, y, shop, sign }) {
-	const near = builder(K.STRIP), far = builder(K.STRIP, false), panes = [], none = () => {}
-	near.tint = far.tint = { [STONE]: PALE, [TRIMS]: WHITE, [BASE]: 0x9aa3aa }
-	draw(near, panes, shop, sign); draw(far, [], none, none)
-	const house = finish(K.STRIP, { near, far, panes, at, y, wash: [5, 5, 20], deep: 12, mirror: BLUE }); house.group.name = 'xaqani'; return house
+	const tint = { [STONE]: PALE, [TRIMS]: WHITE, [BASE]: 0x9aa3aa }
+	return front('xaqani', K.STRIP, { tint, at, y, wash: [5, 5, 20], deep: 12, mirror: BLUE, paint: (G, panes, on) => draw(G, panes, on(shop), on(sign)) })
 }
 
 // ---- parts ----
@@ -220,7 +218,7 @@ function gate(G, panes, shop, sign) {
 	G.box(c - h - 0.05, c + h + 0.05, 13.48, 14.2, B, Z + 0.34); round(G, c - h, c + h, 13.46, [[Z - S + 0.34, 0], [Z - S + 0.42, 0.04], [Z - S + 0.42, 0.2], [Z - S + 0.56, 0.32], [Z - S + 0.56, 0.42], [Z - S + 0.7, 0.54], [Z - S + 0.7, 0.72], [0, 0.78]], Z - S + 0.34, B)
 	G.as(CARVED, MARBLE); G.box(c - 2.62, c + 2.62, -0.6, 0.45, deep, S + 0.7); for (const [i, v] of [0.3, 0.15].entries()) G.box(c - 1.5 - i * 0.12, c + 1.5 + i * 0.12, -0.6, v, S + 0.7, S + 1.1 + i * 0.4) // steps
 	// ---- the curved glass over it all ----
-	const N = G.fine ? 24 : 12, D = B + 0.35, V = [12.8, 14.1, 15.4, 16.7, 18], P = (i, v, o = 0) => { const a = Math.PI * i / N; return [c - Math.cos(a) * (x1 - x0) / 2 * (1 - o * 0.06), v, D * Math.sin(a) + o] }, row = (v, o = 0) => Array.from({ length: N + 1 }, (_, i) => P(i, v, o))
+	const N = 24, D = B + 0.35, V = [12.8, 14.1, 15.4, 16.7, 18], P = (i, v, o = 0) => { const a = Math.PI * i / N; return [c - Math.cos(a) * (x1 - x0) / 2 * (1 - o * 0.06), v, D * Math.sin(a) + o] }, row = (v, o = 0) => Array.from({ length: N + 1 }, (_, i) => P(i, v, o))
 	for (let j = 1; j < V.length; j++) for (let i = 0; i < N; i++) { const a = P(i, 0), b = P(i + 1, 0), r = Math.floor(i / 3) * 3; panes.push([a[0], b[0], V[j - 1], V[j], a[2], 71 + r * 0.53 + j * 1.9, P(r, 0)[0], P(r + 3, 0)[0], V[j - 1], V[j], b[2]]) }
 	G.as(METAL, NAVY); for (let i = 1; i < N; i++) { const a = P(i, 0); G.box(a[0] - 0.03, a[0] + 0.03, V[0], 18, a[2], a[2] + 0.07) } for (const v of V) sheet(G, row(v - 0.03, 0.06), row(v + 0.03, 0.06), [0, 0, 1])
 	G.as(CARVED, LEDGE); for (let j = 1; j < CROWN.length; j++) sheet(G, row(Y.cornice + CROWN[j - 1][1], CROWN[j - 1][0]), row(Y.cornice + CROWN[j][1], CROWN[j][0]), p => CROWN[j][1] - CROWN[j - 1][1] > 0.15 || CROWN[j][0] > CROWN[j - 1][0] ? [0, CROWN[j][0] > CROWN[j - 1][0] ? -0.2 : 0, 1] : [0, 1, 0])
