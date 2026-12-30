@@ -988,7 +988,7 @@
 		const CITY_R = nearChoice({ search: location.search, small: SMALL }), CITY_AT = proj(49.8367, 40.3708)
 		const streetsReq = new Promise(res => {
 			try {
-				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=17', location.href), { type: 'module' })
+				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=18', location.href), { type: 'module' })
 				const done = d => { clearTimeout(late); res(d); w.terminate() }, late = setTimeout(() => done({ error: 'no answer in 30 s' }), 30000)
 				w.onmessage = e => done(e.data)
 				w.onerror = e => { e.preventDefault(); done({ error: e.message || 'worker error' }) }
@@ -1023,8 +1023,18 @@
 		let gbaLod = null; const GBA_FAR = 3500 // houses: roofs standing in for them beyond this (m, + half the camera height)
 		// topography: heights go on in the vertex shader (terrain.mjs); ground(x, z) is the same lookup on the CPU
 		const terrain = await terrainReq
-		// the street worker drapes the streets itself (as drapeFine below)
-		streetWorker?.postMessage({ terrain: { on: terrain.on, grid: terrain.grid, data: terrain.data, tol: SMALL ? 0.05 : 0.02, farTol: 0.25 } })
+		// parks paved between their mapped lawns (the Seaside Boulevard): paving under the lawns
+		// Fountains Square is paved too: its beds, fountains and scale paving are a model of their own (fountainsSquare.mjs)
+		for (const p of greenDoc.parks) if (p.k === 0 && Math.abs(p.r[0][0] - 49.835557) < 1e-5 && Math.abs(p.r[0][1] - 40.371143) < 1e-5) p.k = 3
+		const parkPaving = []
+		for (const p of greenDoc.parks) if (p.k === 3) {
+			// open where the carousel's terrace stands, which uphill lies lower than the paving round it (build_carousel_ground.mjs)
+			parkPaving.push({ r: p.r, y: 0.06, i: roadsDoc.plazas.filter(q => q.own && q.i?.length && insideRing(...proj(...q.i[0][0]), p.r.map(c => proj(...c)))).flatMap(q => q.i) })
+			for (const q of shoreStrip(p.r, waterDoc.sea)) parkPaving.push({ r: q, y: 0.06 })
+		}
+		roadsDoc.plazas.push(...parkPaving)
+		// the street worker drapes the streets itself (as drapeFine below); it reads the roads itself too, so the parks' paving goes with the terrain
+		streetWorker?.postMessage({ plazas: parkPaving, terrain: { on: terrain.on, grid: terrain.grid, data: terrain.data, tol: SMALL ? 0.05 : 0.02, farTol: 0.25 } })
 		installTerrain(terrain)
 		installLampLight({ size: SMALL ? 1024 : 2048 }) // the lamps' light on the ground and the walls by them, at night
 		installLightReach() // far fires and the shaded side of walls: not worked out
@@ -1381,14 +1391,6 @@
 		if (groundLod) { groundLod.group.userData.past = true; scene.add(groundLod.group) }
 
 		// ground detail: streets with markings, sidewalks, crossings, footpaths and squares; parks, trees
-		// parks paved between their mapped lawns (the Seaside Boulevard): paving under the lawns
-		// Fountains Square is paved too: its beds, fountains and scale paving are a model of their own (fountainsSquare.mjs)
-		for (const p of greenDoc.parks) if (p.k === 0 && Math.abs(p.r[0][0] - 49.835557) < 1e-5 && Math.abs(p.r[0][1] - 40.371143) < 1e-5) p.k = 3
-		for (const p of greenDoc.parks) if (p.k === 3) {
-			// open where the carousel's terrace stands, which uphill lies lower than the paving round it (build_carousel_ground.mjs)
-			roadsDoc.plazas.push({ r: p.r, y: 0.06, i: roadsDoc.plazas.filter(q => q.own && q.i?.length && insideRing(...proj(...q.i[0][0]), p.r.map(c => proj(...c)))).flatMap(q => q.i) })
-			for (const q of shoreStrip(p.r, waterDoc.sea)) roadsDoc.plazas.push({ r: q, y: 0.06 })
-		}
 		// bridges: decks by OSM layer, ramps down the approaches; streets, lamps, trees and buses follow
 		const elev = buildElevation(roadsDoc, proj)
 		scene.add(elev.mesh)
