@@ -3,7 +3,7 @@
 // Indoors they are lit by the room's lamps, as its furniture is.
 import * as THREE from 'three'
 import { figure, material, SUNK, wornBy } from './pedestrians.mjs?v=33'
-import { onRound, share, open, PACE } from './shopPeopleCore.mjs?v=2'
+import { onRound, share, open, PACE } from './shopPeopleCore.mjs?v=3'
 
 const TOPS = [0x2f6f8f, 0x8a1c1c, 0xc9b79c, 0x3f6b4a, 0xd4883a, 0x7c3f7a, 0x9fb8d0, 0x2c3e66, 0xe0c341, 0xb34d6b], LOWS = [0x1f2a44, 0x23262b, 0x6b5b45, 0x2e3a59, 0x8b6f47], DRESS = [0x8a1c1c, 0x2c3e66, 0xc9b79c, 0x3f6b4a, 0xc46a3a, 0xb34d6b]
 // who can be whom: no backpack or skirt on a chair (nor a child alone), no bag or cap behind a counter

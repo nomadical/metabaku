@@ -9,42 +9,42 @@ import { terrainMode } from './terrain.mjs?v=17'
 import { surfaceKind } from './surfaceWeather.mjs?v=1'
 import { paint, lathe, ball, box, tube, paving } from './fountainsSquare.mjs?v=1'
 import { ORIGIN } from './fountainsSquareCore.mjs?v=1'
-import * as N from './nizamiCore.mjs?v=2'
-import { drawRooms } from './mallRooms.mjs?v=2'
-import { buildEast } from './nizamiEast.mjs?v=2'
-import { buildGogol } from './nizamiGogol.mjs?v=2'
-import { buildShopPeople } from './shopPeople.mjs?v=3'
-import { MALL, MINISO, URFA } from './shopPeopleCore.mjs?v=2'
+import * as N from './nizamiCore.mjs?v=3'
+import { drawRooms } from './mallRooms.mjs?v=3'
+import { buildEast } from './nizamiEast.mjs?v=3'
+import { buildGogol } from './nizamiGogol.mjs?v=3'
+import { buildShopPeople } from './shopPeople.mjs?v=4'
+import { MALL, MINISO, URFA } from './shopPeopleCore.mjs?v=3'
 import { bend, MID, WING_AT, D as WING_END } from './nizami50Core.mjs?v=2'
-import { buildNizami50 } from './nizami50.mjs?v=2'
-import { buildArcadeHouses } from './arcadeHouses.mjs?v=2'
-import { buildTallArches } from './tallArches.mjs?v=1'
+import { buildNizami50 } from './nizami50.mjs?v=3'
+import { buildArcadeHouses } from './arcadeHouses.mjs?v=3'
+import { buildTallArches } from './tallArches.mjs?v=2'
 import { WALLS as CUT } from './cutCornerCore.mjs?v=1'
-import { buildCutCorner } from './cutCorner.mjs?v=1'
+import { buildCutCorner } from './cutCorner.mjs?v=2'
 import { WALLS as XAQANI, NAMES as XAQANI_NAMES } from './xaqaniCore.mjs?v=1'
-import { buildXaqani } from './xaqani.mjs?v=1'
-import { buildWingedHall, FRONT as ENTREE } from './wingedHall.mjs?v=1'
+import { buildXaqani } from './xaqani.mjs?v=2'
+import { buildWingedHall, FRONT as ENTREE } from './wingedHall.mjs?v=2'
 import { buildStairwell } from './stairwell.mjs?v=1'
 import { WALLS as WINGED, KIOSK, kioskAt, STAIRS, LEN as WINGED_LEN } from './wingedHouseCore.mjs?v=1'
-import { buildWingedHouse } from './wingedHouse.mjs?v=1'
+import { buildWingedHouse } from './wingedHouse.mjs?v=2'
 import { WALLS as LANE, STAIRS as LANE_STAIRS } from './laneHousesCore.mjs?v=1'
-import { buildLaneHouses } from './laneHouses.mjs?v=1'
+import { buildLaneHouses } from './laneHouses.mjs?v=2'
 import { WALLS as SCROLL } from './scrollHouseCore.mjs?v=1'
-import { buildScrollHouse } from './scrollHouse.mjs?v=1'
+import { buildScrollHouse } from './scrollHouse.mjs?v=2'
 import { WALLS as OVER } from './passageHouseCore.mjs?v=1'
-import { buildPassageHouse } from './passageHouse.mjs?v=1'
-import { buildPassageHall, HALL_NAMES } from './passageHall.mjs?v=1'
+import { buildPassageHouse } from './passageHouse.mjs?v=2'
+import { buildPassageHall, HALL_NAMES } from './passageHall.mjs?v=2'
 import { WALLS as MADO, LINE as MADO_LINE } from './madoHouseCore.mjs?v=1'
-import { buildMadoHouse } from './madoHouse.mjs?v=1'
-import { buildMadoHall, MADO_NAMES } from './madoHall.mjs?v=1'
+import { buildMadoHouse } from './madoHouse.mjs?v=2'
+import { buildMadoHall, MADO_NAMES } from './madoHall.mjs?v=2'
 import { WALLS as CAFE } from './cornerCafeCore.mjs?v=1'
-import { buildCornerCafe, CORNER_NAMES } from './cornerCafe.mjs?v=1'
-import { HOTEL, LINK, glass as cafeGlass } from './sapphireHousesCore.mjs?v=1'
-import { buildSapphire, buildBrasserie, SAPPHIRE_NAMES } from './sapphireHouses.mjs?v=1'
-import { buildScrollHall, BACK } from './scrollHall.mjs?v=1'
-import { buildPressKiosk, FRONT as KIOSK_FRONT } from './pressKiosk.mjs?v=1'
-import { buildArcadeInside } from './arcadeInside.mjs?v=2'
-import { grain } from './reliefKit.mjs?v=2'
+import { buildCornerCafe, CORNER_NAMES } from './cornerCafe.mjs?v=2'
+import { HOTEL, TWIN, LINK } from './sapphireHousesCore.mjs?v=1'
+import { buildSapphire, buildAbrau, buildOzsut, SAPPHIRE_NAMES } from './sapphireHouses.mjs?v=1'
+import { buildScrollHall, BACK } from './scrollHall.mjs?v=2'
+import { buildPressKiosk, FRONT as KIOSK_FRONT } from './pressKiosk.mjs?v=2'
+import { buildArcadeInside } from './arcadeInside.mjs?v=3'
+import { grain } from './reliefKit.mjs?v=3'
 import { buildShopWindows } from './shopWindows.mjs?v=1'
 
 const STONE = 0xc9b48c, STONE2 = 0xd3c09a, TRIM = 0xdccba6, PLINTH = 0x9b8b70, IRON = 0x1d1d1e, WOOD = 0x5a3a22, UP = 0.2
@@ -236,7 +236,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	// ---- the café terraces: an awning on posts, a row of planters, tables and chairs ----
 	const row = (F, x0, x1, z, hex, seedy) => { const n = Math.max(1, Math.round((x1 - x0) / 1.5)); for (let i = 0; i < n; i++) { const a = x0 + (x1 - x0) * i / n + 0.04, b = x0 + (x1 - x0) * (i + 1) / n - 0.04; block(F, a, b, -0.1, 0.55, z, z + 0.55, hex, 0.05); for (let k = 0; k < 5; k++) put(parts, F, paint(ball(0.24, a + (b - a) * (k + 0.5) / 5, 0.62 + 0.08 * ((k * 3 + i) % 3), z + 0.28, 1, 0.9, 1, 6), 0x4c7a34, 0.25)); if ((i + seedy) % 2) for (let k = 0; k < 7; k++) put(parts, F, paint(ball(0.07, a + (b - a) * (k + 0.5) / 7, 0.84 + 0.05 * (k % 3), z + 0.42 - 0.1 * (k % 2), 1, 1, 1, 5), [0xd8b12e, 0xc22a34, 0xe9e4da][k % 3])) } }
 	N.TERRACES.forEach((t, ti) => {
-		const F = frame(t.a, t.b), { from: x0, to: x1, depth: d } = t; row(F, x0, x1, d, t.box, ti); const open = small || !t.glazed
+		const F = frame(t.a, t.b), { from: x0, to: x1, depth: d } = t; const open = small || !t.own; if (open) row(F, x0, x1, d, t.box, ti)
 		if (open) { const A = new THREE.BoxGeometry(x1 - x0, 0.05, Math.hypot(d - 0.4, 0.55)).rotateX(Math.atan2(0.55, d - 0.4)).translate((x0 + x1) / 2, 2.82, (d + 0.4) / 2); put(parts, F, paint(A, t.awning, 0.03)); block(F, x0, x1, 2.28, 2.56, d - 0.02, d + 0.02, t.awning, 0.02) }
 		if (t.name && open) sign(F, (x0 + x1) / 2 - 1.6, (x0 + x1) / 2 + 1.6, 2.26, 2.58, d + 0.03, t.name, 'white')
 		if (open) for (let x = x0 + 0.05; x <= x1; x += (x1 - x0 - 0.1) / Math.max(1, Math.round((x1 - x0) / 5))) block(F, x - 0.04, x + 0.04, 0, 2.55, d - 0.1, d - 0.02, 0xe6e2d8, 0)
@@ -402,14 +402,14 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const mado = FM && buildMadoHouse({ at, y: FP.y, sign: (k, ...a) => sign(FM[k], ...a) }), cafe = FN && buildMadoHall({ at, y: FP.y, shop: (x0, x1, y0, y1, z, kind) => pane(FN, x0, x1, y0, y1, z, kind, 6), sign: (...a) => sign(FN, ...a) })
 	const FO = small ? null : CAFE.map(w => frame(...w)); if (FO) for (const F of FO) { F.y = FO[2].y; F.m.elements[13] = F.y } // one floor round the corner
 	const corner = FO && buildCornerCafe({ at, y: FO[2].y, shop: (k, x0, x1, y0, y1, z, kind) => pane(FO[k], x0, x1, y0, y1, z, kind, 5), sign: (k, ...a) => sign(FO[k], ...a) })
-	const FSH = frame(...HOTEL.WALL), FSL = frame(...LINK.WALL), hotel = small ? null : buildSapphire({ at, y: FSH.y, sign: (...a) => sign(FSH, ...a) }), link = small ? null : buildBrasserie({ at, y: FSL.y, shop: (x0, x1, y0, y1, z, kind) => pane(FSL, x0, x1, y0, y1, z, kind, 5), sign: (...a) => sign(FSL, ...a) })
-	if (link) for (const [p, q] of cafeGlass()) { const w = Math.hypot(q[0] - p[0], q[1] - p[1]), h = LINK.CAFE.top - 0.1; put(clear, FSL, new THREE.PlaneGeometry(w, h).rotateY(Math.atan2(p[1] - q[1], q[0] - p[0])).translate((p[0] + q[0]) / 2, 0.1 + h / 2, (p[1] + q[1]) / 2)) }
+	const FSH = frame(...HOTEL.WALL), FSL = frame(...LINK.WALL), hotel = small ? null : buildSapphire({ at, y: FSH.y, sign: (...a) => sign(FSH, ...a) }), link = small ? null : buildOzsut({ at, y: FSL.y, shop: (x0, x1, y0, y1, z, kind) => pane(FSL, x0, x1, y0, y1, z, kind, 5), sign: (...a) => sign(FSL, ...a) })
+	const FST = frame(...TWIN.WALL), abrau = small ? null : buildAbrau({ at, y: FST.y, shop: (x0, x1, y0, y1, z, kind) => pane(FST, x0, x1, y0, y1, z, kind, 5), sign: (...a) => sign(FST, ...a) })
 	const FK = frame(...KIOSK_FRONT), press = small ? null : buildPressKiosk({ at, y: FK.y, sign: (x0, x1, y0, y1, z, name, look) => sign(FK, x0, x1, y0, y1, z, name, look) })
 	if (small) { // the kiosk in a few blocks
 		const { w, d, eaves, top, dome, tip, main } = KIOSK, z = 0.3 - d; block(FK, 0, main, -0.5, eaves, z, 0.2, 0x1b1e1d, 0); block(FK, main, w, -0.5, eaves - 0.12, z + 0.15, -0.4, 0x1b1e1d, 0); block(FK, -0.2, main + 0.1, eaves, top - 0.1, z - 0.2, 0.45, 0x232827, 0); block(FK, main + 0.1, w + 0.15, eaves - 0.12, top - 0.22, z, -0.15, 0x232827, 0); block(FK, 1.12, main - 0.12, 0.36, 2.42, 0.2, 0.24, 0x3a3d36, 0); sign(FK, 1.12, main - 0.12, 2.5, 2.92, 0.27, 'Kiosk Press', 'press')
 		put(parts, FK, paint(lathe([[0.86, top - 0.1], [0.8, top + 0.2], [0.95, top + 0.3], [0.78, top + 0.32], [0.66, top + 0.8], [0.4, dome - 0.12], [0.06, dome], [0.03, dome + 0.35], [0.01, tip]], 12).translate(main / 2 + 0.25, 0, (z + 0.3) / 2), 0x2b302f))
 	}
-	const reliefs = [n50, arc, tall, cut, xaqani, winged, hall, stairs, down, lane, scrolls, through, over, behind, mado, cafe, corner, hotel, link, press, inside].filter(Boolean) // shown, lit and thinned out alike
+	const reliefs = [n50, arc, tall, cut, xaqani, winged, hall, stairs, down, lane, scrolls, through, over, behind, mado, cafe, corner, hotel, abrau, link, press, inside].filter(Boolean) // shown, lit and thinned out alike
 	if (arc) { const G = frame([176, 199.3], N.ARC.o); sign(G, -1.05, -0.3, 2.95, 3.17, 0.36, 'Rəsul Rza küçəsi', 'street') }
 	if (n50) { const G = frame(bend(MID - 1).p, bend(MID + 1).p); sign(G, G.L / 2 - 0.85, G.L / 2 + 0.85, 2.42, 2.88, 0.3, 'Falez Optik', 'bare') }
 	// ---- the street ----

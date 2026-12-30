@@ -8,7 +8,7 @@
 // or { error }.
 import { fetchJSON } from './packed.mjs?v=4'
 import { nearRoads, nearTest } from './nearCity.mjs?v=2'
-import { clearPaving } from './nizamiCore.mjs?v=2'
+import { clearPaving } from './nizamiCore.mjs?v=3'
 import { streetArrays } from './streetsCore.mjs?v=8'
 import { elevationProfiles } from './elevationCore.mjs?v=8'
 import { makeGround } from './groundSample.mjs?v=5'

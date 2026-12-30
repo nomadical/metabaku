@@ -336,7 +336,7 @@ function place(strip, at, y, G, use) {
 }
 const geometry = o => { const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(o)) g.setAttribute(k, new THREE.BufferAttribute(...a)); return g }
 const picture = R => { const t = new THREE.DataTexture(R.data, R.w, R.h); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t }
-const reliefOf = (strip, G, px) => relief(strip.END, G.pos, i => G.kind[i * 3] < METAL, px)
+const reliefOf = (strip, G, px) => relief(strip.END, G.pos, i => G.kind[i * 3] < GLOWING, px)
 // all of the front as seen from near by, nothing in it but arrays
 function nearParts(strip, { paint, tint, at, y }) {
 	const G = builder(strip), panes = []; G.tint = tint; paint(G, panes, () => none)
@@ -349,7 +349,7 @@ function next() {
 	if (busy || !wanted.size) return
 	const job = busy = [...wanted].sort((a, b) => a.d - b.d)[0]; wanted.delete(job)
 	const done = parts => { busy = null; job.got(parts); next() }, here = why => { if (why) console.warn('reliefWorker', why); worker = false; done(nearParts(job.strip, job.o)) }
-	if (worker === null) try { worker = new Worker(new URL('./reliefWorker.mjs?v=1', import.meta.url), { type: 'module' }) } catch (e) { return here(e) }
+	if (worker === null) try { worker = new Worker(new URL('./reliefWorker.mjs?v=2', import.meta.url), { type: 'module' }) } catch (e) { return here(e) }
 	if (!worker) return void setTimeout(here, 0)
 	const O = job.o.at([0, 0]); worker.onmessage = e => e.data.error ? here(e.data.error) : done(e.data); worker.onerror = e => { e.preventDefault(); worker.terminate(); here(e.message || 'did not start') }
 	worker.postMessage({ name: job.name, args: job.o.args, y: job.o.y, O, ex: job.o.at([1, 0])[0] - O[0], ez: job.o.at([0, 1])[1] - O[1] })
