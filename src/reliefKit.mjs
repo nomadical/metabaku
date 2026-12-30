@@ -3,11 +3,11 @@
 // on a flat strip (reliefKitCore.mjs) twice, fine and coarse, and bent round its corners at the end. The city's shadow map
 // is far too coarse for a sill (1.8 m a pixel): the shader finds the sun's shadows, the hollows and the dirt from the
 // strip's own relief.
-import * as THREE from 'three'
+import * as THREE from './three.mjs?v=1'
 import { SKIN, Z0, ZR, Y0, YR, relief } from './reliefKitCore.mjs?v=1'
 
 export const STONE = 0xd6bc94, TRIMS = 0xdfc9a5, BASE = 0xa9967a, IRON = 0x17181a, PVC = 0xe9e8e3, WOOD = 0x8a4a22, GREY = 0x3b3c40
-export const WALL = 0, CARVED = 1, PAINTED = 2, METAL = 3, LEAF = 4 // what a surface is made of
+export const WALL = 0, CARVED = 1, PAINTED = 2, GLOWING = 2.5, METAL = 3, LEAF = 4 // what a surface is made of
 
 export function builder(strip, fine = true) { // triangles on a strip: position, normal, colour, what it is made of; fine: as seen from near by
 	const pos = [], nor = [], col = [], kind = [], c = new THREE.Color(), v = new THREE.Vector3(), stack = []
@@ -76,6 +76,31 @@ export function scroll(G, x, y, w, h, d) { // a bracket: a big volute above, a s
 		for (let i = 0; i < 4; i++) { const u = 0.3 + i * 0.13, q = S[Math.round(u * n)]; for (const s of [-1, 0, 1]) G.geo(new THREE.SphereGeometry(1, 6, 3, 0, Math.PI).scale(w * 0.13, h * 0.075, 0.035).rotateZ(s * -0.5).translate(s * w * 0.17, q[1] - Math.abs(s) * 0.02, q[0] + 0.005)) }
 	})
 }
+// bands round an arched opening, each standing further out; P: [away from it, away from it, out], ...; foot: where they start
+export function bands(G, h, foot, P) {
+	const r = (h.x1 - h.x0) / 2, c = (h.x0 + h.x1) / 2, y = h.y1 - h.rise, n = G.fine ? 22 : 10
+	const ring = d => { const out = foot === null ? [] : [[c - r - d, foot, -1, 0]]; for (let i = 0; i <= n; i++) { const a = Math.PI * (1 - i / n), q = [Math.cos(a), Math.sin(a) * r / h.rise], L = Math.hypot(...q), rise = h.rise + d; out.push([c + Math.cos(a) * (r + d), y + Math.sin(a) * rise, q[0] / L, q[1] / L]) } if (foot !== null) out.push([c + r + d, foot, 1, 0]); return out }
+	let back = SKIN - 0.02
+	for (const [d0, d1, out] of P) {
+		const a = ring(d0), b = ring(d1), z = SKIN + out
+		for (let i = 1; i < a.length; i++) {
+			const [p, q, s, t] = [a[i - 1], a[i], b[i], b[i - 1]]
+			G.quad([p[0], p[1], z], [q[0], q[1], z], [s[0], s[1], z], [t[0], t[1], z], [0, 0, 1])
+			G.quad([p[0], p[1], back], [q[0], q[1], back], [q[0], q[1], z], [p[0], p[1], z], [-p[2], -p[3], 0], undefined, [-q[2], -q[3], 0], [-q[2], -q[3], 0].map((v, k) => k < 2 ? -[p[2], p[3]][k] : 0))
+			G.quad([t[0], t[1], SKIN - 0.02], [s[0], s[1], SKIN - 0.02], [s[0], s[1], z], [t[0], t[1], z], [t[2], t[3], 0])
+		}
+		back = z
+	}
+}
+// a moulding round a block that stands d m out of the wall: P as for G.mould, but at the sides it stands out as far as it
+// does in front of the block, and reaches back to the wall
+export function round(G, x0, x1, y, P, d, back = SKIN - 0.02) {
+	for (let j = 1; j < P.length; j++) {
+		const [a, b] = [P[j - 1], P[j]], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L], sa = Math.max(0, a[0] - d), sb = Math.max(0, b[0] - d)
+		G.quad([x0 - sa, y + a[1], SKIN + a[0]], [x1 + sa, y + a[1], SKIN + a[0]], [x1 + sb, y + b[1], SKIN + b[0]], [x0 - sb, y + b[1], SKIN + b[0]], [0, n[1], n[0]])
+		for (const [x, s] of [[x0, -1], [x1, 1]]) G.quad([x + s * sa, y + a[1], back], [x + s * sa, y + a[1], SKIN + a[0]], [x + s * sb, y + b[1], SKIN + b[0]], [x + s * sb, y + b[1], back], [s * n[0], n[1], 0])
+	}
+}
 export function pediment(G, x, y, w, rise, d = 0.3) { // a triangle over a window, with relief in its field; y its foot
 	const h = w / 2, a = Math.atan2(rise, h), L = Math.hypot(h, rise), P = [[0, 0], [0.05, 0.02], [0.06, 0.06], ...curve(0.07, 0.07, d - 0.06, 0.12, -1, 4), [d, 0.13], [d, 0.19], [0, 0.21]]
 	G.as(CARVED, TRIMS); G.mould(x - h, x + h, y, [[0, 0], [0.05, 0], [0.07, 0.04], [d - 0.08, 0.07], [d, 0.09], [d, 0.15], [0, 0.16]])
@@ -111,9 +136,11 @@ export function foliage(G, n, seed, where, r) {
 	const rnd = i => { const v = Math.sin(seed * 57.3 + i * 78.233) * 43758.5453; return v - Math.floor(v) }, k = G.fine ? 1 : 4
 	for (let i = 0; i < n; i += k) { const a = rnd(i * 3), b = rnd(i * 3 + 1), c = rnd(i * 3 + 2), s = r * (0.7 + 0.7 * b) * (k > 1 ? 1.9 : 1); G.as(LEAF, [0x44602c, 0x587536, 0x34501f, 0x6f8a42, 0x4a6a2a][i % 5], 0.7 + 0.6 * a); G.at(T(...where(a, b, c)).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(a * 5 - 1, b * 6, c * 6))), () => { G.tri([-s, 0, 0], [s, 0, 0], [0, s * 1.5, 0.02], [0, 0.6, 0.8]); G.tri([-s, 0, 0], [0, s * 1.5, 0.02], [s, 0, 0], [0, 0.6, 0.8]); G.tri([-s, 0, 0], [0, -s, 0.02], [s, 0, 0], [0, 0.6, 0.8]) }) }
 }
+// brackets: false where there is no wall under it to carry them (over a shop's glass): short stones close under the slab
 export function balcony(G, x, y, w, d, seed, brackets = true) { // y: its floor
-	G.as(CARVED, TRIMS); G.mould(x - w / 2 + 0.16, x + w / 2 - 0.16, y - 0.3, [[0, 0], [d - 0.36, 0], [d - 0.34, 0.05], ...curve(d - 0.33, 0.06, d - 0.2, 0.17, -1, 4), [d - 0.16, 0.18], [d - 0.16, 0.28], [d - 0.18, 0.3], [0, 0.3]])
+	G.as(CARVED, TRIMS); round(G, x - w / 2 + 0.16, x + w / 2 - 0.16, y - 0.3, [[0, 0], [d - 0.36, 0], [d - 0.34, 0.05], ...curve(d - 0.33, 0.06, d - 0.2, 0.17, -1, 4), [d - 0.16, 0.18], [d - 0.16, 0.28], [d - 0.18, 0.3], [0, 0.3]], d - 0.32) // no wider than its rail
 	if (brackets) for (const s of [-1, 1]) scroll(G, x + s * (w / 2 - 0.42), y - 0.3, 0.3, 1.15, d - 0.4)
+	else { const n = Math.max(3, Math.round((w - 0.5) / 0.55)); G.as(CARVED, TRIMS); for (let i = 0; i < n; i++) { const c = x + (i / (n - 1) - 0.5) * (w - 0.6); G.box(c - 0.08, c + 0.08, y - 0.36, y - 0.3, SKIN - 0.02, SKIN + d - 0.42); G.box(c - 0.065, c + 0.065, y - 0.43, y - 0.36, SKIN - 0.02, SKIN + (d - 0.42) * 0.6) } }
 	balusters(G, x - w / 2 + 0.07, x + w / 2 - 0.07, y, SKIN + d - 0.23)
 	if (seed % 3 !== 2) plants(G, x - w / 2 + 0.2, x + w / 2 - 0.1, y + 0.72, SKIN + d - 0.21, seed)
 }
@@ -175,9 +202,16 @@ export function grain() {
 const num = v => v.toFixed(5)
 const RELIEF = `uniform sampler2D hRelief; uniform float hLong; varying vec3 hP; varying vec2 hT;
 	vec4 hAt(vec2 p) { vec4 t = textureLod(hRelief, vec2(p.x / hLong, (p.y - ${num(Y0)}) / ${num(YR)}), 0.0); t.rgb = t.rgb * ${num(ZR)} + ${num(Z0)}; return t; }
-	float hHollow(vec3 p) { vec4 t = hAt(p.xy); return (1.0 - 0.5 * clamp((t.g - p.z) / 0.12, 0.0, 1.0)) * (1.0 - 0.6 * clamp((t.b - p.z) / 0.55, 0.0, 1.0)); }
+	float hHollow(vec3 p) {
+	#ifdef HDEEP
+		if (p.z < -0.5) return p.y > HDEEP ? 1.0 : 0.62; // set back behind the front: the strip's relief says nothing there
+	#endif
+		vec4 t = hAt(p.xy); return (1.0 - 0.5 * clamp((t.g - p.z) / 0.12, 0.0, 1.0)) * (1.0 - 0.6 * clamp((t.b - p.z) / 0.55, 0.0, 1.0)); }
 	// the sun over the strip: 0 where the relief stands between it and p. A bracket or a sill counts as solid back to the wall
 	float hSun(vec3 p, vec3 l) {
+	#ifdef HDEEP
+		if (p.z < -0.5) return p.y > HDEEP ? 1.0 : l.z < 0.05 ? 0.0 : 1.0 - smoothstep(4.3, 4.7, p.y + l.y / l.z * (1.0 - p.z)); // under a porch: what comes in below its beam
+	#endif
 		if (l.z < 0.02) return 0.0;
 		float len = min((1.75 - p.z) / l.z, 3.2), lit = 1.0, j = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584))));
 		for (int i = 0; i < 44; i++) { float s = (float(i) + 0.5 + 0.5 * j) / 44.0; s = 0.03 + len * s * (0.3 + 0.7 * s); vec3 q = p + l * s; float over = textureLod(hRelief, vec2(q.x / hLong, (q.y - ${num(Y0)}) / ${num(YR)}), 0.0).r * ${num(ZR)} + ${num(Z0)} - q.z; lit = min(lit, 1.0 - smoothstep(0.015, 0.05 + 0.03 * s, over)); if (lit < 0.01) break; }
@@ -189,13 +223,13 @@ const SUNLIT = `#include <lights_fragment_begin>
 	#endif`
 const VERT = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aP; attribute vec2 aT; varying vec3 hP; varying vec2 hT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nhP = aP; hT = aT;') }
 
-function stoneMaterial(tex, long, uFlood) {
-	const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, envMapIntensity: 0.4 })
+function stoneMaterial(uRelief, long, uFlood, wash, deep) {
+	const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, envMapIntensity: 0.4 }); if (deep) m.defines = { ...m.defines, HDEEP: deep.toFixed(2) }
 	m.onBeforeCompile = sh => {
-		Object.assign(sh.uniforms, { hRelief: { value: tex }, hLong: { value: long }, hGrain: { value: grain() }, uFlood }); VERT(sh)
+		Object.assign(sh.uniforms, { hRelief: uRelief, hLong: { value: long }, hGrain: { value: grain() }, uFlood, hWash: { value: new THREE.Vector3(...wash) } }); VERT(sh)
 		sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aK; varying float hK; varying vec3 hN; attribute vec3 aN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nhK = aK * 10.0; hN = aN;')
 		sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-			uniform sampler2D hGrain; uniform float uFlood; varying float hK; varying vec3 hN; ${RELIEF}
+			uniform sampler2D hGrain; uniform float uFlood; uniform vec3 hWash; varying float hK; varying vec3 hN; ${RELIEF}
 			float hHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 			vec4 hG = vec4(0.5); float hShade = 1.0, hJ = 0.0; vec2 hTilt = vec2(0.0);`)
 			.replace('#include <color_fragment>', `#include <color_fragment>
@@ -224,15 +258,15 @@ function stoneMaterial(tex, long, uFlood) {
 			.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 			reflectedLight.indirectDiffuse *= hShade; reflectedLight.indirectSpecular *= hShade * hShade;`)
 			.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-			{ float u = 1.0 - fract((hP.y - 4.7) / 4.05); totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.7, 0.36) * uFlood * hShade * (0.08 + 0.62 * u * u * (0.55 + 0.45 * hN.z - 0.35 * hN.y)); }`)
+			{ float u = hP.y < 4.7 ? 0.2 + 0.65 * max(0.0, hP.y / 4.7) : 1.0 - fract((hP.y - 4.7) / 4.05); /* lamps over the shops, and at each storey's foot */ if (hWash.z > 0.0) u = (hP.y < hWash.x ? max(0.0, 1.0 - (hWash.x - hP.y) / 3.6) : hP.y < hWash.y ? 0.3 : max(0.0, 1.0 - (hP.y - hWash.y) / hWash.z)) * (0.4 + 0.75 * smoothstep(0.33, 0.5, hP.z)); totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.7, 0.36) * uFlood * hShade * (0.08 + 0.62 * u * u * (0.55 + 0.45 * hN.z - 0.35 * hN.y)); if (abs(hK - 2.5) < 0.1) totalEmissiveRadiance += diffuseColor.rgb * 2.2 * uFlood; }`)
 	}
-	m.customProgramCacheKey = () => 'relief-stone'
+	m.customProgramCacheKey = () => 'relief-stone' + (deep || '')
 	return m
 }
-function glassMaterial(tex, long, uNight, uOn) {
-	const m = new THREE.MeshStandardMaterial({ color: 0x0b0d0f, roughness: 0.04, envMapIntensity: 1.1 })
+function glassMaterial(uRelief, long, uNight, uOn, deep, mirror) {
+	const m = new THREE.MeshStandardMaterial({ color: mirror || 0x0b0d0f, metalness: mirror ? 0.85 : 0, roughness: 0.04, envMapIntensity: mirror ? 1.5 : 1.1 }); if (deep || mirror) m.defines = { ...m.defines, ...(deep && { HDEEP: deep.toFixed(2) }), ...(mirror && { HMIRROR: 1 }) }
 	m.onBeforeCompile = sh => {
-		Object.assign(sh.uniforms, { hRelief: { value: tex }, hLong: { value: long }, uNight, uOn }); VERT(sh)
+		Object.assign(sh.uniforms, { hRelief: uRelief, hLong: { value: long }, uNight, uOn }); VERT(sh)
 		sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aW; attribute float aS; varying vec4 hW; varying float hS; varying vec3 hV;').replace('#include <begin_vertex>', '#include <begin_vertex>\nhW = aW; hS = aS; hV = (modelMatrix * vec4(position, 1.0)).xyz - cameraPosition;')
 		sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 			uniform float uNight, uOn; varying vec4 hW; varying float hS; varying vec3 hV; ${RELIEF} vec3 hRoom = vec3(0.0); float hShade = 1.0;`)
@@ -246,6 +280,9 @@ function glassMaterial(tex, long, uNight, uOn) {
 				vec3 cloth = (r < 0.45 || r >= 0.62 ? mix(vec3(0.72, 0.68, 0.6), vec3(0.6, 0.5, 0.38), r2) * fold : vec3(0.68, 0.66, 0.6) * (0.9 + 0.1 * step(0.15, fract(c.y * 40.0))));
 				float on = step(fract(hS * 5.31), uOn) * uNight; hShade = hHollow(hP);
 				hRoom = mix(wall * (0.1 + 0.9 * on), cloth * (0.3 + 0.55 * on), drape) * mix(vec3(1.0), vec3(1.0, 0.76, 0.48), on); hRoom *= mix(hShade, 1.0, on);
+				#ifdef HMIRROR
+				hRoom *= mix(0.12, 0.7, on);
+				#endif
 			}`)
 			.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 			normal = normalize(normal + 0.018 * vec3(sin(hP.x * 5.0 + hS * 9.0), sin(hP.y * 4.0 + hS * 5.0), 0.0) + 0.03 * vec3(fract(hS * 7.7) - 0.5, fract(hS * 9.1) - 0.5, 0.0)); // old panes, none quite flat`)
@@ -258,36 +295,88 @@ function glassMaterial(tex, long, uNight, uOn) {
 			}`)
 			.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += hRoom;')
 	}
-	m.customProgramCacheKey = () => 'relief-glass'
+	m.customProgramCacheKey = () => 'relief-glass' + (deep || '') + (mirror ? 'm' : '')
 	return m
 }
 
 export function sill(G, x, y, w) { G.as(CARVED, TRIMS); G.mould(x - w / 2 - 0.22, x + w / 2 + 0.22, y - 0.13, [[0, 0], [0.04, 0], [0.08, 0.05], [0.17, 0.06], [0.17, 0.11], [0.15, 0.13], [-SKIN + 0.12, 0.14]]); for (const s of [-1, 1]) { G.box(x + s * (w / 2 + 0.05) - 0.08, x + s * (w / 2 + 0.05) + 0.08, y - 0.4, y - 0.13, SKIN - 0.02, SKIN + 0.1); G.geo(new THREE.CylinderGeometry(0.05, 0.05, 0.16, 8, 1, false).rotateZ(Math.PI / 2).translate(x + s * (w / 2 + 0.05), y - 0.38, SKIN + 0.06)) } }
 
-// near, far: the same front from two builders, the second with fine = false; panes: [x0, x1, y0, y1, z, seed, and its
-// window's x0, x1, y0, y1]; at: metres east and north -> [x, z]; y: the paving's height.
+// A front in relief, twice: as seen from far off, made with the page, and as seen from near by, eight times as much. That
+// one is made when somebody comes close, off the main thread (reliefWorker.mjs), and dropped when he is well away: all of
+// Nizami at once took 6 s of the start and 350 MB.
+// paint(G, panes, on): draws it on a builder; G.fine: from near by. It puts the glass of the storeys on panes, [x0, x1, y0,
+// y1, z, seed, and its window's x0, x1, y0, y1, and, where it stands askew, z at its right side]. on(f): f the first time
+// (what puts up shop windows and lettering, once and for all) and nothing the other, so both must ask for the same.
+// name, args: what the worker needs to make the same front, with y; at: metres east and north -> [x, z]; y: the paving's height.
+// tint: other colours for the kit's own. panes: these in place of painted ones.
+// wash: where lights shine on single piers and not on whole storeys: [below this height down it, from this one up, over so many metres].
+// deep: some of it is set back more than half a metre, open to the sky above this height and under a porch below it;
+// mirror: the colour of coated glass
 // -> { group, materials, update(night 0..1, hour), far(eye, zoom: above 1 for a wide lens, below for a long one) }
-export function finish(strip, { near, far, panes, at, y }) {
-	// a byte a number, four to a corner: -1..1 or 0..1
-	const small = (a, s, signed) => { const n = a.length / s, B = signed ? new Int8Array(n * 4) : new Uint8Array(n * 4), k = signed ? 127 : 255; for (let i = 0; i < n; i++) { B[i * 4 + 3] = k; for (let j = 0; j < s; j++) B[i * 4 + j] = Math.round(a[i * s + j] * k); } return new THREE.BufferAttribute(B, 4, true) }
-	const place = (P, N, extra) => {
-		const n = P.length / 3, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), T = new Float32Array(n * 2)
-		for (let i = 0; i < n; i++) { const x = P[i * 3], z = P[i * 3 + 2], b = strip.bend(x), q = at([b.p[0] + b.n[0] * z, b.p[1] + b.n[1] * z]), nx = N[i * 3], nz = N[i * 3 + 2]; pos.set([q[0], y + P[i * 3 + 1], q[1]], i * 3); nor.set([b.t[0] * nx + b.n[0] * nz, N[i * 3 + 1], -(b.t[1] * nx + b.n[1] * nz)], i * 3); T.set([b.t[0], -b.t[1]], i * 2) }
-		const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', small(nor, 3, 1)); g.setAttribute('aP', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('aT', new THREE.BufferAttribute(Int16Array.from(T, v => Math.round(v * 32767)), 2, true)); for (const [k, a] of Object.entries(extra)) g.setAttribute(k, a); return g
+const NEAR = [62, 55], MAKE = 95, DROP = 140 // m: shown from near by up to here (the gap keeps it from switching to and fro), made, dropped
+const none = () => {}, isIron = k => k === METAL || k === LEAF, isStone = k => !isIron(k)
+let nearOnly = false
+export function near(build) { nearOnly = true; try { return build() } finally { nearOnly = false } } // for the worker: a front's build function gives nearParts()
+
+// the corners that `use` wants, bent round the strip: { attribute: [array, numbers a corner, normalised] }
+function place(strip, at, y, G, use) {
+	let n = 0; for (const k of G.kind) if (use(k)) n++
+	const pos = new Float32Array(n * 3), aP = new Float32Array(n * 3), normal = new Int8Array(n * 4), aN = new Int8Array(n * 4), aT = new Int16Array(n * 2), color = new Uint8Array(n * 4), aK = new Uint8Array(n * 4), B = v => Math.round(v * 127)
+	const O = at([0, 0]), ex = at([1, 0])[0] - O[0], ez = at([0, 1])[1] - O[1]; let last = NaN, b = null
+	for (let i = 0, c = 0; i < G.kind.length; i++) {
+		if (!use(G.kind[i])) continue
+		const x = G.pos[i * 3], h = G.pos[i * 3 + 1], z = G.pos[i * 3 + 2], nx = G.nor[i * 3], ny = G.nor[i * 3 + 1], nz = G.nor[i * 3 + 2], p = c * 3, q = c * 4; c++
+		if (x !== last) { b = strip.bend(x); last = x }
+		pos[p] = O[0] + (b.p[0] + b.n[0] * z) * ex; pos[p + 1] = y + h; pos[p + 2] = O[1] + (b.p[1] + b.n[1] * z) * ez; aP[p] = x; aP[p + 1] = h; aP[p + 2] = z
+		normal[q] = B(b.t[0] * nx + b.n[0] * nz); normal[q + 1] = B(ny); normal[q + 2] = B(-(b.t[1] * nx + b.n[1] * nz)); normal[q + 3] = 127
+		aN[q] = B(nx); aN[q + 1] = B(ny); aN[q + 2] = B(nz); aN[q + 3] = 127; aT[p / 3 * 2] = Math.round(b.t[0] * 32767); aT[p / 3 * 2 + 1] = Math.round(-b.t[1] * 32767)
+		for (let j = 0; j < 3; j++) color[q + j] = Math.round(G.col[i * 3 + j] * 255); color[q + 3] = 255; aK[q] = Math.round(G.kind[i] / 10 * 255); aK[q + 3] = 255
 	}
-	const R = relief(strip.END, near.pos, i => near.kind[i * 3] < METAL), tex = new THREE.DataTexture(R.data, R.w, R.h); tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 4; tex.needsUpdate = true
-	const uFlood = { value: 0 }, uNight = { value: 0 }, uOn = { value: 0.5 }, group = new THREE.Group()
-	const pick = (G, f) => { const o = { pos: [], nor: [], col: [], kind: [] }; for (let i = 0; i < G.kind.length; i++) if (f(G.kind[i])) { o.kind.push(G.kind[i]); for (let j = 0; j < 3; j++) { o.pos.push(G.pos[i * 3 + j]); o.nor.push(G.nor[i * 3 + j]); o.col.push(G.col[i * 3 + j]) } } return o }
-	const mat = stoneMaterial(tex, strip.END, uFlood), solid = (G, f) => { const o = pick(G, f), m = new THREE.Mesh(place(o.pos, o.nor, { color: small(o.col, 3, 0), aK: small(o.kind.map(k => k / 10), 1, 0), aN: small(o.nor, 3, 1) }), mat); m.receiveShadow = true; group.add(m); return m }
-	const isIron = k => k === METAL || k === LEAF, body = solid(near, k => !isIron(k)), iron = solid(near, isIron), farBody = solid(far, () => true); body.name = 'stone-near'; iron.name = 'iron-near'; farBody.name = 'stone-far'; farBody.visible = false
-	const P = [], N = [], W = [], Q = []; for (const [x0, x1, y0, y1, z, s, a, b, c, d] of panes) { const X = near.cuts(x0, x1); for (let i = 1; i < X.length; i++) for (const [x, v] of [[X[i - 1], y0], [X[i], y0], [X[i], y1], [X[i - 1], y0], [X[i], y1], [X[i - 1], y1]]) { P.push(x, v, z); N.push(0, 0, 1); W.push(a, b, c, d); Q.push(s) } }
-	const glass = new THREE.Mesh(place(P, N, { aW: new THREE.Float32BufferAttribute(W, 4), aS: new THREE.Float32BufferAttribute(Q, 1) }), glassMaterial(tex, strip.END, uNight, uOn)); glass.receiveShadow = true; group.add(glass)
+	return { position: [pos, 3], normal: [normal, 4, true], aP: [aP, 3], aN: [aN, 4, true], aT: [aT, 2, true], color: [color, 4, true], aK: [aK, 4, true] }
+}
+const geometry = o => { const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(o)) g.setAttribute(k, new THREE.BufferAttribute(...a)); return g }
+const picture = R => { const t = new THREE.DataTexture(R.data, R.w, R.h); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t }
+const reliefOf = (strip, G, px) => relief(strip.END, G.pos, i => G.kind[i * 3] < METAL, px)
+// all of the front as seen from near by, nothing in it but arrays
+function nearParts(strip, { paint, tint, at, y }) {
+	const G = builder(strip), panes = []; G.tint = tint; paint(G, panes, () => none)
+	return { relief: reliefOf(strip, G), stone: place(strip, at, y, G, isStone), iron: place(strip, at, y, G, isIron), triangles: G.kind.length / 3, glass: panes.length }
+}
+
+// the worker's queue, one front at a time, the nearest first; without a worker the page makes them itself
+const wanted = new Set(); let worker = null, busy = null
+function next() {
+	if (busy || !wanted.size) return
+	const job = busy = [...wanted].sort((a, b) => a.d - b.d)[0]; wanted.delete(job)
+	const done = parts => { busy = null; job.got(parts); next() }, here = why => { if (why) console.warn('reliefWorker', why); worker = false; done(nearParts(job.strip, job.o)) }
+	if (worker === null) try { worker = new Worker(new URL('./reliefWorker.mjs?v=1', import.meta.url), { type: 'module' }) } catch (e) { return here(e) }
+	if (!worker) return void setTimeout(here, 0)
+	const O = job.o.at([0, 0]); worker.onmessage = e => e.data.error ? here(e.data.error) : done(e.data); worker.onerror = e => { e.preventDefault(); worker.terminate(); here(e.message || 'did not start') }
+	worker.postMessage({ name: job.name, args: job.o.args, y: job.o.y, O, ex: job.o.at([1, 0])[0] - O[0], ez: job.o.at([0, 1])[1] - O[1] })
+}
+
+export function front(name, strip, o) {
+	if (nearOnly) return nearParts(strip, o)
+	const { paint, tint, at, y, wash = [0, 0, 0], deep = 0, mirror = 0 } = o, G = builder(strip, false), painted = []; G.tint = tint; paint(G, painted, f => f)
+	const panes = o.panes || painted, rough = picture(reliefOf(strip, G, 0.07)), uRelief = { value: rough }, uFlood = { value: 0 }, uNight = { value: 0 }, uOn = { value: 0.5 }, group = new THREE.Group(); group.name = name
+	const mat = stoneMaterial(uRelief, strip.END, uFlood, wash, deep), solid = (what, g) => { const m = new THREE.Mesh(g, mat); m.name = what; m.receiveShadow = true; group.add(m); return m }
+	const empty = () => geometry(place(strip, at, y, { kind: [] }, isStone)), body = solid('stone-near', empty()), iron = solid('iron-near', empty()), farBody = solid('stone-far', geometry(place(strip, at, y, G, () => true))); body.visible = iron.visible = false
+	const cuts = builder(strip).cuts, P = { pos: [], nor: [], col: [], kind: [] }, W = [], Q = []
+	for (const [x0, x1, y0, y1, z, s, a, b, c, d, e = z] of panes) { const X = cuts(x0, x1), l = Math.hypot(e - z, x1 - x0); for (let i = 1; i < X.length; i++) for (const [x, v] of [[X[i - 1], y0], [X[i], y0], [X[i], y1], [X[i - 1], y0], [X[i], y1], [X[i - 1], y1]]) { P.pos.push(x, v, z + (e - z) * (x - x0) / (x1 - x0)); P.nor.push((z - e) / l, 0, (x1 - x0) / l); P.col.push(1, 1, 1); P.kind.push(0); W.push(a, b, c, d); Q.push(s) } }
+	const { position, normal, aP, aT } = place(strip, at, y, P, () => true), glass = new THREE.Mesh(geometry({ position, normal, aP, aT, aW: [new Float32Array(W), 4], aS: [new Float32Array(Q), 1] }), glassMaterial(uRelief, strip.END, uNight, uOn, deep, mirror)); glass.receiveShadow = true; group.add(glass)
 	const marks = Array.from({ length: Math.ceil(strip.END / 4) + 1 }, (_, i) => at(strip.bend(Math.min(strip.END, i * 4)).p)) // along the front, to tell how far off the eye is
-	group.userData = { triangles: near.kind.length / 3, afar: far.kind.length / 3 }
+	group.userData = { triangles: 0, glass: painted.length, afar: G.kind.length / 3 }
+	const swap = (parts, t) => { for (const [m, a] of [[body, parts?.stone], [iron, parts?.iron]]) { m.geometry.dispose(); m.geometry = a ? geometry(a) : empty() } if (uRelief.value !== rough) uRelief.value.dispose(); uRelief.value = t; group.userData.triangles = parts?.triangles || 0 }
+	let state = 'none' // the one from near by: none, asked, here
+	const job = { name, strip, o, d: 0, got(parts) { if (job.d > DROP) { state = 'none'; return } state = 'here'; swap(parts, picture(parts.relief)) } }
 	return {
 		group, materials: [mat, glass.material],
 		update(night, hour) { uFlood.value = night; uNight.value = night; uOn.value = hour < 1 ? 0.3 : hour < 6 ? 0.06 : hour < 8 ? 0.3 : 0.6 },
-		far(eye, zoom = 1) { const d = Math.min(...marks.map(q => Math.hypot(q[0] - eye.x, y + 6 - eye.y, q[1] - eye.z))) * zoom, close = d < (body.visible ? 62 : 55); body.visible = iron.visible = close; farBody.visible = !close }, // the gap keeps it from switching to and fro
+		far(eye, zoom = 1) {
+			const d = job.d = Math.min(...marks.map(q => Math.hypot(q[0] - eye.x, y + 6 - eye.y, q[1] - eye.z))) * zoom
+			if (state === 'none' && d < MAKE) { state = 'asked'; wanted.add(job); next() } else if (d > DROP && state === 'asked' && wanted.delete(job)) state = 'none'; else if (d > DROP && state === 'here') { state = 'none'; swap(null, rough) }
+			const close = state === 'here' && d < NEAR[body.visible ? 0 : 1]; body.visible = iron.visible = close; farBody.visible = !close
+		},
 	}
 }
 
@@ -300,15 +389,15 @@ export function pierce(G, strip, holes, top) {
 	for (const h of holes) { // the sides of the openings, and the stone over the arched ones
 		if (h.kind === 'real') continue; G.as(CARVED, STONE); const { x0, x1, y0 } = h, r = (x1 - x0) / 2, rise = h.rise ?? r, y1 = h.arch ? h.y1 - rise : h.y1, c = (x0 + x1) / 2, B = h.back ?? 0
 		G.quad([x0, y0, B], [x0, y0, SKIN], [x0, y1, SKIN], [x0, y1, B], [1, 0, 0]); G.quad([x1, y0, B], [x1, y0, SKIN], [x1, y1, SKIN], [x1, y1, B], [-1, 0, 0]); const C = G.cuts(x0, x1); for (let i = 1; i < C.length; i++) { G.quad([C[i - 1], y0, 0], [C[i], y0, 0], [C[i], y0, SKIN], [C[i - 1], y0, SKIN], [0, 1, 0]); if (!h.arch) G.quad([C[i - 1], y1, 0], [C[i], y1, 0], [C[i], y1, SKIN], [C[i - 1], y1, SKIN], [0, -1, 0]) }
-		if (h.arch) for (let i = 0; i < 18; i++) { const p = k => { const a = Math.PI * (1 - k / 18); return [c + Math.cos(a) * r, y1 + Math.sin(a) * rise, [-Math.cos(a) / r, -Math.sin(a) / rise, 0]] }, [ax, ay, na] = p(i), [bx, by, nb] = p(i + 1); G.quad([ax, ay, B], [bx, by, B], [bx, by, SKIN], [ax, ay, SKIN], na, nb, nb, na); G.as(WALL, STONE); G.quad([ax, ay, SKIN], [bx, by, SKIN], [bx, h.y1, SKIN], [ax, h.y1, SKIN], [0, 0, 1]); G.as(CARVED, TRIMS); for (const [u, v, z0, z1] of [[0, 0.17, 0.06, 0.06], [0.17, 0.25, 0.06, 0.1], [0.25, 0.25, 0.1, 0]]) { const q = (k, d, z) => { const a = Math.PI * (1 - k / 18); return [c + Math.cos(a) * (r + d), y1 + Math.sin(a) * (rise + d), SKIN + z] }; const mid = Math.PI * (1 - (i + 0.5) / 18); G.quad(q(i, u, z0), q(i + 1, u, z0), q(i + 1, v, z1), q(i, v, z1), u === v ? [Math.cos(mid), Math.sin(mid), 0] : [0, 0, 1]) } }
+		if (h.arch) for (let i = 0; i < 18; i++) { const p = k => { const a = Math.PI * (1 - k / 18), u = Math.cos(a) / r, v = Math.sin(a) / rise, l = Math.hypot(u, v); return [c + Math.cos(a) * r, y1 + Math.sin(a) * rise, [-u / l, -v / l, 0]] }, [ax, ay, na] = p(i), [bx, by, nb] = p(i + 1); G.quad([ax, ay, B], [bx, by, B], [bx, by, SKIN], [ax, ay, SKIN], na, nb, nb, na); G.as(WALL, STONE); G.quad([ax, ay, SKIN], [bx, by, SKIN], [bx, h.y1, SKIN], [ax, h.y1, SKIN], [0, 0, 1]); G.as(CARVED, TRIMS); for (const [u, v, z0, z1] of [[0, 0.17, 0.06, 0.06], [0.17, 0.25, 0.06, 0.1], [0.25, 0.25, 0.1, 0]]) { const q = (k, d, z) => { const a = Math.PI * (1 - k / 18); return [c + Math.cos(a) * (r + d), y1 + Math.sin(a) * (rise + d), SKIN + z] }; const mid = Math.PI * (1 - (i + 0.5) / 18); G.quad(q(i, u, z0), q(i + 1, u, z0), q(i + 1, v, z1), q(i, v, z1), u === v ? [Math.cos(mid), Math.sin(mid), 0] : [0, 0, 1]) } }
 	}
 }
 
 export const SHOP = { w: 3.5, top: 3.98, glass: 3.05 } // a shop window's place in the wall
-export const shopHole = x => ({ x0: x - SHOP.w / 2, x1: x + SHOP.w / 2, y0: -0.6, y1: SHOP.top, kind: 'shop' })
+export const shopHole = (x, w = SHOP.w) => ({ x0: x - w / 2, x1: x + w / 2, y0: -0.6, y1: SHOP.top, kind: 'shop' })
 // b: nizamiCore.mjs' shop; shop, sign: what draws its glass and lettering (nizami.mjs)
-export function shopFront(G, b, x, shop, sign) {
-	const h = SHOP.w / 2, top = SHOP.glass, a = x - h, e = x + h, dw = b.door ? 1.15 : 0, m = e - dw
+export function shopFront(G, b, x, shop, sign, w = SHOP.w) {
+	const h = w / 2, top = SHOP.glass, a = x - h, e = x + h, dw = b.door ? 1.15 : 0, m = e - dw
 	G.as(CARVED, TRIMS); G.frame(a, e, -0.6, SHOP.top, [[0.12, 0], [0.12, 0.04], [0.02, 0.055], [0, 0.03], [0, 0]])
 	shop(a, m, b.door ? 0.1 : 0.45, top, b.kind); if (dw) shop(m, e, 0.06, top, b.kind)
 	G.as(METAL, GREY); const f = (x0, x1, y0, y1) => { for (const [p, q, r, s] of [[x0, x1, y0, y0 + 0.06], [x0, x1, y1 - 0.06, y1], [x0, x0 + 0.05, y0 + 0.06, y1 - 0.06], [x1 - 0.05, x1, y0 + 0.06, y1 - 0.06]]) G.box(p, q, r, s, 0.05, 0.13) }
@@ -327,5 +416,9 @@ export const doorHole = x => ({ x0: x - 1.15, x1: x + 1.15, y0: -0.6, y1: 3.75, 
 export function doorway(G, panes, h) { // panelled leaves under a fanlight, columns and a great keystone by them
 	const c = (h.x0 + h.x1) / 2
 	G.as(PAINTED, 0x3a2115); G.box(h.x0, h.x1, 0, 2.62, 0.02, 0.07); for (const s of [-1, 1]) for (const [y0, y1] of [[0.2, 0.75], [0.9, 1.7], [1.85, 2.45]]) { G.as(PAINTED, 0x4a2b1a); G.frame(c + s * 0.56 - 0.36, c + s * 0.56 + 0.36, y0, y1, [[0.06, 0], [0.05, 0.03], [0, 0.03], [-0.03, 0]], false, 0.07); G.box(c + s * 0.56 - 0.24, c + s * 0.56 + 0.24, y0 + 0.12, y1 - 0.12, 0.07, 0.1) } G.as(METAL, 0x9a7a3a); G.box(c + 0.06, c + 0.09, 1.05, 1.4, 0.1, 0.15); G.as(PAINTED, 0x3a2115); G.box(h.x0, h.x1, 2.6, 2.74, 0.02, 0.14); panes.push([h.x0, h.x1, 2.74, h.y1, 0.05, c, h.x0, h.x1, 0, h.y1]); for (let i = 1; i < 6; i++) { const a = Math.PI * i / 6; G.as(METAL, IRON); G.geo(tube([[c, 2.75, 0.08], [c + Math.cos(a) * 1.13, 2.62 + Math.sin(a) * 1.1, 0.08]], 0.012, 1, 4)) }
-	scroll(G, c, h.y1 + 0.42, 0.3, 0.75, 0.3); G.as(CARVED, TRIMS); for (const s of [-1, 1]) { G.box(c + s * 1.5 - 0.2, c + s * 1.5 + 0.2, 0.5, 2.5, SKIN - 0.02, SKIN + 0.08); G.mould(c + s * 1.5 - 0.2, c + s * 1.5 + 0.2, 2.48, [[0.08, 0], [0.12, 0.04], [0.15, 0.1], [0.15, 0.16], [0, 0.18]]) } G.as(CARVED, BASE); G.box(h.x0, h.x1, -0.6, 0.0, 0, SKIN + 0.28)
+	doorStone(G, h)
+}
+export function doorStone(G, h) {
+	const c = (h.x0 + h.x1) / 2
+	scroll(G, c, h.y1 + 0.42, 0.3, 0.75, 0.3); G.as(CARVED, TRIMS); for (const s of [-1, 1]) { G.box(c + s * 1.5 - 0.2, c + s * 1.5 + 0.2, 0.5, 2.5, SKIN - 0.02, SKIN + 0.08); G.mould(c + s * 1.5 - 0.2, c + s * 1.5 + 0.2, 2.48, [[0.08, 0], [0.12, 0.04], [0.15, 0.1], [0.15, 0.16], [0, 0.18]]) } G.as(CARVED, BASE); G.box(h.x0, h.x1, -0.6, 0.03, 0, SKIN + 0.28)
 }

@@ -1,0 +1,26 @@
+// node scripts/test_corner_cafe.mjs: the house between Nizami, Fountains Square and the lane (src/cornerCafeCore.mjs)
+import { readFileSync } from 'node:fs'
+import * as C from '../src/cornerCafeCore.mjs'
+import { HOUSES, SEEN, PAVED, TERRACES, street, toLocal, inside, edgeDist, prepare, solids } from '../src/nizamiCore.mjs'
+let bad = 0
+const ok = (name, yes) => { console.log(yes ? 'ok  ' : 'FAIL', name); if (!yes) bad++ }
+const read = () => JSON.parse(readFileSync(new URL('../data/buildings.json', import.meta.url))).buildings, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
+const plan = read().find(b => inside([119, 141], b.r.map(toLocal))).r.slice(0, -1).map(toLocal), holes = [...C.ground, ...C.windows, C.NICHE], clear = (a, b) => C.ARCS.every(([c0, c1]) => b < c0 + 0.02 || a > c1 - 0.02)
+ok("the fronts lie on the plan's", C.WALLS.every(w => [0.02, 0.5, 0.98].every(u => edgeDist(w[0].map((v, i) => v + (w[1][i] - v) * u), plan) < 0.3)) && C.WALLS.every((w, i) => !i || `${w[0]}` === `${C.WALLS[i - 1][1]}`))
+ok('laid out on the strip where they stand on the wall', holes.every(h => far(C.bend(h.x).p, C.place(h.side, h.u, 0)) < 0.02))
+const apart = (L, gap) => L.every((a, i) => L.every((b, j) => j <= i || a.x1 + gap <= b.x0 || b.x1 + gap <= a.x0)); ok('openings stand apart', apart(C.ground, 0.9) && apart([...C.windows, C.NICHE], 0.4))
+ok('within the fronts, none in the round corners', holes.every(h => h.x0 > 0.3 && h.x1 < C.END - 0.3 && clear(h.x0, h.x1)))
+ok('four bays on Nizami, five on the square, a pair of windows over each', C.ground.filter(h => !h.side).length === 4 && C.ground.filter(h => h.side === 1).length === 5 && C.windows.filter(w => w.side < 2).length === 18 && C.ground.filter(h => h.side < 2).every((h, i) => Math.abs((C.windows[2 * i].x + C.windows[2 * i + 1].x) / 2 - h.x) < 0.01))
+ok('storeys do not run into each other', C.ground.every(h => h.y1 < C.Y.ledge - 0.4) && C.windows.every(w => w.y0 > C.Y.f2 && w.y1 < C.Y.cornice))
+ok('piers stand between the openings, clear of the corners', C.PIERS.every(([a, b]) => b > a && holes.every(h => h.x1 <= a + 0.02 || h.x0 >= b - 0.02) && clear(a, b)))
+ok('a pair of windows gives on to every balcony', C.BALCONIES.every(b => C.windows.filter(w => w.x > b.x0 && w.x < b.x1).length >= 2)); ok('rain pipes miss openings and balconies', C.PIPES.every(x => holes.every(h => x < h.x0 - 0.1 || x > h.x1 + 0.1) && C.BALCONIES.every(b => x < b.x0 - 0.05 || x > b.x1 + 0.05)))
+ok('the canopy covers its door and hangs under the windows', C.CANOPY.w > 3 && C.CANOPY.y0 > C.Y.arch + 0.3 && C.CANOPY.y1 + 0.6 < C.Y.sill); ok('the terrace has its posts in order', C.TERRACE.posts.every((x, i, P) => !i || (x - P[i - 1] > 1.5 && x - P[i - 1] < 4.2)))
+// ---- what the city makes of it
+const H = HOUSES.find(H => inside(H.at, plan)), W = H.walls.filter(w => w.relief); ok('nizamiCore.mjs knows all three fronts', W.length === 3 && W.every((w, k) => `${w.a}` === `${C.WALLS[k][0]}` && `${w.b}` === `${C.WALLS[k][1]}` && w.bays.length === C.ground.filter(h => h.side === k).length)); ok('its names are on the list of places', W.every(w => w.bays.every(b => !b.name || SEEN.includes(b.name))))
+for (const relief of [true, false]) { const F = []; prepare(read(), F, { relief }); const f = F.find(f => far(toLocal(f.at), H.at) < 0.1); ok(relief ? 'plain windows give way to the relief on all three' : 'on phones they stay', [[113.9, 152.2], [113, 133], [130.05, 122]].every(p => { const r = f.faces.find(q => far(toLocal(q.at), p) < 0.1).rows.join(''); return relief ? /^\.+$/.test(r) : /r/.test(r) })) }
+{ const R = C.blunted(plan), area = P => Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1] }, 0)) / 2, cut = area(plan) - area(R); ok(`the plan loses its two sharp corners (${cut.toFixed(2)} m²)`, R.length === plan.length + 2 && cut > 0.1 && cut < 0.5) }
+const S = solids().filter(s => C.solids().some(([P]) => `${P[0]}` === `${s.P[0]}`)), free = p => !inside(p, plan) && !S.some(s => inside(p, s.P))
+ok('one bumps into the boxes of flowers', S.length === C.PLANTERS.length && !free(C.place(2, 4, 0.8))); ok('and gets to the doors, along all fronts', [[0, C.CANOPY.u, 0.4], [0, C.CANOPY.u, 5], [2, C.ground.find(h => h.kind === 'door').u, 0.4], [1, 0.8, 1.5], [1, 16, 1.8], [1, 32, 1.5], [2, 1, 1.5], [2, 19, 1.5]].every(q => free(C.place(...q)))); ok('on paving', [[0, 3, 2], [0, 16, 2], [1, 3, 1], [1, 16, 2], [1, 32, 2], [2, 3, 2]].every(q => inside(C.place(...q), PAVED)))
+ok('no lamp stands among the tables', street().every(s => !TERRACES.some(({ a, b, from, to, depth }) => { const l = far(a, b), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], d = [s.p[0] - a[0], s.p[1] - a[1]], u = d[0] * t[0] + d[1] * t[1], z = d[0] * t[1] - d[1] * t[0]; return u > from - 0.4 && u < to + 0.4 && z > 0 && z < depth + 1 })))
+const src = readFileSync(new URL('../src/cornerCafe.mjs', import.meta.url), 'utf8'), known = src.match(/CORNER_NAMES = (\[.*\])/)[1], used = [...src.matchAll(/'([^']+)', '(bare|khan)'\)/g)].map(m => `['${m[1]}', '${m[2]}']`); ok('every lettering is drawn beforehand', used.length > 2 && used.every(u => known.includes(u)))
+console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0)

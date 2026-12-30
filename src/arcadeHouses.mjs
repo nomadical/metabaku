@@ -1,20 +1,18 @@
 // Draws the two houses over the arcade on Nizami (layout and sources: arcadeHousesCore.mjs) with the parts of reliefKit.mjs:
 // banded piers and arches, pediments, a frieze of discs, and what sets them apart from Nizami 50: wide timber balconies
 // behind wire lattice, with vines grown up from the street over iron hoops.
-import * as THREE from 'three'
+import * as THREE from './three.mjs?v=1'
 import * as K from './arcadeHousesCore.mjs?v=1'
 import { SKIN } from './reliefKitCore.mjs?v=1'
-import { builder, finish, curve, tube, pediment, cooler, joinery, sill, plants, foliage, pierce, shopHole, shopFront, barredHole, barred, doorHole, doorway, COURSE, SURROUND, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=1'
+import { front, curve, tube, pediment, cooler, joinery, sill, plants, foliage, pierce, shopHole, shopFront, barredHole, barred, doorHole, doorway, COURSE, SURROUND, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=2'
 
 const TINT = { [STONE]: 0xc3aa84, [TRIMS]: 0xcdb592, [BASE]: 0x978168 } // warmer and browner than Nizami 50 (photos)
 const TIMBER = 0x6b4226, TIMBER2 = 0x4c2f1d, S = SKIN, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z)
 const rnd = (a, b) => { const v = Math.sin(a * 91.7 + b * 12.9898) * 43758.5453; return v - Math.floor(v) }
 
-// bays: the shops down Rəsul Rza (nizamiCore.mjs); shop, sign: their glass and lettering (nizami.mjs). -> reliefKit.mjs' finish()
+// bays: the shops down Rəsul Rza (nizamiCore.mjs); shop, sign: their glass and lettering (nizami.mjs). -> reliefKit.mjs' front()
 export function buildArcadeHouses({ at, y, shop, sign, bays }) {
-	const near = builder(K.STRIP), far = builder(K.STRIP, false), panes = []
-	near.tint = far.tint = TINT; draw(near, panes, shop, sign, bays); draw(far, [], () => {}, () => {}, bays)
-	const house = finish(K.STRIP, { near, far, panes, at, y }); house.group.name = 'arcade-houses'; return house
+	return front('arcade-houses', K.STRIP, { args: { bays }, tint: TINT, at, y, paint: (G, panes, on) => draw(G, panes, on(shop), on(sign), bays) })
 }
 function timberBalcony(G, x0, x1, y, seed, vine) { // joists under boards, a lattice of wire in a timber frame; y: its floor
 	const d = 1.2, z = S + d, w = x1 - x0
