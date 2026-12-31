@@ -4,6 +4,7 @@
 // nizami.mjs' and nizamiEast.mjs'; phones keep their plain walls and ceiling.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { inCells } from './farCells.mjs?v=1'
 import * as N from './nizamiCore.mjs?v=4'
 import { LIP } from './arcadeHousesCore.mjs?v=1'
 
@@ -24,8 +25,8 @@ export function buildArcadeInside(frame, shops) {
 		floor(parts, FA, x1, 2 * Wa, Wa)
 	}
 	const G = mergeGeometries(parts), mat = masonry(), m = new THREE.Mesh(G, mat.m), group = new THREE.Group()
-	m.receiveShadow = true; group.name = 'arcade-inside'; group.add(m)
-	return { group, materials: [mat.m], update: night => { mat.lamp.value = 0.5 + 2.35 * night }, far: () => {} }
+	m.receiveShadow = true; group.name = 'arcade-inside'; const cells = inCells(m, { cell: 0.25, spare: Infinity }); group.add(cells.group)
+	return { group, materials: [mat.m], update: night => { mat.lamp.value = 0.5 + 2.35 * night }, far: cells.far }
 }
 // a sheet of nu x nv cells: at(s, t) -> [u, y, v]; wound to face `eye`. uv: metres along and across the courses
 function grid(parts, F, nu, nv, at, uv, kind, eye, W, shade = () => 1, second = null) {
