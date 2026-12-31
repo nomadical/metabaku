@@ -282,6 +282,7 @@ export function raise(draw, { matrix = null, uNight, small = false, near = 220, 
 		full.forEach(m => {
 			m.material = near[m.userData.k]; m.material.defines = { ...m.material.defines, ...far[0].material.defines }; m.name = name + '-near'; m.castShadow = m.userData.k === 0; m.receiveShadow = turns; m.visible = false
 			if (base !== undefined) m.geometry.setAttribute('aTBase', new THREE.BufferAttribute(new Float32Array(m.geometry.attributes.position.count).fill(base), 1))
+			if (base !== undefined && far[0].geometry.boundingSphere) { m.geometry.boundingSphere = far[0].geometry.boundingSphere.clone(); m.geometry.boundingSphere.radius += 4 } // the terrain's lift is in it, else a building on a hill is culled
 			m.customDepthMaterial = far[0].customDepthMaterial; m.customDistanceMaterial = far[0].customDistanceMaterial; group.add(m)
 		})
 		group.userData.triangles = full.reduce((a, m) => a + m.geometry.attributes.position.count / 3, 0)

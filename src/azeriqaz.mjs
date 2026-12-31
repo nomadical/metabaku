@@ -1,9 +1,9 @@
 // Draws Azəriqaz' glass office and the stone house beside it (measures and sources: azeriqazCore.mjs) with buildKit.mjs.
 // Guesses: the back towards the yard, which no street shows, the house's yard sides, the rooms.
 import * as THREE from 'three'
-import { raise, cypress, foliage, BANDED, CUT, METAL, PAVED, PLASTER, ROOF, TURF, WOOD } from './buildKit.mjs?v=5'
+import { raise, cypress, foliage, BANDED, CUT, METAL, PAVED, PLASTER, ROOF, TURF, WOOD } from './buildKit.mjs?v=6'
 import { plan } from './cityMosques.mjs?v=4'
-import * as K from './azeriqazCore.mjs?v=1'
+import * as K from './azeriqazCore.mjs?v=2'
 
 const { HALF, DEEP, LAND, LEVELS, SILL, TOP, PILLARS, NORTH, SOUTH, GLASS, SIGN, DOOR, CANOPY, STAIR, HOUSE } = K
 const SLAB = 0xcdbea3, GAP = 0x9c9180, PINK = 0xc9a19b, MULL = 0x2b3034, STEEL = 0xc3c8ca, BLUE = 0x1f86d6, MARBLE = 0xb8a08b, RED = 0x8a4a3e, STONE = 0xd3c5a5, TRIM = 0xcdbf9f, WHITE = 0xe9e8e3, LOW = -1.2

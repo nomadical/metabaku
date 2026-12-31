@@ -18,6 +18,6 @@ export const SIGN = { x0: X(14.2), x1: X(3.8), y0: LAND + 11.5, y1: LAND + 12.85
 export const DOOR = { x: X(9.45), w: 2.3, h: 2.9 }, CANOPY = { y: LAND + 3.8, out: 1.7 }
 export const STAIR = { x0: X(14.7), x1: X(3.3), land: 1.7 }, stairEnd = STAIR.land + STEPS * TREAD
 export const ground = (x, z) => 0.0078 * x - 0.016 * z - 0.07 // the pavement, by the game's terrain
-export const APRON = 8.4 // the paving before it ends here
+export const APRON = 9.4 // the paving before it ends here
 // the two-storey stone house at its north end: an L in plan
 export const HOUSE = { x0: 30.95, x1: 62.4, z1: 7.4, z0: -10.5, wing: 50.3, back: -42.8, plinth: 1, band: 5.2, top: 9.6, bay: 55 }
