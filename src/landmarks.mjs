@@ -1,7 +1,6 @@
 // Landmarks: hand-made models placed on real OSM positions/footprints (data/landmarks.json):
 // TV Tower, National Flag Square flagpole + flag, Baku Eye, Crystal Hall LED facade,
 // Heydar Aliyev Center shell, and blinking aviation lights on tall buildings.
-import { inView } from './viewSieve.mjs?v=1'
 import { isFlameTower, flameTips } from './nightLayers.mjs?v=19'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -73,17 +72,15 @@ export function makeLandmarkFilter(doc) {
 	// (and those right round it: the outline grown by 12 %, as scripts/drop_temporary.mjs does for GBA)
 	const fr = doc.flagSquare && doc.flagSquare.ring, fc = fr && ringCentroid(fr)
 	const flag = fr && fr.map(([x, y]) => [fc[0] + (x - fc[0]) * 1.12, fc[1] + (y - fc[1]) * 1.12])
-	// the blocks a copy of a 3D Warehouse block model stands on (data/block_reuse.json), by their first vertex
-	const copies = new Map((doc.blockReuse || []).map(c => [c.key, c.model]))
 	// the downloaded models' outlines (data/warehouse.json), kept apart: the page stands a plain building in for
 	// one whose model has not loaded yet (modelOf)
 	const wh = (doc.warehouse || []).flatMap(w => (w.rings || [w.ring]).filter(Boolean).map(ring => ({ ring, name: w.name })))
 	// or its own outline: the middle of a comb can lie in its yard (the Russian Drama Theatre)
 	const own = (b, r) => b.r.length === r.length && b.r[0][0] === r[0][0] && b.r[0][1] === r[0][1]
 	const fixed = b => isRes(b) || rings.some(r => own(b, r) || pointInRing(ringCentroid(b.r), r)) || !!flag && b.r.some(p => pointInRing(p, flag))
-	const model = b => copies.get(`${b.r[0][0]},${b.r[0][1]}`) ?? wh.find(w => pointInRing(ringCentroid(b.r), w.ring))?.name ?? null
+	const model = b => wh.find(w => pointInRing(ringCentroid(b.r), w.ring))?.name ?? null
 	const f = b => fixed(b) || model(b) !== null
-	// the name of the downloaded model (or the model copied) that alone takes this building's place, else null
+	// the name of the downloaded model that alone takes this building's place, else null
 	f.modelOf = b => fixed(b) ? null : model(b)
 	return f
 }
@@ -824,8 +821,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	// their ~20 MB (the page stands the plain building in for each until it is in: makeLandmarkFilter's modelOf,
 	// api.onModel).
 	// And only those within sight: a model further than WH_NEAR + WH_RISE x the camera's height is left in the
-	// queue until the view comes that near (a visit to the centre need not fetch the airport road's blocks). A
-	// model's distance is to the nearest of its site and its copies' (copyBlocks). ?bench and ?allmodels load all
+	// queue until the view comes that near (a visit to the centre need not fetch the airport road's blocks). ?bench and ?allmodels load all
 	// (the benchmark's numbers must not depend on what happened to be in).
 	const WH_NEAR = 3500, WH_RISE = 2.5, WH_ALL = /[?&](bench|allmodels)\b/.test(location.search)
 	const whQueue = []
@@ -833,40 +829,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 		const holder = new THREE.Group(), [x, z] = proj(...w.at)
 		holder.position.set(x, 0, z)
 		group.add(holder)
-		whQueue.push({ w, holder, sites: [[x, z]] })
-	}
-	// copies of the ordinary block models on their twins (scripts/reuse_blocks.mjs): one InstancedMesh per
-	// part of the model, each copy level on the lowest ground under its outline. Outside `group`, which the
-	// page grounds as a whole per child.
-	const reuse = new THREE.Group(), byModel = {}
-	for (const c of doc.blockReuse || []) (byModel[c.model] ||= []).push(c)
-	for (const q of whQueue) for (const c of byModel[q.w.name] || []) q.sites.push(proj(...c.at))
-	const copyBlocks = (w, model) => {
-		const C = byModel[w.name]; if (!C) return
-		const [ax, az] = proj(...w.at), R = w.ring.map(p => { const [x, z] = proj(...p); return [x - ax, z - az] })
-		const place = C.map(c => {
-			const [x, z] = proj(...c.at), cs = Math.cos(c.rot), sn = Math.sin(c.rot)
-			let y = Infinity
-			for (const [u, v] of R) y = Math.min(y, (ground || baseAt)(x + u * cs + v * sn, z - u * sn + v * cs))
-			return new THREE.Matrix4().makeRotationY(c.rot).setPosition(x, Number.isFinite(y) ? y : 0, z)
-		})
-		// each part's transform within the model (the model sits in its holder, already placed in the city)
-		model.parent.updateMatrixWorld(true)
-		const inv = model.parent.matrixWorld.clone().invert(), M = new THREE.Matrix4(), rel = new THREE.Matrix4()
-		model.traverse(o => {
-			if (!o.isMesh) return
-			rel.multiplyMatrices(inv, o.matrixWorld)
-			const im = new THREE.InstancedMesh(o.geometry, o.material, place.length)
-			place.forEach((P, i) => im.setMatrixAt(i, M.multiplyMatrices(P, rel)))
-			im.castShadow = im.receiveShadow = true
-			// only the copies in sight, or near enough to throw a shadow into it, are drawn (siftReuse)
-			if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere()
-			const b = o.geometry.boundingSphere, all = im.instanceMatrix.array.slice(), P = new THREE.Vector3()
-			im.userData.copies = { all, at: place.map((_, i) => { im.getMatrixAt(i, M); P.copy(b.center).applyMatrix4(M); return [P.x, P.y, P.z, b.radius * M.getMaxScaleOnAxis()] }), drawn: place.map((_, i) => i).join() }
-			im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
-			reuse.add(im)
-		})
-		terrainMode(reuse, 'off')
+		whQueue.push({ w, holder, at: [x, z] })
 	}
 	// a model's glazing drawn as a matte photo of the glass (the İçərişəhər pyramid): make it glass, so it meets the
 	// model's clear glass as glass and catches the sky
@@ -896,11 +859,10 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	let whBusy = 0, whHidden = 0
 	// a model shows (and its stand-in goes) once its shaders are built (api.prepare, shaderQueue.mjs): drawn before,
 	// it would stop the picture until they are
-	const show = async (name, ...objects) => {
-		const list = objects.flat()
-		for (const o of list) o.visible = false
+	const show = async (name, m) => {
+		m.visible = false
 		whHidden++
-		try { await api.prepare?.(...list) } finally { whHidden--; for (const o of list) o.visible = true; api.onModel?.(name) }
+		try { await api.prepare?.(m) } finally { whHidden--; m.visible = true; api.onModel?.(name) }
 	}
 	const NO_ATLAS = /[?&]noatlas\b/.test(location.search) // for comparing: the models merged by material only
 	// once the models within sight are in, their texture arrays are joined (glb.mjs joinAtlases); ?nojoin for comparing
@@ -910,15 +872,12 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 		// calls where they were (238 against 247 a frame at Hazi Aslanov, 2,468 against 2,414 from 6 km up)
 		if (join !== 'waiting' || whWanted || whBusy || whHidden || atlasPending()) return
 		join = 'joining'
-		joinAtlases(group, { minPx: 5, others: [reuse] }).catch(e => console.warn('joinAtlases', e)).finally(() => { join = 'done' })
+		joinAtlases(group, { minPx: 5 }).catch(e => console.warn('joinAtlases', e)).finally(() => { join = 'done' })
 	}
 	let whWanted = whQueue.length // of the queue, within sight now
 	const whPump = cam => {
 		const R = WH_ALL ? Infinity : WH_NEAR + WH_RISE * Math.max(cam.y, 0), R2 = R * R
-		for (const q of whQueue) {
-			q.d = Infinity
-			for (const [x, z] of q.sites) q.d = Math.min(q.d, (x - cam.x) ** 2 + (z - cam.z) ** 2)
-		}
+		for (const q of whQueue) q.d = (q.at[0] - cam.x) ** 2 + (q.at[1] - cam.z) ** 2
 		whWanted = 0
 		for (const q of whQueue) if (q.d < R2) whWanted++
 		while (whBusy < 3 && whWanted) {
@@ -927,7 +886,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 			const { w, holder } = whQueue.splice(best, 1)[0]
 			whWanted--
 			whBusy++
-			loadGLB(new URL(`../${w.file}?v=6`, import.meta.url)).then(m => { if (m) { unbase(m, w); holder.add(solidify(m)); if (w.style) cityLike(m, w.win ? null : uNight); if (w.win) litWindows(m, uNight, w.win); if (w.glass) glassy(m, w.glass); mergeByMaterial(m); terrainMode(holder, 'off'); m.visible = false; const done = () => { terrainMode(holder, 'off'); const n = reuse.children.length; copyBlocks(w, m); settle(m); show(w.name, m, reuse.children.slice(n)) }; if (NO_ATLAS) done(); else atlasModel(m).then(done, e => { console.warn('atlas', w.name, e); done() }) } }).finally(() => whBusy--)
+			loadGLB(new URL(`../${w.file}?v=6`, import.meta.url)).then(m => { if (m) { unbase(m, w); holder.add(solidify(m)); if (w.style) cityLike(m, w.win ? null : uNight); if (w.win) litWindows(m, uNight, w.win); if (w.glass) glassy(m, w.glass); mergeByMaterial(m); terrainMode(holder, 'off'); m.visible = false; const done = () => { terrainMode(holder, 'off'); settle(m); show(w.name, m) }; if (NO_ATLAS) done(); else atlasModel(m).then(done, e => { console.warn('atlas', w.name, e); done() }) } }).finally(() => whBusy--)
 		}
 	}
 	if (doc.flamePodium && ground) group.add(flamePodium(doc.flamePodium, proj, uNight, ground, { small, towers: buildings.filter(isFlameTower) }))
@@ -950,15 +909,6 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	const av = aviationLights(tops, uNight)
 	group.add(av.obj)
 	const finer = group.children.filter(o => o.userData.update) // those with a full version for near by (buildKit.mjs)
-	const siftReuse = () => {
-		for (const im of reuse.children) {
-			const c = im.userData.copies; if (!c) continue
-			const on = []; c.at.forEach((p, i) => { if (inView.sees(p[0], p[1], p[2], p[3], 450)) on.push(i) })
-			const key = on.join(); if (key === c.drawn) continue
-			c.drawn = key; on.forEach((i, j) => im.instanceMatrix.array.set(c.all.subarray(i * 16, i * 16 + 16), j * 16))
-			im.count = on.length; im.visible = on.length > 0; im.instanceMatrix.needsUpdate = true
-		}
-	}
-	const api = { group, reuse, siftReuse, maiden, lights: av.obj, setWind: fp.setWind, onModel: null, prepare: null, waiting: () => whQueue.length, busy: () => whWanted + whBusy + whHidden + atlasPending() + (join === 'done' ? 0 : 1), update(cam, zoom = 1) { fp.update(); eye.update(); av.update(uTime.value); if (cam) for (const o of finer) o.userData.update(cam, zoom); if (cam && whQueue.length) whPump(cam); joinWhenIn() } }
+	const api = { group, maiden, lights: av.obj, setWind: fp.setWind, onModel: null, prepare: null, waiting: () => whQueue.length, busy: () => whWanted + whBusy + whHidden + atlasPending() + (join === 'done' ? 0 : 1), update(cam, zoom = 1) { fp.update(); eye.update(); av.update(uTime.value); if (cam) for (const o of finer) o.userData.update(cam, zoom); if (cam && whQueue.length) whPump(cam); joinWhenIn() } }
 	return api
 }
