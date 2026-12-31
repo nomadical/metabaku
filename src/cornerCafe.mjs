@@ -3,9 +3,9 @@
 import * as THREE from './three.mjs?v=1'
 import * as K from './cornerCafeCore.mjs?v=1'
 import { SKIN } from './reliefKitCore.mjs?v=1'
-import { TINT, stoneRail } from './grooved.mjs?v=1'
-import { lathe } from './xaqani.mjs?v=1'
-import { front, pierce, curve, tube, scroll, bands, round, balusters, joinery, foliage, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=2'
+import { TINT, stoneRail } from './grooved.mjs?v=2'
+import { lathe } from './xaqani.mjs?v=2'
+import { front, pierce, curve, tube, scroll, bands, round, balusters, joinery, foliage, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=3'
 
 const S = SKIN, Y = K.Y, E = K.END, STEEL = 0x4a443e, DARK = 0x1f2022, ORANGE = 0xe2561d, INKY = 0x14181a
 export const CORNER_NAMES = [['POPEYES', 'bare'], ['KHAN', 'khan'], ['THE IRISH PUB CO', 'bare']]

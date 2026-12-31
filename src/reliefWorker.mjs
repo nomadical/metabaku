@@ -2,23 +2,24 @@
 // (reliefKit.mjs' front()): up to 600 000 triangles each, 0.1-1 s of work.
 // Message in: { name, args, y, O, ex, ez: the place of [0, 0] on the page and the metre east and north }. The answer: what
 // nearParts() gives, or { error }.
-import { near } from './reliefKit.mjs?v=2'
-import { buildNizami50 } from './nizami50.mjs?v=2'
-import { buildArcadeHouses } from './arcadeHouses.mjs?v=2'
-import { buildTallArches } from './tallArches.mjs?v=1'
-import { buildCutCorner } from './cutCorner.mjs?v=1'
-import { buildXaqani } from './xaqani.mjs?v=1'
-import { buildWingedHouse } from './wingedHouse.mjs?v=1'
-import { buildWingedHall } from './wingedHall.mjs?v=1'
-import { buildLaneHouses } from './laneHouses.mjs?v=1'
-import { buildScrollHouse } from './scrollHouse.mjs?v=1'
-import { buildScrollHall } from './scrollHall.mjs?v=1'
-import { buildPassageHouse } from './passageHouse.mjs?v=1'
-import { buildPassageHall } from './passageHall.mjs?v=1'
-import { buildMadoHouse } from './madoHouse.mjs?v=1'
-import { buildMadoHall } from './madoHall.mjs?v=1'
-import { buildCornerCafe } from './cornerCafe.mjs?v=1'
-import { buildPressKiosk } from './pressKiosk.mjs?v=1'
+import { near } from './reliefKit.mjs?v=3'
+import { buildNizami50 } from './nizami50.mjs?v=3'
+import { buildArcadeHouses } from './arcadeHouses.mjs?v=3'
+import { buildTallArches } from './tallArches.mjs?v=2'
+import { buildCutCorner } from './cutCorner.mjs?v=2'
+import { buildXaqani } from './xaqani.mjs?v=2'
+import { buildWingedHouse } from './wingedHouse.mjs?v=2'
+import { buildWingedHall } from './wingedHall.mjs?v=2'
+import { buildLaneHouses } from './laneHouses.mjs?v=2'
+import { buildScrollHouse } from './scrollHouse.mjs?v=2'
+import { buildScrollHall } from './scrollHall.mjs?v=2'
+import { buildPassageHouse } from './passageHouse.mjs?v=2'
+import { buildPassageHall } from './passageHall.mjs?v=2'
+import { buildMadoHouse } from './madoHouse.mjs?v=2'
+import { buildMadoHall } from './madoHall.mjs?v=2'
+import { buildCornerCafe } from './cornerCafe.mjs?v=2'
+import { buildSapphire, buildAbrau, buildOzsut } from './sapphireHouses.mjs?v=1'
+import { buildPressKiosk } from './pressKiosk.mjs?v=2'
 
 export const FRONTS = { // by the name front() was given
 	'nizami-50': buildNizami50,
@@ -36,6 +37,9 @@ export const FRONTS = { // by the name front() was given
 	'mado-house': buildMadoHouse,
 	'mado-hall': buildMadoHall,
 	'corner-cafe': buildCornerCafe,
+	'sapphire': buildSapphire,
+	'abrau': buildAbrau,
+	'ozsut': buildOzsut,
 	'press-kiosk': buildPressKiosk,
 }
 export const make = ({ name, args, y, O, ex, ez }) => near(() => FRONTS[name]({ wing: {}, ...args, y, at: p => [O[0] + p[0] * ex, O[1] + p[1] * ez] }))

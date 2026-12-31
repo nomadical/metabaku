@@ -16,8 +16,8 @@ for (const [name, build] of Object.entries(FRONTS)) {
 	const page = build(set), once = calls.length, parts = make({ name, args, y: 5, O: [0, 0], ex: 1, ez: -1 })
 	ok(name + ': glass and lettering are asked for once, not again from near by', calls.length === once && new Set(calls).size === once, calls.length)
 	ok(name + ': the same panes of glass from near by', parts.glass === page.group.userData.glass, [parts.glass, page.group.userData.glass])
-	const v = parts.stone.position[0].length / 3 + parts.iron.position[0].length / 3, box = P => { const b = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9]; for (let i = 0; i < P.length; i++) { const k = i % 3 * 2; b[k] = Math.min(b[k], P[i]); b[k + 1] = Math.max(b[k + 1], P[i]) } return b }
-	const far = page.group.children.find(m => m.name === 'stone-far'), a = box(parts.stone.position[0]), b = box(far.geometry.attributes.position.array)
+	const v = parts.stone.position[0].length / 3 + parts.iron.position[0].length / 3, box = (...Ps) => { const b = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9]; for (const P of Ps) for (let i = 0; i < P.length; i++) { const k = i % 3 * 2; b[k] = Math.min(b[k], P[i]); b[k + 1] = Math.max(b[k + 1], P[i]) } return b }
+	const far = page.group.children.find(m => m.name === 'stone-far'), a = box(parts.stone.position[0], parts.iron.position[0]), b = box(far.geometry.attributes.position.array)
 	ok(name + ': whole, sound and more than from far off', v === parts.triangles * 3 && parts.triangles > page.group.userData.afar && parts.stone.position[0].every(Number.isFinite), [v, parts.triangles, page.group.userData.afar])
 	ok(name + ': both stand in the same place', a.every((q, i) => Math.abs(q - b[i]) < 1.3), [a, b])
 	ok(name + ': seen from far off until the other is there', far.visible && page.group.children.filter(m => /near/.test(m.name)).every(m => !m.visible)); most = Math.max(most, parts.triangles)

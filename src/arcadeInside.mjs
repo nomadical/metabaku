@@ -4,7 +4,7 @@
 // nizami.mjs' and nizamiEast.mjs'; phones keep their plain walls and ceiling.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import * as N from './nizamiCore.mjs?v=3'
+import * as N from './nizamiCore.mjs?v=4'
 import { LIP } from './arcadeHousesCore.mjs?v=1'
 
 const OUT = -LIP, IN = N.ARC.wall + 0.1, BACK = N.ARC.depth - 0.125, MID = 2, TOP = 4.2 // v: where the street front's own stone ends, the piers' inner face, the shops' wall, the axis

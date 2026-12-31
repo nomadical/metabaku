@@ -12,6 +12,7 @@ import { opened, KIOSK, kioskAt, PASSAGE, solids as wingedSolids } from './winge
 import { opened as openedScroll, solids as scrollSolids, PASSAGE as THROUGH } from './scrollHouseCore.mjs?v=1'
 import { opened as openedPassage, solids as passageSolids } from './passageHouseCore.mjs?v=1'
 import { solids as cafeSolids, blunted } from './cornerCafeCore.mjs?v=1'
+import { solids as ozsutSolids } from './sapphireHousesCore.mjs?v=1'
 import { opened as openedMado, solids as madoSolids, split, PASSAGE as MADO } from './madoHouseCore.mjs?v=1'
 import { opened as openedLane, solids as laneSolids, MIDDLE, PASSAGE as ONWARD } from './laneHousesCore.mjs?v=1'
 
@@ -103,15 +104,15 @@ export const HOUSES = [
 			{ a: [143.1, 186.8], b: [167.4, 199.7], bays: [shop('pharmacy', 'Aptek', 0, 'green'), shop('pharmacy', 'Aptek', 1, 'green'), P, B, shop('food', 'Restoran', 1, 'wood'), shop('food', 'Restoran', 0, 'wood')] },
 			{ a: [167.4, 199.7], b: [161.9, 210], bays: [B, P, B] }],
 	},
-	{ // Nizami west of the crossing: the restaurant with a clock and an awning
+	{ // Nizami west of the crossing: seven axes over the restaurant Abrau-Durso; in relief: sapphireHouses.mjs
 		at: [153.5, 165], h: 17, col: '#d0bd96', win: [1.25, 2.1],
-		faces: [{ at: [151.3, 172.6], alone: 1, rows: ['....', 'rffr', 'rffr', 'rrrr'], hang: [['balcony', 1, 1, 3], ['balcony', 2, 1, 2], ['balcony', 2, 2, 3]] }],
-		walls: [{ a: [159, 176.9], b: [143.6, 168.4], bays: [shop('food', 'Buona Sera', 0, 'wood'), P, shop('food', 'Buona Sera', 1, 'wood'), shop('food', 'Buona Sera', 0, 'wood')] }],
+		faces: [{ at: [151.3, 172.6], alone: 1, front: 1, rows: ['....', 'rffr', 'rffr', 'rrrr'], hang: [['balcony', 1, 1, 3], ['balcony', 2, 1, 2], ['balcony', 2, 2, 3]] }],
+		walls: [{ a: [159, 176.9], b: [143.6, 168.4], relief: 1, bays: [shop('food', 'Abrau-Durso', 0, 'wood'), P, shop('food', 'Abrau-Durso', 1, 'wood'), shop('food', 'Abrau-Durso', 0, 'wood')] }],
 	},
-	{ // the Sapphire Hotel, a glass storey on its roof
+	{ // the Sapphire City Hotel, a glass storey on its roof; in relief: sapphireHouses.mjs, like the narrow house beside it
 		at: [137, 157], h: 17, col: '#cfc0a0', win: [1.2, 2.1], roof: 2.8,
-		faces: [{ at: [136.3, 164.4], alone: 1, rows: ['....', 'rffr', 'rffr', 'rffr'], hang: [['balcony', 1, 1, 3], ['balcony', 2, 1, 2], ['balcony', 2, 2, 3], ['balcony', 3, 1, 2]] }],
-		walls: [{ a: [143.6, 168.4], b: [129.1, 160.4], bays: [shop('food', 'Sapphire Hotel', 0), { ...P, name: 'Sapphire Hotel' }, B, shop('food', '', 0)] }],
+		faces: [{ at: [136.3, 164.4], alone: 1, front: 1, rows: ['....', 'rffr', 'rffr', 'rffr'], hang: [['balcony', 1, 1, 3], ['balcony', 2, 1, 2], ['balcony', 2, 2, 3], ['balcony', 3, 1, 2]] }],
+		walls: [{ a: [143.6, 168.4], b: [129.1, 160.4], relief: 1, bays: [shop('food', 'Sapphire City Hotel', 0), { ...P, name: 'Sapphire City Hotel' }, B, shop('food', '', 0)] }],
 	},
 	{ // the four-storey house on the lane with the café Mado; relief: madoHouse.mjs. One with the next on the plan (split)
 		at: [146, 140], relief: 'mado', h: 17.6, col: '#d2c3a2', win: [1.3, 2.2],
@@ -124,9 +125,9 @@ export const HOUSES = [
 		walls: [{ a: [156.9, 129], b: [164, 131.6], bays: [shop('food', '', 1), shop('food')] }],
 	},
 	{ // a narrow front with glazed balconies one above the other
-		at: [130, 152], h: 12, col: '#d4c8ac', win: [1.1, 2.1],
-		faces: [{ at: [125.7, 158.6], alone: 1, rows: ['..', 'ff', 'ff'], hang: [['box', 1, 0, 1], ['box', 2, 0, 1]] }],
-		walls: [{ a: [129.1, 160.4], b: [122.3, 156.8], bays: [shop('food', 'Casual Brasserie', 1), shop('food', 'Casual Brasserie', 0)] }],
+		at: [130, 152], h: 12, low: 11, col: '#d4c8ac', win: [1.1, 2.1],
+		faces: [{ at: [125.7, 158.6], alone: 1, front: 1, rows: ['..', 'ff', 'ff'], hang: [['box', 1, 0, 1], ['box', 2, 0, 1]] }],
+		walls: [{ a: [129.1, 160.4], b: [122.3, 156.8], relief: 1, bays: [shop('food', 'Özsüt', 1), shop('food', 'Özsüt', 0)] }],
 	},
 	{ // two storeys and a glass one: Popeyes below, the Khan restaurant above, an Irish pub on the roof (all seen in December 2026)
 		at: [119, 141], h: 9.6, low: 9.3, relief: 'blunt', col: '#d9d2be', win: [1.3, 2.4], roof: 3.4, roofSign: 'Khan',
@@ -212,8 +213,9 @@ export const WING_BAYS = (() => { const [romantic, kitab, libraff, flowers] = HO
 export const TERRACES = [
 	{ a: [122.3, 156.8], b: [105.4, 147.5], from: 0.4, to: 4.6, depth: 4.2, awning: 0x138f86, name: 'Popeyes', box: 0xe2561d, chair: 0x8a5a38 }, // on both sides of the door; how far they reach is a guess
 	{ a: [122.3, 156.8], b: [105.4, 147.5], from: 10, to: 18.6, depth: 4.2, awning: 0x138f86, name: 'Popeyes', box: 0xe2561d, chair: 0x8a5a38 },
-	{ a: [129.1, 160.4], b: [122.3, 156.8], from: 0.3, to: 7.2, depth: 4, awning: 0xa8917c, name: 'Casual Brasserie', box: 0xcdbf9f, chair: 0xd9a21f },
-	{ a: [159, 176.9], b: [143.6, 168.4], from: 8.6, to: 17.2, depth: 3.6, awning: 0xe3dccb, name: 'Buona Sera', box: 0x8d5a38, chair: 0x6b3f24 },
+	{ a: [129.1, 160.4], b: [122.3, 156.8], from: 0.3, to: 3.2, depth: 4, awning: 0x4a443e, name: 'Özsüt', box: 0xcdbf9f, chair: 0xd9a21f, own: 1 }, // own: its roof is sapphireHouses.mjs', but on phones; on both sides of the way in
+	{ a: [129.1, 160.4], b: [122.3, 156.8], from: 4.7, to: 7.2, depth: 4, awning: 0x4a443e, name: '', box: 0xcdbf9f, chair: 0xd9a21f, own: 1 },
+	{ a: [159, 176.9], b: [143.6, 168.4], from: 7, to: 12.6, depth: 3.85, awning: 0x9d4f22, name: 'Abrau-Durso', box: 0x8d7f63, chair: 0x35403c, own: 1 },
 	{ a: [271.1, 237.7], b: [299.3, 247.2], from: 8, to: 20, depth: 3.8, awning: 0x9c2b2e, name: 'Caravan Baku', box: 0x3c4a44, chair: 0x4a2d1a },
 	{ a: [384.8, 256.4], b: [355.9, 246.2], from: 8.7, to: 19.4, depth: 4, awning: 0x1f6b52, name: 'Urfa Sofrası', box: 0x33413a, chair: 0x4a2d1a },
 	{ a: [355.9, 246.2], b: [321.9, 233.8], from: 13, to: 23, depth: 3.6, awning: 0xe9e4d8, name: 'Əhli Keyf Baku', box: 0x2f5f86, chair: 0x2c4a78 },
@@ -301,7 +303,7 @@ export function offSteps(p) {
 	return onTerrace(Math.max(0, u), Math.min(13.5, Math.max(u > COSTA.u[0] - 1 ? COSTA.d + 1.3 : 4.6, d)))
 }
 // names read off public street photos and maps of 2018 to 2026, not in OpenStreetMap at the time
-export const SEEN = ['Entrée', 'Popeyes', 'MARKET', 'ERNO', 'Damat Tween', 'Xaqani Ticarət Mərkəzi', 'Kafeden', 'Çinici', 'Salam Baku', 'Brands', 'Podium', 'Baku Center Inn', 'Unotendenza', 'Azari Parfum', 'Austin Hotel', 'Əhli Keyf Baku', 'Pizza House', 'Ulduz Market', 'URFA', 'SOFRASI', 'Bahçe Store', 'Matti Aksesuar', 'Love Lokum & Baklava', 'Bargello', 'ROZEL', 'TENDENZA', 'Shaurma №1', 'Urfa Sofrası', 'LC WAIKIKI', 'MINISO', 'DERIMOD', 'RR Butik', 'Biju Mall', 'Central Bazaar', 'Namlı Kebap', 'Caravan Baku', 'Royal Love', 'Nizami Center Hostel', 'Chinar Sweet', 'By Hollywood', 'Bambi', 'Tokyo Plaza', 'NARGIZ MALL', 'COSTA COFFEE', 'Khan', "Happy Moon's", "Frankie's"]
+export const SEEN = ['Sapphire City Hotel', 'Özsüt', 'Abrau-Durso', 'Entrée', 'Popeyes', 'MARKET', 'ERNO', 'Damat Tween', 'Xaqani Ticarət Mərkəzi', 'Kafeden', 'Çinici', 'Salam Baku', 'Brands', 'Podium', 'Baku Center Inn', 'Unotendenza', 'Azari Parfum', 'Austin Hotel', 'Əhli Keyf Baku', 'Pizza House', 'Ulduz Market', 'URFA', 'SOFRASI', 'Bahçe Store', 'Matti Aksesuar', 'Love Lokum & Baklava', 'Bargello', 'ROZEL', 'TENDENZA', 'Shaurma №1', 'Urfa Sofrası', 'LC WAIKIKI', 'MINISO', 'DERIMOD', 'RR Butik', 'Biju Mall', 'Central Bazaar', 'Namlı Kebap', 'Caravan Baku', 'Royal Love', 'Nizami Center Hostel', 'Chinar Sweet', 'By Hollywood', 'Bambi', 'Tokyo Plaza', 'NARGIZ MALL', 'COSTA COFFEE', 'Khan', "Happy Moon's", "Frankie's"]
 // the arcade house's own frame: u along its Nizami front from the west corner, v into the house
 export const ARC = { o: [179.5, 198.5], to: [208.4, 208.7], len: 30.65, end: 30.65, depth: 4, arches: 7, wall: 0.5, room: [7.7, 11.4], door: [1.4, 2.7], window: [3.5, 7] }
 const R = [(208.4 - 179.5) / 30.65, (208.7 - 198.5) / 30.65]
@@ -353,7 +355,7 @@ export function solids() {
 		const w = LONG.len / LONG.arches, q = (u0, u1, v0, v1) => [longUV(u0, v0), longUV(u1, v0), longUV(u1, v1), longUV(u0, v1)]
 		for (let i = 0; i <= LONG.arches; i++) { const u0 = Math.max(0, i * w - 0.78), u1 = Math.min(LONG.len, i * w + 0.78); add(q(u0, u1, 0, d), GH); if (i) add(q(Math.max(0, i * w - 0.3), Math.min(LONG.len, i * w + 0.3), 3.5, LONG.depth), GH) }
 	}
-	for (const [P, top] of [...laneSolids(), ...wingedSolids(), ...scrollSolids(), ...passageSolids(), ...madoSolids(), ...cafeSolids()]) add(P, top)
+	for (const [P, top] of [...laneSolids(), ...wingedSolids(), ...scrollSolids(), ...passageSolids(), ...madoSolids(), ...cafeSolids(), ...ozsutSolids()]) add(P, top)
 	const p = ARC.depth
 	add([uv(west(p), p), uv(ARC.door[0], p), uv(ARC.door[0], p + 0.2), uv(west(p), p + 0.2)], GH); add(quad(ARC.door[1], p, ARC.room[0], p + 0.2), GH)
 	add(quad(...COUNTER), 1.1)

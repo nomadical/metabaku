@@ -4,7 +4,7 @@
 import * as THREE from './three.mjs?v=1'
 import * as K from './arcadeHousesCore.mjs?v=1'
 import { SKIN } from './reliefKitCore.mjs?v=1'
-import { front, curve, tube, pediment, cooler, joinery, sill, plants, foliage, pierce, shopHole, shopFront, barredHole, barred, doorHole, doorway, COURSE, SURROUND, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=2'
+import { front, curve, tube, pediment, cooler, joinery, sill, plants, foliage, pierce, shopHole, shopFront, barredHole, barred, doorHole, doorway, COURSE, SURROUND, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=3'
 
 const TINT = { [STONE]: 0xc3aa84, [TRIMS]: 0xcdb592, [BASE]: 0x978168 } // warmer and browner than Nizami 50 (photos)
 const TIMBER = 0x6b4226, TIMBER2 = 0x4c2f1d, S = SKIN, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z)
