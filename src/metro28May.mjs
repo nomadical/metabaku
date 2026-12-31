@@ -1,7 +1,7 @@
 // Draws the 28 May metro station's entrance hall and the beds on the square before it (measures and sources: metro28MayCore.mjs) with buildKit.mjs.
 // Guesses: the north and east walls, what stands on the roof, the hall inside, how the shell is lit at night.
 import * as THREE from 'three'
-import { raise, foliage, CUT, CLAD, LEAF, METAL, PAVED, PLASTER, ROOF, TURF, WOOD } from './buildKit.mjs?v=5'
+import { raise, foliage, CUT, CLAD, LEAF, METAL, PAVED, PLASTER, ROOF, TURF, WOOD } from './buildKit.mjs?v=6'
 import { plan } from './cityMosques.mjs?v=4'
 import { line } from './letters.mjs?v=3'
 import * as K from './metro28MayCore.mjs?v=1'

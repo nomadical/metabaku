@@ -47,6 +47,7 @@ const CLEAR = [
 	{ name: 'building site by Pishavari park', ring: [[49.8439, 40.3951], [49.8455, 40.3951], [49.8455, 40.3964], [49.8439, 40.3964]] },
 	{ name: 'empty plot by the Ateshgah', gbaOnly: true, ring: [[50.00736, 40.4163], [50.00752, 40.4163], [50.00752, 40.41652], [50.00736, 40.41652]] },
 	// Kapital Bank's old head office: a slice of its own east wall and one of its back read as houses (Google imagery)
+	{ name: 'yard of the State Migration Service', gbaOnly: true, ring: [[49.84005, 40.42786], [49.84022, 40.42786], [49.84022, 40.42800], [49.84005, 40.42800]] },
 	{ name: 'by Kapital Bank', gbaOnly: true, ring: [[49.844514, 40.379176], [49.845011, 40.379306], [49.84494, 40.379467], [49.844443, 40.379338]] },
 	{ name: 'Jafar Jabbarly monument', gbaOnly: true, ring: [[49.84772, 40.37918], [49.84814, 40.37918], [49.84814, 40.37947], [49.84772, 40.37947]] },
 	{ name: 'House of Government', gbaOnly: true, ring: [[49.851576, 40.373867], [49.853343, 40.374468], [49.853709, 40.373835], [49.851941, 40.373234]] },

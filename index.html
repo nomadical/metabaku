@@ -359,7 +359,6 @@
 				<li>Respublika Perinatal Mərkəzi: <a href="https://3dwarehouse.sketchup.com/model/592b4f636c880fa428d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Дом около гостиницы &quot;Бакы&quot;: <a href="https://3dwarehouse.sketchup.com/model/aea02f8a9c32800f2a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Жилой комплекс Azinko Holdinq (дом1): <a href="https://3dwarehouse.sketchup.com/model/b8001f987534482c2a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
-				<li>Azerbaijan Republic State Migration Serv: <a href="https://3dwarehouse.sketchup.com/model/a7bed5bc24a89b012a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Жилой комплекс AZINKO: <a href="https://3dwarehouse.sketchup.com/model/201d3b40a8fd237928d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>AZINKO: <a href="https://3dwarehouse.sketchup.com/model/32f46273a19bd4f428d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Дом возле Гагаринсокого моста: <a href="https://3dwarehouse.sketchup.com/model/c894cb02c8f17ea62a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
@@ -632,10 +631,10 @@
 		import { buildKiosks } from './src/kiosks.mjs?v=2'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
 		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=19'
-		import { podiumTop } from './src/flamePodium.mjs?v=20'
+		import { podiumTop } from './src/flamePodium.mjs?v=21'
 		import { buildFunicular } from './src/funicular.mjs?v=13'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=11'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=145'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=146'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=13'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=16'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=24'
@@ -1035,7 +1034,7 @@
 		const monumentsReq = fetch('./data/monuments.json?v=9').then(r => r.ok ? r.json() : {}).catch(() => ({}))
 		const terrainReq = loadTerrain(new URLSearchParams(location.search).has('flat') ? null : './data/terrain') // ?flat: the old flat city, for comparison
 		// the GBA houses: downloaded, parsed and built into tiles by a worker (gbaWorker.mjs), started now
-		const GBA_URL = new URL('./data/buildings_gba.json?v=26', location.href).href
+		const GBA_URL = new URL('./data/buildings_gba.json?v=27', location.href).href
 		let gbaWorker = null
 		if (!LITE) try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=26', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
 		// the bus lane worker (laneWorker.mjs), started now so it has loaded by the time it gets the roads: a
@@ -1067,7 +1066,7 @@
 			fetch('./data/metro.json').then(r => r.json()),
 			must(ROADS_URL),
 			must('./data/green.json?v=6'),
-			fetch('./data/landmarks.json?v=59').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=57').then(r => r.json()).then(w => ({ ...d, warehouse: w.models }))),
+			fetch('./data/landmarks.json?v=60').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=58').then(r => r.json()).then(w => ({ ...d, warehouse: w.models }))),
 			must('./data/rail.json?v=2'),
 			fetch('./data/piers.json?v=2').then(r => r.ok ? r.json() : { areas: [], lines: [] }).catch(() => ({ areas: [], lines: [] })),
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),
