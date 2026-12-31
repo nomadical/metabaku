@@ -6,12 +6,12 @@
 // Any measurement may be null. A missing one is estimated for the drawing only: the info card shows it as unknown.
 import * as THREE from 'three'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
-import { tileInstances } from './tiles.mjs?v=11'
+import { tileInstances } from './tiles.mjs?v=12'
 import { batchTiles } from './batch.mjs?v=5'
 import { lump, tinted, crownLight, swaying } from './toon.mjs?v=8'
 import { spreadTwins } from './treeFit.mjs?v=6'
 import { FORMS, speciesLook } from './crownSpecies.mjs?v=1'
-import { leafKind, foldingLumps, buildLeafTrees } from './leafTrees.mjs?v=12'
+import { leafKind, foldingLumps, buildLeafTrees, uLeaf } from './leafTrees.mjs?v=13'
 
 export { speciesLook }
 
@@ -173,9 +173,9 @@ export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1
 		})
 		mesh.castShadow = mesh.receiveShadow = true
 		// coarse 1: no far blocks per form; the far meshes of all forms are joined below, blocks included
-		const set = tileInstances(mesh, { size: TILE, midGeometry: light ? null : formGeometry(form, true).near, midDist, ground, lodGeometry, lodDist, far, shadowDist, coarse: 1 })
+		const set = tileInstances(mesh, { size: TILE, midGeometry: light ? null : formGeometry(form, true).near, midDist, ground, lodGeometry, lodDist, far, shadowDist, coarse: 1, leaf: leaf ? uLeaf.value : null })
 		set.farMatrix = farMatrix
-		if (leaf) for (const t of set.tiles) t.near.customDepthMaterial = folding.depth
+		if (leaf) for (const o of [...set.tiles.map(t => t.near), ...set.picked || []]) o.customDepthMaterial = folding.depth
 		sets.push(set); group.add(set.group)
 		// each tile's trees, in the order of its instances (tileInstances keeps the mesh's order)
 		const byTile = new Map(), tileKey = (x, z) => Math.floor(x / TILE) + ',' + Math.floor(z / TILE)
