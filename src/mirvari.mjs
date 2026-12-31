@@ -3,10 +3,10 @@
 import * as THREE from 'three'
 import { raise, foliage, CUT, LEAF, METAL, PAVED, PLASTER, TURF, WOOD } from './buildKit.mjs?v=5'
 import { plan } from './cityMosques.mjs?v=4'
-import * as K from './mirvariCore.mjs?v=1'
+import * as K from './mirvariCore.mjs?v=2'
 
 const WHITE = 0xe6e4dd, EDGE = 0xcfccc3, FLOOR = 0xbab5ad, STEEL = 0xaeb3b5, BLACK = 0x17191b, LOW = -1
-const { DECK, SHELL, BEND, rise, edge, TOWER, STAIR, PERGOLAS, PERGOLA, TREES, TABLES, BAR, FALL, LEVEL } = K, UP = [0, 1, 0], chance = i => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v) }
+const { DECK, SHELL, BEND, rise, edge, TOWER, STAIR, PERGOLAS, PERGOLA, TREES, TABLES, BAR, FALL, FLAGS, GARDEN } = K, UP = [0, 1, 0], chance = i => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v) }
 
 export function mirvari(spec, proj, uNight, ground = null, { small = false } = {}) {
 	const { xz, y } = plan(spec, proj, ground), o = xz(0, 0), a = xz(1, 0), b = xz(0, -1), M = new THREE.Matrix4().makeBasis(new THREE.Vector3(a[0] - o[0], 0, a[1] - o[1]), new THREE.Vector3(0, 1, 0), new THREE.Vector3(b[0] - o[0], 0, b[1] - o[1])).setPosition(o[0], y, o[1])
@@ -91,12 +91,8 @@ function draw(G) {
 	}
 
 	// ---------- the garden before it: dark flags, white pergolas, clipped cypresses along the promenade ----------
-	G.at(new THREE.Matrix4().set(1, 0, 0, 0, 0, 1, -FALL, FALL * LEVEL, 0, 0, 1, 0, 0, 0, 0, 1), () => { // it follows the ground down to the sea
-		G.as(PAVED, 0x7d7f82); G.box(-9.4, 14.6, LOW, 0.06, W - 0.1, 17, 'bk'); G.box(W - 0.1, 14.6, LOW, 0.06, -5.6, W - 0.1, 'blf')
-		// the game's bare ground lies half a metre under its paths and lawns: a bank of turf runs down to it all round
-		{ const [w, e, f, b, k] = [-9.4, 14.6, 19.4, -5.6, W], o = 1.5, L = [[-W - 0.7, -k - 0.05], [-W - 0.7, k], [w, k], [w, 17], [TREES.x[0] - 1.6, 17], [TREES.x[0] - 1.6, f], [e, f], [e, b], [W + 0.05, b], [W + 0.05, -k - 0.05]], n = L.length, dir = i => { const p = L[i], q = L[(i + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [-(q[1] - p[1]) / l, (q[0] - p[0]) / l] }
-			const out = i => { const u = dir((i + n - 1) % n), v = dir(i), m = 1 + u[0] * v[0] + u[1] * v[1]; return [L[i][0] + (u[0] + v[0]) / m * o, L[i][1] + (u[1] + v[1]) / m * o] }; G.as(TURF, 0x6f7a45)
-			for (let i = 0; i < n; i++) { const j = (i + 1) % n, d = dir(i), p = L[i], q = L[j], P = out(i), Q = out(j); G.quad([p[0], 0.03, p[1]], [q[0], 0.03, q[1]], [Q[0], -0.62, Q[1]], [P[0], -0.62, P[1]], [d[0] * 0.4, 0.92, d[1] * 0.4]) } }
+	G.at(new THREE.Matrix4().set(1, 0, 0, 0, 0, 1, -FALL, K.gardenAt(0), 0, 0, 1, 0, 0, 0, 0, 1), () => { // it follows the ground down to the sea, a kerb's height over the boulevard's paving, which runs on underneath
+		G.as(PAVED, 0x7d7f82); for (const [k, [x0, z0, x1, z1]] of GARDEN.entries()) G.box(x0, x1, LOW, FLAGS, z0, z1, k ? 'blf' : 'bk')
 		const S = PERGOLA; for (const [i, [a, b, c, d]] of PERGOLAS.entries()) {
 			const X = Math.max(1, Math.round((b - a) / 2.9)), Z = Math.max(1, Math.round((d - c) / 2.8)); G.as(METAL, 0xeceae5); for (let p = 0; p <= X; p++) for (let q = 0; q <= Z; q++) if (p === 0 || p === X || q === 0 || q === Z) { const x = a + 0.06 + (b - a - 0.12) * p / X, z = c + 0.06 + (d - c - 0.12) * q / Z; G.box(x - 0.055, x + 0.055, 0, S - 0.2, z - 0.055, z + 0.055, 'tb') }
 			for (const z of [c, d - 0.1]) G.box(a, b, S - 0.2, S, z, z + 0.1); for (const x of [a, b - 0.1]) G.box(x, x + 0.1, S - 0.2, S, c, d); if (fine) for (let z = c + 0.42; z < d - 0.2; z += 0.36) G.box(a + 0.1, b - 0.1, S - 0.15, S - 0.02, z, z + 0.05, 'lr')
@@ -107,7 +103,7 @@ function draw(G) {
 		}
 		if (fine) for (const [i, [x, z]] of [[-8.6, 9.4], [-6.6, 9.6], [9.7, 8.6], [10.4, 12.4], [13.8, 5.8], [13.9, 1.6]].entries()) { G.as(METAL, i % 2 ? 0x2b7f9b : 0x3a3b3d); G.turn(x, z, [[0.2, 0.06], [0.27, 0.42], [0.29, 0.44], [0.25, 0.44], [0.23, 0.38]], 16); foliage(G, x, 0.78, z, 0.42, 0.42, i + 11, 300, 0.1, i % 2 ? [0x8c9a3e, 0xa8ac4a, 0x6d7f36, 0x5a6b30] : [0x4e6d3b, 0x5f8046, 0x40592f, 0x6f8c52]) }
 		// the lawn strip and its dark cones
-		const z = TREES.z, x0 = TREES.x[0] - 1.6, x1 = TREES.x.at(-1) + 1.6; G.as(TURF, 0x6f7a45); G.box(x0, x1, LOW, 0.1, z - 1.1, z + 1.1, 'b'); G.as(CUT, 0xb6b2aa); for (const q of [z - 1.2, z + 1.1]) G.box(x0, x1, LOW, 0.13, q, q + 0.1, 'b')
+		const z = TREES.z, x0 = TREES.x[0] - 1, x1 = TREES.x.at(-1) + 1.6; G.as(TURF, 0x6f7a45); G.box(x0, x1, LOW, 0.1, z - 1.1, z + 1.1, 'b'); G.as(CUT, 0xb6b2aa); for (const q of [z - 1.2, z + 1.1]) G.box(x0, x1, LOW, 0.13, q, q + 0.1, 'b')
 		TREES.x.forEach((x, i) => { const h = TREES.h * (0.92 + 0.16 * chance(i + 20)), r = 0.86, prof = t => r * (t < 0.12 ? 0.8 + 1.6 * t : 1 - 0.62 * ((t - 0.12) / 0.88) ** 1.5); G.as(LEAF, 0x22331d); const Q = Array.from({ length: 10 }, (_, k) => [Math.max(0.01, prof(k / 9) * 0.93), 0.12 + h * k / 9]); Q.push([0.01, h + 0.17]); G.turn(x, z, Q, 18); if (!fine) return
 			for (let k = 0; k < 2600; k++) { const u = chance(k * 1.7 + i * 91), t = u, a = chance(k * 2.3 + i * 17) * 6.283, up = k % 9 === 0, rr = up ? prof(1) * Math.sqrt(chance(k + 0.5)) : prof(t) * (0.95 + 0.08 * chance(k * 3.1)), y = up ? h + 0.14 + 0.04 * chance(k * 1.1) : 0.14 + h * t, s = 0.03 + 0.025 * chance(k * 0.7 + 3), n = up ? [0.2 * Math.cos(a), 0.95, 0.2 * Math.sin(a)] : [Math.cos(a) * 0.94, 0.3, Math.sin(a) * 0.94], q = [x + Math.cos(a) * rr, y, z + Math.sin(a) * rr], g = chance(k * 5.3) * 6.28, e = up ? [1, 0, 0] : [-Math.sin(a), 0, Math.cos(a)], f = up ? [0, 0, 1] : [0.2 * -Math.cos(a), 1, 0.2 * -Math.sin(a)], v = b => q.map((c, m) => c + s * (Math.cos(b) * e[m] + Math.sin(b) * f[m])); G.as(LEAF, [0x35502a, 0x426033, 0x2c4323, 0x50703c][k & 3]); const [A, B, C] = [v(g), v(g + 2.1), v(g + 4.2)]; const m = [0, 1, 2].map(i => [B, C].map(q => q[i] - A[i])), turned = (m[1][0] * m[2][1] - m[2][0] * m[1][1]) * n[0] + (m[2][0] * m[0][1] - m[0][0] * m[2][1]) * n[1] + (m[0][0] * m[1][1] - m[1][0] * m[0][1]) * n[2]; turned > 0 ? G.tri(A, B, C, n) : G.tri(A, C, B, n) } })
 	})
