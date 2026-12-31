@@ -351,7 +351,6 @@
 				<li>INFORMATION TECHNOLOGIES AND DATA MANAGE: <a href="https://3dwarehouse.sketchup.com/model/86f7b80f-8c16-4fab-8854-d2c3a01c3618" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Elmalr29: <a href="https://3dwarehouse.sketchup.com/model/f05d383e53044c3a3356da06127cf844" target="_blank" rel="noopener">mlgroup.az</a> (3D Warehouse)</li>
 				<li>15 mərtəbə: <a href="https://3dwarehouse.sketchup.com/model/ade58d9e4248767ef34ddbca80cde56b" target="_blank" rel="noopener">Optimus</a> (3D Warehouse)</li>
-				<li>AzeriQaz (SOCAR): <a href="https://3dwarehouse.sketchup.com/model/1b8f6be1112241882a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Central Election Commission: <a href="https://3dwarehouse.sketchup.com/model/153fa54995c30be92a3a2d6c0c07d411" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Residential block: <a href="https://3dwarehouse.sketchup.com/model/c4847cd5f07cbe7728d9312cf8e19ede" target="_blank" rel="noopener">Teymur H.</a> (3D Warehouse)</li>
 				<li>Elmlar2: <a href="https://3dwarehouse.sketchup.com/model/77a3a87d8da2f716306fccccdbefb2aa" target="_blank" rel="noopener">mlgroup.az</a> (3D Warehouse)</li>
@@ -636,7 +635,7 @@
 		import { podiumTop } from './src/flamePodium.mjs?v=20'
 		import { buildFunicular } from './src/funicular.mjs?v=13'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=11'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=144'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=145'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=13'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=16'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=24'
@@ -1068,7 +1067,7 @@
 			fetch('./data/metro.json').then(r => r.json()),
 			must(ROADS_URL),
 			must('./data/green.json?v=6'),
-			fetch('./data/landmarks.json?v=58').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=56').then(r => r.json()).then(w => ({ ...d, warehouse: w.models }))),
+			fetch('./data/landmarks.json?v=59').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=57').then(r => r.json()).then(w => ({ ...d, warehouse: w.models }))),
 			must('./data/rail.json?v=2'),
 			fetch('./data/piers.json?v=2').then(r => r.ok ? r.json() : { areas: [], lines: [] }).catch(() => ({ areas: [], lines: [] })),
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),
@@ -1558,7 +1557,7 @@
 			if (!p) unplaced.add(i); else if (p !== at) [treeDoc.x[i], treeDoc.z[i]] = proj(...p)
 		}
 		const inventory = inventoryDoc && buildInventoryTrees(inventoryDoc, proj, ground, { fit: t => fitTrees(t, roadsDoc, [...walkColliders(detailDoc, buildingsDoc.buildings, proj), ...doorways], proj, hwOf, { slack: 1 }), light: SMALL })
-		const treeFit = fitTrees(treeDoc, roadsDoc, walkColliders(detailDoc, buildingsDoc.buildings, proj), proj, hwOf)
+		const treeFit = fitTrees(treeDoc, roadsDoc, [...walkColliders(detailDoc, buildingsDoc.buildings, proj), ...doorways], proj, hwOf)
 		// tree rows along the avenues (phones: trunk and primary roads only), only where the canopy map
 		// has trees: they stand in for the crowns along the kerb, in a tidy row
 		const isTree = inventory ? null : canopyTest(treeDoc) // 24 MB of cells, for the rows only
