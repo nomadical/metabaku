@@ -7,7 +7,6 @@
 // they lack has none here. "drawn":
 //   own model         modelled for this project (data/landmarks.json, city_detail.json's sights)
 //   downloaded model  a 3D Warehouse model stands on it (data/warehouse.json)
-//   copied model      a copy of such a block (data/block_reuse.json)
 //   fronts from photos   scripts/city_facades.json, old_city_facades.json
 //   Old City house    mapped outline and height, windows and balconies of the general kit
 //   plain             outline and height, generic facade
@@ -40,7 +39,6 @@ const lm = here('data/landmarks.json'), cd = here('data/city_detail.json')
 const own = Object.entries(lm).filter(([k]) => !['source', 'littleVenice'].includes(k)).flatMap(([k, v]) => rings(v, k))
 const sights = new Map((cd.sights || []).flatMap(s => (s.b || []).map(b => [key(b.r[0]) + ':' + b.r.length, s.name || s.id || '']))), sightRings = rings(cd.sights || [], 'sight')
 const models = here('data/warehouse.json').models.flatMap(w => (w.rings || [w.ring]).filter(Boolean).map(r => [w.title || w.name, r]))
-const copies = new Set(here('data/block_reuse.json').copies.map(c => c.key))
 const fronts = ['city', 'old_city'].flatMap(f => here(`scripts/${f}_facades.json`).houses.map(h => [h.name || '', h.at]))
 for (const f of process.argv.slice(4)) for (const h of J(f).houses) if (!fronts.some(([n]) => n === h.name)) fronts.push([h.name || '', h.at, 'in a branch'])
 
@@ -66,7 +64,6 @@ for (const b of B) {
 	if (s !== undefined) row(o, b.r, b.h, 'own model', s)
 	else if (isFlameTower(b)) row(o, b.r, b.h, 'own model', 'Flame Tower')
 	else if (m = hit(own) || hit(sightRings)) row(o, b.r, b.h, 'own model', m[0])
-	else if (copies.has(`${b.r[0][0]},${b.r[0][1]}`)) row(o, b.r, b.h, 'copied model')
 	else if (m = hit(models)) row(o, b.r, b.h, 'downloaded model', m[0])
 	else if (m = fronts.find(([, at]) => metres(at, c) < 80 && inside(at, b.r))) row(o, b.r, b.h, m[2] ? 'fronts from photos, not merged' : 'fronts from photos', m[0])
 	else if (b.k === 9 && !b.oc) row(o, b.r, b.h, 'own model') // the palace, the caravanserais, the baths and the Old City's other monuments
