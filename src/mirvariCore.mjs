@@ -12,7 +12,9 @@ export const edge = t => { let a = 6, b = 13; for (let i = 0; i < 40; i++) { con
 export const TOWER = { x: [8.75, 11.35], z: [-4.9, -3.7], top: 8.9 } // the white chimney slab
 export const STAIR = { z: [-3.4, -0.9], n: 17, tread: 0.3 }
 export const PERGOLAS = [[-5.3, -1.9, 10.9, 16.4], [-1.4, 4.4, 12.5, 16.4], [4.8, 8.9, 11, 16.4]], PERGOLA = 2.85
-export const TREES = { z: 18.2, x: Array.from({ length: 9 }, (_, i) => -13.6 + i * 3), h: 2.9 } // clipped cypresses along the promenade
+export const TREES = { z: 18.2, x: Array.from({ length: 8 }, (_, i) => -10.6 + i * 3), h: 2.9 } // clipped cypresses along the promenade, from the footpath on (OpenStreetMap's, 13 m to the left)
 export const TABLES = [[0, 5.6], [5.4, 0.3], [-5.4, 0], [3.9, 3.9], [-3.9, 3.9], [-3.9, -3.9], [3.9, -3.9], [0, 2.5], [2.6, 0], [-2.6, 0], [0, -2.4], [6.9, 6.9], [-6.9, 6.9]] // under the petals' crowns, out of the valleys
 export const BAR = [-1.9, 1.9, -6.2, -5.4]
-export const LEVEL = 7, FALL = 0.034 // y = 0 is the ground at this z; it falls this much per metre towards the sea (the game's ground)
+export const LEVEL = 7, FALL = 0.038, RAISE = 0.065 // the garden: RAISE over the ground at this z, falling this much per metre towards the sea, a little faster than the ground
+export const FLAGS = 0.06, GARDEN = [[-9.4, 8.3, 14.6, 17], [8.3, -5.6, 14.6, 8.3]] // its flagstones: their top over the garden's own level, and where they lie [x0, z0, x1, z1]
+export const gardenAt = z => RAISE + FALL * (LEVEL - z)
