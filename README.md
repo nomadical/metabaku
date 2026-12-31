@@ -80,7 +80,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
   - INFORMATION TECHNOLOGIES AND DATA MANAGE: [model](https://3dwarehouse.sketchup.com/model/86f7b80f-8c16-4fab-8854-d2c3a01c3618) by Teymur H.
   - Elmalr29: [model](https://3dwarehouse.sketchup.com/model/f05d383e53044c3a3356da06127cf844) by mlgroup.az
   - 15 mərtəbə: [model](https://3dwarehouse.sketchup.com/model/ade58d9e4248767ef34ddbca80cde56b) by Optimus
-  - AzeriQaz (SOCAR): [model](https://3dwarehouse.sketchup.com/model/1b8f6be1112241882a3a2d6c0c07d411) by Teymur H.
   - Central Election Commission: [model](https://3dwarehouse.sketchup.com/model/153fa54995c30be92a3a2d6c0c07d411) by Teymur H.
   - Residential block: [model](https://3dwarehouse.sketchup.com/model/c4847cd5f07cbe7728d9312cf8e19ede) by Teymur H.
   - Elmlar2: [model](https://3dwarehouse.sketchup.com/model/77a3a87d8da2f716306fccccdbefb2aa) by mlgroup.az
@@ -89,7 +88,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
   - Respublika Perinatal Mərkəzi: [model](https://3dwarehouse.sketchup.com/model/592b4f636c880fa428d9312cf8e19ede) by Teymur H.
   - Дом около гостиницы "Бакы": [model](https://3dwarehouse.sketchup.com/model/aea02f8a9c32800f2a3a2d6c0c07d411) by Teymur H.
   - Жилой комплекс Azinko Holdinq (дом1): [model](https://3dwarehouse.sketchup.com/model/b8001f987534482c2a3a2d6c0c07d411) by Teymur H.
-  - Azerbaijan Republic State Migration Serv: [model](https://3dwarehouse.sketchup.com/model/a7bed5bc24a89b012a3a2d6c0c07d411) by Teymur H.
   - Жилой комплекс AZINKO: [model](https://3dwarehouse.sketchup.com/model/201d3b40a8fd237928d9312cf8e19ede) by Teymur H.
   - AZINKO: [model](https://3dwarehouse.sketchup.com/model/32f46273a19bd4f428d9312cf8e19ede) by Teymur H.
   - Дом возле Гагаринсокого моста: [model](https://3dwarehouse.sketchup.com/model/c894cb02c8f17ea62a3a2d6c0c07d411) by Teymur H.
