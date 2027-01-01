@@ -5,7 +5,7 @@
 // scripts/build_sight_detail.mjs); the forms are hand-modelled from photos and approximate.
 import * as THREE from 'three'
 import { runsOf } from './stand.mjs?v=2'
-import { surfaceKind } from './surfaceWeather.mjs?v=3'
+import { surfaceKind } from './surfaceWeather.mjs?v=4'
 import { heydarFoundation } from './heydarFoundation.mjs?v=1'
 import { wear, PALE_STONE } from './surfaceScan.mjs?v=2'
 import { STATELY } from './stately.mjs?v=4'

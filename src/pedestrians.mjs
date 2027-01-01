@@ -17,12 +17,12 @@
 // without the code, they are the box figures.
 import { inView } from './viewSieve.mjs?v=1'
 import * as THREE from 'three'
-import { surfaceKind } from './surfaceWeather.mjs?v=3'
+import { surfaceKind } from './surfaceWeather.mjs?v=4'
 import { lampLit } from './lampLight.mjs?v=5'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { loadGLB, solidify } from './glb.mjs?v=24'
 import { toonU, rim } from './toon.mjs?v=8'
-import { loadPeople, REACH } from './people.mjs?v=4'
+import { loadPeople, REACH } from './people.mjs?v=5'
 import { cityPaths, walking } from './cityWalkCore.mjs?v=7'
 
 const NEAR = 320, CALM = 140 // drawn within NEAR m; walkers only come and go further away than CALM

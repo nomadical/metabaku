@@ -6,7 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import earcut from '../lib/earcut-2.2.4.mjs'
 import { terrainMode } from './terrain.mjs?v=18'
 import { wear } from './surfaceScan.mjs?v=2'
-import { surfaceKind } from './surfaceWeather.mjs?v=3'
+import { surfaceKind } from './surfaceWeather.mjs?v=4'
 import { NOISE, detailGrass } from './surfaceDetail.mjs?v=28'
 import * as S from './fountainsSquareCore.mjs?v=1'
 
