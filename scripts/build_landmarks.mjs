@@ -222,6 +222,8 @@ const out = {
 	aliyevPalace: {ring: [[49.841025, 40.377825], [49.841824, 40.378108], [49.841922, 40.377884], [49.842037, 40.377621], [49.841172, 40.377499], [49.841099, 40.377661], [49.841025, 40.377825]], at: [49.842031, 40.377861], turn: 341.4, hand: -1, level: [12, -3]},
 	// the Russian Drama Theatre: OSM's outline; at: the middle of the front on Xaqani street. Its measures: src/russianDramaCore.mjs
 	russianDrama: {ring: [[49.840605, 40.372562], [49.840749, 40.372227], [49.841207, 40.372341], [49.841149, 40.372475], [49.841071, 40.372658], [49.840948, 40.372627], [49.841033, 40.37243], [49.840955, 40.372411], [49.840863, 40.372627], [49.840783, 40.372607], [49.840605, 40.372562]], at: [49.840978, 40.372284], turn: 72.0, hand: -1, level: [0, -3]},
+	// Baku Palace with the Museum of Modern Art, by the Gagarin bridge: OSM's outline; at: where its two street fronts would meet; level: before the museum's door. Its measures: src/bakuPalaceCore.mjs
+	bakuPalace: {ring: [[49.864082, 40.377877], [49.864696, 40.377974], [49.864736, 40.37802], [49.864606, 40.378499], [49.864426, 40.378467], [49.86453, 40.378093], [49.86404, 40.378014], [49.864082, 40.377877]], at: [49.8647463, 40.377982], turn: 78.3, hand: -1, level: [1, 29]},
 	// the tall house with the two dark oriels on 28 May street: OSM's outline; at: the middle of its front. Its measures: src/orielTowerCore.mjs
 	orielTower: {ring: [[49.849161, 40.377482], [49.849663, 40.377631], [49.849755, 40.377454], [49.849252, 40.377304], [49.84918, 40.377445], [49.849161, 40.377482]], at: [49.8495035, 40.377379], turn: 68.8, hand: -1, level: [-10, -1]},
 	// the house with the round loggias on Neftçilər avenue: OSM's outline; at: where its front bends. Its measures: src/loggiaHouseCore.mjs
