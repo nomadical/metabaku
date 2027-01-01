@@ -352,7 +352,7 @@ function next() {
 	if (busy || !wanted.size) return
 	const job = busy = [...wanted].sort((a, b) => a.d - b.d)[0]; wanted.delete(job)
 	const done = parts => { busy = null; job.got(parts); next() }, here = why => { if (why) console.warn('reliefWorker', why); worker = false; done(nearParts(job.strip, job.o)) }
-	if (worker === null) try { worker = new Worker(new URL('./reliefWorker.mjs?v=3', import.meta.url), { type: 'module' }) } catch (e) { return here(e) }
+	if (worker === null) try { worker = new Worker(new URL('./reliefWorker.mjs?v=4', import.meta.url), { type: 'module' }) } catch (e) { return here(e) }
 	if (!worker) return void setTimeout(here, 0)
 	const O = job.o.at([0, 0]); worker.onmessage = e => e.data.error ? here(e.data.error) : done(e.data); worker.onerror = e => { e.preventDefault(); worker.terminate(); here(e.message || 'did not start') }
 	worker.postMessage({ name: job.name, args: job.o.args, y: job.o.y, O, ex: job.o.at([1, 0])[0] - O[0], ez: job.o.at([0, 1])[1] - O[1] })

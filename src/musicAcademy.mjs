@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { raise, foliage, T, facing, ASHLAR, CUT, LEAF, METAL, PAVED, PLASTER, ROOF, TURF, WOOD } from './buildKit.mjs?v=6'
 import { plan } from './cityMosques.mjs?v=4'
-import { line } from './letters.mjs?v=3'
+import { line } from './letters.mjs?v=5'
 import * as K from './musicAcademyCore.mjs?v=1'
 
 const OCHRE = 0xdaae78, WHITE = 0xe9e5db, DOOR = 0x33261d, BRONZE = 0x5d4a3a, IRON = 0x3b3d3f, SHEET = 0x9c9a95, STEPS = 0x9a8a80, EDGE = 0xcdb08c, SLAB = 0xb9aca2, PINK = 0xb98c7c, PANEL = 0xe6e8e8, DARK = 0x23282c, TIMBER = 0x8a5a38

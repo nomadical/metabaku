@@ -26,14 +26,14 @@ import { school6 } from './school6.mjs?v=3'
 import { aliyevPalace } from './aliyevPalace.mjs?v=6'
 import { supremeCourt } from './supremeCourt.mjs?v=7'
 import { mirvari } from './mirvari.mjs?v=6'
-import { businessCentre } from './businessCentre.mjs?v=6'
-import { migrationService } from './migrationService.mjs?v=1'
+import { businessCentre } from './businessCentre.mjs?v=8'
+import { migrationService } from './migrationService.mjs?v=3'
 import { azeriqaz } from './azeriqaz.mjs?v=2'
-import { stateProperty } from './stateProperty.mjs?v=6'
-import { metro28May } from './metro28May.mjs?v=6'
+import { stateProperty } from './stateProperty.mjs?v=8'
+import { metro28May } from './metro28May.mjs?v=8'
 import { carousel } from './carousel.mjs?v=3'
-import { musicAcademy } from './musicAcademy.mjs?v=7'
-import { russianDrama } from './russianDrama.mjs?v=8'
+import { musicAcademy } from './musicAcademy.mjs?v=9'
+import { russianDrama } from './russianDrama.mjs?v=10'
 import { railwaysHq } from './railwaysHq.mjs?v=3'
 import { kapitalBank } from './kapitalBank.mjs?v=3'
 import { museumCenter } from './museumCenter.mjs?v=3'
@@ -46,7 +46,8 @@ import { martyrsMosque, siniqqala, bibiHeybat } from './cityMosques.mjs?v=4'
 import { gymnasticsArena } from './arenas.mjs?v=13'
 import { loadGLB, solidify, cityLike, mergeByMaterial, atlasModel, atlasPending, joinAtlases, singlePass } from './glb.mjs?v=24'
 import { flagSquare, FLAG_BASE } from './flagSquare.mjs?v=16'
-import { hilton } from './boulevard.mjs?v=18'
+import { hilton } from './boulevard.mjs?v=19'
+import { wear } from './surfaceScan.mjs?v=2'
 import { buildMaidenInside, uRave, RAVE_GLSL } from './maidenInside.mjs?v=1'
 
 const DEG = Math.PI / 180
@@ -135,7 +136,7 @@ function maidenTower(spec, proj, uNight, url, ground) {
 	// measured colours and the values its app runs the exterior at: 0.35 m courses on ~2 cm gypsum beds,
 	// colour drift, diamond tooling fading in with height. Local coordinates stand in for its world
 	// ones (the tower sits at its origin there); its y = 0 is the first floor, 2 m above the street.
-	const mat = new THREE.MeshStandardMaterial({ color: 0xaa906d, roughness: 0.92, metalness: 0 })
+	const mat = wear(new THREE.MeshStandardMaterial({ color: 0xaa906d, roughness: 0.92, metalness: 0 }), 'limestone')
 	// graded to the photos: a warm grey limestone, not the orange tan the simulator's grade gave here
 	const uGrade = { value: new THREE.Vector3(0.41, 0.42, 0.44) }
 	mat.onBeforeCompile = sh => {

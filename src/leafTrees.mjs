@@ -5,7 +5,7 @@
 // ?trees=plain: the lumps everywhere, to compare.
 import * as THREE from 'three'
 import { swaying } from './toon.mjs?v=8'
-import { wear } from './surfaceScan.mjs?v=1'
+import { wear } from './surfaceScan.mjs?v=2'
 import { palm, shrub } from './leafShapes.mjs?v=1'
 
 const FILE = new URL('../data/models/leaf_trees.bin?v=5', import.meta.url)

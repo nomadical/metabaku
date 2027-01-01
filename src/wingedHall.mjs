@@ -2,11 +2,11 @@
 // corner to those on the lane, with Entrée's glass front along its one side and a plastered wall at the back. What it is like
 // inside is known only from glimpses through the arches: the back wall's door, pictures and cash machine are placed by eye.
 import * as THREE from './three.mjs?v=1'
-import * as K from './wingedHouseCore.mjs?v=1'
-import * as L from './laneHousesCore.mjs?v=1'
+import * as K from './wingedHouseCore.mjs?v=2'
+import * as L from './laneHousesCore.mjs?v=2'
 import { strip } from './reliefKitCore.mjs?v=1'
-import { TINT, rnd } from './grooved.mjs?v=3'
-import { front, TRIMS, BASE, STONE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=4'
+import { TINT, rnd } from './grooved.mjs?v=4'
+import { front, TRIMS, BASE, STONE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=5'
 
 const [Q, W] = K.WALLS[2], u = [(W[0] - Q[0]) / K.LEN[2], (W[1] - Q[1]) / K.LEN[2]], O = [Q[0] - u[0] * 9, Q[1] - u[1] * 9] // laid out along the lane's wall, drawn out past the corner
 const h = p => { const a = p[0] - O[0], b = p[1] - O[1]; return [a * u[0] + b * u[1], a * u[1] - b * u[0]] }, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z)

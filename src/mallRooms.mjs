@@ -3,9 +3,9 @@
 // The fronts, the porch, the deck and Bershka's white floor and slatted ceiling are from photos; the rest indoors follows the
 // chains' usual fittings.
 import * as THREE from 'three'
-import { paint, ball, box, tube } from './fountainsSquare.mjs?v=2'
-import { ROOMS, COSTA, TERRACE, MALL } from './nizamiCore.mjs?v=4'
-import { SITTING, SIT, foodTurn, porchTurn, COSTA_TURN } from './shopPeopleCore.mjs?v=4'
+import { paint, ball, box, tube } from './fountainsSquare.mjs?v=3'
+import { ROOMS, COSTA, TERRACE, MALL } from './nizamiCore.mjs?v=5'
+import { SITTING, SIT, foodTurn, porchTurn, COSTA_TURN } from './shopPeopleCore.mjs?v=5'
 
 const DARK = 0x26272a, WHITE = 0xe9e6df, WOOD = 0x9a6b42
 // kit: what nizami.mjs draws with { block, put, sign, parts, inner, clear, heads }

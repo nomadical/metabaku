@@ -4,8 +4,9 @@
 // roof and pitch, fountains, gate towers). Footprints are OSM (data/city_detail.json `sights`, built by
 // scripts/build_sight_detail.mjs); the forms are hand-modelled from photos and approximate.
 import * as THREE from 'three'
-import { surfaceKind } from './surfaceWeather.mjs?v=2'
+import { surfaceKind } from './surfaceWeather.mjs?v=3'
 import { heydarFoundation } from './heydarFoundation.mjs?v=1'
+import { wear, PALE_STONE } from './surfaceScan.mjs?v=2'
 import { STATELY } from './stately.mjs?v=3'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -151,6 +152,13 @@ function facadeMaterial(uNight, uTime) {
 							strap = mix(strap, 0.45, clamp(fwidth(p.y) * 5.0 - 0.6, 0.0, 1.0));
 							base *= mix(0.3, 1.0, strap);
 						} else if (st > 12.5 && st < 13.5) { // plain stone
+							#ifdef SCAN_LIMESTONE // near by one sees its blocks, finely cut and closely laid: 0.42 m courses
+							float row = floor(y / 0.42), uu = u / (0.8 + 0.3 * fHash(vec2(row, 3.0))) + fHash(vec2(row, 7.0)); vec2 fw = fwidth(vec2(u / 0.95, y / 0.42)); // not of uu, which jumps from row to row
+							float pale = dot(base, vec3(0.3, 0.59, 0.11)), seen = clamp(1.4 - 3.0 * max(fw.x, fw.y), 0.0, 1.0) * step(0.2, pale) * step(pale, 0.45); // the walls, not the paler trim
+							float jx = min(fract(uu), 1.0 - fract(uu)), jy = min(fract(y / 0.42), 1.0 - fract(y / 0.42));
+							float joint = max(1.0 - smoothstep(0.005, 0.005 + max(fw.x, 0.006), jx), 1.0 - smoothstep(0.011, 0.011 + max(fw.y, 0.012), jy));
+							base *= mix(vec3(1.0), mix(vec3(0.93, 0.93, 0.95), vec3(1.05, 1.03, 1.0), fHash(vec2(row, floor(uu)))) * (1.0 - 0.3 * joint), seen);
+							#endif
 						} else if (st > 14.5 && st < 15.5) { // pale brick, a course to 0.24 m
 							float row = floor(y / 0.24), seen = clamp(1.5 - fwidth(y / 0.24) * 2.0, 0.0, 1.0), uu = u / 0.62 + 0.5 * mod(row, 2.0);
 							float joint = max(1.0 - smoothstep(0.08, 0.2, fract(y / 0.24)), 1.0 - smoothstep(0.03, 0.09, fract(uu)));
@@ -642,13 +650,13 @@ export function buildSightDetail(doc, proj, uNight, stoneMat) {
 			if (s.terminal) terminalParts(s, P, b.h, parts)
 		}
 	}
-	const faceMat = facadeMaterial(uNight, uTime)
+	const faceMat = facadeMaterial(uNight, uTime), worn = wear(facadeMaterial(uNight, uTime), 'limestone', '0.5 * ' + PALE_STONE), SCANNED = new Set(['ismailiyya']) // those in scanned stone so far
 	// those modelled by hand: a mesh each (left out when not in view), their finest parts only from near
 	for (const [id, K] of stately) {
-		const far = new THREE.Mesh(merge(K.far), faceMat); far.name = id; far.castShadow = far.receiveShadow = true; group.add(far)
+		const far = new THREE.Mesh(merge(K.far), SCANNED.has(id) ? worn : faceMat); far.name = id; far.castShadow = far.receiveShadow = true; group.add(far)
 		if (!K.near.length) continue
 		const g = merge(K.near); g.computeBoundingSphere()
-		const c = g.boundingSphere.center.clone(), lod = new THREE.LOD(), m = new THREE.Mesh(g.translate(-c.x, 0, -c.z), faceMat)
+		const c = g.boundingSphere.center.clone(), lod = new THREE.LOD(), m = new THREE.Mesh(g.translate(-c.x, 0, -c.z), SCANNED.has(id) ? worn : faceMat)
 		m.receiveShadow = true; m.name = id + ', fine parts'; lod.position.set(c.x, 0, c.z); lod.addLevel(m, 0); lod.addLevel(new THREE.Object3D(), 420); group.add(lod)
 	}
 	if (facades.length) {
