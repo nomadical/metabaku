@@ -572,7 +572,7 @@
 		import { createWalk } from './src/walk.mjs?v=15'
 		import { createPlay } from './src/play.mjs?v=1'
 		import { createPlayWorld } from './src/playWorld.mjs?v=1'
-		import { createCloseCars } from './src/closeCars.mjs?v=3'
+		import { createCloseCars } from './src/closeCars.mjs?v=4'
 		import { createTouchPad } from './src/touchPad.mjs?v=4'
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=2'
 		import { createNav } from './src/nav.mjs?v=1'
@@ -586,18 +586,18 @@
 		import { buildRailPlatforms } from './src/railPlatforms.mjs?v=1'
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
 		import { buildTerrainLod, GROUND_CELLS, NEAR_MIN as STREETS_NEAR } from './src/terrainLod.mjs?v=8'
-		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=37'
+		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=38'
 		import { seenLook } from './src/seenLooks.mjs?v=2'
-		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=29'
-		import { buildTraffic } from './src/traffic.mjs?v=33'
-		import { buildPedestrians } from './src/pedestrians.mjs?v=35'
+		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=30'
+		import { buildTraffic } from './src/traffic.mjs?v=34'
+		import { buildPedestrians } from './src/pedestrians.mjs?v=36'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
 		import { buildSlip } from './src/slip.mjs?v=8'
 		import { buildCats } from './src/cats.mjs?v=8'
 		import { buildMehelle } from './src/mehelle.mjs?v=9'
 		import { buildTirtir } from './src/tirtir.mjs?v=8'
-		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=25'
+		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=26'
 		import { buildScenes } from './src/streetScenes.mjs?v=9'
 		import { buildGhostTram } from './src/ghostTram.mjs?v=7'
 		import { buildPumpjacks } from './src/pumpjacks.mjs?v=7'
@@ -632,7 +632,7 @@
 		import { podiumTop } from './src/flamePodium.mjs?v=21'
 		import { buildFunicular } from './src/funicular.mjs?v=13'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=11'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=149'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=151'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=14'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=17'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=24'
@@ -663,11 +663,11 @@
 		import { createTrails } from './src/trails.mjs?v=12'
 		import { createTinyCull } from './src/tinyCull.mjs?v=2'
 		import { detailGround, detailGrass, detailSea, FACADE_DAY, NOISE, AA_STEP } from './src/surfaceDetail.mjs?v=28'
-		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=40'
-		import { buildTunnelPortals } from './src/tunnels.mjs?v=27'
+		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=41'
+		import { buildTunnelPortals } from './src/tunnels.mjs?v=28'
 		import { junctionAsphalt } from './src/gores.mjs?v=4'
-		import { buildElevation } from './src/elevation.mjs?v=29'
-		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=22'
+		import { buildElevation } from './src/elevation.mjs?v=30'
+		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=23'
 		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=15'
 		import { standOn } from './src/stand.mjs?v=1'
 		import { buildBalconies } from './src/balconies.mjs?v=10'
@@ -682,12 +682,13 @@
 		import { CornerShade, addShade } from './src/cornerShade.mjs?v=1'
 		import { inView } from './src/viewSieve.mjs?v=1'
 		import { createDress } from './src/dress.mjs?v=3'
-		import { createStreetFronts } from './src/streetFronts.mjs?v=3'
+		import { createKerbs } from './src/kerbs.mjs?v=1'
+		import { createStreetFronts } from './src/streetFronts.mjs?v=4'
 		import { awayShapes } from './src/awayShapes.mjs?v=1'
 		import { shed } from './src/lean.mjs?v=1'
-		import { buildNizami } from './src/nizami.mjs?v=8'
-		import { prepare as prepareNizami, clearPaving, LIONS, offSteps } from './src/nizamiCore.mjs?v=6'
-		import { inSquare, plant, toLocal, toLonLat } from './src/fountainsSquareCore.mjs?v=1'
+		import { buildNizami } from './src/nizami.mjs?v=9'
+		import { prepare as prepareNizami, clearPaving, LIONS, PAVED, offSteps } from './src/nizamiCore.mjs?v=6'
+		import { inSquare, SQUARE, plant, toLocal, toLonLat } from './src/fountainsSquareCore.mjs?v=1'
 		import { oldCitySteps } from './src/oldCitySteps.mjs?v=7'
 		import { loadTerrain, installTerrain, terrainMode, baseOf, FootprintIndex, baseFromFootprints, baseConstant, drapeFine, liftBounds } from './src/terrain.mjs?v=17'
 		import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
@@ -1045,7 +1046,7 @@
 		const CITY_R = nearChoice({ search: location.search, small: SMALL }), CITY_AT = proj(49.8367, 40.3708)
 		const streetsReq = new Promise(res => {
 			try {
-				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=23', location.href), { type: 'module' })
+				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=24', location.href), { type: 'module' })
 				const asked = new Map() // the detailed tiles are asked for one by one, and the worker stays with them
 				const done = d => { clearTimeout(late); if (!d.keys) { res(d); w.terminate(); return } res({ ...d, near: key => new Promise((ok, no) => { asked.set(key, [ok, no]); w.postMessage({ near: key }) }) }) }, late = setTimeout(() => done({ error: 'no answer in 30 s' }), 30000)
 				w.onmessage = ({ data: d }) => { if (!d.key) return done(d); const q = asked.get(d.key); asked.delete(d.key); if (q) d.tile ? q[0](d.tile) : q[1](new Error(d.error)) }
@@ -1571,11 +1572,16 @@
 			greenDoc.trees.map(([lon, lat]) => proj(lon, lat)), proj, { centre: CENTRE, minorRows: !SMALL, elev }).filter(([x, z]) => isTree(x, z) && !inFountains(x, z) && !nearMonument(x, z) && !onPitch(x, z))
 		const rowAt = canopyTest({ n: rowSpots.length, x: rowSpots.map(s => s[0]), z: rowSpots.map(s => s[1]), h: rowSpots.map(() => 0), r: [] }, { near: 4 })
 		// every other crown, but on phones only the larger ones
-		const trees = buildTrees(treeDoc, i => !treeFit.drop[i] && !unplaced.has(i) && !(inventoryDoc && inFountains(treeDoc.x[i], treeDoc.z[i])) && !nearMonument(treeDoc.x[i], treeDoc.z[i]) && !onPitch(treeDoc.x[i], treeDoc.z[i], treeDoc.r[i]) && !rowAt(treeDoc.x[i], treeDoc.z[i]) && (!SMALL || treeDoc.h[i] >= 12 || treeDoc.r[i] >= 5), SMALL), treeLod = treeLodGeometry()
+		const plainTree = i => !treeFit.drop[i] && !unplaced.has(i) && !(inventoryDoc && inFountains(treeDoc.x[i], treeDoc.z[i])) && !nearMonument(treeDoc.x[i], treeDoc.z[i]) && !onPitch(treeDoc.x[i], treeDoc.z[i], treeDoc.r[i]) && !rowAt(treeDoc.x[i], treeDoc.z[i]) && (!SMALL || treeDoc.h[i] >= 12 || treeDoc.r[i] >= 5)
+		const trees = buildTrees(treeDoc, plainTree, SMALL), treeLod = treeLodGeometry()
+		const trunks = SMALL ? [] : [...rowSpots.map(([x, z]) => [x, z]), ...(inventory ? inventory.trees.map(t => [t.x, t.z]) : []), ...Array.from({ length: treeDoc.n }, (_, i) => i).filter(plainTree).map(i => [treeDoc.x[i], treeDoc.z[i]])] // for the pits round them (kerbs.mjs)
 		delete treeFit.free; delete treeFit.inWall; delete treeFit.crown // they hold the fit's road and wall grids (tens of MB): only drop is kept
 		// in 500 m tiles: octahedra beyond ~1.2 km, none beyond ~3.5 km (under a pixel; the parks' green stays), shadows within 1.5 km
 		const parkTrees = tileInstances(trees.mesh, { lodGeometry: treeLod, lodDist: 1200, far: 3500, shadowDist: 1500 })
 		const streetTrees = buildStreetTrees(rowSpots, trees.mesh.geometry, trees.mesh.material, treeLod)
+		// kerbs and pavements as they are built, near the eye (kerbs.mjs); ?plainkerbs: without them, to compare
+		const kerbs = SMALL || /[?&]plainkerbs\b/.test(location.search) ? null : createKerbs({ scene, ground, trees: trunks, houses: (...b) => streetFronts?.outlines(...b) || [],
+			setup: { roadsUrl: new URL(ROADS_URL, location.href).href, detailUrl: new URL(DETAIL_URL, location.href).href, bikesUrl: new URL('./data/bike_lanes.json?v=1', location.href).href, LON0, LAT0, KX, KY, zones: [PAVED, SQUARE].map(P => P.map(c => proj(...toLonLat(c)))) } })
 		trees.mesh = null // each tile has its own trees now: the mesh they were dealt from is 19 MB
 		scene.add(streetTrees.mesh)
 		// parked cars in the kerbside parking strips (phones: the inner city only)
@@ -1585,7 +1591,7 @@
 		scene.add(traffic.group)
 		// people strolling on the Seaside Boulevard, and on the pavements and paths of the city around the camera (pedestrians.mjs)
 		const pedestrians = buildPedestrians({ paths: roadsDoc.paths, parks: greenDoc.parks, rail: landmarksDoc.boulevardRail?.lines || [], sea: waterDoc.sea, proj, small: SMALL, people: ['man', 'woman', 'student', 'boss', 'elder', 'beard', 'girlfriend', 'mother', 'matron', 'scarf', 'boy', 'girl'].map(n => ({ name: n, mesh: new URL(`./data/models/people/${n}.bin?v=3`, location.href), near: new URL(`./data/models/people/${n}.near.bin?v=3`, location.href), face: new URL(`./data/models/people/${n}.webp?v=2`, location.href) })), regularUrl: new URL('./data/models/eyyub.glb?v=5', location.href), crowdUrl: new URL('./data/models/crowd.glb?v=1', location.href),
-			lift: nizami.lift,
+			lift: (x, z, y) => (nizami.lift ? nizami.lift(x, z) : 0) || (kerbs ? kerbs.up(x, z, y) : 0),
 			city: { doc: roadsDoc, busy: [nizami.busy], hwOf, skip: r => !!elev?.of(r), skipPath: p => !!(p.b || elev?.ofPath(p)), walls: walkColliders(detailDoc, buildingsDoc.buildings, proj), centre: CENTRE, crossings: traffic.sim.crossings } })
 		scene.add(pedestrians.group)
 		// cheat codes, typed anywhere on the map (cheats.mjs): everyone in the streets with Eyyub Yaqubov's face
@@ -2085,7 +2091,7 @@
 			toast: m => toast(m), onMode: m => cine.setMode(m),
 			onHelp: html => { if (html) elWalkHelp.innerHTML = html; elWalkHelp.hidden = !html; elCross.hidden = true },
 			places: SIGHTS.map(s => { const [x, z] = proj(...s.at); return { name: s.name, x, z, y: s.y, r: s.r } }).filter(p => Math.hypot(p.x - CENTRE[0], p.z - CENTRE[1]) < 5500),
-			env: { night: () => uNight.value, wet: () => Math.min(1, rainRate(weather.state.code)), starts: (x, z) => walkStarts(x, z, 60), paved: () => 0.2 },
+			env: { night: () => uNight.value, wet: () => Math.min(1, rainRate(weather.state.code)), starts: (x, z) => walkStarts(x, z, 60), paved: (x, z) => 0.2 + (kerbs ? kerbs.up(x, z, 0.2) : 0) },
 		})
 		const pad = createTouchPad({
 			canvas: renderer.domElement, walk: Object.fromEntries(['setTouch', 'stick', 'look', 'press'].map(k => [k, (...a) => { walk[k](...a); play[k](...a) }])), coarse: matchMedia('(pointer: coarse)').matches, onMode: m => cine.setMode(m),
@@ -2599,6 +2605,7 @@
 		// loading screen meanwhile. On phones they don't cast shadows: ~4.5M more vertices in the shadow pass.
 		gbaReady.then(r => r && setTimeout(() => {
 			gbaHouses = r.houses
+			kerbs?.again()
 			streetFronts?.addMany(gbaHouses, i => gbaHouse(gbaHouses, i, { wallColour })) // their walls in relief near by as well
 			const gbaMesh = new THREE.Mesh(new THREE.BufferGeometry(), buildingMat)
 			terrainMode(gbaMesh, 'base')
@@ -2954,6 +2961,7 @@
 			{ const f = camera.getWorldDirection(new THREE.Vector3()); if (play.bus) roadBuses.push(play.bus); const low = !longAgo() && camera.position.y - ground(camera.position.x, camera.position.z) < 45; closeCars.begin(dtSec, camera.position, playWorld?.loose ?? [], low); if (playWorld && cine.mode !== 'drive') playWorld.update(dtSec, camera.position.x, camera.position.z); play.foot(dtSec, cine.mode === 'walk' && !longAgo()); traffic.update(dtSec, { finer: closeCars.finer, player: play.bus, cam: camera.position, sig: uSig.value, hour: virtual / 3600000 + 4, night: uNight.value, viewportHeight: renderer.domElement.height / baseDpr, fwd: [f.x, f.z], buses: roadBuses }); closeCars.end() }
 			prof.mark('traffic')
 			streetFronts?.update(camera, uNight.value, (virtual / 3.6e6 + 4) % 24, !longAgo())
+			kerbs?.update(camera, !longAgo())
 			dressed?.update(camera.position, !longAgo())
 			pedestrians.update(dtSec, { car: play.player, cam: camera.position, hour: virtual / 3600000 + 4, above: camera.position.y - ground(camera.position.x, camera.position.z) })
 			prof.mark('pedestrians')
@@ -3089,7 +3097,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { streetFronts, dressed, awayWalls, get streetLod() { return streetLod }, parked: parkedCars, ground, play, theWorld, closeCars, walk, prof, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), houseTiles: () => gbaLod && gbaLod.stats(), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { kerbs, streetFronts, dressed, awayWalls, get streetLod() { return streetLod }, parked: parkedCars, ground, play, theWorld, closeCars, walk, prof, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), houseTiles: () => gbaLod && gbaLod.stats(), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>

@@ -12,9 +12,10 @@ const LANE_W = [3.75, 3.5, 3.5, 3.25]
 const LANES_TWO_WAY = [6, 4, 4, 2], LANES_ONE_WAY = [3, 3, 2, 1], LANES_TERTIARY = 2
 const PARK_W = 2.2, GUTTER_W = [0.75, 0.5, 0.5, 0.5], PARKED = [false, false, true, true]
 const LIVING_HW = 2.6, MEDIAN = 0.6
-const SIDEWALK_W = [4, 4.5, 3.5, 2.5]
+export const SIDEWALK_W = [4, 4.5, 3.5, 2.5]
 // carriageway heights by rank: wider streets lie on top where they cross (log depth keeps cm apart)
-const ROAD_Y = [0.3, 0.28, 0.26, 0.24], GORE_Y = 0.22, MINOR_Y = 0.21, WALK_Y = 0.18, KERB_UP = 0.02, PATH_Y = 0.16, PLAZA_Y = 0.14, OLD_Y = 0.03
+export const ROAD_Y = [0.3, 0.28, 0.26, 0.24], MINOR_Y = 0.21
+const GORE_Y = 0.22, WALK_Y = 0.18, KERB_UP = 0.02, PATH_Y = 0.16, PLAZA_Y = 0.14, OLD_Y = 0.03
 const JUNCTION_PAD = 1.5, CLR_MAX = 2, DC_MAX = 5
 
 export const key = ([lon, lat]) => lon + ',' + lat
