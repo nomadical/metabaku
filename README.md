@@ -53,7 +53,7 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
 
 ## Credits
 
-- Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
+- Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. The names and kinds of shops on the houses' fronts (`data/street_shops.json`, made by `scripts/build_street_shops.mjs`) are from it too.
 - Bus routes missing from OSM: "Avtobusların hərəkət trayektoriyası", Azərbaycan Yerüstü Nəqliyyat Agentliyi, on the [Open Data Portal](https://opendata.az) (opendata.az), CC0. Their stops are the OSM stops along their way.
 - Bicycle lanes and bicycle parking: "Velosiped zolaqlarının coğrafi koordinatları" and "Velosiped parkinq məntəqələrinin coğrafi koordinatları", Azərbaycan Yerüstü Nəqliyyat Agentliyi, on the [Open Data Portal](https://opendata.az), CC0. Built by `scripts/build_bike_lanes.mjs`.
 - Metro ridership: "Metro stansiyaları üzrə gündəlik sərnişin gedişlərinin sayı", "Bakı Metropoliteni" QSC, on the [Open Data Portal](https://opendata.az), CC BY. Built by `scripts/build_metro_ridership.mjs`.

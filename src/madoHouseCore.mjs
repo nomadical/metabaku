@@ -5,9 +5,9 @@
 // only). The narrow house is hidden in all of them: it is drawn on in the same step, which is a guess, and so are the
 // measures along the passage. On the plan the house is one with the wing on Nizami, which is lower: split() parts them.
 // No three.js: madoHouse.mjs and madoHall.mjs draw it, scripts/test_mado_house.mjs checks this.
-import { strip } from './reliefKitCore.mjs?v=1'
-import { Y as SCROLLS } from './scrollHouseCore.mjs?v=1'
-import { WALLS as NEXT, PASSAGE as THROUGH } from './passageHouseCore.mjs?v=1'
+import { strip } from './reliefKitCore.mjs?v=2'
+import { Y as SCROLLS } from './scrollHouseCore.mjs?v=2'
+import { WALLS as NEXT, PASSAGE as THROUGH } from './passageHouseCore.mjs?v=2'
 
 const A = [140.7, 123.5], M = [156.9, 129], E = NEXT[0][0], S = [135.85, 132.25], SIDE = [139.6, 125.6]
 const YARD = [143.7, 153.1], BEND = [135.6, 148.7], WING = [[129.1, 160.4], [122.3, 156.8]], CUT = [128.83, 145.02], FAR = [152.1, 153.1] // CUT: where the wing begins on the wall shared with the café

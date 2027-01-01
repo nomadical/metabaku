@@ -65,7 +65,7 @@ export function createDress({ scene, ground }) {
 	function worked(b) {
 		let L = pieces.get(b)
 		if (L) return L
-		L = dress(b).map(q => {
+		L = dress(b).filter(q => !b.bare?.has(q.wall.i)).map(q => {
 			const { wall: w } = q, x = w.tx * q.u + w.nx * w.out, z = w.tz * q.u + w.nz * w.out, t = tint(q.tone, b.wall), at = q.part === 'post' ? q.d : 0, d = q.part === 'post' ? q.w : q.d
 			// right-handed: across is up x out
 			const rx = w.nz, rz = -w.nx, W = q.w
@@ -95,6 +95,8 @@ export function createDress({ scene, ground }) {
 			const x = b.P.map(p => p[0]), z = b.P.map(p => p[1]), x1 = Math.floor(Math.max(...x) / CELL), z1 = Math.floor(Math.max(...z) / CELL)
 			for (let i = Math.floor(Math.min(...x) / CELL); i <= x1; i++) for (let j = Math.floor(Math.min(...z) / CELL); j <= z1; j++) { const k = i + ',' + j; if (!houses.has(k)) houses.set(k, []); houses.get(k).push(b) }
 		},
+		// walls: those of a house that have their own stone now (streetFronts.mjs), or null
+		bare(b, walls) { if (!walls && !b.bare) return; b.bare = walls; pieces.delete(b); dirty = true },
 		update(cam, on) {
 			on = on && cam.y - ground(cam.x, cam.z) < REACH
 			if (made) group.visible = on

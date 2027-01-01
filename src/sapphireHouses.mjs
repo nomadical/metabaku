@@ -2,11 +2,11 @@
 // Özsüt (layout and sources: sapphireHousesCore.mjs) with the parts of reliefKit.mjs; their own are the carved doors behind
 // iron, the canopy on its brackets, the glazed bay under an open balcony, the restaurant's awnings and the café's terrace.
 import * as THREE from './three.mjs?v=1'
-import { HOTEL as H, TWIN as W, LINK as L, rails } from './sapphireHousesCore.mjs?v=1'
-import { SKIN } from './reliefKitCore.mjs?v=1'
-import { drop } from './scrollHouse.mjs?v=3'
-import { TINT, potted } from './grooved.mjs?v=3'
-import { front, pierce, curve, tube, scroll, bands, round, balusters, cooler, foliage, plants, joinery, STONE, TRIMS, BASE, IRON, WOOD, WALL, CARVED, PAINTED, LEAF, GLOWING, METAL } from './reliefKit.mjs?v=4'
+import { HOTEL as H, TWIN as W, LINK as L, rails } from './sapphireHousesCore.mjs?v=2'
+import { SKIN } from './reliefKitCore.mjs?v=2'
+import { drop } from './scrollHouse.mjs?v=4'
+import { TINT, potted } from './grooved.mjs?v=4'
+import { front, pierce, curve, tube, scroll, bands, round, balusters, cooler, foliage, plants, joinery, STONE, TRIMS, BASE, IRON, WOOD, WALL, CARVED, PAINTED, LEAF, GLOWING, METAL } from './reliefKit.mjs?v=5'
 
 const T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), S = SKIN, INKY = 0x17181a, STEEL = 0x3f3a36, DOORS = 0x573619
 export const SAPPHIRE_NAMES = [['SAPPHIRE CITY', 'brass'], ...[...'HOTEL'].map(c => [c, 'brass']), ['ABRAU-DURSO', 'bare'], ['ABRAU-DURSO', 'ink'], ['WINE SHOP', 'ink'], ['1870', 'ink'], ['ÖZSÜT', 'ink']]

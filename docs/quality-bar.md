@@ -18,7 +18,7 @@ What follows is how to get there, learnt from that house. It is a working method
 
 | What | The bar | Now |
 |---|---|---|
-| Fronts | Nizami 50 | It, the two arcade houses opposite, the five tall arches next to it (`src/tallArches.mjs`) and the 1890 house on the corner of Gogol Street (`src/cutCorner.mjs`). The other neighbours are flat |
+| Fronts | Nizami 50 | It, the two arcade houses opposite, the five tall arches next to it (`src/tallArches.mjs`) and the 1890 house on the corner of Gogol Street (`src/cutCorner.mjs`). Every other ordinary house up to 48 m, and the houses counted on photos: relief fronts put together from the same kit when somebody comes within some 70 m (`src/streetFront.mjs`), with OSM's shops under their own names; what is not known of a house is drawn by lot. Still painted: Soviet slab blocks, glass towers, stepped towers, phones and light mode |
 | Ground, kerbs, furniture | Setts, joints, wear; benches and lamps with real joints and castings | Scanned asphalt, slabs, earth and grass near by (`src/surfaceScan.mjs`); kerbs and furniture still plain |
 | Shop windows | Real goods and displays with depth, lit as shops are | Within 34 m real goods and dressed dummies behind the glass, by the kind of shop (`src/shopWindows.mjs`); the shelves on the rooms' walls, far windows, phones and light mode are still painted |
 | Interiors | Skirting, door frames, fittings, lamps that light the room, things on the tables | The arcade's vaults (`src/arcadeInside.mjs`) are there; rooms are plain boxes |
@@ -43,6 +43,6 @@ The game is a web page with about 200,000 buildings, so this cannot be everywher
 3. People.
 4. Shop windows (*done 2026-12-29*) and the rooms one can walk into.
 5. Street furniture, paving, trees, vehicles.
-6. The rest of the centre with the kit.
+6. The rest of the centre with the kit. *Ordinary houses, city-wide, in a first form 2027-01-01* (`src/streetFronts.mjs`; `?plainfronts` shows the page without them). Next: Soviet blocks, then kerbs and pavements.
 
 `docs/realism-plan.md` says which building gets which style; this says how good each should look.

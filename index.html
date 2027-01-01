@@ -634,7 +634,7 @@
 		import { podiumTop } from './src/flamePodium.mjs?v=21'
 		import { buildFunicular } from './src/funicular.mjs?v=13'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=11'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=146'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=148'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=13'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=16'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=24'
@@ -672,22 +672,23 @@
 		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=22'
 		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=15'
 		import { standOn } from './src/stand.mjs?v=1'
-		import { buildBalconies } from './src/balconies.mjs?v=9'
+		import { buildBalconies } from './src/balconies.mjs?v=10'
 		import { inside as insideRing, parapetSteps } from './src/oldHousesCore.mjs?v=7'
-		import { buildOldHouses } from './src/oldHouses.mjs?v=20'
+		import { buildOldHouses } from './src/oldHouses.mjs?v=21'
 		import { layLife, lifeLines, keptOff, SCENES } from './src/oldLifeCore.mjs?v=6'
-		import { buildOldLife } from './src/oldLife.mjs?v=19'
+		import { buildOldLife } from './src/oldLife.mjs?v=20'
 		import { palaceSolids } from './src/shirvanshahsCore.mjs?v=2'
 		import { monumentSolids, offMonuments } from './src/oldMonumentsCore.mjs?v=3'
 		import { landmarkSolids } from './src/oldLandmarksCore.mjs?v=4'
 		import { buildFountainsSquare } from './src/fountainsSquare.mjs?v=2'
 		import { CornerShade, addShade } from './src/cornerShade.mjs?v=1'
 		import { inView } from './src/viewSieve.mjs?v=1'
-		import { createDress } from './src/dress.mjs?v=1'
+		import { createDress } from './src/dress.mjs?v=2'
+		import { createStreetFronts } from './src/streetFronts.mjs?v=1'
 		import { awayShapes } from './src/awayShapes.mjs?v=1'
 		import { shed } from './src/lean.mjs?v=1'
-		import { buildNizami } from './src/nizami.mjs?v=6'
-		import { prepare as prepareNizami, clearPaving, LIONS, offSteps } from './src/nizamiCore.mjs?v=4'
+		import { buildNizami } from './src/nizami.mjs?v=7'
+		import { prepare as prepareNizami, clearPaving, LIONS, offSteps } from './src/nizamiCore.mjs?v=5'
 		import { inSquare, plant, toLocal, toLonLat } from './src/fountainsSquareCore.mjs?v=1'
 		import { oldCitySteps } from './src/oldCitySteps.mjs?v=7'
 		import { loadTerrain, installTerrain, terrainMode, baseOf, FootprintIndex, baseFromFootprints, baseConstant, drapeFine, liftBounds } from './src/terrain.mjs?v=17'
@@ -1046,7 +1047,7 @@
 		const CITY_R = nearChoice({ search: location.search, small: SMALL }), CITY_AT = proj(49.8367, 40.3708)
 		const streetsReq = new Promise(res => {
 			try {
-				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=21', location.href), { type: 'module' })
+				const w = streetWorker = new Worker(new URL('./src/streetWorker.mjs?v=22', location.href), { type: 'module' })
 				const asked = new Map() // the detailed tiles are asked for one by one, and the worker stays with them
 				const done = d => { clearTimeout(late); if (!d.keys) { res(d); w.terminate(); return } res({ ...d, near: key => new Promise((ok, no) => { asked.set(key, [ok, no]); w.postMessage({ near: key }) }) }) }, late = setTimeout(() => done({ error: 'no answer in 30 s' }), 30000)
 				w.onmessage = ({ data: d }) => { if (!d.key) return done(d); const q = asked.get(d.key); asked.delete(d.key); if (q) d.tile ? q[0](d.tile) : q[1](new Error(d.error)) }
@@ -1160,6 +1161,9 @@
 			scene.add(far); farCity = null
 		}
 		const dressed = SMALL ? null : createDress({ scene, ground }) // real stone on the plain blocks near by (dress.mjs)
+		// and, close to the eye, their walls as on Nizami (streetFronts.mjs); ?plainfronts: without them, to compare
+		const streetFronts = SMALL || /[?&]plainfronts\b/.test(location.search) ? null : createStreetFronts({ scene, ground, dressed, outlines: buildingsDoc.buildings.filter(b => !b.mh).map(b => b.r.slice(0, -1).map(([lon, lat]) => proj(lon, lat))), streets: [...roadsDoc.roads, ...(roadsDoc.minor || []), ...(roadsDoc.paths || [])].map(r => r.p.map(([lon, lat]) => proj(lon, lat))) })
+		if (streetFronts) fetchJSON('./data/street_shops.json?v=1').then(d => d && streetFronts.stock(d, proj))
 		const standIns = {} // per downloaded model, the plain buildings standing in for it (below)
 		for (const b of buildingsDoc.buildings) {
 			if (isFlameTower(b)) { flameTowers.push(b); continue } // replaced by lofted flames below
@@ -1201,7 +1205,8 @@
 			bw.base = b.base || 0; bw.foot = b.foot || 0
 			const roof = pitch || { kind: 'flat', colour: roofColour(b, r1, r2) }
 			try { bw.building(ring, holes, b.h, mh, isGlass(b) ? GLASS_K : sov ? sov.cls : st || b.k, r1, wall, roof, tiers, sov && sov.edges, !!(b.oc || b.ph), stepOf.get(b)) } catch (e) { continue }
-			if (dressed && !b.oc && !b.ph && !mh && !tiers && !pitch && !isGlass(b)) dressed.add({ P: ring, h: b.h, cls: sov ? sov.cls : st || b.k, seed: r1, edges: sov && sov.edges, wall, base: bw.base })
+			let plain = null
+			if (dressed && !b.oc && !b.ph && !mh && !tiers && !isGlass(b)) { plain = { P: ring, h: b.h, cls: sov ? sov.cls : st || b.k, seed: r1, edges: sov && sov.edges, wall, base: bw.base, pitch: !!pitch }; if (!pitch) dressed.add(plain); streetFronts?.add(plain) }
 			if (b.oc || b.ph) oldHouses.push({ id: b, front: fronts.find(f => insideRing(...f.p, ring)), P: ring, holes, h: b.h, base: bw.base, foot: bw.foot, from: mh, wall, step: stepOf.get(b) })
 			if (sov) {
 				// lift machine rooms on the roof over each stairwell of the taller blocks (the shader's stair bays)
@@ -1218,6 +1223,7 @@
 				const from = balconyList.length
 				const grid = st && stoneGrid(st, b.h) // few on the stone ones, on their own storeys
 				balconySlots(ring, b.h, r1 * 1000 + bi, balconyList, grid ? { fh: grid.fh, ww: grid.ww, centre: 0.5, floors: grid.n - 2, colShare: st === STALIN ? 0.12 : 0.25 } : {})
+				if (plain && balconyList.length > from) { plain.flats = []; for (let i = from; i < balconyList.length; i += 7) plain.flats.push([balconyList[i], balconyList[i + 1], balconyList[i + 4]]) } // streetFronts.mjs: a door behind each
 				for (let i = from + 4; i < balconyList.length; i += 7) balconyList[i] += bw.base
 			}
 			// aerials on the flat roofs of the blocks and the older houses (antennas.mjs); none on phones
@@ -1366,6 +1372,8 @@
 		})
 		oldTown.group.userData.past = 'some' // the Old City's houses, not the ones copied from photos elsewhere
 		scene.add(oldTown.group)
+		// those copied from photos outside it stand in relief too close by; on Nizami over the shops, which nizami.mjs has drawn, and not where a whole front is its own
+		if (streetFronts) for (const H of oldTown.laid) { if (H.id?.oc || H.from) continue; const on = H.front?.name === 'Nizami'; if (on && !H.front.faces.some(f => !f.yard && /[a-z]/i.test(f.rows.join('')))) continue; streetFronts.copy(H, on ? 4.4 : 0, v => oldTown.bare(H.id, v)) }
 		const oldLife = oldTown.life && buildOldLife(oldTown.life, ground, { uNight, small: SMALL }), oldLamps = [...oldTown.lamps, ...(oldLife ? oldLife.lamps : [])]
 		if (oldLife) scene.add(oldLife.group)
 		const oldLampHeads = buildLampHeads(oldLamps.map(([x, y, z]) => [x, y, z]), uNight, 0.8); scene.add(oldLampHeads.points)
@@ -2945,6 +2953,7 @@
 			prof.mark('lamps, glints')
 			{ const f = camera.getWorldDirection(new THREE.Vector3()); if (play.bus) roadBuses.push(play.bus); const low = !longAgo() && camera.position.y - ground(camera.position.x, camera.position.z) < 45; closeCars.begin(dtSec, camera.position, playWorld?.loose ?? [], low); if (playWorld && cine.mode !== 'drive') playWorld.update(dtSec, camera.position.x, camera.position.z); play.foot(dtSec, cine.mode === 'walk' && !longAgo()); traffic.update(dtSec, { finer: closeCars.finer, player: play.bus, cam: camera.position, sig: uSig.value, hour: virtual / 3600000 + 4, night: uNight.value, viewportHeight: renderer.domElement.height / baseDpr, fwd: [f.x, f.z], buses: roadBuses }); closeCars.end() }
 			prof.mark('traffic')
+			streetFronts?.update(camera, uNight.value, (virtual / 3.6e6 + 4) % 24, !longAgo())
 			dressed?.update(camera.position, !longAgo())
 			pedestrians.update(dtSec, { car: play.player, cam: camera.position, hour: virtual / 3600000 + 4, above: camera.position.y - ground(camera.position.x, camera.position.z) })
 			prof.mark('pedestrians')
@@ -3080,7 +3089,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { dressed, awayWalls, get streetLod() { return streetLod }, parked: parkedCars, ground, play, theWorld, closeCars, walk, prof, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), houseTiles: () => gbaLod && gbaLod.stats(), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { streetFronts, dressed, awayWalls, get streetLod() { return streetLod }, parked: parkedCars, ground, play, theWorld, closeCars, walk, prof, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), houseTiles: () => gbaLod && gbaLod.stats(), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>

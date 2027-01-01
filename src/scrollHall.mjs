@@ -3,10 +3,10 @@
 // panels, the dark fronts and the pebble-dashed side by Rəsul Rza are from it; the portal to the next house's part of the passage
 // (passageHall.mjs) is from a visitor's photo of 2026, its place in the wall a guess.
 import * as THREE from './three.mjs?v=1'
-import * as K from './scrollHouseCore.mjs?v=1'
-import { strip } from './reliefKitCore.mjs?v=1'
-import { TINT, rnd } from './grooved.mjs?v=3'
-import { front, TRIMS, BASE, STONE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=4'
+import * as K from './scrollHouseCore.mjs?v=2'
+import { strip } from './reliefKitCore.mjs?v=2'
+import { TINT, rnd } from './grooved.mjs?v=4'
+import { front, TRIMS, BASE, STONE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=5'
 
 const [A, B] = K.WALLS[0], u = [(B[0] - A[0]) / K.LEN[0], (B[1] - A[1]) / K.LEN[0]], O = [A[0] - u[0] * 4, A[1] - u[1] * 4], END = [A[0] + u[0] * 16, A[1] + u[1] * 16] // laid out along the lane's wall, drawn out both ways
 const h = p => { const a = p[0] - O[0], b = p[1] - O[1]; return [a * u[0] + b * u[1], a * u[1] - b * u[0]] }, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z)

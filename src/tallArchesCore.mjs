@@ -3,7 +3,7 @@
 // reference only: it shows the western two bays closely and the others from the side; all five look alike. The shop's name
 // is from photos of 2026. Heights are read off against Nizami 50's, so are good to some 0.3 m. No three.js: tallArches.mjs
 // draws it, scripts/test_tall_arches.mjs checks it.
-import { strip } from './reliefKitCore.mjs?v=1'
+import { strip } from './reliefKitCore.mjs?v=2'
 
 export const A = [275.5, 217.5], B = [246.4, 208.4] // left to right as the street sees it
 export const STRIP = strip([[A, B]]), { END, bend } = STRIP

@@ -4,7 +4,7 @@
 // is far too coarse for a sill (1.8 m a pixel): the shader finds the sun's shadows, the hollows and the dirt from the
 // strip's own relief.
 import * as THREE from './three.mjs?v=1'
-import { SKIN, Z0, ZR, Y0, YR, relief } from './reliefKitCore.mjs?v=1'
+import { SKIN, Z0, ZR, Y0, YR, relief } from './reliefKitCore.mjs?v=2'
 import { ask } from './farCells.mjs?v=1'
 
 export const STONE = 0xd6bc94, TRIMS = 0xdfc9a5, BASE = 0xa9967a, IRON = 0x17181a, PVC = 0xe9e8e3, WOOD = 0x8a4a22, GREY = 0x3b3c40
@@ -201,8 +201,8 @@ export function grain() {
 	return t
 }
 const num = v => v.toFixed(5)
-const RELIEF = `uniform sampler2D hRelief; uniform float hLong; varying vec3 hP; varying vec2 hT;
-	vec4 hAt(vec2 p) { vec4 t = textureLod(hRelief, vec2(p.x / hLong, (p.y - ${num(Y0)}) / ${num(YR)}), 0.0); t.rgb = t.rgb * ${num(ZR)} + ${num(Z0)}; return t; }
+const RELIEF = `uniform sampler2D hRelief; uniform float hLong, hTall; varying vec3 hP; varying vec2 hT;
+	vec4 hAt(vec2 p) { vec4 t = textureLod(hRelief, vec2(p.x / hLong, (p.y - ${num(Y0)}) / hTall), 0.0); t.rgb = t.rgb * ${num(ZR)} + ${num(Z0)}; return t; }
 	float hHollow(vec3 p) {
 	#ifdef HDEEP
 		if (p.z < -0.5) return p.y > HDEEP ? 1.0 : 0.62; // set back behind the front: the strip's relief says nothing there
@@ -215,7 +215,7 @@ const RELIEF = `uniform sampler2D hRelief; uniform float hLong; varying vec3 hP;
 	#endif
 		if (l.z < 0.02) return 0.0;
 		float len = min((1.75 - p.z) / l.z, 3.2), lit = 1.0, j = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584))));
-		for (int i = 0; i < 44; i++) { float s = (float(i) + 0.5 + 0.5 * j) / 44.0; s = 0.03 + len * s * (0.3 + 0.7 * s); vec3 q = p + l * s; float over = textureLod(hRelief, vec2(q.x / hLong, (q.y - ${num(Y0)}) / ${num(YR)}), 0.0).r * ${num(ZR)} + ${num(Z0)} - q.z; lit = min(lit, 1.0 - smoothstep(0.015, 0.05 + 0.03 * s, over)); if (lit < 0.01) break; }
+		for (int i = 0; i < 44; i++) { float s = (float(i) + 0.5 + 0.5 * j) / 44.0; s = 0.03 + len * s * (0.3 + 0.7 * s); vec3 q = p + l * s; float over = textureLod(hRelief, vec2(q.x / hLong, (q.y - ${num(Y0)}) / hTall), 0.0).r * ${num(ZR)} + ${num(Z0)} - q.z; lit = min(lit, 1.0 - smoothstep(0.015, 0.05 + 0.03 * s, over)); if (lit < 0.01) break; }
 		return lit;
 	}`
 const SUNLIT = `#include <lights_fragment_begin>
@@ -224,10 +224,10 @@ const SUNLIT = `#include <lights_fragment_begin>
 	#endif`
 const VERT = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aP; attribute vec2 aT; varying vec3 hP; varying vec2 hT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nhP = aP; hT = aT;') }
 
-function stoneMaterial(uRelief, long, uFlood, wash, deep) {
+export function stoneMaterial(uRelief, long, uFlood, wash, deep, tall = YR) { // tall: metres the relief's picture is high
 	const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, envMapIntensity: 0.4 }); if (deep) m.defines = { ...m.defines, HDEEP: deep.toFixed(2) }
 	m.onBeforeCompile = sh => {
-		Object.assign(sh.uniforms, { hRelief: uRelief, hLong: { value: long }, hGrain: { value: grain() }, uFlood, hWash: { value: new THREE.Vector3(...wash) } }); VERT(sh)
+		Object.assign(sh.uniforms, { hRelief: uRelief, hLong: { value: long }, hTall: { value: tall }, hGrain: { value: grain() }, uFlood, hWash: { value: new THREE.Vector3(...wash) } }); VERT(sh)
 		sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aK; varying float hK; varying vec3 hN; attribute vec3 aN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nhK = aK * 10.0; hN = aN;')
 		sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 			uniform sampler2D hGrain; uniform float uFlood; uniform vec3 hWash; varying float hK; varying vec3 hN; ${RELIEF}
@@ -264,10 +264,10 @@ function stoneMaterial(uRelief, long, uFlood, wash, deep) {
 	m.customProgramCacheKey = () => 'relief-stone' + (deep || '')
 	return m
 }
-function glassMaterial(uRelief, long, uNight, uOn, deep, mirror) {
+export function glassMaterial(uRelief, long, uNight, uOn, deep, mirror, tall = YR) {
 	const m = new THREE.MeshStandardMaterial({ color: mirror || 0x0b0d0f, metalness: mirror ? 0.85 : 0, roughness: 0.04, envMapIntensity: mirror ? 1.5 : 1.1 }); if (deep || mirror) m.defines = { ...m.defines, ...(deep && { HDEEP: deep.toFixed(2) }), ...(mirror && { HMIRROR: 1 }) }
 	m.onBeforeCompile = sh => {
-		Object.assign(sh.uniforms, { hRelief: uRelief, hLong: { value: long }, uNight, uOn }); VERT(sh)
+		Object.assign(sh.uniforms, { hRelief: uRelief, hLong: { value: long }, hTall: { value: tall }, uNight, uOn }); VERT(sh)
 		sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aW; attribute float aS; varying vec4 hW; varying float hS; varying vec3 hV;').replace('#include <begin_vertex>', '#include <begin_vertex>\nhW = aW; hS = aS; hV = (modelMatrix * vec4(position, 1.0)).xyz - cameraPosition;')
 		sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 			uniform float uNight, uOn; varying vec4 hW; varying float hS; varying vec3 hV; ${RELIEF} vec3 hRoom = vec3(0.0); float hShade = 1.0;`)
@@ -322,7 +322,7 @@ let nearOnly = false
 export function near(build) { nearOnly = true; try { return build() } finally { nearOnly = false } } // for the worker: a front's build function gives nearParts()
 
 // the corners that `use` wants, bent round the strip: { attribute: [array, numbers a corner, normalised] }
-function place(strip, at, y, G, use) {
+export function place(strip, at, y, G, use) {
 	let n = 0; for (const k of G.kind) if (use(k)) n++
 	const pos = new Float32Array(n * 3), aP = new Float32Array(n * 3), normal = new Int8Array(n * 4), aN = new Int8Array(n * 4), aT = new Int16Array(n * 2), color = new Uint8Array(n * 4), aK = new Uint8Array(n * 4), B = v => Math.round(v * 127)
 	const O = at([0, 0]), ex = at([1, 0])[0] - O[0], ez = at([0, 1])[1] - O[1]; let last = NaN, b = null
@@ -333,12 +333,12 @@ function place(strip, at, y, G, use) {
 		pos[p] = O[0] + (b.p[0] + b.n[0] * z) * ex; pos[p + 1] = y + h; pos[p + 2] = O[1] + (b.p[1] + b.n[1] * z) * ez; aP[p] = x; aP[p + 1] = h; aP[p + 2] = z
 		normal[q] = B(b.t[0] * nx + b.n[0] * nz); normal[q + 1] = B(ny); normal[q + 2] = B(-(b.t[1] * nx + b.n[1] * nz)); normal[q + 3] = 127
 		aN[q] = B(nx); aN[q + 1] = B(ny); aN[q + 2] = B(nz); aN[q + 3] = 127; aT[p / 3 * 2] = Math.round(b.t[0] * 32767); aT[p / 3 * 2 + 1] = Math.round(-b.t[1] * 32767)
-		for (let j = 0; j < 3; j++) color[q + j] = Math.round(G.col[i * 3 + j] * 255); color[q + 3] = 255; aK[q] = Math.round(G.kind[i] / 10 * 255); aK[q + 3] = 255
+		for (let j = 0; j < 3; j++) color[q + j] = Math.min(255, Math.round(G.col[i * 3 + j] * 255)); color[q + 3] = 255; aK[q] = Math.round(G.kind[i] / 10 * 255); aK[q + 3] = 255
 	}
 	return { position: [pos, 3], normal: [normal, 4, true], aP: [aP, 3], aN: [aN, 4, true], aT: [aT, 2, true], color: [color, 4, true], aK: [aK, 4, true] }
 }
-const geometry = o => { const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(o)) g.setAttribute(k, new THREE.BufferAttribute(...a)); return g }
-const picture = R => { const t = new THREE.DataTexture(R.data, R.w, R.h); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t }
+export const geometry = o => { const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(o)) g.setAttribute(k, new THREE.BufferAttribute(...a)); return g }
+export const picture = R => { const t = new THREE.DataTexture(R.data, R.w, R.h); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t }
 const reliefOf = (strip, G, px) => relief(strip.END, G.pos, i => G.kind[i * 3] < GLOWING, px)
 // all of the front as seen from near by, nothing in it but arrays
 function nearParts(strip, { paint, tint, at, y }) {
@@ -352,10 +352,18 @@ function next() {
 	if (busy || !wanted.size) return
 	const job = busy = [...wanted].sort((a, b) => a.d - b.d)[0]; wanted.delete(job)
 	const done = parts => { busy = null; job.got(parts); next() }, here = why => { if (why) console.warn('reliefWorker', why); worker = false; done(nearParts(job.strip, job.o)) }
-	if (worker === null) try { worker = new Worker(new URL('./reliefWorker.mjs?v=3', import.meta.url), { type: 'module' }) } catch (e) { return here(e) }
+	if (worker === null) try { worker = new Worker(new URL('./reliefWorker.mjs?v=4', import.meta.url), { type: 'module' }) } catch (e) { return here(e) }
 	if (!worker) return void setTimeout(here, 0)
 	const O = job.o.at([0, 0]); worker.onmessage = e => e.data.error ? here(e.data.error) : done(e.data); worker.onerror = e => { e.preventDefault(); worker.terminate(); here(e.message || 'did not start') }
 	worker.postMessage({ name: job.name, args: job.o.args, y: job.o.y, O, ex: job.o.at([1, 0])[0] - O[0], ez: job.o.at([0, 1])[1] - O[1] })
+}
+
+// the glass of the panes as place() gives it, with each one's window and seed
+export function glassParts(strip, at, y, panes) {
+	const cuts = builder(strip).cuts, P = { pos: [], nor: [], col: [], kind: [] }, W = [], Q = []
+	for (const [x0, x1, y0, y1, z, s, a, b, c, d, e = z] of panes) { const X = cuts(x0, x1), l = Math.hypot(e - z, x1 - x0); for (let i = 1; i < X.length; i++) for (const [x, v] of [[X[i - 1], y0], [X[i], y0], [X[i], y1], [X[i - 1], y0], [X[i], y1], [X[i - 1], y1]]) { P.pos.push(x, v, z + (e - z) * (x - x0) / (x1 - x0)); P.nor.push((z - e) / l, 0, (x1 - x0) / l); P.col.push(1, 1, 1); P.kind.push(0); W.push(a, b, c, d); Q.push(s) } }
+	const { position, normal, aP, aT } = place(strip, at, y, P, () => true)
+	return { position, normal, aP, aT, aW: [new Float32Array(W), 4], aS: [new Float32Array(Q), 1] }
 }
 
 export function front(name, strip, o) {
@@ -365,9 +373,7 @@ export function front(name, strip, o) {
 	const mat = stoneMaterial(uRelief, strip.END, uFlood, wash, deep), solid = (what, g) => { const m = new THREE.Mesh(g, mat); m.name = what; m.receiveShadow = true; group.add(m); return m }
 	const empty = () => geometry(place(strip, at, y, { kind: [] }, isStone)), body = solid('stone-near', empty()), iron = solid('iron-near', empty()), farBody = solid('stone-far', geometry(place(strip, at, y, G, () => true))), away = solid('stone-away', empty()); body.visible = iron.visible = away.visible = false
 	let thin = false; ask(farBody.geometry, { on: 'aP', cell: THIN, apart: 'color', spare: 0.02, bars: [METAL, LEAF].map(k => Math.round(k / 10 * 255)) }, ([o]) => { away.geometry = o.away; thin = true })
-	const cuts = builder(strip).cuts, P = { pos: [], nor: [], col: [], kind: [] }, W = [], Q = []
-	for (const [x0, x1, y0, y1, z, s, a, b, c, d, e = z] of panes) { const X = cuts(x0, x1), l = Math.hypot(e - z, x1 - x0); for (let i = 1; i < X.length; i++) for (const [x, v] of [[X[i - 1], y0], [X[i], y0], [X[i], y1], [X[i - 1], y0], [X[i], y1], [X[i - 1], y1]]) { P.pos.push(x, v, z + (e - z) * (x - x0) / (x1 - x0)); P.nor.push((z - e) / l, 0, (x1 - x0) / l); P.col.push(1, 1, 1); P.kind.push(0); W.push(a, b, c, d); Q.push(s) } }
-	const { position, normal, aP, aT } = place(strip, at, y, P, () => true), glass = new THREE.Mesh(geometry({ position, normal, aP, aT, aW: [new Float32Array(W), 4], aS: [new Float32Array(Q), 1] }), glassMaterial(uRelief, strip.END, uNight, uOn, deep, mirror)); glass.receiveShadow = true; group.add(glass)
+	const glass = new THREE.Mesh(geometry(glassParts(strip, at, y, panes)), glassMaterial(uRelief, strip.END, uNight, uOn, deep, mirror)); glass.receiveShadow = true; group.add(glass)
 	const marks = Array.from({ length: Math.ceil(strip.END / 4) + 1 }, (_, i) => at(strip.bend(Math.min(strip.END, i * 4)).p)) // along the front, to tell how far off the eye is
 	group.userData = { triangles: 0, glass: painted.length, afar: G.kind.length / 3 }
 	const swap = (parts, t) => { for (const [m, a] of [[body, parts?.stone], [iron, parts?.iron]]) { m.geometry.dispose(); m.geometry = a ? geometry(a) : empty() } if (uRelief.value !== rough) uRelief.value.dispose(); uRelief.value = t; group.userData.triangles = parts?.triangles || 0 }

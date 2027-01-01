@@ -2,12 +2,12 @@
 // parts of the house of scrolls, which is one work with them; its own are the columned doorway under a broken pediment with a
 // cartouche, the glazed balcony and the glass terrace on the roof.
 import * as THREE from './three.mjs?v=1'
-import * as K from './madoHouseCore.mjs?v=1'
-import { SKIN } from './reliefKitCore.mjs?v=1'
-import { TINT, potted, stoneRail } from './grooved.mjs?v=3'
-import { lathe } from './xaqani.mjs?v=3'
-import { street, storeys, pipe } from './scrollHouse.mjs?v=3'
-import { front, scroll, tube, curve, column, cooler, foliage, STONE, TRIMS, IRON, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=4'
+import * as K from './madoHouseCore.mjs?v=2'
+import { SKIN } from './reliefKitCore.mjs?v=2'
+import { TINT, potted, stoneRail } from './grooved.mjs?v=4'
+import { lathe } from './xaqani.mjs?v=4'
+import { street, storeys, pipe } from './scrollHouse.mjs?v=4'
+import { front, scroll, tube, curve, column, cooler, foliage, STONE, TRIMS, IRON, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=5'
 
 const S = SKIN, Y = K.Y, STEEL = 0x6f7c8c, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), RZ = a => new THREE.Matrix4().makeRotationZ(a)
 // sign(wall, x0, x1, y0, y1, z, name, look), x along that wall -> as reliefKit.mjs' front()

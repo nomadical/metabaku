@@ -5,8 +5,8 @@
 // the houses on both sides, which are one work with it (the house of scrolls, and the one next towards the square in a public
 // 360° photo of July 2021: axes 4 m apart, columns by the third floor's windows, their hoods joined to one wave).
 // No three.js: passageHouse.mjs and passageHall.mjs draw it, scripts/test_passage_house.mjs checks this.
-import { strip } from './reliefKitCore.mjs?v=1'
-import { Y as SCROLLS, PASSAGE as THROUGH, WALLS as NEXT } from './scrollHouseCore.mjs?v=1'
+import { strip } from './reliefKitCore.mjs?v=2'
+import { Y as SCROLLS, PASSAGE as THROUGH, WALLS as NEXT } from './scrollHouseCore.mjs?v=2'
 
 const W = [164, 131.6], E = NEXT[0][0], BACK_W = [152.1, 153.1], X = [181.6, 149.4] // the front's two ends and where its side walls run to
 export const WALLS = [[W, E]], LEN = [Math.hypot(E[0] - W[0], E[1] - W[1])]
