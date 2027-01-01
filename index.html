@@ -560,7 +560,7 @@
 		import { headwayOf, keepTrip } from './src/busService.mjs?v=1'
 		import { buildNetwork, busesAt, attachSignals, attachLanes } from './src/busSim.mjs?v=24'
 		import earcut from './lib/earcut-2.2.4.mjs'
-		import { gbaTiler, GBA_TILE, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=17'
+		import { gbaTiler, GBA_TILE, gbaColliders, gbaHouse, gbaFarMaterial } from './src/gbaBuildings.mjs?v=18'
 		import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
 		import { buildMetro, trainsAt } from './src/metroSim.mjs?v=6'
 		import { createMetroCars } from './src/metroCars.mjs?v=26'
@@ -682,7 +682,7 @@
 		import { CornerShade, addShade } from './src/cornerShade.mjs?v=1'
 		import { inView } from './src/viewSieve.mjs?v=1'
 		import { createDress } from './src/dress.mjs?v=2'
-		import { createStreetFronts } from './src/streetFronts.mjs?v=1'
+		import { createStreetFronts } from './src/streetFronts.mjs?v=2'
 		import { awayShapes } from './src/awayShapes.mjs?v=1'
 		import { shed } from './src/lean.mjs?v=1'
 		import { buildNizami } from './src/nizami.mjs?v=7'
@@ -1035,7 +1035,7 @@
 		// the GBA houses: downloaded, parsed and built into tiles by a worker (gbaWorker.mjs), started now
 		const GBA_URL = new URL('./data/buildings_gba.json?v=27', location.href).href
 		let gbaWorker = null
-		if (!LITE) try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=26', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
+		if (!LITE) try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=27', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
 		// the bus lane worker (laneWorker.mjs), started now so it has loaded by the time it gets the roads: a
 		// worker's script loads through this thread, which is then busy building the city for seconds
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself
@@ -1212,6 +1212,7 @@
 				if (!SMALL && r2 < 0.85) {
 					const from = balconyList.length
 					balconySlots(ring, b.h, r1 * 1000 + bi, balconyList, { fh: sov.fh, ww: SOV_WW, centre: 0.5, floors: sov.n - 1, colShare: sov.cls === 10 ? 0.4 : 0.55, edgeOk: i => sov.edges[i] === sov.cls })
+					if (plain && balconyList.length > from) { plain.flats = []; for (let i = from; i < balconyList.length; i += 7) plain.flats.push([balconyList[i], balconyList[i + 1], balconyList[i + 4]]) }
 					for (let i = from + 4; i < balconyList.length; i += 7) balconyList[i] += bw.base
 				}
 			}
@@ -2598,6 +2599,7 @@
 		// loading screen meanwhile. On phones they don't cast shadows: ~4.5M more vertices in the shadow pass.
 		gbaReady.then(r => r && setTimeout(() => {
 			gbaHouses = r.houses
+			streetFronts?.addMany(gbaHouses, i => gbaHouse(gbaHouses, i, { wallColour })) // their walls in relief near by as well
 			const gbaMesh = new THREE.Mesh(new THREE.BufferGeometry(), buildingMat)
 			terrainMode(gbaMesh, 'base')
 			gbaMesh.castShadow = !SMALL

@@ -20,6 +20,16 @@ for (const [cls, h] of [[8, 12.8], [8, 9.6], [8, 18], [8, 5], [13, 20], [14, 28]
 	}
 	n += D.openings.length
 }
+// Soviet blocks: a stairwell every sixth bay on the entrance side, nothing on the gable ends, a door behind each balcony
+for (const [cls, h] of [[10, 16], [11, 28.8], [12, 51.2]]) for (const seed of [0.2, 0.8]) for (const a of [0, 0.7]) {
+	assert.ok(canFront(cls, h)); const P = turn([[0, 0], [66, 0], [66, 12], [0, 12]], a), seen = seenWalls(P, () => false, () => true), edges = [cls + 0.25, cls + 0.5, cls, cls + 0.5], house = { h, cls, seed, seen, edges }, D = layout(house), why = `class ${cls}, ${h} m`, on = i => D.openings.filter(o => o.wall.i === i)
+	assert.equal(on(1).length + on(3).length, 0, why + ': a window in a blind end'); assert.ok(on(0).filter(o => o.t === 'entry').length >= 2, why + ': no doors'); assert.equal(on(2).filter(o => o.t === 'entry').length, 0)
+	for (const o of D.openings) { assert.ok(o.x0 > o.wall.x0 && o.x1 < o.wall.x1 && o.y1 > o.y0 + 0.5 && o.y1 < h - 0.3, why); for (const q of D.openings) if (q !== o && q.wall === o.wall) assert.ok(q.x0 >= o.x1 || q.x1 <= o.x0 || q.y0 >= o.y1 || q.y1 <= o.y0, `${why}: two openings in one place`) }
+	for (const lift of [0.5, 1.2, 2.2]) { const E = layout({ ...house, seen: seen.map(s => ({ ...s, rise: [lift, lift] })) }); assert.ok(E.openings.filter(o => o.t === 'entry').length >= 2, `${why}: no doors where the street stands ${lift} m over its floor`); for (const o of E.openings) if (o.low) { assert.ok(o.y0 >= lift - 0.01 && o.y1 > o.y0 + 0.5, why); for (const q of E.openings) if (q !== o && q.wall === o.wall) assert.ok(q.x0 >= o.x1 || q.x1 <= o.x0 || q.y0 >= o.y1 || q.y1 <= o.y0, why) } }
+	const o = on(2).find(o => o.f === 3 && !o.cooler), { w } = o.wall.s, u = o.wall.x0 + o.wall.s.b - o.x, B = layout({ ...house, flats: [[w.tx * u + w.nx * w.out, w.tz * u + w.nz * w.out, 3 * D.G.fh]] })
+	assert.deepEqual(B.openings.filter(o => o.door).map(q => [q.f, q.x]), [[3, o.x]], why)
+	const p = streetParts({ ...house, wall: 0xb8a888, trim: 0xd0c8b8, foot: 0x807868, y: 0 }); assert.ok(p.triangles < 260000, `${why}: ${p.triangles} triangles`); for (const g of [p.stone, p.iron, p.glass]) assert.ok(g.position[0].every(Number.isFinite), why); n += D.openings.length
+}
 const P = [[0, 0], [28, 0], [28, 14], [0, 14]], half = seenWalls(P, (x, z) => z < 0 && x < 12, () => false)
 assert.ok(half[0].b - half[0].a > 15 && half[0].b - half[0].a < 17, 'what a neighbour hides is left out'); assert.ok(half.every(s => !s.street))
 assert.equal(seenWalls(P, () => true, () => true).filter(Boolean).length, 0)

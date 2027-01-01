@@ -11,8 +11,9 @@ import { SKIN } from './reliefKitCore.mjs?v=2'
 export const GAP = 3 // m between two walls on the strip, so that neither's shadow falls on the other
 export const LOW = 2, STYLES = [HIST, STALIN, NEW_STONE, PLAIN, LOW], MIN_WALL = 2.2
 // LOW: the small old houses, under 8 m (under 6 m in the oil-boom centre), which dress.mjs leaves alone
-export const styleFor = (cls, h) => styleOf(cls, h) || (h >= 2.6 && h < 8 && (cls === 8 || cls >= 0 && cls < 3) ? LOW : 0)
-export const canFront = (cls, h) => STYLES.includes(styleFor(cls, h)) && h <= 48
+export const styleFor = (cls, h) => styleOf(cls, h) || (h >= 2.2 && h < 8 && (cls === 8 || cls >= 0 && cls < 3) ? LOW : 0)
+const soviet = style => style >= 10 && style < 13 // five-storey blocks, nine-storey slabs, towers (buildingGeo.mjs' sovietType)
+export const canFront = (cls, h) => soviet(styleFor(cls, h)) ? h <= 60 : STYLES.includes(styleFor(cls, h)) && h <= 48
 const gridFor = (style, h) => style === LOW ? { n: Math.max(1, Math.floor(h / 2.8)), fh: h / Math.max(1, Math.floor(h / 2.8)), ww: 3.4 } : gridOf(style, h)
 const openFor = (style, G, f) => style === LOW ? { x: 0.085, hw: 0.935, y0: 0.3 * G.fh, y1: 0.82 * G.fh, arch: false } : openingOf(style, G, f)
 const roll = (a, b, c = 0) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v) }
@@ -64,7 +65,8 @@ const lookOf = (kind, r) => kind === 'pharmacy' ? 'green' : kind === 'food' ? ['
 export function layout(house) {
 	if (house.photo) return copied(house)
 	const { h, cls, seed = 0, seen, shops = [], pitch = false, flats = [] } = house
-	const style = styleFor(cls, h), G = gridFor(style, h), strip = stripOf(seen), R = (a, b = 0) => roll(seed * 97 + 1, a, b), stone = style !== PLAIN && style !== LOW, hist = style === HIST
+	const style = styleFor(cls, h); if (soviet(style)) return block(house, style)
+	const G = gridFor(style, h), strip = stripOf(seen), R = (a, b = 0) => roll(seed * 97 + 1, a, b), stone = style !== PLAIN && style !== LOW, hist = style === HIST
 	const wealth = hist ? 0.25 + 0.75 * R(1) : style === STALIN ? 0.75 : style === NEW_STONE ? 0.45 : 0.1
 	const lots = {
 		wealth, head: hist ? (R(2) < 0.4 ? 'arch' : R(2) < 0.65 ? 'flatarch' : 'flat') : 'flat', hood: wealth < 0.35 ? 'none' : ['pediment', 'shelf', 'key', 'shelf', 'pediment'][Math.floor(R(3) * 5)], hood2: wealth < 0.5 ? 'none' : ['shelf', 'key', 'none'][Math.floor(R(4) * 3)],
@@ -108,6 +110,38 @@ export function layout(house) {
 		W.bays = B
 	}
 	return { strip, style, stone, pitch, G, h, top, lots, walls, openings, balconies, signs, seed }
+}
+// A Soviet block: a panel (or sawn stone) a bay, one window in each; on the entrance side a stairwell every sixth bay, its landing
+// windows half a storey up over the door; blind gable ends. edges: which side each wall is: its class, + 0.25 entrances, + 0.5 blind
+function block({ h, seed = 0, seen, shops = [], flats = [], edges = [] }, style) {
+	const G = gridOf(style, h), { fh, ww } = G, strip = stripOf(seen), R = (a, b = 0) => roll(seed * 97 + 1, a, b), sawn = style === 10 && seed < 0.55, openings = [], signs = [], walls = [], free = shops.map(s => ({ ...s }))
+	const lots = { wealth: 0.1, head: 'flat', hood: 'none', hood2: 'none', cornice: 'plain', parapet: 'solid', piers: 'none', foot: 'plain', gas: R(12) < 0.7 }, rows = style > 10 && (seed * 7.13) % 1 < 0.4 // shops all along its foot
+	for (const q of strip.walls) {
+		const { s } = q, { w } = s, side = (edges[q.i] ?? style) - style, blind = side > 0.4, doors = side > 0.15 && !blind, B = []
+		const W = { ...q, street: s.street, m0: s.m0, m1: s.m1, portal: -1, blind, seams: [], bays: B }; walls.push(W)
+		for (let b = Math.ceil((s.a + 0.3) / ww); b * ww < s.b - 0.3; b++) W.seams.push(q.x0 + s.b - b * ww)
+		if (blind) continue
+		const up = x => { const r = s.rise; return r ? Math.max(0, r[Math.max(0, Math.min(r.length - 1, Math.round((q.x1 - x) / q.L * (r.length - 1))))]) : 0 }
+		const hung = new Set(); for (const [x, z, y] of flats) if (Math.abs(x * w.nx + z * w.nz - w.out) < 0.4) hung.add(Math.floor((x * w.tx + z * w.tz) / ww) + ',' + Math.round(y / fh))
+		for (let b = Math.floor(s.a / ww); b * ww < s.b; b++) {
+			const u = (b + 0.5) * ww, x = q.x0 + s.b - u, stair = doors && ((b % 6) + 6) % 6 === 2, hw = stair ? 0.55 : 0.75, edge = stair ? 1.3 : hw + 0.3; if (u - edge < s.a || u + edge > s.b) continue
+			B.push({ b, x }); const k = B.length - 1, old = R(30, b + q.i * 97) < 0.18 ? 'wood' : 'pvc' // one flat over another keeps to its frames
+			for (let f = 1; f < G.n; f++) {
+				const id = k + f * 31 + q.i * 997, door = hung.has(b + ',' + f), y0 = stair ? (f + 0.5) * fh + 0.9 : f * fh + (door ? 0.12 : 0.85), y1 = stair ? y0 + 1.1 : (f + 1) * fh - 0.8
+				if (y1 < h - 0.5) openings.push({ wall: W, k, f, x, x0: x - hw, x1: x + hw, y0, y1, door, head: 'flat', landing: stair, kind: stair ? 'pvc' : R(33, id) < 0.2 ? 'pvc' : old, cooler: !stair && !door && R(31, id) < 0.2, dish: !stair && !door && R(34, id) < 0.05, id, street: s.street })
+			}
+			const lift = up(x), id = k + q.i * 997, e = { wall: W, k, f: 0, x, lift, head: 'flat', kind: old, id, street: s.street, low: true }
+			if (stair) { if (lift + 2.7 > 1.5 * fh + 0.9) continue // the door goes up with the street, as far as the first landing's window
+				 openings.push({ ...e, t: 'entry', x0: x - 0.65, x1: x + 0.65, y0: lift < 0.15 ? -0.6 : lift, y1: lift + 2.2 }); continue }
+			const at = [w.tx * u + w.nx * w.out, w.tz * u + w.nz * w.out]; let j = -1, best = ww * 1.6; if (s.street && lift < 0.7) free.forEach((g, i) => { const dx = g.x - at[0], dz = g.z - at[1], off = dx * w.nx + dz * w.nz, d = Math.abs(dx * w.tx + dz * w.tz); if (!g.used && off < 4 && off > -14 && d < best) { best = d; j = i } })
+			if (j >= 0) free[j].used = true
+			const shop = j >= 0 ? free[j] : rows && !doors && s.street && lift < 0.7 ? { kind: ['food', 'houseware', 'clothes', 'food', 'shoes', 'flowers'][Math.floor(R(27, id) * 6)], name: '', shut: R(24, id) < 0.3 } : null, half = Math.min(1.5, u - s.a - 0.22, s.b - u - 0.22)
+			if (shop) { const look = lookOf(shop.kind, R(25, id)); openings.push({ ...e, t: 'shop', x0: x - half, x1: x + half, y0: lift < 0.15 ? -0.6 : lift, y1: fh - 0.1, shop, goods: GOODS[shop.kind] ?? 7, look }); if (shop.name) signs.push({ x0: x - half + 0.08, x1: x + half - 0.08, name: shop.name, look, o: openings.at(-1) }) }
+			else { const y0 = Math.max(0.95, lift + 0.4), y1 = fh - 0.8; if (y1 - y0 > 0.5) openings.push({ ...e, t: 'window', x0: x - hw, x1: x + hw, y0, y1, bars: R(26, id) < 0.6 }) }
+		}
+		W.n = B.length
+	}
+	return { strip, style, soviet: true, stone: false, plaster: !sawn, sawn, pitch: false, G, h, top: h - 0.3, lots, walls, openings, balconies: [], signs, seed }
 }
 // A house whose openings were counted on photos (scripts/city_facades.json, laid out by oldHousesCore.mjs): they stay where they
 // were seen, with their balconies; what the surrounds and the cornice look like is drawn by lot as for the others.
