@@ -2,7 +2,7 @@
 // Guesses: the north end (drawn like the south one), the outer halves of the back, the rooms.
 import * as THREE from 'three'
 import { raise, T, facing, cypress, foliage, ASHLAR, CUT, LEAF, METAL, PLASTER, ROOF, WOOD } from './buildKit.mjs?v=6'
-import { plan } from './cityMosques.mjs?v=5'
+import { plan } from './cityMosques.mjs?v=6'
 import { line } from './letters.mjs?v=5'
 import * as K from './migrationServiceCore.mjs?v=1'
 

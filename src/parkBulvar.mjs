@@ -8,7 +8,7 @@
 // Heights are from the panoramas, whose places are only roughly known: give or take two metres. The west end is drawn
 // like the east one, which the photos show. The name over the avenue door is not drawn.
 import * as THREE from 'three'
-import { Mesher } from './stadiumMall.mjs?v=18'
+import { Mesher } from './stadiumMall.mjs?v=19'
 
 const SILVER = 0x8f9497, UNDER = 0x5b6165, WHITE = 0xd9d8d2, STRIP = 0x2c3134, GREEN = 0x22524d, GLASS = 0x6a9a90, DARK = 0x26383c, SLAB = 0xb9b4aa, SKY = 0x1f2f45, PILLAR = 0x3f6b60
 const EGG = [0x3c7a7c, 0x568f91, 0x2d6668, 0x7fa9a9]

@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { flyStep, EASY } from './birdCore.mjs?v=1'
-import { terrainMode } from './terrain.mjs?v=17'
+import { terrainMode } from './terrain.mjs?v=18'
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), turnBy = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 const SIZE = 1.15, CEILING = 420, R = 0.2

@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { wear } from './surfaceScan.mjs?v=2'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { dress, styleOf } from './dressCore.mjs?v=1'
-import { terrainMode } from './terrain.mjs?v=17'
+import { terrainMode } from './terrain.mjs?v=18'
 
 const REACH = 105, FINE = 32, CELL = 48, MOVED = 9 // m; FINE: arches and brackets are rounder nearer than that
 // how many of each shape at most

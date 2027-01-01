@@ -2,10 +2,10 @@
 // hands they share (keys, mouse, thumb), the line of text at the bottom, getting in and out of cars, and the jobs (jobs.mjs).
 // cinematic.mjs switches between them like any other camera mode.
 import * as THREE from 'three'
-import { createDrive } from './drive.mjs?v=1'
-import { createBird } from './bird.mjs?v=1'
-import { createCat } from './cat.mjs?v=1'
-import { createJobs } from './jobs.mjs?v=1'
+import { createDrive } from './drive.mjs?v=2'
+import { createBird } from './bird.mjs?v=2'
+import { createCat } from './cat.mjs?v=2'
+import { createJobs } from './jobs.mjs?v=2'
 
 const HELP = {
 	drive: '<b>click to take the wheel</b><br>WASD or arrows drive · Space handbrake · mouse looks<br>C view · H horn · J job · B back on the road · E get out',

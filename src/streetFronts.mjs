@@ -3,9 +3,9 @@
 // when he is well away. The nearest come first, and there are never more than MOST at once. Not on phones or in light mode.
 import * as THREE from 'three'
 import { stoneMaterial, glassMaterial, geometry, picture } from './reliefKit.mjs?v=6'
-import { glassMaterial as shopGlass } from './nizami.mjs?v=8'
-import { seenWalls, canFront, photoOf, LOOKS } from './streetFrontCore.mjs?v=2'
-import { terrainMode } from './terrain.mjs?v=17'
+import { glassMaterial as shopGlass } from './nizami.mjs?v=9'
+import { seenWalls, canFront, photoOf, LOOKS } from './streetFrontCore.mjs?v=3'
+import { terrainMode } from './terrain.mjs?v=18'
 import { surfaceKind } from './surfaceWeather.mjs?v=3'
 
 const MAKE = 88, SHOW = 66, HIDE = 74, DROP = 125, MOST = 44, TRIS = 4e6, CELL = 48, STEP = 5 // m; houses; triangles; the grid's square; how far one goes before looking again
@@ -49,7 +49,7 @@ export function createStreetFronts({ scene, ground, outlines, streets, dressed }
 			const b = houses.near?.find(b => b.state === 'none' && b.d < MAKE); if (!b) return
 			const H = house(b); if (!H.seen.some(Boolean)) { b.state = 'failed'; continue }
 			if (!hand) {
-				const worker = new Worker(new URL('./streetFrontWorker.mjs?v=3', import.meta.url), { type: 'module' }); hands.push(hand = { worker, job: null }); const mine = hand
+				const worker = new Worker(new URL('./streetFrontWorker.mjs?v=4', import.meta.url), { type: 'module' }); hands.push(hand = { worker, job: null }); const mine = hand
 				worker.onerror = e => { e.preventDefault(); console.warn('streetFrontWorker', e.message); broken = true; for (const h of hands) h.worker.terminate() }
 				worker.onmessage = ({ data }) => { const b = mine.job; mine.job = null; if (data.error) { console.warn('streetFrontWorker', data.error); b.state = 'failed' } else if (b.d > DROP) b.state = 'none'; else { b.state = 'here'; show(b, data.parts) } dirty = true }
 			}

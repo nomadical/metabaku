@@ -8,7 +8,7 @@
 import * as THREE from 'three'
 import { wear } from './surfaceScan.mjs?v=2'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { yanarDag } from './yanarDag.mjs?v=7'
+import { yanarDag } from './yanarDag.mjs?v=8'
 import { NOISE } from './surfaceDetail.mjs?v=28'
 
 // courtyard: OSM's ring without the little notch of the gate passage

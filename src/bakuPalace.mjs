@@ -2,7 +2,7 @@
 // Guesses: the courtyard sides, the roofs, what stands behind the open top storeys, the evening light. The sculptures before it are left out.
 import * as THREE from 'three'
 import { raise, facing, CUT, CLAD, METAL, PAVED, PLASTER, ROOF } from './buildKit.mjs?v=6'
-import { plan } from './cityMosques.mjs?v=5'
+import { plan } from './cityMosques.mjs?v=6'
 import { line } from './letters.mjs?v=5'
 import * as K from './bakuPalaceCore.mjs?v=1'
 

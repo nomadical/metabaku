@@ -4,7 +4,7 @@
 // the planting, the back of the rocks, the frames' exact division.
 import * as THREE from 'three'
 import earcut from '../lib/earcut-2.2.4.mjs'
-import { baseOf } from './terrain.mjs?v=17'
+import { baseOf } from './terrain.mjs?v=18'
 import { raise, cypress, foliage, tree, tube, CUT, CLAD, WOOD, METAL, PAVED, ROOF, PLASTER, TURF, ASHLAR } from './buildKit.mjs?v=6'
 import * as K from './flamePodiumPlan.mjs?v=1'
 import { flameGeometry, flamePlans, PANE, FLOOR, wallAt } from './nightLayers.mjs?v=19'

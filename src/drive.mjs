@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { CarBody, CARS } from './carBody.mjs?v=1'
 import { ROAD } from './playWorld.mjs?v=1'
 import { buildCar } from './zhiguli.mjs?v=1'
-import { terrainMode } from './terrain.mjs?v=17'
+import { terrainMode } from './terrain.mjs?v=18'
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, turnBy = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
 const GEARS = [0.25, 0.46, 0.7, 1.0], IDLE = 850, RED = 5600, VIEWS = ['chase', 'seat', 'bonnet']

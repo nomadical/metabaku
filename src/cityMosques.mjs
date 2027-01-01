@@ -11,8 +11,8 @@
 // OSM's storeys). Guesses: Sınıqqala's back wall, Bibiheybət's ends and its terrace wall, all of the night lighting.
 // The ground model slopes where Bibiheybət's shelf is level: its floor is set by the middle of the road side, so the hill
 // covers the south-west corner of the terrace.
-import { Mesher } from './stadiumMall.mjs?v=18'
-import { baseOf } from './terrain.mjs?v=17'
+import { Mesher } from './stadiumMall.mjs?v=19'
+import { baseOf } from './terrain.mjs?v=18'
 import { stoneKit, stone, oldStone, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, ASHLAR, LATTICE, CARVED, PLAIN, UNLIT } from './stoneKit.mjs?v=4'
 
 const LEAD = 0x7d858b, LEAD_RIB = 0x6b7379, GLASS = 0x33424a, WOOD = 0x5e3222, OLD = 0xbfa87c, GOLD = 0xc9a24a, WHITE = 0xe6e2d8, BLUE = 0x4f86ad, RED = 0xa9806a

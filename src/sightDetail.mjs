@@ -4,10 +4,11 @@
 // roof and pitch, fountains, gate towers). Footprints are OSM (data/city_detail.json `sights`, built by
 // scripts/build_sight_detail.mjs); the forms are hand-modelled from photos and approximate.
 import * as THREE from 'three'
+import { runsOf } from './stand.mjs?v=2'
 import { surfaceKind } from './surfaceWeather.mjs?v=3'
 import { heydarFoundation } from './heydarFoundation.mjs?v=1'
 import { wear, PALE_STONE } from './surfaceScan.mjs?v=2'
-import { STATELY } from './stately.mjs?v=3'
+import { STATELY } from './stately.mjs?v=4'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const STYLE = { classic: 1, gothic: 2, arcade: 3, stalinist: 4, modern: 5, fins: 6, stone: 7, stadium: 8, pavilion: 7, venetian: 2, academy: 4, ogive: 9, constructivist: 10 }
@@ -28,7 +29,14 @@ function paint(g, hex) {
 	return g
 }
 const place = (g, x, y, z, ry = 0) => { g.rotateY(ry); g.translate(x, y, z); return g }
-const merge = parts => mergeGeometries(parts.map(p => { p.deleteAttribute('uv'); return p.index ? p.toNonIndexed() : p }))
+// every part remembers its building (userData.on, see mark), for one level under each (baseFromFootprints)
+const merge = parts => {
+	const runs = runsOf(parts.map(p => [p.userData.on, p.index ? p.index.count : p.attributes.position.count]))
+	const g = mergeGeometries(parts.map(p => { p.deleteAttribute('uv'); return p.index ? p.toNonIndexed() : p }))
+	g.userData = { runs }
+	return g
+}
+const mark = (parts, from, key) => { for (let i = from; i < parts.length; i++) parts[i].userData.on = key }
 
 // principal axis of a footprint (scene metres): centre, unit axis, half-lengths along and across it
 function frame(P) {
@@ -635,24 +643,29 @@ export function buildSightDetail(doc, proj, uNight, stoneMat) {
 		if (s.style === 'fountains') continue // Fountains Square: fountainsSquare.mjs
 		if (s.id === 'shirvanshahs-palace') continue // its own model (shirvanshahs.mjs)
 		if (s.style === 'gate-towers') continue // the Double Gates are drawn with the Old City wall (cityDetail.mjs)
+		const p0 = parts.length
 		for (const d of s.domes || []) domedCorner(s, d, proj, parts)
 		for (const r of s.roofs || []) mansard(r.map(([lon, lat]) => proj(lon, lat)), s.h, s.domeCol, new THREE.Color(s.col).multiplyScalar(0.8).getHex(), parts)
-		for (const b of s.b) {
+		mark(parts, p0, s.id + ' 0')
+		for (const [bi, b] of s.b.entries()) {
+			const p1 = parts.length, f1 = facades.length, done = () => { mark(parts, p1, s.id + ' ' + bi); mark(facades, f1, s.id + ' ' + bi) }
 			const P = openRing(b.r).map(([lon, lat]) => proj(lon, lat))
 			if (STATELY[s.id]) { if (b === s.b[0]) stately.push([s.id, STATELY[s.id](P, s.b.map(q => openRing(q.r).map(([lon, lat]) => proj(lon, lat))))]); continue }
-			if (s.style === 'pavilion') { flames.push(pavilion(P, parts)); continue }
-			if (s.style === 'foundation') { heydarFoundation(P, facades, parts, (ring, y, col, rise, inset) => mansard(ring, y, col, null, parts, rise, inset)); continue }
-			if (s.style === 'ogive') { ogive(s, P, b.h, st, facades, parts); continue }
+			if (s.style === 'pavilion') { flames.push(pavilion(P, parts)); done(); continue }
+			if (s.style === 'foundation') { heydarFoundation(P, facades, parts, (ring, y, col, rise, inset) => mansard(ring, y, col, null, parts, rise, inset)); done(); continue }
+			if (s.style === 'ogive') { ogive(s, P, b.h, st, facades, parts); done(); continue }
 			extrude(b.r, b.i, b.h, b.mh, proj, s.col ?? 0xc0a27a, s.arcade ? STYLE.arcade : st, s.fh || 4, facades)
 			if (s.style === 'classic') classicParts(s, P, b.h, parts)
 			if (s.style === 'gothic') (s.id === 'palace-of-happiness' ? mukhtarovParts : gothicParts)(s, P, b.h, parts)
 			if (s.style === 'stalinist') stalinistParts(s, P, b.h, parts)
 			if (s.terminal) terminalParts(s, P, b.h, parts)
+			done()
 		}
 	}
 	const faceMat = facadeMaterial(uNight, uTime), worn = wear(facadeMaterial(uNight, uTime), 'limestone', '0.5 * step(0.5, abs(vS.x - 16.0)) * ' + PALE_STONE), SCANNED = new Set(['ismailiyya', 'taza-pir', 'palace-of-happiness', 'history-museum', 'nizami-museum']) // the old ones of bare stone; the others are painted, or younger
 	// those modelled by hand: a mesh each (left out when not in view), their finest parts only from near
 	for (const [id, K] of stately) {
+		mark(K.far, 0, id); mark(K.near, 0, id)
 		const far = new THREE.Mesh(merge(K.far), SCANNED.has(id) ? worn : faceMat); far.name = id; far.castShadow = far.receiveShadow = true; group.add(far)
 		if (!K.near.length) continue
 		const g = merge(K.near); g.computeBoundingSphere()
