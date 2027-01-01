@@ -8,7 +8,7 @@
 // eight-pointed star. Between the two loose ends stand a glass gallery and a low restaurant terrace.
 // Width and length are the outline's; heights are read off the photos by eye against doors and people.
 import * as THREE from 'three'
-import { Mesher } from './stadiumMall.mjs?v=18'
+import { Mesher } from './stadiumMall.mjs?v=19'
 
 const SILVER = 0xb4b1a8, GOLD = 0x8a7038, BROWN = 0x64492a, CONCRETE = 0x77756f, DARK = 0x33322f, GLASS = 0x34505c, WHITE = 0xbdbab2, TERRACE = 0x8f8b82
 const FLOOR = 5.6, TOP = 21, W = 21.7, LIP = 1.3 // the floor the carpet lies on, the top of the roll, its width, the edge's thickness

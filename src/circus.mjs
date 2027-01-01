@@ -7,7 +7,7 @@
 // Heights are from the photos, give or take two metres (the dome's three). Guesses: how far the glass goes round and the
 // bays at the back, which no photo shows. The street terrace below the front, with its ticket hall, is not drawn.
 import * as THREE from 'three'
-import { Mesher, material } from './stadiumMall.mjs?v=18'
+import { Mesher, material } from './stadiumMall.mjs?v=19'
 
 const WALL = 0xd6c8ab, FIN = 0xc6b898, STONE = 0xb9ae99, GLASS = 0x33434c, BLUE = 0x3b5a78, DARK = 0x23282c, DOME = 0xc3c8c5, HOOD = 0xe2e0d6
 const PAINT = [0xe9e4d6, 0xe0a097, 0xe6cb70, 0x9dc49a] // the rings, in diagonal stripes

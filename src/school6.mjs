@@ -9,9 +9,9 @@
 // model climbs seven metres along the front, more than the photos show, so the west end stands a little deep.
 // Guesses: the backs and the west court, the stairs' length, the lighting. The forecourt's fence is left out, because the map's
 // drive runs through it. The carving is only hinted at.
-import { plan } from './cityMosques.mjs?v=5'
-import { baseOf } from './terrain.mjs?v=17'
-import { frontKit, METAL, SEAM, GLASS, PANE, DIM } from './frontKit.mjs?v=4'
+import { plan } from './cityMosques.mjs?v=6'
+import { baseOf } from './terrain.mjs?v=18'
+import { frontKit, METAL, SEAM, GLASS, PANE, DIM } from './frontKit.mjs?v=5'
 import { stone, PAVE, ASHLAR, RUSTIC, CARVED, PLAIN, UNLIT } from './stoneKit.mjs?v=4'
 
 const PALE = 0xcfc3a6, TRIM = 0xb9aa8a, BAR = 0x5b5148, SKY = 0x2b3a44

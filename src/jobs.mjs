@@ -3,7 +3,7 @@
 // stay in this browser.
 import * as THREE from 'three'
 import { KINDS, FARES, pay, allow, choose, bearing, clock, metres } from './jobsCore.mjs?v=1'
-import { terrainMode } from './terrain.mjs?v=17'
+import { terrainMode } from './terrain.mjs?v=18'
 
 const KEY = 'metabaku.play'
 // checkpoints of the race: along Neftçilər prospekti, there and back; [lon, lat]

@@ -2,7 +2,7 @@
 // Shift runs, Space leaps (and pulls itself up onto what it can reach), C or Ctrl creeps, E miaows; left alone it sits down.
 import * as THREE from 'three'
 import { buildCat } from './catBody.mjs?v=1'
-import { terrainMode } from './terrain.mjs?v=17'
+import { terrainMode } from './terrain.mjs?v=18'
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), turnBy = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
 const WALK = 1.5, RUN = 6.8, CREEP = 0.55, GRAVITY = 15, LEAP = 7.4, REACH = 2.7, R = 0.12, TALL = 0.3, STEP = 0.24

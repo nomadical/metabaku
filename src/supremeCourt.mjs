@@ -2,7 +2,7 @@
 // parapets, the rooms, the carving's finer lines.
 import * as THREE from 'three'
 import { raise, cypress, curve, T, facing, tube, ASHLAR, CUT, BANDED, WOOD, METAL, LEAF, PAVED, ROOF, PLASTER } from './buildKit.mjs?v=6'
-import { plan } from './cityMosques.mjs?v=5'
+import { plan } from './cityMosques.mjs?v=6'
 import * as K from './supremeCourtCore.mjs?v=1'
 
 const STONE = 0xd9c39c, TRIM = 0xe1cfac, BASE = 0xcfb98f, FRAME = 0x4b4f50, DOOR = 0x5e2c18, BRASS = 0x9a7a3c, SHEET = 0xa9a9a2, PAVING = 0xb9b2a4, LAMP = 0x26302c

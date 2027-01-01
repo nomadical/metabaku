@@ -7,10 +7,10 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import earcut from '../lib/earcut-2.2.4.mjs'
 import { BuildingWriter } from './buildingGeo.mjs?v=15'
-import { standOn } from './stand.mjs?v=1'
-import { buildTown } from './town1898.mjs?v=1'
-import { buildEmbankment } from './embankment1898.mjs?v=3'
-import { terrainMode } from './terrain.mjs?v=17'
+import { standOn } from './stand.mjs?v=2'
+import { buildTown } from './town1898.mjs?v=2'
+import { buildEmbankment } from './embankment1898.mjs?v=4'
+import { terrainMode } from './terrain.mjs?v=18'
 
 const OLD_STONE = 8 // the facade class of the centre's old stone houses (surfaceDetail.mjs)
 const NO_WINDOWS = 5

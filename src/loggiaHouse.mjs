@@ -1,9 +1,9 @@
 // Draws the house with the round loggias (measures and sources: loggiaHouseCore.mjs) with buildKit.mjs.
 // Guesses: the side street's front and the stair alley's (drawn plainer than the avenue's), the court, the roof's slopes, the evening light.
 import * as THREE from 'three'
-import { baseOf } from './terrain.mjs?v=17'
+import { baseOf } from './terrain.mjs?v=18'
 import { raise, T, facing, ASHLAR, BANDED, CUT, METAL, PLASTER, PAVED, ROOF, WOOD } from './buildKit.mjs?v=6'
-import { plan } from './cityMosques.mjs?v=5'
+import { plan } from './cityMosques.mjs?v=6'
 import { line } from './letters.mjs?v=5'
 import * as K from './loggiaHouseCore.mjs?v=1'
 

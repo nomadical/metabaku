@@ -3,7 +3,7 @@
 import earcut from '../lib/earcut-2.2.4.mjs'
 import { orientedBox } from './footprint.mjs?v=1'
 import { splitTiles } from './tileSplit.mjs?v=1'
-import { standOn } from './stand.mjs?v=1'
+import { standOn } from './stand.mjs?v=2'
 
 // [h dm, x0, y0, dx, dy, ...] (1e-6 deg from centre) -> projected footprints:
 // { n, h: heights, start: first vertex of each house (n + 1 entries), xz: [x, z, x, z, ...],
