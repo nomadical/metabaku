@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { parsePerson, clips, sample, CLIPS, LEVELS } from './peopleCore.mjs?v=1'
 import { lampLit } from './lampLight.mjs?v=5'
-import { surfaceKind } from './surfaceWeather.mjs?v=2'
+import { surfaceKind } from './surfaceWeather.mjs?v=3'
 
 export const REACH = 150 // m: box figures beyond
 const DETAIL = [13, 45], NB = 25, ROWS = 512

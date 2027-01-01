@@ -1,11 +1,11 @@
 // Draws the two houses down the lane to Fountains Square (layout and sources: laneHousesCore.mjs) in the grooved stone of
 // their neighbour (grooved.mjs), with what is their own: a glazed bay under a scaled dome, stepped gables, stairs down to a shop below.
 import * as THREE from './three.mjs?v=1'
-import * as K from './laneHousesCore.mjs?v=2'
+import * as K from './laneHousesCore.mjs?v=3'
 import { SKIN } from './reliefKitCore.mjs?v=2'
-import { groundFloor, storeys, terrace, slab, lattice, downpipe, spots, potted, rnd, Y, TINT, DARK } from './grooved.mjs?v=4'
-import { front, curve, tube, scroll, pierce, cooler, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=5'
-import { sheet, lathe } from './xaqani.mjs?v=4'
+import { groundFloor, storeys, terrace, slab, lattice, downpipe, spots, potted, rnd, Y, TINT, DARK } from './grooved.mjs?v=5'
+import { front, curve, tube, scroll, pierce, cooler, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=6'
+import { sheet, lathe } from './xaqani.mjs?v=5'
 
 const S = SKIN, PVC = 0xe9e8e3, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z)
 

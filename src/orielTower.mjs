@@ -2,8 +2,8 @@
 // Guesses: the back, what the oriels hide beside them, the roof over the mansard, the evening light.
 import * as THREE from 'three'
 import { raise, T, facing, ASHLAR, BANDED, CUT, CLAD, METAL, PAVED, PLASTER, ROOF } from './buildKit.mjs?v=6'
-import { plan } from './cityMosques.mjs?v=4'
-import { line } from './letters.mjs?v=4'
+import { plan } from './cityMosques.mjs?v=5'
+import { line } from './letters.mjs?v=5'
 import * as K from './orielTowerCore.mjs?v=1'
 
 const { HALF, DEEP, STEP, PLINTH, BAND, FLOORS, WIN, SHOULDER, CORNICE, INSET, ARCHES, ARCH, PORTAL, MIDDLE, DOOR, ORIEL, STRIPS, STRIP, BALCONY, PIERS, SUNK, SIDE, FIELD, ARCHED, HOOD, LOWER, floor, sill } = K

@@ -1,7 +1,7 @@
 // Lays the stone of dressCore.mjs on the walls of the plain blocks near the eye: a few shapes, each drawn many times over.
 // Coming nearer, the pieces grow out of the wall, so that none appears at a stroke. Not on phones or in light mode.
 import * as THREE from 'three'
-import { wear } from './surfaceScan.mjs?v=1'
+import { wear } from './surfaceScan.mjs?v=2'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { dress, styleOf } from './dressCore.mjs?v=1'
 import { terrainMode } from './terrain.mjs?v=17'

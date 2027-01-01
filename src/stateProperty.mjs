@@ -2,8 +2,8 @@
 // Guesses: the east and north sides, the roof's plant, the rooms, how it is lit at night.
 import * as THREE from 'three'
 import { raise, foliage, cypress, T, facing, CUT, LEAF, METAL, PAVED, PLASTER, ROOF, TURF } from './buildKit.mjs?v=6'
-import { plan } from './cityMosques.mjs?v=4'
-import { line } from './letters.mjs?v=4'
+import { plan } from './cityMosques.mjs?v=5'
+import { line } from './letters.mjs?v=5'
 import * as K from './statePropertyCore.mjs?v=1'
 
 const PALE = 0xc3c8ca, JOINT = 0x6f7576, BLACK = 0x15191d, FRAME = 0x262c31, STONE = 0xc2c5c4, GRANITE = 0x4a4b4d, SHEET = 0x9fb4bd, RIB = 0xc7d3d6, WHITE = 0xe8eaea, FLOOR = 0xaaa59d, STEEL = 0xb9bec0, BLIND = 0x7d959f

@@ -8,8 +8,8 @@
 // Heights are read off a photo of the corner and one square to the south front, against the fronts' lengths on the map:
 // good to two metres. Guesses: the backs, the roofs, how far porch, tower and balconies stand out, the lighting. Carving and
 // blue tiles are only hinted at; the shops' names are left out.
-import { plan, tools } from './cityMosques.mjs?v=4'
-import { stone, PAVE, ASHLAR, RUSTIC, CARVED, PLAIN, UNLIT, IRON } from './stoneKit.mjs?v=3'
+import { plan, tools } from './cityMosques.mjs?v=5'
+import { oldStone, PAVE, ASHLAR, RUSTIC, CARVED, PLAIN, UNLIT, IRON } from './stoneKit.mjs?v=4'
 
 const PALE = 0xcfc3a6, TRIM = 0xb9aa8a, NEXT = 0xc6b898, METAL = 0x9ba1a4, SEAM = 0x868d92, GLASS = 0x34424b, WOOD = 0x573522, SHOP = 0x262c30, TILE = 0x6f8fa3
 const PANE = { em: [0.62, 0.46, 0.24] }, DIM = { em: [0.05, 0.05, 0.05] }, LIT = { em: [0.8, 0.62, 0.36] }
@@ -123,5 +123,5 @@ export function hajinskiHouse(spec, proj, uNight, ground = null) {
 	// ---------- the other sides: plain rows ----------
 	const plain = (P, i, floors) => { const p = P[i], q = P[(i + 1) % P.length], mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = [-(q[1] - p[1]) / l, (q[0] - p[0]) / l], w = wall(p, q, [mid[0] + n[0], mid[1] + n[1]]), N = Math.max(1, Math.round((l - 0.8) / 3.1)); for (let j = 0; j < N; j++) for (const h of floors) window(w, 0.4 + (j + 0.5) * (l - 0.8) / N, 1, h, h + 2) }
 	for (const i of [1, 2, 3]) plain(A, i, [1.5, F1 + 0.8, F2 + 0.8, F3 + 0.8, F4 + 0.7]); plain(A, 4, [NH + 1.6, F4 + 0.7].filter(h => h > F4)); for (const i of [1, 2, 3, 4]) plain(B, i, [1.5, N1 + 0.6, N2 + 0.5, N3 + 0.3])
-	return m.mesh(stone(uNight))
+	return m.mesh(oldStone(uNight, 0.5))
 }

@@ -4,7 +4,7 @@
 import { Mesher } from './stadiumMall.mjs?v=18'
 import { terrainMode } from './terrain.mjs?v=17'
 import { JUMA as J, FENCE, FENCE_TOP, STEPS, courtFloor, part, q } from './jumaMosqueCore.mjs?v=1'
-import { stoneKit, stone, dist, STONE, PALE, TRIM, PAVE, DARK, IRON, ASHLAR, CARVED, LATTICE, SLABS, RUSTIC, SCRIPT, PLAIN, UNLIT } from './stoneKit.mjs?v=3'
+import { stoneKit, oldStone, dist, STONE, PALE, TRIM, PAVE, DARK, IRON, ASHLAR, CARVED, LATTICE, SLABS, RUSTIC, SCRIPT, PLAIN, UNLIT } from './stoneKit.mjs?v=4'
 
 const LEAD = 0x857d70, FRAME = 0x4b231b, GLASS = 0x3b4650, OLD = 0xc4ae85, TIMBER = 0x6a3d22
 const LIT = { em: [0.95, 0.66, 0.3] }, LAMP = { em: [1.6, 1.25, 0.75] }
@@ -182,7 +182,7 @@ export function jumaMosque(proj, ground, uNight) {
 		for (const [a, v] of [[1.9, 0.18], [1.2, 0.4], [2.4, 0.62], [4.6, 0.3], [5.4, 0.55]]) { const k = r + (R - r) * v / 0.735 + 0.03, e = 0.035; m.quad(P(a - e, k, y + h * v), P(a + e, k, y + h * v), P(a + e, k, y + h * v + 0.75), P(a - e, k, y + h * v + 0.75), DARK) } // slits
 	}
 
-	const mesh = m.mesh(stone(uNight))
+	const mesh = m.mesh(oldStone(uNight, 0.5))
 	mesh.position.set(O[0], 0, O[1]); mesh.name = 'juma-mosque'; mesh.userData.noLift = true
 	terrainMode(mesh, 'off')
 	return mesh

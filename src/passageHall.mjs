@@ -3,10 +3,10 @@
 import * as THREE from './three.mjs?v=1'
 import * as K from './passageHouseCore.mjs?v=2'
 import { strip } from './reliefKitCore.mjs?v=2'
-import { TINT, rnd } from './grooved.mjs?v=4'
-import { pebbles } from './scrollHall.mjs?v=4'
-import { lathe } from './xaqani.mjs?v=4'
-import { front, tube, TRIMS, BASE, STONE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=5'
+import { TINT, rnd } from './grooved.mjs?v=5'
+import { pebbles } from './scrollHall.mjs?v=5'
+import { lathe } from './xaqani.mjs?v=5'
+import { front, tube, TRIMS, BASE, STONE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=6'
 
 const H = 4.1, B = -K.DEEP + 0.24, OUT = 2, BLACK = 0x18191b, GOLD = 0xc9a24a, COPPER = 0xb06a42, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), RY = a => new THREE.Matrix4().makeRotationY(a) // B: the face of its back, clear of the house's plain wall
 export const HALL_NAMES = [['PASSAGE', 'gilded'], ['145', 'gilded'], ['145', 'ink'], ['THE ARCH', 'ink'], ['CROWN PALACE', 'bare'], ['HOTEL', 'bare'], ['SUVENİR', 'gilded']]

@@ -2,8 +2,8 @@
 // Guesses: the north and east walls, what stands on the roof, the hall inside, how the shell is lit at night.
 import * as THREE from 'three'
 import { raise, foliage, CUT, CLAD, LEAF, METAL, PAVED, PLASTER, ROOF, TURF, WOOD } from './buildKit.mjs?v=6'
-import { plan } from './cityMosques.mjs?v=4'
-import { line } from './letters.mjs?v=4'
+import { plan } from './cityMosques.mjs?v=5'
+import { line } from './letters.mjs?v=5'
 import * as K from './metro28MayCore.mjs?v=1'
 
 const SHELL = 0xc0a48a, PALE = 0xd6c4ae, FOOT = 0xcbb39a, UNDER = 0xa08c78, SEAM = 0x3a322a, BROWN = 0x54403a, SHEET = 0xaaa79f, FRAME = 0xd3d5d2, STEEL = 0x8e9492, SLAB = 0xa39d98, WHITE = 0xe4e2dc, DARK = 0x2a2d2f

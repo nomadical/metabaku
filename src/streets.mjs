@@ -6,7 +6,7 @@
 // linear interpolation between vertices is exact.
 import * as THREE from 'three'
 import { NOISE } from './surfaceDetail.mjs?v=28'
-import { surfaceKind } from './surfaceWeather.mjs?v=2'
+import { surfaceKind } from './surfaceWeather.mjs?v=3'
 import { streetArrays } from './streetsCore.mjs?v=8'
 export { key, lanesOf, travelHwOf, sideOf, hwOf, kerbLaneOf, streetArrays } from './streetsCore.mjs?v=8'
 

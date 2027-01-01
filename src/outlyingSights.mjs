@@ -6,8 +6,9 @@
 //   Esri aerial imagery (reference only), forms from photos, approximate.
 // - Yanar Dağ, the burning hillside: yanarDag.mjs.
 import * as THREE from 'three'
+import { wear } from './surfaceScan.mjs?v=2'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { yanarDag } from './yanarDag.mjs?v=6'
+import { yanarDag } from './yanarDag.mjs?v=7'
 import { NOISE } from './surfaceDetail.mjs?v=28'
 
 // courtyard: OSM's ring without the little notch of the gate passage
@@ -33,7 +34,7 @@ export const inPoly = ([x, y], P) => { let s = false; for (let i = 0, j = P.leng
 
 // Absheron limestone in courses; with uC set, the walls facing it (into the courtyard) get the cells' arched doors
 function limestone(centre, floorY = 0) {
-	const mat = new THREE.MeshStandardMaterial({ color: 0xc4ad84, roughness: 0.92 })
+	const mat = wear(new THREE.MeshStandardMaterial({ color: 0xc4ad84, roughness: 0.92 }), 'limestone')
 	mat.onBeforeCompile = sh => {
 		sh.uniforms.uC = { value: new THREE.Vector2(...(centre || [1e9, 1e9])) }
 		sh.vertexShader = sh.vertexShader
