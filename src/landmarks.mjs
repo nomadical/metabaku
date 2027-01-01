@@ -27,6 +27,8 @@ import { aliyevPalace } from './aliyevPalace.mjs?v=7'
 import { supremeCourt } from './supremeCourt.mjs?v=8'
 import { mirvari } from './mirvari.mjs?v=7'
 import { businessCentre } from './businessCentre.mjs?v=8'
+import { orielTower } from './orielTower.mjs?v=2'
+import { loggiaHouse } from './loggiaHouse.mjs?v=2'
 import { migrationService } from './migrationService.mjs?v=3'
 import { azeriqaz } from './azeriqaz.mjs?v=3'
 import { stateProperty } from './stateProperty.mjs?v=8'
@@ -67,7 +69,7 @@ const ringCentroid = r => {
 
 // buildings whose generic extrusion is replaced by a landmark model
 export function makeLandmarkFilter(doc) {
-	const rings = [doc.carousel, doc.mirvari, doc.businessCentre, doc.migrationService, doc.azeriqaz, doc.azeriqaz && { ring: doc.azeriqaz.house }, doc.stateProperty, doc.metro28May, doc.musicAcademy, doc.musicAcademy && { ring: doc.musicAcademy.opera }, doc.russianDrama, doc.aliyevPalace, doc.supremeCourt, doc.railwaysHq, doc.kapitalBank, doc.museumCenter, doc.centralBank, doc.isrPlaza, doc.school6, doc.hajinskiHouse, doc.cityExecutive, doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.marriott, doc.carpetMuseum, doc.mughamCenter, doc.dalgaPlaza, doc.puppetTheatre, doc.circus, doc.busTerminal, doc.martyrsMosque, doc.siniqqala, doc.lutheranChurch, doc.parkBulvar, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
+	const rings = [doc.carousel, doc.mirvari, doc.businessCentre, doc.loggiaHouse, doc.orielTower, doc.migrationService, doc.azeriqaz, doc.azeriqaz && { ring: doc.azeriqaz.house }, doc.stateProperty, doc.metro28May, doc.musicAcademy, doc.musicAcademy && { ring: doc.musicAcademy.opera }, doc.russianDrama, doc.aliyevPalace, doc.supremeCourt, doc.railwaysHq, doc.kapitalBank, doc.museumCenter, doc.centralBank, doc.isrPlaza, doc.school6, doc.hajinskiHouse, doc.cityExecutive, doc.crystalHall, doc.heydarAliyevCenter, doc.crescent, doc.maidenTower, doc.socarTower, doc.bahramovStadium, doc.ganjlikMall, doc.denizMall, doc.conventionCenter, doc.hilton, doc.marriott, doc.carpetMuseum, doc.mughamCenter, doc.dalgaPlaza, doc.puppetTheatre, doc.circus, doc.busTerminal, doc.martyrsMosque, doc.siniqqala, doc.lutheranChurch, doc.parkBulvar, doc.jumaMosque, doc.bibiHeybat, doc.gymnasticsArena, doc.oldStation, doc.heydarMosque && doc.heydarMosque, doc.heydarMosque && { ring: doc.heydarMosque.dome }, doc.flagSquare, doc.flamePodium, doc.flamePodium && { ring: doc.flamePodium.north }, ...(doc.portBaku || [])].filter(Boolean).map(x => x.ring)
 	// the residence comb is matched by its exact outline: the mall interlocking with it has its centroid inside
 	const res = doc.portBakuResidence && doc.portBakuResidence.ring
 	const isRes = b => res && b.r.length === res.length && b.r[0][0] === res[0][0] && b.r[0][1] === res[0][1]
@@ -792,6 +794,8 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	if (doc.carousel) group.add(carousel(doc.carousel, proj, uNight, uTime, ground, { small }))
 	if (doc.mirvari) group.add(mirvari(doc.mirvari, proj, uNight, ground, { small }))
 	if (doc.businessCentre) group.add(businessCentre(doc.businessCentre, proj, uNight, ground, { small }))
+	if (doc.orielTower) group.add(orielTower(doc.orielTower, proj, uNight, ground, { small }))
+	if (doc.loggiaHouse) group.add(loggiaHouse(doc.loggiaHouse, proj, uNight, ground, { small }))
 	if (doc.migrationService) group.add(migrationService(doc.migrationService, proj, uNight, ground, { small }))
 	if (doc.azeriqaz) group.add(azeriqaz(doc.azeriqaz, proj, uNight, ground, { small }))
 	if (doc.stateProperty) group.add(stateProperty(doc.stateProperty, proj, uNight, ground, { small }))
