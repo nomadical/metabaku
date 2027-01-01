@@ -3,7 +3,7 @@
 // when he is well away. The nearest come first, and there are never more than MOST at once. Not on phones or in light mode.
 import * as THREE from 'three'
 import { stoneMaterial, glassMaterial, geometry, picture } from './reliefKit.mjs?v=6'
-import { glassMaterial as shopGlass } from './nizami.mjs?v=9'
+import { glassMaterial as shopGlass } from './nizami.mjs?v=10'
 import { seenWalls, canFront, photoOf, LOOKS } from './streetFrontCore.mjs?v=3'
 import { terrainMode } from './terrain.mjs?v=18'
 import { surfaceKind } from './surfaceWeather.mjs?v=3'
@@ -65,6 +65,8 @@ export function createStreetFronts({ scene, ground, outlines, streets, dressed }
 	function add(b, bare) { if (!canFront(b.cls, b.h) || b.P.length < 3) return; const e = { ...b, id: houses.length, dressed: b, bare, state: 'none', d: 1e9, shown: false, tris: 0, house: null, group: null, gone: [] }; houses.push(e); near.put(...box(b.P), e) }
 	return {
 		group, houses,
+		// the outlines of the houses in a square, as far as they are known by now
+		outlines(x0, z0, x1, z1) { const S = new Set(); for (let x = x0; x < x1 + 24; x += 24) for (let z = z0; z < z1 + 24; z += 24) for (const P of solids.at(Math.min(x, x1), Math.min(z, z1))) S.add(P); return [...S] },
 		// g: decodeGba's arrays; make(i): one of them as add() takes it
 		addMany(g, make) { const cells = new Map(); for (let b = 0; b < g.n; b++) { const v = g.start[b] * 2, k = Math.floor(g.xz[v] / CELL) * 65536 + Math.floor(g.xz[v + 1] / CELL), L = cells.get(k); if (L) L.push(b); else cells.set(k, [b]) } many = { cells, make }; for (const b of houses) if (b.state === 'none') b.house = null; dirty = true },
 		// a plain house as dress.mjs gets it
