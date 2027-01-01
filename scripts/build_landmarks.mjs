@@ -222,6 +222,8 @@ const out = {
 	aliyevPalace: {ring: [[49.841025, 40.377825], [49.841824, 40.378108], [49.841922, 40.377884], [49.842037, 40.377621], [49.841172, 40.377499], [49.841099, 40.377661], [49.841025, 40.377825]], at: [49.842031, 40.377861], turn: 341.4, hand: -1, level: [12, -3]},
 	// the Russian Drama Theatre: OSM's outline; at: the middle of the front on Xaqani street. Its measures: src/russianDramaCore.mjs
 	russianDrama: {ring: [[49.840605, 40.372562], [49.840749, 40.372227], [49.841207, 40.372341], [49.841149, 40.372475], [49.841071, 40.372658], [49.840948, 40.372627], [49.841033, 40.37243], [49.840955, 40.372411], [49.840863, 40.372627], [49.840783, 40.372607], [49.840605, 40.372562]], at: [49.840978, 40.372284], turn: 72.0, hand: -1, level: [0, -3]},
+	// the tall house with the two dark oriels on 28 May street: OSM's outline; at: the middle of its front. Its measures: src/orielTowerCore.mjs
+	orielTower: {ring: [[49.849161, 40.377482], [49.849663, 40.377631], [49.849755, 40.377454], [49.849252, 40.377304], [49.84918, 40.377445], [49.849161, 40.377482]], at: [49.8495035, 40.377379], turn: 68.8, hand: -1, level: [-10, -1]},
 	// the house with the round loggias on Neftçilər avenue: OSM's outline; at: where its front bends. Its measures: src/loggiaHouseCore.mjs
 	loggiaHouse: {ring: [[49.837736, 40.367115], [49.837935, 40.367162], [49.838065, 40.366856], [49.838048, 40.366732], [49.837817, 40.366757], [49.837825, 40.366867], [49.8379, 40.366872], [49.83783, 40.367052], [49.837766, 40.367039], [49.837736, 40.367115]], at: [49.8380656, 40.3668558], turn: 341.9, hand: -1, level: [2, 3]},
 	// the State Migration Service: OSM's outline; at: the middle of the front wall; level: the ground its floor is set by. Its measures: src/migrationServiceCore.mjs
