@@ -3,10 +3,10 @@
 // when he is well away. The nearest come first, and there are never more than MOST at once. Not on phones or in light mode.
 import * as THREE from 'three'
 import { stoneMaterial, glassMaterial, geometry, picture } from './reliefKit.mjs?v=6'
-import { glassMaterial as shopGlass } from './nizami.mjs?v=10'
+import { glassMaterial as shopGlass } from './nizami.mjs?v=11'
 import { seenWalls, canFront, photoOf, LOOKS } from './streetFrontCore.mjs?v=3'
 import { terrainMode } from './terrain.mjs?v=18'
-import { surfaceKind } from './surfaceWeather.mjs?v=3'
+import { surfaceKind } from './surfaceWeather.mjs?v=4'
 
 const MAKE = 88, SHOW = 66, HIDE = 74, DROP = 125, MOST = 44, TRIS = 4e6, CELL = 48, STEP = 5 // m; houses; triangles; the grid's square; how far one goes before looking again
 const grid = (size = CELL) => { const M = new Map(); return { M, put(x0, z0, x1, z1, v) { for (let i = Math.floor(x0 / size); i <= Math.floor(x1 / size); i++) for (let j = Math.floor(z0 / size); j <= Math.floor(z1 / size); j++) { const k = i * 65536 + j; M.has(k) ? M.get(k).push(v) : M.set(k, [v]) } }, at: (x, z) => M.get(Math.floor(x / size) * 65536 + Math.floor(z / size)) || [] } }
@@ -60,7 +60,7 @@ export function createStreetFronts({ scene, ground, outlines, streets, dressed }
 	let many = null; const AROUND = 4
 	function around(p) {
 		const ci = Math.floor(p.x / CELL), cj = Math.floor(p.z / CELL)
-		for (let i = ci - AROUND; i <= ci + AROUND; i++) for (let j = cj - AROUND; j <= cj + AROUND; j++) { const k = i * 65536 + j, L = many.cells.get(k); if (!L) continue; many.cells.delete(k); for (const n of L) { const b = many.make(n); if (b.P.length < 3) continue; solids.put(...box(b.P), b.P); add(b, () => {}) } }
+		for (let i = ci - AROUND; i <= ci + AROUND; i++) for (let j = cj - AROUND; j <= cj + AROUND; j++) { const k = i * 65536 + j, L = many.cells.get(k); if (!L) continue; many.cells.delete(k); for (const n of L) { const b = many.make(n); if (b.P.length < 3) continue; b.P.h = b.h; solids.put(...box(b.P), b.P); add(b, () => {}) } }
 	}
 	function add(b, bare) { if (!canFront(b.cls, b.h) || b.P.length < 3) return; const e = { ...b, id: houses.length, dressed: b, bare, state: 'none', d: 1e9, shown: false, tris: 0, house: null, group: null, gone: [] }; houses.push(e); near.put(...box(b.P), e) }
 	return {

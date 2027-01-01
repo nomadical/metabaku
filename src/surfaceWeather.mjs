@@ -69,6 +69,9 @@ if (uWx[0].x + uWx[0].y + uWx[0].z > 0.002) {
 		float n = mix(wxLow(wxP.xz * 0.6 + 40.0), 0.5, wxFar), a = uWx[0].z;
 		snow = smoothstep(0.95 - 1.15 * a, 1.2 - 1.15 * a, n) * smoothstep(0.45, 0.75, wxNrm.y) * snowK;
 	}
+	#ifdef WX_SOAK
+	pud *= 1.0 - 0.75 * WX_SOAK; // a material of several kinds says (0..1) where it is earth, which drinks the water
+	#endif
 	pud *= 1.0 - snow; wet = max(wet, pud);
 	// water in the pores: darker, a little more saturated
 	#ifdef WX_SOFT
@@ -77,9 +80,16 @@ if (uWx[0].x + uWx[0].y + uWx[0].z > 0.002) {
 	#else
 	diffuseColor.rgb *= mix(1.0, 0.58, wet * (1.0 - 0.6 * metalnessFactor));
 	float gloss = max(pud, 0.3 * wet * wxUp);
+	#ifdef WX_SOAK
+	gloss = mix(gloss, pud, WX_SOAK);
+	#endif
 	#endif
 	diffuseColor.rgb *= 1.0 - 0.35 * pud;
-	roughnessFactor = mix(roughnessFactor, min(roughnessFactor, 0.32), wet * wxUp * step(0.001, gloss));
+	float wxSheen = wet * wxUp * step(0.001, gloss);
+	#ifdef WX_SOAK
+	wxSheen *= 1.0 - WX_SOAK;
+	#endif
+	roughnessFactor = mix(roughnessFactor, min(roughnessFactor, 0.32), wxSheen);
 	roughnessFactor = mix(roughnessFactor, 0.05, pud);
 	if (pud > 0.01 && uWx[0].w > 0.0 && wxD < 90.0) {
 		vec2 g = wxRings(wxP.xz, uWx[1].w) * 0.35 * uWx[0].w * pud * (1.0 - smoothstep(30.0, 90.0, wxD));
