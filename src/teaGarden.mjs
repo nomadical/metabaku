@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { Mesher } from './stadiumMall.mjs?v=18'
 import { terrainMode } from './terrain.mjs?v=17'
 import { HOUSE, HALL } from './teaGardenCore.mjs?v=1'
-import { stoneKit, stone, dist, PALE, TRIM, DARK, ASHLAR, CARVED, RUSTIC, PLAIN, UNLIT } from './stoneKit.mjs?v=3'
+import { stoneKit, stone, dist, PALE, TRIM, DARK, ASHLAR, CARVED, RUSTIC, PLAIN, UNLIT } from './stoneKit.mjs?v=4'
 
 const WALL = 0xd9bf8f, TIMBER = 0x6b4527, BROWN = 0x3a2a20, PANE = 0x66808a, GLASS = 0x44545c, CLOTH = 0xe8e0cc, BRASS = 0xb98a35, RUGS = [0x8e2a22, 0x7a2230, 0x9c4a24]
 const SOFT = { em: [0.13, 0.095, 0.05] }, GLOW = { em: [1, 0.68, 0.32] }, WARM = { em: [0.55, 0.36, 0.17] }

@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { Mesher } from './stadiumMall.mjs?v=18'
 import { terrainMode } from './terrain.mjs?v=17'
 import * as K from './oldMonumentsCore.mjs?v=3'
-import { stoneKit, stone, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, WATER, RUBBLE, ASHLAR, LATTICE, SLABS, CARVED, MASONRY, PLAIN, UNLIT } from './stoneKit.mjs?v=3'
+import { stoneKit, oldStone, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, WATER, RUBBLE, ASHLAR, LATTICE, SLABS, CARVED, MASONRY, PLAIN, UNLIT } from './stoneKit.mjs?v=4'
 
 const GRAVEL = 0xb4ad9d, GREY = 0x9a9488, TILE = 0xa8a291, LEAF = 0x6f8f4a, BARK = 0x6b5a45, WEATHERED = 0xa3967d, SLATE = 0x8f887b
 const DIM = { em: [0.03, 0.024, 0.015] } // no floodlight of its own, a little from the walls round it
@@ -146,7 +146,7 @@ export function oldMonuments(proj, ground, uNight) {
 		for (const [i, a] of R.rail.entries()) railing([a, R.rail[(i + 1) % 4]], y, 1)
 	}
 
-	const mesh = m.mesh(stone(uNight))
+	const mesh = m.mesh(oldStone(uNight))
 	mesh.position.set(O[0], 0, O[1])
 	mesh.name = 'old-monuments'
 	mesh.userData.noLift = true

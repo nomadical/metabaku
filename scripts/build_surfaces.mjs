@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Makes data/surfaces/*.webp, the close-up grain src/surfaceScan.mjs lays over the city's own colours, from scans of real
 // surfaces at Poly Haven (polyhaven.com, CC0). Needs ffmpeg and cwebp.
-//   node scripts/build_surfaces.mjs <folder with <id>_d.jpg (diffuse) and <id>_n.jpg (nor_gl), 1K each>
+//   node scripts/build_surfaces.mjs <folder with <id>_d.jpg (diffuse) and <id>_n.jpg (nor_gl), 1K each> [only this one of ours, such as limestone]
 // Each picture is three grey squares side by side, so that the packing keeps them sharp: how light the surface is against its
 // surroundings (128: the same; stains wider than about a quarter of the tile are taken out, they would show it repeating),
 // and the slope across and up.
@@ -10,7 +10,7 @@ import { mkdirSync, writeFileSync, rmSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { LAYERS } from '../src/surfaceScan.mjs'
 
-const dir = process.argv[2]
+const [,, dir, only] = process.argv
 if (!dir) { console.error('usage: node scripts/build_surfaces.mjs <folder of scans>'); process.exit(1) }
 const N = 1024, out = new URL('../data/surfaces/', import.meta.url).pathname
 mkdirSync(out, { recursive: true })
@@ -25,7 +25,7 @@ function blur(a, r) {
 	}
 	return s
 }
-for (const { id, from, spread } of LAYERS) {
+for (const { id, from, spread } of LAYERS.filter(l => !only || l.id === only)) {
 	const D = read(from + '_d.jpg'), G = read(from + '_n.jpg'), lum = new Float32Array(N * N), px = Buffer.alloc(N * N * 3)
 	for (let i = 0; i < N * N; i++) lum[i] = 0.3 * D[i * 3] + 0.59 * D[i * 3 + 1] + 0.11 * D[i * 3 + 2] + 1
 	const soft = blur(lum, N >> 3)

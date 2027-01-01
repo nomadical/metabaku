@@ -2,6 +2,7 @@
 // light and dark and their slopes. All sit in one texture array, so a material spends one texture unit whatever it wears.
 // Like the weather (surfaceWeather.mjs) this goes into three.js' shared chunks: surfaceKind() 'road', 'pave' and 'soft' already say
 // what a ground is; wear(material, layer) names another, 'wall' for stone fronts (on glass, known by its gloss, nothing is laid).
+// 'limestone' is for old masonry: laid from three sides and blended, so that it runs round towers, domes and columns without smearing.
 // The scans come after the page has begun; until then every surface is as plain as it was. ?noscans: without them, to compare.
 // Pictures: scripts/build_surfaces.mjs, from Poly Haven, CC0.
 const HALF = 1 / 255 * 128
@@ -13,6 +14,7 @@ export const LAYERS = [
 	{ id: 'grass', from: 'grass_ground', size: 2, bump: 1, spread: 0.26, far: 90 },
 	{ id: 'stone', from: 'beige_wall_001', size: 1.8, bump: 1.5, spread: 0.13, far: 60 },
 	{ id: 'bark', from: 'bark_platanus', size: 1.2, bump: 1, spread: 0.25, far: 40 },
+	{ id: 'limestone', from: 'worn_rock_natural_01', size: 1.6, bump: 1.1, spread: 0.13, far: 90 },
 ]
 const layer = id => { const i = LAYERS.findIndex(l => l.id === id); if (i < 0) throw new Error(`no scan "${id}"`); return i }
 const f = n => (Number.isInteger(n) ? n + '.0' : String(n))
@@ -26,6 +28,8 @@ export const SCAN_PARS = `
 		${about('stone')}
 	#elif defined(SCAN_BARK)
 		${about('bark')}
+	#elif defined(SCAN_LIMESTONE)
+		${about('limestone')}
 	#elif defined(WX_ROAD)
 		${about('asphalt')}
 	#elif defined(WX_PAVE)
@@ -53,14 +57,23 @@ export const SCAN_BODY = `
 #ifdef SCAN_AT
 {
 	float scD = length(vViewPosition), scK = 1.0 - smoothstep(SCAN_FAR * 0.35, SCAN_FAR, scD);
-	#ifdef SCAN_WALL
+	#if defined(SCAN_WALL) || defined(SCAN_LIMESTONE)
 	scK *= smoothstep(0.35, 0.6, roughnessFactor); // not on glass
 	#endif
 	#ifdef SCAN_BARK
 	scK *= vBark;
 	#endif
+	#ifdef SCAN_MASK
+	scK *= SCAN_MASK;
+	#endif
 	if (scK > 0.004) {
 		vec3 scP = cameraPosition + (vec4(-vViewPosition, 0.0) * viewMatrix).xyz, scW = (vec4(normal, 0.0) * viewMatrix).xyz;
+		#ifdef SCAN_LIMESTONE
+		vec3 scB = pow(abs(scW), vec3(6.0)); scB /= scB.x + scB.y + scB.z;
+		vec3 scX = scanAt(scP.zy, SCAN_AT), scY = scanAt(scP.xz, SCAN_AT), scZ = scanAt(scP.xy, SCAN_AT);
+		float scL = dot(scB, vec3(scX.x, scY.x, scZ.x));
+		vec3 scT = vec3(scY.y * scB.y + scZ.y * scB.z, scX.z * scB.x + scZ.z * scB.z, scX.y * scB.x + scY.z * scB.y); // which way it leans, in the world
+		#else
 		vec3 scU = vec3(1.0, 0.0, 0.0), scV = vec3(0.0, 0.0, 1.0);
 		#if defined(SCAN_WALL) || defined(SCAN_BARK)
 		if (abs(scW.y) < 0.7) { scU = normalize(vec3(-scW.z, 0.0, scW.x) + 1e-5); scV = vec3(0.0, 1.0, 0.0); }
@@ -69,9 +82,14 @@ export const SCAN_BODY = `
 		scU = abs(scW.x) > abs(scW.z) ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0); // round a trunk the direction above would turn with it
 		#endif
 		vec3 sc = scanAt(vec2(dot(scP, scU), dot(scP, scV)), SCAN_AT);
-		diffuseColor.rgb *= max(0.0, 1.0 + sc.x * scK);
-		roughnessFactor = clamp(roughnessFactor - sc.x * 0.25 * scK, 0.04, 1.0); // what is worn light is worn smooth
-		normal = normalize((viewMatrix * vec4(scW + (scU * sc.y + scV * sc.z) * SCAN_BUMP * scK, 0.0)).xyz);
+		float scL = sc.x; vec3 scT = scU * sc.y + scV * sc.z;
+		#endif
+		diffuseColor.rgb *= max(0.0, 1.0 + scL * scK);
+		roughnessFactor = clamp(roughnessFactor - scL * 0.25 * scK, 0.04, 1.0); // what is worn light is worn smooth
+		#ifdef SCAN_LIMESTONE
+		totalEmissiveRadiance *= max(0.0, 1.0 + scL * scK) * clamp(1.0 - scT.y * 1.2 * scK, 0.4, 1.6); // the floodlights stand below: what leans down is lit
+		#endif
+		normal = normalize((viewMatrix * vec4(scW + scT * SCAN_BUMP * scK, 0.0)).xyz);
 	}
 }
 #endif
@@ -105,9 +123,11 @@ export function installSurfaceScans(THREE, url) {
 	}
 	return load().catch(e => console.warn('surfaces stay plain:', e.message))
 }
-// what a material wears: 'wall', 'grass', 'bark', or by its surfaceKind() ('ground')
-export function wear(m, what = 'ground') {
+// what a material wears: 'wall', 'grass', 'bark', 'limestone', or by its surfaceKind() ('ground'); mask: GLSL, 0 where it is none of it
+export function wear(m, what = 'ground', mask) {
 	if (!on) return m
-	m.defines = { ...m.defines, SCAN_ON: '', ...(what === 'ground' ? {} : { ['SCAN_' + what.toUpperCase()]: '' }) }; m.needsUpdate = true
+	m.defines = { ...m.defines, SCAN_ON: '', ...(what === 'ground' ? {} : { ['SCAN_' + what.toUpperCase()]: '' }), ...(mask && { SCAN_MASK: `(${mask})` }) }; m.needsUpdate = true
 	return m
 }
+// of a landmark coloured by its corners only the pale parts are stone: not its doors, railings, slates, mosaics or glass
+export const PALE_STONE = 'smoothstep(0.2, 0.28, dot(vColor.rgb, vec3(0.3, 0.59, 0.11))) * smoothstep(0.8, 0.92, vColor.r / max(vColor.b, 0.01))' // and not the blue of tiles and glass

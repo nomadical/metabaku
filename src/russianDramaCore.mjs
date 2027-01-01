@@ -11,7 +11,7 @@ export const GLASS = { from: 8.9, to: 15.4, head: 13.4, top: 15, deep: 14, cols:
 export const WING = { top: 10.6, arch: 16.95, door: 19.05, floor: 1.35, deep: 15.6 }
 export const SIDE = { arch: -5, edge: -8.4, bay: 3.3, tops: [12.3, 11.5, 10.8], sills: [6.3, 5.4, 4.6], feet: [4.3, 3.7, 3.2], plane: [-0.1, -0.45, -0.8], wall: -1.2, end: -39, top: 10.4 } // the side street
 export const PLAN = [[-HALF, 0], [HALF, 0], [HALF - 0.1, -15.6], [HALF - 0.2, -37], [9.3, -37], [9.4, -14], [2.5, -14], [2.4, -39], [-20.6, -39]]
-export { line } from './letters.mjs?v=4'
+export { line } from './letters.mjs?v=5'
 export const archX = i => ARCHES.from + ARCHES.pitch * (i + 0.5)
 // [text, height, foot]
 export const FRONT_TEXT = [['SƏMƏD VURĞUN', 0.15, 2.72], ['AZƏRBAYCAN DÖVLƏT', 0.14, 2.38], ['AKADEMİK', 0.14, 2.14], ['RUS DRAM TEATRI', 0.17, 1.82]]

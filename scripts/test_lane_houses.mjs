@@ -15,7 +15,7 @@ const plain = read('buildings')
 for (const [i, at] of [[0, [185, 117]], [1, [160, 107]]]) {
 	const R = find(plain, at).r.slice(0, -1).map(toLocal), near = p => R.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.3)
 	ok(`house ${i + 1}: its front lies on the plan's`, K.WALLS[i].every(near))
-	const L = K.LOGGIAS[i], O = K.opened(R), cut = area(R) - area(O), want = (L.d1 - L.d0) * L.deep; ok(`house ${i + 1}: the passage alone is cut out (${cut.toFixed(1)} of ${want.toFixed(1)} m²)`, Math.abs(cut - want) < 2)
+	const L = K.LOGGIAS[i], O = K.opened(R), cut = area(R) - area(O), want = (L.d1 - L.d0) * L.deep; ok(`house ${i + 1}: the passage alone is cut out (${cut.toFixed(1)} of ${want.toFixed(1)} m²)`, Math.abs(cut - want) < want * 0.03)
 	ok(`house ${i + 1}: turned the other way, the same`, Math.abs(area(K.opened([...R].reverse())) - area(O)) < 0.1)
 }
 ok('arches stand apart', sideways(K.ground, 0.5)); ok('windows stand apart', sideways(K.windows, 0.1))

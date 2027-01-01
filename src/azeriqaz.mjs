@@ -2,7 +2,7 @@
 // Guesses: the back towards the yard, which no street shows, the house's yard sides, the rooms.
 import * as THREE from 'three'
 import { raise, cypress, foliage, BANDED, CUT, METAL, PAVED, PLASTER, ROOF, TURF, WOOD } from './buildKit.mjs?v=6'
-import { plan } from './cityMosques.mjs?v=4'
+import { plan } from './cityMosques.mjs?v=5'
 import * as K from './azeriqazCore.mjs?v=2'
 
 const { HALF, DEEP, LAND, LEVELS, SILL, TOP, PILLARS, NORTH, SOUTH, GLASS, SIGN, DOOR, CANOPY, STAIR, HOUSE } = K

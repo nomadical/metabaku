@@ -3,8 +3,8 @@
 // and the pipes and lamps that have come since. K is a layout: { STRIP's END and on, LEN: its walls' lengths, ground: its arches }.
 import * as THREE from './three.mjs?v=1'
 import { SKIN } from './reliefKitCore.mjs?v=2'
-import { curve, tube, scroll, bands, round, joinery, foliage, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=5'
-import { sheet, lathe } from './xaqani.mjs?v=4'
+import { curve, tube, scroll, bands, round, joinery, foliage, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=6'
+import { sheet, lathe } from './xaqani.mjs?v=5'
 
 export const Y = { arch: 4.1, frieze: 4.5, ledge: 5.12, f2: 5.6, f3: 9.8, cornice: 13.55, top: 14.9 }, TINT = { [STONE]: 0xcdac84, [TRIMS]: 0xd4b691, [BASE]: 0xb49270 }, DARK = 0x2a2019
 const S = SKIN, PIPE = 0xd8c8a4, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z)
@@ -73,7 +73,7 @@ export function terrace(G, K, shop, k, L, back, tables) {
 	G.as(WALL, STONE, 0.95); let x = x0; for (const [c, w] of [...back.map(([d, w]) => [K.on(k, d), w]), [x1 + 1, 2]]) { G.box(x, Math.min(x1, c - w / 2), 0, 4.25, B2, B2 + 0.2); x = c + w / 2 }
 	for (const [d, w] of back) { const c = K.on(k, d), r = w / 2, y0 = 2.75, n = near ? 16 : 6, A = Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI * i / n; return [c - Math.cos(a) * r, y0 + Math.sin(a) * 0.85, B2 + 0.2] }); G.as(WALL, STONE, 0.95); sheet(G, A, A.map(p => [p[0], 4.25, p[2]]), [0, 0, 1]); shop(k, d - r, d + r, 0.08, 3.6, B2 + 0.08, 'food'); G.as(METAL, DARK); for (const e of [-r, -0.03, r - 0.06]) G.box(c + e, c + e + 0.06, 0.06, e === -0.03 ? 3.58 : 2.8, B2 + 0.08, B2 + 0.18); for (const y of [0.06, 2.45]) G.box(c - r, c + r, y, y + 0.07, B2 + 0.08, B2 + 0.18) }
 	// a lamp in every bay, tables with chairs
-	for (const h of low) { G.as(METAL, IRON); G.box(h.x - 0.01, h.x + 0.01, 3.62, 4.25, -1.51, -1.49); G.as(GLOWING, 0xf3d9a4); G.geo(new THREE.SphereGeometry(0.15, near ? 14 : 6, near ? 10 : 4).scale(1, 1.15, 1).translate(h.x, 3.48, -1.5)) }
+	for (const h of low) { G.as(METAL, IRON); G.box(h.x - 0.01, h.x + 0.01, 3.62, 4.25, -L.deep / 2 - 0.01, -L.deep / 2 + 0.01); G.as(GLOWING, 0xf3d9a4); G.geo(new THREE.SphereGeometry(0.15, near ? 14 : 6, near ? 10 : 4).scale(1, 1.15, 1).translate(h.x, 3.48, -L.deep / 2)) }
 	for (const [d, z] of tables) { const c = K.on(k, d); G.as(PAINTED, 0x5a3a22); G.geo(new THREE.CylinderGeometry(0.33, 0.33, 0.04, near ? 20 : 8).translate(c, 0.8, z)); G.as(METAL, IRON); G.geo(new THREE.CylinderGeometry(0.025, 0.025, 0.72, 6).translate(c, 0.42, z)); G.geo(new THREE.CylinderGeometry(0.2, 0.22, 0.03, 12).translate(c, 0.08, z)); for (const s of [-1, 1]) { const q = c + s * 0.6; G.as(PAINTED, 0x7b4a2a); G.box(q - 0.19, q + 0.19, 0.5, 0.54, z - 0.19, z + 0.19); G.box(q + s * 0.17 - 0.015, q + s * 0.17 + 0.015, 0.54, 0.96, z - 0.18, z + 0.18); if (near) for (const e of [-0.16, 0.16]) for (const f of [-0.16, 0.16]) G.box(q + e - 0.014, q + e + 0.014, 0.06, 0.5, z + f - 0.014, z + f + 0.014) } if (near) { G.as(PAINTED, 0xf0ece2); G.geo(lathe([[0.02, 0.82], [0.034, 0.82], [0.045, 0.89], [0.04, 0.89], [0.02, 0.83]], 10).translate(c + 0.1, 0, z + 0.08)); G.geo(new THREE.CylinderGeometry(0.075, 0.06, 0.012, 14).translate(c - 0.11, 0.828, z - 0.05)) } }
 	for (const h of low) if (h.kind === 'rail') stoneRail(G, h.x0, h.x1, 0.05)
 	return B2

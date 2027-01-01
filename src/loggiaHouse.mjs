@@ -3,8 +3,8 @@
 import * as THREE from 'three'
 import { baseOf } from './terrain.mjs?v=17'
 import { raise, T, facing, ASHLAR, BANDED, CUT, METAL, PLASTER, PAVED, ROOF, WOOD } from './buildKit.mjs?v=6'
-import { plan } from './cityMosques.mjs?v=4'
-import { line } from './letters.mjs?v=4'
+import { plan } from './cityMosques.mjs?v=5'
+import { line } from './letters.mjs?v=5'
 import * as K from './loggiaHouseCore.mjs?v=1'
 
 const { PLAN, SHORT, LONG, PITCH, BAYS, BAND, ENTAB, STRING, CORNICE, RAIL, SHOP, NOBLE, SECOND, THIRD, LOGGIA } = K

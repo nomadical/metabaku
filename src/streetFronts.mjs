@@ -2,11 +2,11 @@
 // walls in relief (streetFront.mjs, laid out by streetFrontCore.mjs), they stand before the painted ones while he is near, and go
 // when he is well away. The nearest come first, and there are never more than MOST at once. Not on phones or in light mode.
 import * as THREE from 'three'
-import { stoneMaterial, glassMaterial, geometry, picture } from './reliefKit.mjs?v=5'
-import { glassMaterial as shopGlass } from './nizami.mjs?v=7'
+import { stoneMaterial, glassMaterial, geometry, picture } from './reliefKit.mjs?v=6'
+import { glassMaterial as shopGlass } from './nizami.mjs?v=8'
 import { seenWalls, canFront, photoOf, LOOKS } from './streetFrontCore.mjs?v=1'
 import { terrainMode } from './terrain.mjs?v=17'
-import { surfaceKind } from './surfaceWeather.mjs?v=2'
+import { surfaceKind } from './surfaceWeather.mjs?v=3'
 
 const MAKE = 88, SHOW = 66, HIDE = 74, DROP = 125, MOST = 26, TRIS = 4e6, CELL = 48, STEP = 5 // m; houses; triangles; the grid's square; how far one goes before looking again
 const grid = (size = CELL) => { const M = new Map(); return { M, put(x0, z0, x1, z1, v) { for (let i = Math.floor(x0 / size); i <= Math.floor(x1 / size); i++) for (let j = Math.floor(z0 / size); j <= Math.floor(z1 / size); j++) { const k = i * 65536 + j; M.has(k) ? M.get(k).push(v) : M.set(k, [v]) } }, at: (x, z) => M.get(Math.floor(x / size) * 65536 + Math.floor(z / size)) || [] } }
@@ -49,7 +49,7 @@ export function createStreetFronts({ scene, ground, outlines, streets, dressed }
 			const b = houses.near?.find(b => b.state === 'none' && b.d < MAKE); if (!b) return
 			const H = house(b); if (!H.seen.some(Boolean)) { b.state = 'failed'; continue }
 			if (!hand) {
-				const worker = new Worker(new URL('./streetFrontWorker.mjs?v=1', import.meta.url), { type: 'module' }); hands.push(hand = { worker, job: null }); const mine = hand
+				const worker = new Worker(new URL('./streetFrontWorker.mjs?v=2', import.meta.url), { type: 'module' }); hands.push(hand = { worker, job: null }); const mine = hand
 				worker.onerror = e => { e.preventDefault(); console.warn('streetFrontWorker', e.message); broken = true; for (const h of hands) h.worker.terminate() }
 				worker.onmessage = ({ data }) => { const b = mine.job; mine.job = null; if (data.error) { console.warn('streetFrontWorker', data.error); b.state = 'failed' } else if (b.d > DROP) b.state = 'none'; else { b.state = 'here'; show(b, data.parts) } dirty = true }
 			}

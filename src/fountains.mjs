@@ -2,7 +2,7 @@
 // a round basin of an assumed size; jets play in each (points inside a mapped basin mark its jets, else
 // they are spread over it). Jets are lit at night.
 import * as THREE from 'three'
-import { surfaceKind } from './surfaceWeather.mjs?v=2'
+import { surfaceKind } from './surfaceWeather.mjs?v=3'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 import earcut from '../lib/earcut-2.2.4.mjs'
 

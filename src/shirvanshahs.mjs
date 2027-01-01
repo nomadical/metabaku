@@ -6,8 +6,8 @@ import * as THREE from 'three'
 import { Mesher } from './stadiumMall.mjs?v=18'
 import { terrainMode } from './terrain.mjs?v=17'
 import * as K from './shirvanshahsCore.mjs?v=2'
-import { stoneKit, stone, lerp, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, WATER, RUBBLE, ASHLAR, LATTICE, SLABS, CARVED, STAR, PLAIN, UNLIT } from './stoneKit.mjs?v=3'
-import { carvedPortal } from './carved.mjs?v=3'
+import { stoneKit, oldStone, lerp, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, WOOD, DARK, IRON, WATER, RUBBLE, ASHLAR, LATTICE, SLABS, CARVED, STAR, PLAIN, UNLIT } from './stoneKit.mjs?v=4'
+import { carvedPortal } from './carved.mjs?v=4'
 
 const CARVED_NEAR = 120, CARVED_LOAD = 350 // m from the camera: the carved portal drawn, and fetched
 
@@ -153,7 +153,7 @@ export function shirvanshahsPalace(proj, ground, uNight) {
 
 	portal(K.LANE_GATE, U, { carved: false })
 
-	const mat = stone(uNight), mesh = m.mesh(mat)
+	const mat = oldStone(uNight), mesh = m.mesh(mat)
 	mesh.position.set(O[0], 0, O[1])
 	mesh.name = 'shirvanshahs-palace'
 	mesh.userData.noLift = true

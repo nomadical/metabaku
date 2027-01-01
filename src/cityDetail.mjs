@@ -2,8 +2,9 @@
 // minaret on each mapped mosque, and boats in Baku Bay.
 // Positions and outlines are OSM (data/city_detail.json); the forms are generic, hand-modelled.
 import * as THREE from 'three'
+import { wear } from './surfaceScan.mjs?v=2'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { buildSightDetail, sightBuildingKeys, sightKey } from './sightDetail.mjs?v=31'
+import { buildSightDetail, sightBuildingKeys, sightKey } from './sightDetail.mjs?v=32'
 import { palaceSolids } from './shirvanshahsCore.mjs?v=2'
 import { landmarkSolids } from './oldLandmarksCore.mjs?v=4'
 import { yanarDagSolids } from './yanarDagCore.mjs?v=3'
@@ -42,9 +43,9 @@ const place = (g, x, y, z, ry = 0) => { g.rotateY(ry); g.translate(x, y, z); ret
 const merge = parts => mergeGeometries(parts.map(p => { p.deleteAttribute('uv'); return p.index ? p.toNonIndexed() : p }))
 
 // ---------- Old City (İçərişəhər) fortress walls ----------
-// Absheron limestone in large coursed blocks; same colours and grade as the Maiden Tower's stone
+// Absheron limestone in coursed blocks, tan, ochre and grey brown by turns as photos of 2025 show them (reference only); the Maiden Tower's colours
 function stoneMaterial(uNight) {
-	const mat = new THREE.MeshStandardMaterial({ color: 0xaa906d, roughness: 0.92, metalness: 0 })
+	const mat = wear(new THREE.MeshStandardMaterial({ color: 0xaa906d, roughness: 0.92, metalness: 0 }), 'limestone')
 	mat.onBeforeCompile = sh => {
 		sh.uniforms.uNight = uNight
 		sh.vertexShader = sh.vertexShader
@@ -56,15 +57,15 @@ function stoneMaterial(uNight) {
 				float sHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }`)
 			.replace('#include <color_fragment>', `#include <color_fragment>
 				{
-					// 0.5 m courses, staggered 1.1 m blocks, each block a slightly different tone
-					float row = floor(vSP.y / 0.5);
-					float u = (abs(vSN.x) > abs(vSN.z) ? vSP.z : vSP.x) / 1.1 + 0.5 * mod(row, 2.0);
-					float joint = max(1.0 - smoothstep(0.0, 0.06, fract(vSP.y / 0.5)), 1.0 - smoothstep(0.0, 0.04, fract(u)));
-					joint *= 1.0 - smoothstep(0.55, 0.9, abs(normalize(vSN).y));
-					float tone = sHash(vec2(row, floor(u)));
-					vec3 stone = mix(vec3(0.2270, 0.1384, 0.0612), vec3(0.4020, 0.2789, 0.1529), 1.0 - joint);
-					stone *= 0.9 + 0.2 * tone;
-					diffuseColor.rgb *= stone / vec3(0.4020, 0.2789, 0.1529) * vec3(0.47, 0.37, 0.26);
+					// 0.36 m courses, blocks of uneven length, each of its own tone; joints fade where they get finer than a pixel
+					float cy = vSP.y / 0.36, row = floor(cy), al = abs(vSN.x) > abs(vSN.z) ? vSP.z : vSP.x, len = 0.5 + 0.42 * sHash(vec2(row, 3.0)), uu = al / len + 9.0 * sHash(vec2(row, 7.0));
+					float upright = 1.0 - smoothstep(0.55, 0.9, abs(normalize(vSN).y)), h1 = sHash(vec2(row, floor(uu))), h2 = sHash(vec2(floor(uu), row + 17.0));
+					vec2 fw = vec2(fwidth(vSP.x) + fwidth(vSP.z), fwidth(vSP.y)); float seen = upright * clamp(1.5 - 4.0 * max(fw.x * 0.6, fw.y), 0.0, 1.0);
+					float jx = min(fract(uu), 1.0 - fract(uu)) * len, jy = min(fract(cy), 1.0 - fract(cy)) * 0.36;
+					vec3 stone = mix(vec3(0.25, 0.18, 0.11), vec3(0.47, 0.335, 0.18), 0.55 + (h1 - 0.5) * 0.62 * seen);
+					stone = mix(stone, vec3(0.45, 0.25, 0.09), 0.24 * seen * step(0.72, h2)); // some run to ochre
+					stone *= 1.0 - 0.5 * seen * (1.0 - smoothstep(0.004, 0.022 + fw.x * 0.5, jx) * smoothstep(0.004, 0.02 + fw.y * 0.5, jy));
+					diffuseColor.rgb = stone;
 				}`)
 			.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 				// floodlit at night, as the Old City walls are
