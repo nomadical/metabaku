@@ -4,7 +4,7 @@
 // half to the east repeats it, and sizes are read off by eye. The wing down Rəsul Rza goes on over the next house of the map to
 // the flower shop in its last doorway, as a public 360° photo of August 2022 shows it (reference only): its bays, doorways and
 // shop windows are counted there; which shop has which window is a guess but for the flowers. No three.js: nizami50.mjs draws it, scripts/test_nizami50.mjs checks it.
-import { strip } from './reliefKitCore.mjs?v=1'
+import { strip } from './reliefKitCore.mjs?v=2'
 
 export const A = [246.4, 208.4], B = [190.1, 190.1], C = [187.1, 184.6], D = [204.6, 153.8] // the walls' ends, metres round Fountains Square's ORIGIN
 export const BAY = Math.hypot(A[0] - B[0], A[1] - B[1]) / 13, TOP = 19.15

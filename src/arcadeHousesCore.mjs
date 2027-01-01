@@ -4,7 +4,7 @@
 // They show the corner and the western part of the Nizami front from the side; which windows have a balcony is nizamiCore.mjs'
 // earlier reading, how the bands, pediments and discs repeat further east is a guess, as are sizes. No three.js:
 // arcadeHouses.mjs draws it, scripts/test_arcade_houses.mjs checks it.
-import { strip } from './reliefKitCore.mjs?v=1'
+import { strip } from './reliefKitCore.mjs?v=2'
 
 export const WEST = [[159.5, 228.1], [176, 199.3]], CUT = [[176, 199.3], [179.5, 198.5]], NIZAMI = [[179.5, 198.5], [273.2, 231.8]], EAST = [[273.2, 231.8], [271.1, 237.7]], PARTY = [208.4, 208.7] // PARTY: where the two houses meet
 const len = ([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1])

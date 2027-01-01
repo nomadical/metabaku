@@ -5,7 +5,7 @@
 // 0.4 m; the rest of that side carries on in the same step. Its shops are nizamiCore.mjs'. The two openings on the lane, the
 // inside of the passage and the upper storeys on Nizami are guesses. No three.js: scrollHouse.mjs and scrollHall.mjs draw it,
 // scripts/test_scroll_house.mjs checks this.
-import { strip } from './reliefKitCore.mjs?v=1'
+import { strip } from './reliefKitCore.mjs?v=2'
 
 const A = [187.2, 139.5], B = [194.7, 142.1], C = [196.8, 147.3], E = [175.2, 181.7], F = [169.7, 182.8], N = [159, 176.9]
 export const WALLS = [[A, B], [B, C], [C, E], [E, F], [F, N]], LEN = WALLS.map(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1])) // the lane, the open corner, Rəsul Rza, the corner on Nizami, Nizami

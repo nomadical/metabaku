@@ -4,7 +4,7 @@
 // February 2018 taken in front of the hotel, measured to some 0.3 m, two more of 2019, and guests' photos of the restaurant
 // (2023) and the café (2026) as they are now. Guesses: the glass of the hotel's roof terrace (a steel frame in 2019), what
 // fills the first house's outer openings, how far its tables reach, where the café's third arch is. No three.js: sapphireHouses.mjs draws them, scripts/test_sapphire_houses.mjs checks this.
-import { strip } from './reliefKitCore.mjs?v=1'
+import { strip } from './reliefKitCore.mjs?v=2'
 
 const house = (a, b) => {
 	const L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], STRIP = strip([[a, b]])

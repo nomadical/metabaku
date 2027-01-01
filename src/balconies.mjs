@@ -99,6 +99,30 @@ function shell(rows) {
 export function buildBalconies(slots, uNight) {
 	const group = new THREE.Group()
 	const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0.05, envMapIntensity: 0.35 })
+	// the parapets close by: ribbed sheet, flat sheets with seams, or rendered, each with the rust and dirt that runs down it
+	mat.onBeforeCompile = sh => {
+		sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBp, vBt; varying float vBk;').replace('#include <begin_vertex>', `#include <begin_vertex>
+	vBp = position; vBt = vec3(0.0); vBk = 0.0;
+#ifdef USE_INSTANCING
+	float side = step(0.5, abs(normal.x)); vBp.x = mix(position.x, position.z, side);
+	vBk = (1.0 - step(0.5, abs(normal.y))) * (1.0 + fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453));
+	vBt = normalize(normalMatrix * mat3(instanceMatrix) * mix(vec3(1.0, 0.0, 0.0), vec3(0.0, 0.0, 1.0), side));
+#endif`)
+		sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vBp, vBt; varying float vBk;
+float bH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float bN(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3.0 - 2.0 * f); return mix(mix(bH(i), bH(i + vec2(1, 0)), f.x), mix(bH(i + vec2(0, 1)), bH(i + 1.0), f.x), f.y); }`)
+			.replace('#include <color_fragment>', `#include <color_fragment>
+	float bk = fract(vBk), near = step(1.0, vBk) * step(0.0, vBp.y) * step(vBp.y, 1.0) * (1.0 - smoothstep(45.0, 90.0, length(vViewPosition)));
+	float ribbed = step(bk, 0.5), seamed = step(0.5, bk) * step(bk, 0.8), sx = fract(vBp.x / 0.85 + 0.5);
+	float streak = bN(vec2(vBp.x * 9.0 + bk * 90.0, vBp.y * 0.9)) * bN(vec2(vBp.x * 31.0, vBp.y * 2.0 + bk * 40.0));
+	float seam = seamed * (1.0 - smoothstep(0.0, 0.02, min(sx, 1.0 - sx)));
+	diffuseColor.rgb *= 1.0 - near * (0.45 * seam + 0.5 * smoothstep(0.25, 0.75, streak) + 0.22 * smoothstep(0.25, 0.0, vBp.y) + 0.14 * ribbed * (0.5 + 0.5 * cos(vBp.x * 57.1)));
+	diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3, 0.15, 0.08), near * (1.0 - step(0.8, bk)) * 0.55 * smoothstep(0.5, 0.8, streak + 0.25 * smoothstep(0.2, 0.0, vBp.y)));`)
+			.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+	normal = normalize(normal + vBt * near * ribbed * 0.55 * sin(vBp.x * 57.1));`)
+	}
+	mat.customProgramCacheKey = () => 'balconies'
 	const glassMat = new THREE.MeshStandardMaterial({ color: 0x1d2630, roughness: 0.12, metalness: 0.5, envMapIntensity: 0.9, emissive: 0xffbd6b, emissiveIntensity: 0 })
 	const geos = [openGeometry(), glazedGeometry()], plain = [plainOpen(), plainGlazed()], mats = [mat, [mat, glassMat]]
 	const lines = LINES.map(washing), clothMat = washingMaterial()

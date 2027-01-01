@@ -4,7 +4,7 @@
 // reference only, which shows them slantwise: the first house well, the second small, the corner hardly at all. How many
 // bays the second has, the corner, and sizes (good to some 0.5 m) are guesses. No three.js: laneHouses.mjs draws them,
 // scripts/test_lane_houses.mjs checks this.
-import { strip } from './reliefKitCore.mjs?v=1'
+import { strip } from './reliefKitCore.mjs?v=2'
 
 const A = [191.4, 127.8], B = [170.9, 120.7], C = [148.3, 113.2], D = [146.3, 108.6]
 export const WALLS = [[A, B], [B, C], [C, D]], LEN = WALLS.map(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]))
