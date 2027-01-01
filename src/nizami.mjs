@@ -16,35 +16,36 @@ import { buildGogol } from './nizamiGogol.mjs?v=4'
 import { buildShopPeople } from './shopPeople.mjs?v=5'
 import { MALL, MINISO, URFA } from './shopPeopleCore.mjs?v=4'
 import { bend, MID, WING_AT, D as WING_END } from './nizami50Core.mjs?v=2'
-import { buildNizami50 } from './nizami50.mjs?v=3'
-import { buildArcadeHouses } from './arcadeHouses.mjs?v=3'
-import { buildTallArches } from './tallArches.mjs?v=2'
+import { buildNizami50 } from './nizami50.mjs?v=4'
+import { buildArcadeHouses } from './arcadeHouses.mjs?v=4'
+import { buildTallArches } from './tallArches.mjs?v=3'
 import { WALLS as CUT } from './cutCornerCore.mjs?v=1'
-import { buildCutCorner } from './cutCorner.mjs?v=2'
+import { buildCutCorner } from './cutCorner.mjs?v=3'
 import { WALLS as XAQANI, NAMES as XAQANI_NAMES } from './xaqaniCore.mjs?v=1'
-import { buildXaqani } from './xaqani.mjs?v=2'
-import { buildWingedHall, FRONT as ENTREE } from './wingedHall.mjs?v=2'
+import { buildXaqani } from './xaqani.mjs?v=3'
+import { buildWingedHall, FRONT as ENTREE } from './wingedHall.mjs?v=3'
 import { buildStairwell } from './stairwell.mjs?v=1'
 import { WALLS as WINGED, KIOSK, kioskAt, STAIRS, LEN as WINGED_LEN } from './wingedHouseCore.mjs?v=1'
-import { buildWingedHouse } from './wingedHouse.mjs?v=2'
+import { buildWingedHouse } from './wingedHouse.mjs?v=3'
 import { WALLS as LANE, STAIRS as LANE_STAIRS } from './laneHousesCore.mjs?v=1'
-import { buildLaneHouses } from './laneHouses.mjs?v=2'
+import { buildLaneHouses } from './laneHouses.mjs?v=3'
 import { WALLS as SCROLL } from './scrollHouseCore.mjs?v=1'
-import { buildScrollHouse } from './scrollHouse.mjs?v=2'
+import { buildScrollHouse } from './scrollHouse.mjs?v=3'
 import { WALLS as OVER } from './passageHouseCore.mjs?v=1'
-import { buildPassageHouse } from './passageHouse.mjs?v=2'
-import { buildPassageHall, HALL_NAMES } from './passageHall.mjs?v=2'
+import { buildPassageHouse } from './passageHouse.mjs?v=3'
+import { buildPassageHall, HALL_NAMES } from './passageHall.mjs?v=3'
 import { WALLS as MADO, LINE as MADO_LINE } from './madoHouseCore.mjs?v=1'
-import { buildMadoHouse } from './madoHouse.mjs?v=2'
-import { buildMadoHall, MADO_NAMES } from './madoHall.mjs?v=2'
+import { buildMadoHouse } from './madoHouse.mjs?v=3'
+import { buildMadoHall, MADO_NAMES } from './madoHall.mjs?v=3'
 import { WALLS as CAFE } from './cornerCafeCore.mjs?v=1'
-import { buildCornerCafe, CORNER_NAMES } from './cornerCafe.mjs?v=2'
+import { buildCornerCafe, CORNER_NAMES } from './cornerCafe.mjs?v=3'
 import { HOTEL, TWIN, LINK } from './sapphireHousesCore.mjs?v=1'
-import { buildSapphire, buildAbrau, buildOzsut, SAPPHIRE_NAMES } from './sapphireHouses.mjs?v=1'
-import { buildScrollHall, BACK } from './scrollHall.mjs?v=2'
-import { buildPressKiosk, FRONT as KIOSK_FRONT } from './pressKiosk.mjs?v=2'
-import { buildArcadeInside } from './arcadeInside.mjs?v=4'
-import { grain } from './reliefKit.mjs?v=3'
+import { buildSapphire, buildAbrau, buildOzsut, SAPPHIRE_NAMES } from './sapphireHouses.mjs?v=2'
+import { buildScrollHall, BACK } from './scrollHall.mjs?v=3'
+import { buildPressKiosk, FRONT as KIOSK_FRONT } from './pressKiosk.mjs?v=3'
+import { buildArcadeInside } from './arcadeInside.mjs?v=5'
+import { grain } from './reliefKit.mjs?v=4'
+import { inCells } from './farCells.mjs?v=1'
 import { buildShopWindows } from './shopWindows.mjs?v=1'
 
 const STONE = 0xc9b48c, STONE2 = 0xd3c09a, TRIM = 0xdccba6, PLINTH = 0x9b8b70, IRON = 0x1d1d1e, WOOD = 0x5a3a22, UP = 0.2
@@ -444,6 +445,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 		const m = new THREE.Mesh(g, paving(proj(...ORIGIN), true)); m.receiveShadow = true; surfaceKind(m.material, 'pave'); flat.add(m); group.add(flat)
 	}
 	const merge = (list, mat, shade = true) => { const m = new THREE.Mesh(mergeGeometries(list), mat); m.castShadow = shade; m.receiveShadow = shade; level.add(m); return m }
+	const split = (list, mat, name) => { const m = merge(list, mat); m.name = name; level.remove(m); const c = inCells(m); level.add(c.group); return c } // all along the street: in squares, thin from far off
 	const plain = g => { g = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); return g }
 	const stone = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, envMapIntensity: 0.35, side: THREE.DoubleSide })
 	const lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, envMapIntensity: 0.15, side: THREE.DoubleSide }), uIn = { value: 0.4 } // the bakery is lit by its own lamps, day and night
@@ -452,7 +454,7 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 	const headMat = new THREE.MeshStandardMaterial({ color: 0xf6eedc, emissive: 0xffd9a0, emissiveIntensity: 0.3 }), signMat = new THREE.MeshStandardMaterial({ map: type.t, alphaTest: 0.45, emissive: 0xffffff, emissiveMap: type.t, emissiveIntensity: 0, roughness: 0.6 })
 	const glass = new THREE.MeshStandardMaterial({ color: 0xdfe8ea, transparent: true, opacity: 0.16, roughness: 0.05, envMapIntensity: 1, depthWrite: false, side: THREE.DoubleSide }), wire = new THREE.LineBasicMaterial({ color: 0xc9c4b4 })
 	surfaceKind(glass, 'off'); surfaceKind(lit, 'off')
-	const stones = merge(parts, stone), room = merge(inner, lit), display = small ? null : buildShopWindows(shown, uGlow), windows = merge(panes, glassMaterial(uGlow, uUp, display?.uNear ?? { value: new THREE.Vector2() }), false); merge(signs, signMat, false); merge(heads.map(plain), headMat, false); merge(clear.map(plain), glass, false)
+	const stones = split(parts, stone, 'nizami-stones'), room = split(inner, lit, 'nizami-rooms'), display = small ? null : buildShopWindows(shown, uGlow), windows = merge(panes, glassMaterial(uGlow, uUp, display?.uNear ?? { value: new THREE.Vector2() }), false); merge(signs, signMat, false); const lampHeads = split(heads.map(plain), headMat, 'nizami-lamps'); for (const m of lampHeads.group.children) m.castShadow = m.receiveShadow = false; merge(clear.map(plain), glass, false)
 	const sprayMat = new THREE.MeshStandardMaterial({ color: 0xf2f8fc, emissive: 0xffd9a0, emissiveIntensity: 0, transparent: true, opacity: 0.55, roughness: 0.2, depthWrite: false }); surfaceKind(sprayMat, 'off')
 	{ const m = new THREE.MeshStandardMaterial({ color: 0x5fa3a6, roughness: 0.08, metalness: 0.15, envMapIntensity: 0.9 }); surfaceKind(m, 'off'); merge(pools.map(plain), m, false); merge(spray.map(plain), sprayMat, false) }
 	// the stone is floodlit at night, as the storeys above it are (oldHouses.mjs)
@@ -495,7 +497,8 @@ export function buildNizami(proj, ground, { small = false } = {}) {
 		far(camera) {
 			const p = camera.position, d = Math.hypot(p.x - mid[0], p.y - midY, p.z - mid[1]) * Math.tan(camera.fov * Math.PI / 360) / 0.466
 			for (const m of level.children) m.visible = m === display?.group ? display.shown > 0 : d < 1400 || m === windows
-			for (const r of reliefs) r.far(p, Math.tan(camera.fov * Math.PI / 360) / 0.466); stones.castShadow = d < 700; room.visible = d < 700
+			const zoom = Math.tan(camera.fov * Math.PI / 360) / 0.466; for (const r of [...reliefs, stones, room, lampHeads]) r.far(p, zoom)
+			for (const m of stones.group.children) m.castShadow = d < 700; room.group.visible = d < 700
 		},
 		update(night, hour) { // shops shut at 22 and open at 9: a few lamps stay on
 			const open = hour >= 9 && hour < 22 ? 1 : 0.18

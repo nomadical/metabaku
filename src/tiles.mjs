@@ -2,6 +2,7 @@
 // off screen (frustum culling works per object: one mesh spanning the city is always "visible").
 import * as THREE from 'three'
 import { splitTiles } from './tileSplit.mjs?v=1'
+import { pickTrees, mostAtOnce } from './treePick.mjs?v=1'
 
 // Split a merged mesh into square tiles of `size` metres by triangle centroid. The mesh keeps its identity
 // (code holding it can still hide it, swap uniforms, set defines): it stops drawing itself (no layers, an
@@ -54,9 +55,11 @@ export function adoptTiles(mesh, split, { free = false } = {}) {
 // geometry, tiles beyond `lodDist` (+ half the camera height) draw `lodGeometry`, beyond `far` nothing.
 // Tiles within `shadowDist` cast shadows. update(cameraPosition) returns true when the set of
 // shadow casters changed (a cached shadow map is then stale).
-// midGeometry: a lighter version of the near geometry, for near tiles whose nearest point is over `midDist` from the
-// camera (its height counted from the tile's ground: `ground`(x, z)), shadows included
-export function tileInstances(mesh, { size = 500, midGeometry = null, midDist = 250, ground = () => 0, lodGeometry, lodDist = 1200, far = Infinity, shadowDist = Infinity, coarse = 4 } = {}) {
+// midGeometry: a lighter version of the near geometry, for what stands over `midDist` from the camera (its height counted from
+// the tile's ground: `ground`(x, z)), shadows included: whole tiles, and where part of a tile is nearer, tree by tree, all
+// such tiles' trees together in two meshes (treePick.mjs). leaf: a circle on the ground, { x, y: z, z: radius }, whose
+// trees somebody else draws
+export function tileInstances(mesh, { size = 500, midGeometry = null, midDist = 250, ground = () => 0, lodGeometry, lodDist = 1200, far = Infinity, shadowDist = Infinity, coarse = 4, leaf = null } = {}) {
 	const group = new THREE.Group(), buckets = new Map(), m = new THREE.Matrix4()
 	for (let i = 0; i < mesh.count; i++) {
 		mesh.getMatrixAt(i, m)
@@ -102,15 +105,24 @@ export function tileInstances(mesh, { size = 500, midGeometry = null, midDist = 
 			b.lod = lod
 		}
 	}
+	let picked = null, lastTiles = '', stale = true; const last = new THREE.Vector3(Infinity), lastLeaf = new THREE.Vector3()
+	if (midGeometry && list.length) {
+		const most = mostAtOnce(list)
+		picked = [full, midGeometry].map(g => { const p = new THREE.InstancedMesh(g, mesh.material, most); p.setColorAt(0, c.set(0xffffff)); for (const a of [p.instanceMatrix, p.instanceColor]) a.setUsage(THREE.DynamicDrawUsage); p.count = 0; p.castShadow = mesh.castShadow; p.receiveShadow = mesh.receiveShadow; p.frustumCulled = false; p.visible = false; group.add(p); return p })
+	}
 	mesh = null // its instances are in the tiles now; update() would keep it, and them, for good
 	let useBlocks = true, useMid = true
 	function update(cam) {
 		let changed = updateLod(list, cam, lodDist, far, shadowDist)
+		const parts = []
 		if (midGeometry) for (const t of list) {
 			if (!t.near.visible) continue
-			const g = useMid && tileDistance(t, size, cam, t.y ??= ground(t.x, t.z)) > midDist ? midGeometry : full
+			const away = tileDistance(t, size, cam, t.y ??= ground(t.x, t.z)) > midDist
+			if (useMid && !away) { t.near.visible = false; parts.push(t); continue }
+			const g = useMid ? midGeometry : full
 			if (t.near.geometry !== g) { t.near.geometry = g; changed ||= t.near.castShadow } // the same instances: only the shape changes
 		}
+		if (picked) changed = pick(parts, cam) || changed
 		for (const b of blocks.values()) {
 			if (!b.lod) continue
 			const all = useBlocks && b.tiles.every(t => t.lod.visible)
@@ -119,8 +131,19 @@ export function tileInstances(mesh, { size = 500, midGeometry = null, midDist = 
 		}
 		return changed
 	}
+	// the trees of the tiles that are partly near: again when the camera has moved 3 m, or the trees in leaves are others
+	function pick(parts, cam) {
+		const tiles = parts.map(t => t.tx + ',' + t.tz).join(' '), others = tiles !== lastTiles
+		if (!others && !stale && last.distanceToSquared(cam) < 9 && (!leaf || lastLeaf.equals(leaf))) return false
+		lastTiles = tiles; stale = false; last.copy(cam); if (leaf) lastLeaf.copy(leaf)
+		const to = picked.map(p => ({ matrix: p.instanceMatrix.array, color: p.instanceColor.array, n: 0 }))
+		for (const t of parts) pickTrees({ matrix: t.near.instanceMatrix.array, color: t.near.instanceColor.array, n: t.near.count }, cam, t.y, midDist, leaf, ...to)
+		picked.forEach((p, k) => { p.count = to[k].n; p.visible = p.count > 0; if (p.visible) for (const a of [p.instanceMatrix, p.instanceColor]) { a.clearUpdateRanges(); a.addUpdateRange(0, p.count * a.itemSize); a.needsUpdate = true } })
+		return others // else the shadows stay as good as the same
+	}
 	// after editing the tiles' instance matrices: copy them into the blocks' far meshes
 	function refresh() {
+		stale = true
 		for (const b of blocks.values()) {
 			if (!b.lod) continue
 			let j = 0
@@ -129,7 +152,7 @@ export function tileInstances(mesh, { size = 500, midGeometry = null, midDist = 
 		}
 	}
 	// blocks(false): tests, each tile its own far mesh as before; mid(false): the full near geometry at any distance
-	return { group, update, refresh, tiles: list, blocks: v => { useBlocks = v }, mid: v => { useMid = v } }
+	return { group, update, refresh, tiles: list, picked, blocks: v => { useBlocks = v }, mid: v => { useMid = v } }
 }
 
 // a far version of an instanced tile: same instances (shared GPU buffers), cheaper geometry, no shadows

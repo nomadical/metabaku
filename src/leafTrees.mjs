@@ -18,7 +18,7 @@ export function leafKind(latin, form) {
 }
 
 // where the leaves were last sorted out from (x, z) and how far they reach (0: nowhere): the lumps of the same trees fold up within it
-const uLeaf = { value: new THREE.Vector3() }
+export const uLeaf = { value: new THREE.Vector3() }
 const FOLD = `
 #ifdef USE_INSTANCING
 	if (distance(instanceMatrix[3].xz, uLeaf.xy) < uLeaf.z) transformed = vec3(0.0);
