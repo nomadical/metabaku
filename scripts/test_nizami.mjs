@@ -1,9 +1,9 @@
 // Checks the Nizami crossing (src/nizamiCore.mjs): node scripts/test_nizami.mjs
-import { PASSAGE } from '../src/wingedHouseCore.mjs?v=2'
+import { PASSAGE } from '../src/wingedHouseCore.mjs?v=3'
 import { PASSAGE as THROUGH } from '../src/scrollHouseCore.mjs?v=2'
 import { PASSAGE as BEHIND } from '../src/passageHouseCore.mjs?v=2'
 import { PASSAGE as MADO } from '../src/madoHouseCore.mjs?v=2'
-import { PASSAGE as ONWARD } from '../src/laneHousesCore.mjs?v=2'
+import { PASSAGE as ONWARD } from '../src/laneHousesCore.mjs?v=3'
 import fs from 'node:fs'
 import * as N from '../src/nizamiCore.mjs'
 let bad = 0

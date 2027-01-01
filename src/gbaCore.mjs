@@ -65,6 +65,22 @@ function inOldCity(x, z) {
 	return c
 }
 
+const fract = x => x - Math.floor(x), rolls = bi => [12.9898, 78.2330, 39.3468].map((a, i) => fract(Math.sin((bi + 7) * a) * [43758.5453, 24634.6345, 11057.2117][i])) // a house's own lots, by its number
+// a tin roof over a near-rectangular low house: the eaves drop so the ridge keeps the measured height; or null
+function tinRoof(P, h, r3, area) {
+	if (!(r3 < (h < 8 ? 0.7 : 0.25) && h < 20)) return null
+	const box = orientedBox(P); if (!box || box.hs <= 2 || box.hl >= 40 || area / box.area <= 0.93) return null
+	const rise = Math.min(box.hs * 0.55, 3, h * 0.35)
+	return { box, rise, eave: h - rise, hip: r3 < 0.4 }
+}
+// one house as buildGbaArrays draws it, for the walls in relief near by (streetFronts.mjs); h: of its walls
+export function gbaHouse(g, bi, { wallColour }, pitched = true) {
+	const P = []; for (let v = g.start[bi]; v < g.start[bi + 1]; v++) P.push([g.xz[v * 2], g.xz[v * 2 + 1]])
+	const [r1, r2, r3] = rolls(bi), h = g.h[bi], m = P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0]), cls = inOldCity(...m) ? 9 : 1
+	const area = Math.abs(P.reduce((a, p, i) => { const q = P[(i + 1) % P.length]; return a + p[0] * q[1] - q[0] * p[1] }, 0)) / 2, pitch = pitched && cls !== 9 ? tinRoof(P, h, r3, area) : null
+	return { P, h: pitch ? pitch.eave : h, cls, seed: r1, wall: wallColour({ h, k: cls }, r1, r2), base: g.base[bi] }
+}
+
 export function buildGbaArrays(g, { wallColour, roofColour, tinColour: tin }, { pitched = true, far = false, only = null } = {}) {
 	const tinColour = pitched ? tin : null
 	const { h: H, start, xz } = g, N = only ? only.length : g.n // only: the numbers of the houses to build, all if null
@@ -90,7 +106,6 @@ export function buildGbaArrays(g, { wallColour, roofColour, tinColour: tin }, { 
 		const d = (uy * wz - uz * wy) * nx + (uz * wx - ux * wz) * ny + (ux * wy - uy * wx) * nz
 		idx[t++] = a; if (d >= 0) { idx[t++] = b; idx[t++] = c } else { idx[t++] = c; idx[t++] = b }
 	}
-	const fract = x => x - Math.floor(x)
 	// hipped or gabled roof over the footprint's bounding rectangle (no overhang: GBA outlines are roof edges)
 	const roofOver = ({ box, rise, eave, hip }, tin, gableC, h, r1) => {
 		const { cx, cz, ux, uz, vx, vz, hl, hs } = box
@@ -128,7 +143,7 @@ export function buildGbaArrays(g, { wallColour, roofColour, tinColour: tin }, { 
 		let A = 0 // signed area in the x/z plane: sign tells which side of each edge is outside
 		for (let i = 0; i < n; i++) { const j = (i + 1) % n; A += X(i) * Z(j) - X(j) * Z(i) }
 		const sg = A > 0 ? 1 : -1
-		const r1 = fract(Math.sin((bi + 7) * 12.9898) * 43758.5453), r2 = fract(Math.sin((bi + 7) * 78.2330) * 24634.6345)
+		const [r1, r2, r3] = rolls(bi)
 		b.h = h
 		let mx = 0, mz = 0; for (let i = 0; i < n; i++) { mx += X(i) / n; mz += Z(i) / n }
 		cls = b.k = inOldCity(mx, mz) ? 9 : 1
@@ -137,15 +152,7 @@ export function buildGbaArrays(g, { wallColour, roofColour, tinColour: tin }, { 
 		// pitched tin roof on most near-rectangular one-storey houses: eaves drop so the ridge keeps the
 		// measured (satellite) height
 		let pitch = null
-		const r3 = fract(Math.sin((bi + 7) * 39.3468) * 11057.2117)
-		if (tinColour && cls !== 9 && r3 < (h < 8 ? 0.7 : 0.25) && h < 20) {
-			const P = []; for (let i = 0; i < n; i++) P.push([X(i), Z(i)])
-			const box = orientedBox(P)
-			if (box && box.hs > 2 && box.hl < 40 && Math.abs(A) / 2 / box.area > 0.93) {
-				const rise = Math.min(box.hs * 0.55, 3, h * 0.35)
-				pitch = { box, rise, eave: h - rise, hip: r3 < 0.4 }
-			}
-		}
+		if (tinColour && cls !== 9) { const P = []; for (let i = 0; i < n; i++) P.push([X(i), Z(i)]); pitch = tinRoof(P, h, r3, Math.abs(A) / 2) }
 		const hw = pitch ? pitch.eave : h
 		if (far) {
 			const base = v, y = pitch ? h - pitch.rise / 2 : h, c = pitch ? c8(tinColour(r1, r2)) : roof

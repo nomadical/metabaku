@@ -4,7 +4,7 @@
 // indexed walls (4 vertices per edge) and an earcut roof, uploaded once and dropped from the CPU.
 import * as THREE from 'three'
 import { uLit } from './windowHours.mjs?v=1'
-export { decodeGba, gbaColliders, buildGbaArrays, gbaTiler, GBA_TILE } from './gbaCore.mjs?v=9'
+export { decodeGba, gbaColliders, gbaHouse, buildGbaArrays, gbaTiler, GBA_TILE } from './gbaCore.mjs?v=9'
 
 // The far houses' material: each roof stands in for the whole house. Its corners on the camera's side
 // drop to the ground, so the roof covers the house's silhouette (top and the walls facing the viewer),
