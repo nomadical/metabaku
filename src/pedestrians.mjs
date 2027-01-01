@@ -558,7 +558,7 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 				m.ph += w.v * dt / stride * 2 * Math.PI
 				if (who >= 0) {
 					const worn = k => wornBy(real.who[who], k, own)
-					if (real.add(who, { x: m.x, y: (E.y ?? y) + (lift ? lift(m.x, m.z) : 0), z: m.z, h: m.h, size, wide: 0.97 + (m.wide - 0.86) * 0.12, top: child ? m.top : worn(0), low: worn(1), tone: m.tone, ph: m.ph, go: Math.min(1, w.v / 0.7), talks: still && w.n > 1 && i % 2 === 0, own }, d)) return
+					if (real.add(who, { x: m.x, y: (E.y ?? y) + (lift ? lift(m.x, m.z, E.y ?? y) : 0), z: m.z, h: m.h, size, wide: 0.97 + (m.wide - 0.86) * 0.12, top: child ? m.top : worn(0), low: worn(1), tone: m.tone, ph: m.ph, go: Math.min(1, w.v / 0.7), talks: still && w.n > 1 && i % 2 === 0, own }, d)) return
 				}
 				if (coming && !faces && d < REACH) return
 				if (!inView.sees(m.x, cam.y - above, m.z, 12)) return // (12 m: the ground is not level)
@@ -568,7 +568,7 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 				const mesh = meshes[kind], j = n[kind]
 				if (j >= caps[kind]) return
 				n[kind]++
-				mesh.setMatrixAt(j, m4.compose(v3.set(m.x, (E.y ?? y) + (lift ? lift(m.x, m.z) : 0), m.z), q.setFromAxisAngle(up, m.h), sc.set(m.scale * m.wide, m.scale, m.scale * (0.4 + 0.6 * m.wide))))
+				mesh.setMatrixAt(j, m4.compose(v3.set(m.x, (E.y ?? y) + (lift ? lift(m.x, m.z, E.y ?? y) : 0), m.z), q.setFromAxisAngle(up, m.h), sc.set(m.scale * m.wide, m.scale, m.scale * (0.4 + 0.6 * m.wide))))
 				mesh.setColorAt(j, col.setHex(m.top))
 				col.setHex(m.low)
 				mesh.userData.low.setXYZW(j, col.r, col.g, col.b, m.tone)
