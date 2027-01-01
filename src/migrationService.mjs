@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 import { raise, T, facing, cypress, foliage, ASHLAR, CUT, LEAF, METAL, PLASTER, ROOF, WOOD } from './buildKit.mjs?v=6'
 import { plan } from './cityMosques.mjs?v=4'
-import { line } from './letters.mjs?v=5'
+import { line } from './letters.mjs?v=4'
 import * as K from './migrationServiceCore.mjs?v=1'
 
 const { HALF, DEEP, SET, PITCH, ARCHES, ARCH, BAND, CORNICE, RAIL, SILLS, WIN, PAIRS, TALL, PORTAL, ARC, LAWN } = K
