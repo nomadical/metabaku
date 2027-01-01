@@ -8,9 +8,9 @@
 // south-east corner lies 4 m further out). Heights are scaled from a photo square to the front (25.1 m from the floor to
 // the cornice), good to a metre or so. Guesses: the back's and the courtyard's windows, the hall in the yard, how the side
 // streets' bays fall, the lighting. The lettering is left out.
-import { plan } from './cityMosques.mjs?v=4'
-import { frontKit, GLASS, PANE, DIM, METAL } from './frontKit.mjs?v=3'
-import { stone, arch, PAVE, ASHLAR, CARVED, RUSTIC, PLAIN, UNLIT, IRON } from './stoneKit.mjs?v=3'
+import { plan } from './cityMosques.mjs?v=5'
+import { frontKit, GLASS, PANE, DIM, METAL } from './frontKit.mjs?v=4'
+import { stone, arch, PAVE, ASHLAR, CARVED, RUSTIC, PLAIN, UNLIT, IRON } from './stoneKit.mjs?v=4'
 
 const WALL = 0xcab59b, DEEP = 0xbea98f, TRIM = 0xd6c4a4, FOOTING = 0x8f887c, STEPS = 0xa39c90, DOOR = 0x9a4f22, BAR = 0x5b4636, ROOF = 0xa9a69f, LAMP = 0xf2ecd8, DARK = 0x3a3a38
 

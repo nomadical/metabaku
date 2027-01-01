@@ -4,7 +4,7 @@
 // Layout: yanarDagCore.mjs. Everything at absolute heights (the caller sets terrainMode 'off').
 import * as THREE from 'three'
 import { Mesher } from './stadiumMall.mjs?v=18'
-import { stoneKit, stone, dist, lerp, SLABS, UNLIT } from './stoneKit.mjs?v=3'
+import { stoneKit, stone, dist, lerp, SLABS, UNLIT } from './stoneKit.mjs?v=4'
 import { PLAZA, PLAZA_Y, ROAD_Y, FLAMES, SEATS, WINGS, BRIDGE, DECK_Y, PLATFORM, LETTERS, LETTERS_Y, LETTERS_H, TERRACE, RAIL, RAILS, POSTS, POST_R, ABUTMENT, LANDING, SEAT_TOP, footAt, treads, rows, walls } from './yanarDagCore.mjs?v=3'
 
 const CONCRETE = 0xb9b3a6, STEP = 0xc7c1b2, RISER = 0x9a9486, WHITE = 0xe6e4dd, GLASS = 0x3f4c52, TIMBER = 0x6a4630, STEEL = 0x55504a

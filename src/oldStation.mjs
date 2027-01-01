@@ -7,8 +7,8 @@
 // each side; an end block with a small domed tower. A timber porch stands on the platform's end.
 // Heights are scaled from a photo taken square to the front by the middle block's width on the map, give or take a metre.
 // Guesses: the platform side, the porch's size, how the roofs meet, the lighting.
-import { plan, tools } from './cityMosques.mjs?v=4'
-import { stone, PAVE, ASHLAR, CARVED, PLAIN, UNLIT } from './stoneKit.mjs?v=3'
+import { plan, tools } from './cityMosques.mjs?v=5'
+import { oldStone, PAVE, ASHLAR, CARVED, PLAIN, UNLIT } from './stoneKit.mjs?v=4'
 
 const LIGHT = 0xd3ccbc, TAWNY = 0xb09c7c, TRIM = 0xc4b9a0, METAL = 0x9aa0a4, SEAM = 0x868d92, GLASS = 0x33404a, WOOD = 0x46352b, BAR = 0x3b2d25, PAINT = 0xe2ded2
 const PANE = { em: [0.62, 0.45, 0.22] }, DIM = { em: [0.05, 0.05, 0.05] }, BAND = 0.56
@@ -89,5 +89,5 @@ export function oldStation(spec, proj, uNight, ground = null) {
 	rail([p1 - 0.3, d0 + 0.3], [p1 - 0.3, d1 - 0.3]); rail([p0 + 0.3, d1 - 0.3], [p1 - 0.3, d1 - 0.3]); for (const s of [X - 1.6, X + 1.6]) m.strut(v(s, d0, f + 0.95), v(s, d0 - 2.1, 0.95), 0.05, PAINT, PLAIN)
 	for (const [a, b] of [[[p0 + 0.3, d0 + 0.3], [p1 - 0.3, d0 + 0.3]], [[p1 - 0.3, d0 + 0.3], [p1 - 0.3, d1 - 0.3]], [[p1 - 0.3, d1 - 0.3], [p0 + 0.3, d1 - 0.3]]]) for (let i = 0; i < 3; i++) for (let j = 0; j < 6; j++) { const g = t => [a[0] + (b[0] - a[0]) * (i + t) / 3, a[1] + (b[1] - a[1]) * (i + t) / 3], u = t => e - 0.15 - 0.95 * (2 * t - 1) ** 2; m.quad(v(...g(j / 6), u(j / 6)), v(...g((j + 1) / 6), u((j + 1) / 6)), v(...g((j + 1) / 6), e), v(...g(j / 6), e), PAINT, PLAIN) }
 	block(box(p0 - 0.1, p1 + 0.6, d0 - 0.6, d1 + 0.6), y + e, y + e + 0.22, PAINT, PLAIN, METAL); turn(xz(X, Y), [[3.1, y + e + 0.2], [2.9, y + e + 0.6], [2.2, y + e + 1.3], [1.2, y + e + 1.75], [0.45, y + e + 2.2], [0.14, y + e + 3], [0.03, y + e + 4]], METAL, DIM, 16)
-	return m.mesh(stone(uNight))
+	return m.mesh(oldStone(uNight, 0.5))
 }

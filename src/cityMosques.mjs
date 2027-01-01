@@ -13,7 +13,7 @@
 // covers the south-west corner of the terrace.
 import { Mesher } from './stadiumMall.mjs?v=18'
 import { baseOf } from './terrain.mjs?v=17'
-import { stoneKit, stone, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, ASHLAR, LATTICE, CARVED, PLAIN, UNLIT } from './stoneKit.mjs?v=3'
+import { stoneKit, stone, oldStone, dist, arch, STONE, PALE, TRIM, ROOF, PAVE, ASHLAR, LATTICE, CARVED, PLAIN, UNLIT } from './stoneKit.mjs?v=4'
 
 const LEAD = 0x7d858b, LEAD_RIB = 0x6b7379, GLASS = 0x33424a, WOOD = 0x5e3222, OLD = 0xbfa87c, GOLD = 0xc9a24a, WHITE = 0xe6e2d8, BLUE = 0x4f86ad, RED = 0xa9806a
 const PANE = { em: [0.75, 0.55, 0.28] }, DIM = { em: [0.05, 0.045, 0.035] }
@@ -103,7 +103,7 @@ export function siniqqala(spec, proj, uNight, ground = null) {
 	const c = xz(...spec.minaret), T = y + spec.top, F = T - 3.1
 	turn(c, [[2.35, FOOT], [2.25, y + 1], [1.85, F - 1.2]], OLD, ASHLAR, 32); stalactites(c, 1.85, 2.35, F - 1.2, 3, 0.4, 20, OLD)
 	turn(c, [[2.3, F], [2.3, F + 0.9], [2.12, F + 0.9], [2.12, F + 0.1], [1.2, F + 0.1]], PALE, LATTICE, 32); turn(c, [[1.35, F + 0.1], [1.3, T - 0.35], [1.4, T - 0.3], [1.4, T - 0.15], [1.1, T], [0.6, T + 0.25], [0.01, T + 0.35]], OLD, ASHLAR, 24)
-	return m.mesh(stone(uNight))
+	return m.mesh(oldStone(uNight))
 }
 
 // s runs north along the road, d from the road to the terrace

@@ -7,8 +7,8 @@
 // Heights are scaled from a photo taken square to the front by the front's length on the map, which gives 22 to 25 m to the
 // cornice; the side views say 20 to 22, so 21.5 is taken: good to two metres. Guesses: the court's walls, the tower's depth, the
 // roofs' pitch, the lighting. The carving is only hinted at.
-import { plan, tools } from './cityMosques.mjs?v=4'
-import { stone, PAVE, ASHLAR, RUSTIC, CARVED, PLAIN, UNLIT } from './stoneKit.mjs?v=3'
+import { plan, tools } from './cityMosques.mjs?v=5'
+import { oldStone, PAVE, ASHLAR, RUSTIC, CARVED, PLAIN, UNLIT } from './stoneKit.mjs?v=4'
 
 const PALE = 0xcdc4af, TRIM = 0xb3a78c, BRICK = 0x6d473d, METAL = 0x9aa1a6, SEAM = 0x868e94, GLASS = 0x34424b, WOOD = 0x43332a, BAR = 0x4b4038, DIAL = 0xb9d2d0
 const PANE = { em: [0.62, 0.46, 0.24] }, DIM = { em: [0.05, 0.05, 0.05] }
@@ -84,5 +84,5 @@ export function cityExecutive(spec, proj, uNight, ground = null) {
 	const o = xz(c, cd), B = K + 6.5; turn(o, [[1.75, y + B - 0.8], [1.75, y + B + 0.4], [1.5, y + B + 0.5], [0.01, y + B + 0.5]], PALE, ASHLAR, 8); for (let i = 0; i < 8; i++) { const a = (i + 0.5) * Math.PI / 4, p = [o[0] + Math.cos(a) * 1.3, o[1] + Math.sin(a) * 1.3]; turn(p, [[0.24, y + B + 0.5], [0.2, y + B + 0.8], [0.18, y + B + 2.9], [0.3, y + B + 3.2]], PALE, PLAIN, 6) }
 	turn(o, [[1.45, y + B + 3], [1.75, y + B + 3.2], [1.8, y + B + 3.55], [1.45, y + B + 3.65]], TRIM, PLAIN, 16); turn(o, [[1.45, y + B + 3.6], [1.35, y + B + 4.4], [0.95, y + B + 5.2], [0.45, y + B + 5.7], [0.4, y + B + 6.3], [0.5, y + B + 6.4], [0.05, y + B + 7]], METAL, DIM, 16)
 	{ const z = B + 6.9, e = z + 6; m.strut(v(c, cd, z), v(c, cd, e), 0.06, TRIM); [0x3f9a55, 0xb8323e, 0x2f8fb5].forEach((col, i) => m.quad(v(c, cd, e - 1.5 + i * 0.45), v(c + 2.6, cd + 0.5, e - 1.6 + i * 0.45), v(c + 2.6, cd + 0.5, e - 1.15 + i * 0.45), v(c, cd, e - 1.05 + i * 0.45), col, { em: [0.1, 0.1, 0.1] })) }
-	return m.mesh(stone(uNight))
+	return m.mesh(oldStone(uNight, 0.5))
 }

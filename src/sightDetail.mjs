@@ -154,7 +154,7 @@ function facadeMaterial(uNight, uTime) {
 						} else if (st > 12.5 && st < 13.5) { // plain stone
 							#ifdef SCAN_LIMESTONE // near by one sees its blocks, finely cut and closely laid: 0.42 m courses
 							float row = floor(y / 0.42), uu = u / (0.8 + 0.3 * fHash(vec2(row, 3.0))) + fHash(vec2(row, 7.0)); vec2 fw = fwidth(vec2(u / 0.95, y / 0.42)); // not of uu, which jumps from row to row
-							float pale = dot(base, vec3(0.3, 0.59, 0.11)), seen = clamp(1.4 - 3.0 * max(fw.x, fw.y), 0.0, 1.0) * step(0.2, pale) * step(pale, 0.45); // the walls, not the paler trim
+							float pale = dot(base, vec3(0.3, 0.59, 0.11)), seen = clamp(1.4 - 3.0 * max(fw.x, fw.y), 0.0, 1.0) * step(0.2, pale) * step(pale, 0.5); // the walls, not the paler trim
 							float jx = min(fract(uu), 1.0 - fract(uu)), jy = min(fract(y / 0.42), 1.0 - fract(y / 0.42));
 							float joint = max(1.0 - smoothstep(0.005, 0.005 + max(fw.x, 0.006), jx), 1.0 - smoothstep(0.011, 0.011 + max(fw.y, 0.012), jy));
 							base *= mix(vec3(1.0), mix(vec3(0.93, 0.93, 0.95), vec3(1.05, 1.03, 1.0), fHash(vec2(row, floor(uu)))) * (1.0 - 0.3 * joint), seen);
@@ -650,7 +650,7 @@ export function buildSightDetail(doc, proj, uNight, stoneMat) {
 			if (s.terminal) terminalParts(s, P, b.h, parts)
 		}
 	}
-	const faceMat = facadeMaterial(uNight, uTime), worn = wear(facadeMaterial(uNight, uTime), 'limestone', '0.5 * ' + PALE_STONE), SCANNED = new Set(['ismailiyya']) // those in scanned stone so far
+	const faceMat = facadeMaterial(uNight, uTime), worn = wear(facadeMaterial(uNight, uTime), 'limestone', '0.5 * step(0.5, abs(vS.x - 16.0)) * ' + PALE_STONE), SCANNED = new Set(['ismailiyya', 'taza-pir', 'palace-of-happiness', 'history-museum', 'nizami-museum']) // the old ones of bare stone; the others are painted, or younger
 	// those modelled by hand: a mesh each (left out when not in view), their finest parts only from near
 	for (const [id, K] of stately) {
 		const far = new THREE.Mesh(merge(K.far), SCANNED.has(id) ? worn : faceMat); far.name = id; far.castShadow = far.receiveShadow = true; group.add(far)

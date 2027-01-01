@@ -1,6 +1,7 @@
 // Parts for the Old City's stone monuments (shirvanshahs.mjs, oldMonuments.mjs): ashlar walls with pointed openings cut
 // through them, screens, domes, columns, portals, and the floodlit stone they are drawn in.
 import * as THREE from 'three'
+import { wear, PALE_STONE } from './surfaceScan.mjs?v=2'
 import { ngon, rect } from './shirvanshahsCore.mjs?v=2'
 
 const K = { ngon, rect }
@@ -66,6 +67,10 @@ export function stone(uNight) {
 	mat.customProgramCacheKey = () => 'shirvanshahs'
 	return mat
 }
+
+// the same for the old monuments, worn by the weather: close by it has the grain of a scanned rock (surfaceScan.mjs)
+// `much` less than 1 for the finely dressed fronts of the 19th century
+export const oldStone = (uNight, much = 1) => wear(stone(uNight), 'limestone', `${much.toFixed(2)} * ${PALE_STONE}`)
 
 export const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
 export const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1])

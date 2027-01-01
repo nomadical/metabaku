@@ -6,8 +6,8 @@
 // window, a balustrade, an eight-sided belfry with a gable on every side and a grey spire. A low wing fills each side of it.
 // Heights are from an old photo taken square to the front, scaled by the hall's width, give or take two metres. Guesses:
 // the apse (aerial imagery barely shows it), the back wall, the lighting. The court's railings and gate are not drawn.
-import { plan, tools } from './cityMosques.mjs?v=4'
-import { stone, STONE, PALE, TRIM, PAVE, ASHLAR, CARVED, PLAIN, UNLIT } from './stoneKit.mjs?v=3'
+import { plan, tools } from './cityMosques.mjs?v=5'
+import { oldStone, STONE, PALE, TRIM, PAVE, ASHLAR, CARVED, PLAIN, UNLIT } from './stoneKit.mjs?v=4'
 
 const TILE = 0x86493c, SPIRE = 0x8d9698, GLASS = 0x35424a, WOOD = 0x40342c, IRON = 0x4a4e50
 const PANE = { em: [0.6, 0.45, 0.24] }, DIM = { em: [0.05, 0.05, 0.05] }, ROOFING = { em: [0.05, 0.025, 0.015] }
@@ -73,5 +73,5 @@ export function lutheranChurch(spec, proj, uNight, ground = null) {
 	opening([D, -g], [D, g], C, g, 0.7, y + 6.9, y + 8, TRIM, CARVED, { out: 0.05 }); m.strut(v(D, 0, 9.6), v(D, 0, 11), 0.09, TRIM, PLAIN); m.strut(v(D, -0.35, 10.6), v(D, 0.35, 10.6), 0.08, TRIM, PLAIN)
 	for (const f of [-1, 1]) { block(box(D - 0.1, D + 0.8, f * g, f * (g + 0.85)), FOOT, y + 5, STONE, ASHLAR); pinnacle(D + 0.35, f * (g + 0.42), 5, 7, 0.45) }
 	for (let i = 0; i < 4; i++) block(box(D - 0.5 - i * 0.38, D + 0.1, -1.9 - i * 0.25, 1.9 + i * 0.25), FOOT, y + 0.48 - i * 0.13, TRIM, PLAIN, PAVE)
-	return m.mesh(stone(uNight))
+	return m.mesh(oldStone(uNight, 0.5))
 }

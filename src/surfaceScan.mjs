@@ -130,4 +130,4 @@ export function wear(m, what = 'ground', mask) {
 	return m
 }
 // of a landmark coloured by its corners only the pale parts are stone: not its doors, railings, slates, mosaics or glass
-export const PALE_STONE = 'smoothstep(0.2, 0.28, dot(vColor.rgb, vec3(0.3, 0.59, 0.11)))'
+export const PALE_STONE = 'smoothstep(0.2, 0.28, dot(vColor.rgb, vec3(0.3, 0.59, 0.11))) * smoothstep(0.8, 0.92, vColor.r / max(vColor.b, 0.01))' // and not the blue of tiles and glass

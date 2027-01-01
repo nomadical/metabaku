@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { raise, ASHLAR, CUT, METAL, PAVED, PLASTER, WOOD } from './buildKit.mjs?v=6'
-import { plan } from './cityMosques.mjs?v=4'
+import { plan } from './cityMosques.mjs?v=5'
 import { herd, horse, giraffe, pig, tub, pole } from './carouselBeasts.mjs?v=1'
 import { CELLS, OUTLINE, SIZE, paint } from './carouselSigns.mjs?v=1'
 import * as K from './carouselCore.mjs?v=1'

@@ -20,29 +20,29 @@ import { circus } from './circus.mjs?v=2'
 import { puppetTheatre } from './puppetTheatre.mjs?v=3'
 import { dalgaPlaza } from './dalgaPlaza.mjs?v=3'
 import { heydarMosque } from './heydarMosque.mjs?v=14'
-import { cityExecutive } from './cityExecutive.mjs?v=3'
-import { hajinskiHouse } from './hajinskiHouse.mjs?v=3'
-import { school6 } from './school6.mjs?v=3'
-import { aliyevPalace } from './aliyevPalace.mjs?v=6'
-import { supremeCourt } from './supremeCourt.mjs?v=7'
-import { mirvari } from './mirvari.mjs?v=6'
+import { cityExecutive } from './cityExecutive.mjs?v=4'
+import { hajinskiHouse } from './hajinskiHouse.mjs?v=4'
+import { school6 } from './school6.mjs?v=4'
+import { aliyevPalace } from './aliyevPalace.mjs?v=7'
+import { supremeCourt } from './supremeCourt.mjs?v=8'
+import { mirvari } from './mirvari.mjs?v=7'
 import { businessCentre } from './businessCentre.mjs?v=8'
 import { migrationService } from './migrationService.mjs?v=3'
-import { azeriqaz } from './azeriqaz.mjs?v=2'
+import { azeriqaz } from './azeriqaz.mjs?v=3'
 import { stateProperty } from './stateProperty.mjs?v=8'
 import { metro28May } from './metro28May.mjs?v=8'
-import { carousel } from './carousel.mjs?v=3'
+import { carousel } from './carousel.mjs?v=4'
 import { musicAcademy } from './musicAcademy.mjs?v=9'
 import { russianDrama } from './russianDrama.mjs?v=10'
-import { railwaysHq } from './railwaysHq.mjs?v=3'
-import { kapitalBank } from './kapitalBank.mjs?v=3'
-import { museumCenter } from './museumCenter.mjs?v=3'
-import { centralBank } from './centralBank.mjs?v=3'
-import { isrPlaza } from './isrPlaza.mjs?v=3'
-import { oldStation } from './oldStation.mjs?v=3'
-import { heydarAliyevCenter } from './heydarAliyevCenter.mjs?v=3'
-import { lutheranChurch } from './lutheranChurch.mjs?v=3'
-import { martyrsMosque, siniqqala, bibiHeybat } from './cityMosques.mjs?v=4'
+import { railwaysHq } from './railwaysHq.mjs?v=4'
+import { kapitalBank } from './kapitalBank.mjs?v=4'
+import { museumCenter } from './museumCenter.mjs?v=4'
+import { centralBank } from './centralBank.mjs?v=4'
+import { isrPlaza } from './isrPlaza.mjs?v=4'
+import { oldStation } from './oldStation.mjs?v=4'
+import { heydarAliyevCenter } from './heydarAliyevCenter.mjs?v=4'
+import { lutheranChurch } from './lutheranChurch.mjs?v=4'
+import { martyrsMosque, siniqqala, bibiHeybat } from './cityMosques.mjs?v=5'
 import { gymnasticsArena } from './arenas.mjs?v=13'
 import { loadGLB, solidify, cityLike, mergeByMaterial, atlasModel, atlasPending, joinAtlases, singlePass } from './glb.mjs?v=24'
 import { flagSquare, FLAG_BASE } from './flagSquare.mjs?v=16'
@@ -132,13 +132,12 @@ function maidenTower(spec, proj, uNight, url, ground) {
 	const holder = new THREE.Group()
 	const [x, z] = proj(spec.at[0], spec.at[1])
 	holder.position.set(x, 0, z)
-	// Stone: a port of the simulator's own masonry material (src/shaders/masonryMaterial.ts) with its
-	// measured colours and the values its app runs the exterior at: 0.35 m courses on ~2 cm gypsum beds,
-	// colour drift, diamond tooling fading in with height. Local coordinates stand in for its world
-	// ones (the tower sits at its origin there); its y = 0 is the first floor, 2 m above the street.
+	// Stone: graded and laid after photos (Wikimedia Commons, 2016 to 2025; reference only): sandy limestone in low courses, each block
+	// with a tone of its own, from pale tan to grey brown, and light scars where the face has come off. From 11 m up on the drum (where the
+	// model has ribs of its own, one every 0.51 m) and from about 17 m on the beak every other course stands out over a shaded one; below
+	// that it is plain walling. Local coordinates; the shader's y = 0 is the first floor, 2 m above the street.
 	const mat = wear(new THREE.MeshStandardMaterial({ color: 0xaa906d, roughness: 0.92, metalness: 0 }), 'limestone')
-	// graded to the photos: a warm grey limestone, not the orange tan the simulator's grade gave here
-	const uGrade = { value: new THREE.Vector3(0.41, 0.42, 0.44) }
+	const uGrade = { value: new THREE.Vector3(1, 1, 1) }
 	mat.onBeforeCompile = sh => {
 		sh.uniforms.uNight = uNight
 		sh.uniforms.uGrade = uGrade
@@ -156,40 +155,31 @@ function maidenTower(spec, proj, uNight, url, ground) {
 					return mix(mix(mHash(i), mHash(i + vec2(1.0, 0.0)), u.x), mix(mHash(i + vec2(0.0, 1.0)), mHash(i + vec2(1.0, 1.0)), u.x), u.y); }`)
 			.replace('#include <color_fragment>', `#include <color_fragment>
 				{
-					const vec3 uLight = vec3(0.4020, 0.2789, 0.1529);  // #aa906d, linear
-					const vec3 uMortar = vec3(0.2270, 0.1384, 0.0612); // #836846, linear
-					float period = 0.35;
-					float t = fract(vLP.y / period);
-					float joint = clamp(0.022 / period, 0.004, 0.5);
-					float band = smoothstep(0.0, joint, t);
-					float faceness = 1.0 - smoothstep(0.55, 0.92, abs(normalize(vLN).y));
-					band = mix(1.0, band, faceness);
-					float around = atan(vLP.z, vLP.x) * 3.0;
-					float up = vLP.y;
-					float d1 = abs(fract((around + up) * 2.2) - 0.5) * 2.0;
-					float d2 = abs(fract((around - up) * 2.2) - 0.5) * 2.0;
-					float diamond = min(d1, d2);
-					float heightT = clamp(vLP.y / 29.5, 0.0, 1.0);
-					float diamondAmount = 0.6 * heightT * heightT * faceness;
-					float drift = mNoise(vec2(around * 2.0, up * 1.7)) - 0.5;
-					vec3 stone = mix(uMortar, uLight, band);
-					stone *= 1.0 + drift * 0.12;
-					stone *= 1.0 - diamondAmount * 0.28 * (1.0 - diamond);
-					// weathering, as the photos show it: broad lighter and darker patches, grime streaks
-					// running down from the courses, a darker foot where the street splashes it
-					float blot = mNoise(vec2(around * 0.55, up * 0.22)) - 0.5;
-					float streak = mNoise(vec2(around * 9.0, up * 0.07));
-					stone *= 1.0 + blot * 0.42 + (mNoise(vec2(around * 2.4, up * 0.9)) - 0.5) * 0.18;
-					stone *= 1.0 - 0.26 * smoothstep(0.5, 0.85, streak) * faceness;
-					stone *= mix(0.78, 1.0, smoothstep(0.0, 3.5, up));
-					// each course juts over the one below: the underside of every rib lies in its own shadow,
-					// which reads in flat overcast light too (the bulge in the normal only shows in sun);
-					// strong on the upper drum, faint on the rubble base, faded where a course is under ~2 px
-					float ribAmt = mix(0.3, 1.0, smoothstep(6.0, 11.0, vLP.y)) * faceness * (1.0 - smoothstep(0.25, 0.6, fwidth(vLP.y / period)));
-					stone *= mix(1.0, mix(0.62, 1.0, smoothstep(0.0, 0.6, t)), ribAmt);
+					float faceness = 1.0 - smoothstep(0.55, 0.92, abs(normalize(vLN).y)), up = vLP.y, py = up + 2.0, rr = length(vLP.xz);
+					bool beak = rr > 8.5;
+					// along the wall: round the drum, round the beak's nose, straight along its sides
+					vec2 nose = vLP.xz - vec2(16.7, 5.0), along = normalize(vec2(-vLN.z, vLN.x) + 1e-5);
+					float u = !beak ? atan(vLP.z, vLP.x) * 8.25 : length(nose) < 1.75 && dot(nose, vec2(0.94, 0.34)) > -0.2 ? atan(nose.y, nose.x) * 1.55 : dot(vLP.xz, along);
+					float from = beak ? 17.12 : 11.0, ribbed = step(from, py) * step(py, beak ? 29.2 : 28.1), ch = mix(0.34, 0.255, ribbed);
+					float wob = mNoise(vec2(u * 2.3, up * 1.1)) - 0.5, cy = (py - from + wob * 0.05 * (1.0 - ribbed)) / ch, row = floor(cy), f = fract(cy), out1 = ribbed * step(mod(row, 2.0), 0.5), in1 = ribbed - out1;
+					float len = 0.4 + 0.34 * mHash(vec2(row, 3.0)), uu = (u + (mNoise(vec2(u * 1.7, row * 3.1)) - 0.5) * 0.22) / len + 9.0 * mHash(vec2(row, 7.0)), col = floor(uu), h1 = mHash(vec2(col, row)), h2 = mHash(vec2(row + 31.0, col));
+					vec2 fw = vec2(fwidth(vLP.x) + fwidth(vLP.z), fwidth(py)) / vec2(len, ch);
+					float seen = faceness * clamp(1.5 - 1.6 * max(fw.x * 0.7, fw.y), 0.0, 1.0), ribs = faceness * clamp(1.5 - 1.2 * fw.y, 0.0, 1.0);
+					vec3 tan1 = vec3(0.445, 0.319, 0.178), grey = vec3(0.196, 0.144, 0.094), pale = vec3(0.65, 0.51, 0.33); // linear
+					float patchy = mNoise(vec2(u * 0.22, up * 0.3)) * 0.6 + mNoise(vec2(u * 0.9, up * 0.8) + 17.0) * 0.4; // cleaner here, greyer there
+					float clean = clamp(0.5 + (patchy - 0.5) * 1.5 - 0.14 * smoothstep(8.0, 26.0, up), 0.0, 1.0);
+					vec3 stone = mix(grey, tan1, clamp(clean + (h1 - 0.5) * 0.52 * seen + 0.08, 0.0, 1.0));
+					stone = mix(stone, pale, seen * 0.38 * step(0.94, h2));
+					// where the face has come off it is light and raw
+					float scar = mNoise(vec2(u * 0.9, up * 1.6) + 40.0) * 0.5 + mNoise(vec2(u * 4.0, up * 6.0)) * 0.27 + mix(0.5, mNoise(vec2(u * 17.0, up * 23.0)), seen) * 0.23;
+					stone = mix(stone, pale * 0.95, faceness * 0.5 * smoothstep(0.655, 0.69, scar) * (1.0 - 0.7 * ribbed));
+					float jx = min(fract(uu), 1.0 - fract(uu)) * len, jy = min(f, 1.0 - f) * ch;
+					stone *= 1.0 - (0.2 + 0.4 * mNoise(vec2(u * 1.1, up * 2.7) + 9.0)) * seen * (1.0 - smoothstep(0.003, 0.016 + fw.x * len * 0.5, jx) * smoothstep(0.003, 0.014 + fw.y * ch * 0.5, jy));
+					// a course that lies back is in the shade of the one over it; far off both run into their mean
+					stone *= mix(1.0, mix(0.76, 1.08 * out1 + in1 * mix(0.74, 0.3, smoothstep(0.1, 0.85, f)), ribs), ribbed * faceness);
+					stone *= mix(0.86, 1.0, smoothstep(-2.0, 1.5, up)); // the street splashes its foot
 					// the cut openings (slit windows, the entrance) look into a hollow shell: its inner face and
 					// the reveals go dark, so the slits read as slits; not on the roof, whose parapet faces in
-					float rr = length(vLP.xz);
 					float radial = dot(vLN.xz, vLP.xz / max(rr, 0.001));
 					float below = 1.0 - step(25.5, vLP.y);
 					float inward = smoothstep(-0.2, -0.6, radial) * below * (1.0 - step(8.1, rr)); // not the flight outside
@@ -201,22 +191,17 @@ function maidenTower(spec, proj, uNight, url, ground) {
 					gHall = hall; gHallWay = way * exp((3.4 - rr) * 0.3);
 					gHallStone = stone;
 					stone *= min(min(mix(1.0, 0.08, inward), mix(1.0, 0.4, reveal)), mix(1.0, 0.1, hall));
-					diffuseColor.rgb *= stone / max(uLight, vec3(0.001));
-					// calibrated against the simulator's render: this scene's cool sky and ambient light
-					// lift and grey warm stone, so the albedo is taken down and warmed to land on the same tone
-					diffuseColor.rgb *= uGrade;
+					diffuseColor.rgb = stone * uGrade;
 				}`)
 			.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 				{
-					float cy = vLP.y / 0.35;
-					float s = fract(cy) * 2.0 - 1.0;
-					float face = 1.0 - smoothstep(0.55, 0.92, abs(normalize(vLN).y));
-					float amp = mix(0.3, 1.0, smoothstep(6.0, 11.0, vLP.y)) * face * (1.0 - smoothstep(0.25, 0.6, fwidth(cy)));
+					// the courses that stand out are rounded by the weather, the others nearly flat
+					float py = vLP.y + 2.0, rr = length(vLP.xz), from = rr > 8.5 ? 17.12 : 11.0, ribbed = step(from, py) * step(py, rr > 8.5 ? 29.2 : 28.1), ch = mix(0.34, 0.255, ribbed), cy = (py - from) / ch;
+					float s = fract(cy) * 2.0 - 1.0, face = 1.0 - smoothstep(0.55, 0.92, abs(normalize(vLN).y));
+					float amp = mix(0.12, 0.75 * step(mod(floor(cy), 2.0), 0.5), ribbed) * face * (1.0 - smoothstep(0.25, 0.7, fwidth(py) / ch));
 					vec3 upV = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
-					normal = normalize(normal + upV * s * amp);
+					normal = normalize(normal + upV * s * abs(s) * amp);
 				}`)
-			.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-				roughnessFactor = clamp(roughnessFactor + (1.0 - smoothstep(0.0, 0.28, fract(vLP.y / 0.35))) * 0.06, 0.0, 1.0);`)
 			.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 				// floodlit from the ground at night: warm, fading upward
 				totalEmissiveRadiance += vec3(1.0, 0.72, 0.42) * diffuseColor.rgb * (0.55 - 0.3 * clamp(vLP.y / 30.0, 0.0, 1.0)) * uNight;
