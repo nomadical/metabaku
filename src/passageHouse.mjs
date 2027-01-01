@@ -3,9 +3,9 @@
 import * as THREE from './three.mjs?v=1'
 import * as K from './passageHouseCore.mjs?v=2'
 import { SKIN } from './reliefKitCore.mjs?v=2'
-import { TINT, potted } from './grooved.mjs?v=4'
-import { street, storeys, pipe } from './scrollHouse.mjs?v=4'
-import { front, scroll, cooler, foliage, TRIMS, IRON, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=5'
+import { TINT, potted } from './grooved.mjs?v=5'
+import { street, storeys, pipe } from './scrollHouse.mjs?v=5'
+import { front, scroll, cooler, foliage, TRIMS, IRON, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=6'
 
 const S = SKIN, Y = K.Y
 export function buildPassageHouse({ at, y }) { // as reliefKit.mjs' front()

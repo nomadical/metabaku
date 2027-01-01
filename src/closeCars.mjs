@@ -1,7 +1,7 @@
 // The cars nearest the camera, drawn with zhiguli.mjs' street shape in place of the toys of parkedCars.mjs: those in the
 // traffic, the parked ones, and the ones knocked loose. The rest of the street keeps its light shapes.
 import * as THREE from 'three'
-import { carMaterial } from './parkedCars.mjs?v=28'
+import { carMaterial } from './parkedCars.mjs?v=29'
 import { streetCar } from './zhiguli.mjs?v=1'
 
 const REACH = 42, MOST = 26, AGAIN = 0.4 // m, of each kind, s between looks round the parked ones

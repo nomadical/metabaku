@@ -9,7 +9,7 @@
 // [s, d, top, foot, round, full], the sheet's height there, how far down the shell reaches (glass below that), over how many
 // metres its shoulder rounds off, and the full height behind the shoulder where a free edge follows that round. Heights are good to two or three metres on the drawn sides; the folds are simplified.
 import * as THREE from 'three'
-import { plan } from './cityMosques.mjs?v=4'
+import { plan } from './cityMosques.mjs?v=5'
 
 const STEP = 1.5, WHITE = 0xeceeec
 

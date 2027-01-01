@@ -4,7 +4,7 @@
 import * as THREE from './three.mjs?v=1'
 import * as K from './xaqaniCore.mjs?v=2'
 import { SKIN } from './reliefKitCore.mjs?v=2'
-import { front, curve, tube, pierce, bands, round, cooler, foliage, STONE, TRIMS, BASE, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=5'
+import { front, curve, tube, pierce, bands, round, cooler, foliage, STONE, TRIMS, BASE, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=6'
 
 const S = SKIN, Y = K.Y, PALE = 0xb7babb, WHITE = 0xe6dfd4, CREAM = 0xd2c7b1, LEDGE = 0xcbbda2, NAVY = 0x1c2c49, INK = 0x17181c, BLUE = 0x93a7c0, MARBLE = 0xcfc4b8
 const T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), rnd = (a, b = 0) => { const v = Math.sin(a * 91.7 + b * 12.9898) * 43758.5453; return v - Math.floor(v) }

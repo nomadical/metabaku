@@ -5,6 +5,7 @@
 // bays the second has, the corner, and sizes (good to some 0.5 m) are guesses. No three.js: laneHouses.mjs draws them,
 // scripts/test_lane_houses.mjs checks this.
 import { strip } from './reliefKitCore.mjs?v=2'
+import { ON } from './wingedHouseCore.mjs?v=3'
 
 const A = [191.4, 127.8], B = [170.9, 120.7], C = [148.3, 113.2], D = [146.3, 108.6]
 export const WALLS = [[A, B], [B, C], [C, D]], LEN = WALLS.map(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]))
@@ -14,7 +15,8 @@ export const place = (k, d, z) => { const [a, b] = WALLS[k], t = [(b[0] - a[0]) 
 // the arches along each wall: [m from its left end, width, what stands in it]
 const AXES = [[[1.8, 1.35, 'way'], [5.35, 2.3, 'grille'], [8.8, 2.1, 'rail'], [12.15, 2.1, 'open'], [15.5, 2.1, 'rail'], [18.95, 2.1, 'rail']], [[2.1, 1.9, 'open'], [5.95, 2.1, 'rail'], [9.75, 2.1, 'rail'], [13.55, 2.1, 'rail'], [17.35, 2.1, 'rail'], [21.2, 1.9, 'open']], [[LEN[2] / 2, 1.7, 'door']]]
 export const ground = AXES.flatMap((L, side) => L.map(([d, w, kind]) => ({ side, d, x: on(side, d), x0: on(side, d) - w / 2, x1: on(side, d) + w / 2, y0: -0.6, y1: 4.1, arch: 1, rise: kind === 'way' || kind === 'door' ? w / 2 : 0.5, kind })))
-export const ON = 3, LOGGIAS = [{ d0: 0, d1: LEN[0], deep: ON, ends: [0, 0] }, { d0: 0, d1: 22.5, deep: ON, ends: [0, 1] }] // the passage behind them: it comes from the corner house and runs on to the last arch
+export { ON }
+export const LOGGIAS = [{ d0: 0, d1: LEN[0], deep: ON, ends: [0, 0] }, { d0: 0, d1: 22.5, deep: ON, ends: [0, 1] }] // the passage behind them: it comes from the corner house and runs on to the last arch, as wide as the one across the lane
 const [a1, a2, a3, a4, a5, a6] = AXES[0].map(a => a[0]), [b1, ...bs] = AXES[1].map(a => a[0]), c = LEN[2] / 2
 export const BAY = { d: a4, x: on(0, a4), w: 2.7, front: 1.5, out: 1.15 } // the glazed bay on the upper storey
 export const balconies = [[0, a1, 3.1, 1.05, 2], [0, a4, 3.3, 1.05, 2], [0, a1 + 0.1, 3.4, 1.15, 3], [0, a4, 9.6, 1.05, 3], [1, b1, 3.2, 1.05, 2], [1, b1, 3.2, 1.05, 3], [2, c, 3, 1, 2], [2, c, 2.6, 0.95, 3]].map(([side, d, w, out, f]) => ({ side, d, x: on(side, d), w, out, f }))

@@ -4,7 +4,7 @@
 // Island, shoal and the line of the walls traced on Esri aerial imagery (reference only); the OSM ruins node
 // (Bayıl Qəsri, n9925349670) fixes the centre. Wall and tower heights are rubble, not a reconstruction.
 import * as THREE from 'three'
-import { surfaceKind } from './surfaceWeather.mjs?v=2'
+import { surfaceKind } from './surfaceWeather.mjs?v=3'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 import { NOISE } from './surfaceDetail.mjs?v=28'
 

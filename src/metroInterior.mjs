@@ -3,7 +3,7 @@
 // at the ridden train's speed; when the train stands at a station a lit platform with the station's name slides in.
 // Drag to look round.
 import * as THREE from 'three'
-import { surfaceKind } from './surfaceWeather.mjs?v=2'
+import { surfaceKind } from './surfaceWeather.mjs?v=3'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { loadGLB } from './glb.mjs?v=24'
 import { terrainMode } from './terrain.mjs?v=17'

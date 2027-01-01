@@ -20,8 +20,8 @@ export const place = (k, d, z) => { const [a, b] = WALLS[k], t = [(b[0] - a[0]) 
 const hole = (side, d, w, y0, y1, rise, kind) => { const x = side === 1 ? MID : off(side, d); return { side, d, x, x0: x - w / 2, x1: x + w / 2, y0, y1, arch: 1, rise, kind } }
 // the passage: one wide hall behind the arches. Entrée is no deeper than its window is wide, so its front, square to Rəsul Rza, stands
 // just FROM m from the corner; the hall reaches DEEP m in from the lane and down it to the neighbour's wall, where the passage goes on
-// behind the next houses' arches, ON m wide (laneHousesCore.mjs)
-export const FROM = 3.35, DEEP = 8.2, ON = 3, DOOR = { w: 1.9 }, LOGGIA = { d1: LEN[2] }
+// behind the next houses' arches, ON m wide, as the passage across the lane is (the user, who knows the place, 2027-01-01; laneHousesCore.mjs)
+export const FROM = 3.35, DEEP = 8.2, ON = 5.2, DOOR = { w: 1.9 }, LOGGIA = { d1: LEN[2] }
 const X1 = [199.3, 113.8] // the far end of the wall shared with that neighbour
 const deep = p => (Q[1] - p[1]) * (Q[0] - W[0]) / LEN[2] - (Q[0] - p[0]) * (Q[1] - W[1]) / LEN[2], reach = (a, b, d) => { const t = (d - deep(a)) / (deep(b) - deep(a)); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t] } // deep: how far in from the lane's wall
 export const PASSAGE = [place(0, LEN[0] - FROM, 0), reach(place(0, LEN[0] - FROM, 0), place(0, LEN[0] - FROM, -1), DEEP), reach(W, X1, DEEP), reach(W, X1, ON)]

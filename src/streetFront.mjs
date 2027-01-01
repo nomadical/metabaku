@@ -3,7 +3,7 @@
 // coolers, cables, awnings. Made in streetFrontWorker.mjs when somebody comes near, shown by streetFronts.mjs.
 import * as THREE from './three.mjs?v=1'
 import { SKIN, relief, Y0 } from './reliefKitCore.mjs?v=2'
-import { builder, place, glassParts, curve, tube, scroll, pierce, bands, pediment, pilaster, balcony, cooler, joinery, sill, COURSE, SURROUND, STONE, TRIMS, BASE, IRON, GREY, WALL, CARVED, PAINTED, GLOWING, METAL, LEAF } from './reliefKit.mjs?v=5'
+import { builder, place, glassParts, curve, tube, scroll, pierce, bands, pediment, pilaster, balcony, cooler, joinery, sill, COURSE, SURROUND, STONE, TRIMS, BASE, IRON, GREY, WALL, CARVED, PAINTED, GLOWING, METAL, LEAF } from './reliefKit.mjs?v=6'
 import { layout, riseOf, GAP, LOOKS } from './streetFrontCore.mjs?v=2'
 
 const S = SKIN, rnd = (a, b = 0) => { const v = Math.sin(a * 91.7 + b * 12.9898) * 43758.5453; return v - Math.floor(v) }

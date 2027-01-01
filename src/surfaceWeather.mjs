@@ -6,7 +6,7 @@
 // The numbers sit in one Float32Array: three clones the library's uniforms per material, but keeps a typed
 // array by reference, so writing to it here reaches every material.
 import * as THREE from 'three'
-import { wear } from './surfaceScan.mjs?v=1'
+import { wear } from './surfaceScan.mjs?v=2'
 
 const wx = new Float32Array(12) // wet, puddle, snow, rain | sky r, g, b, time | snow r, g, b, -
 export const wxUniform = { value: wx }

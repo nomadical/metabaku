@@ -7,7 +7,7 @@
 import * as THREE from 'three'
 import { buildClouds } from './toonClouds.mjs?v=8'
 import { isSnow, rainRate, surfaceFrom } from './surfaceWeatherCore.mjs?v=1'
-import { setSurfaceWeather } from './surfaceWeather.mjs?v=2'
+import { setSurfaceWeather } from './surfaceWeather.mjs?v=3'
 
 const URL = 'https://api.open-meteo.com/v1/forecast?latitude=40.375&longitude=49.85'
 	+ '&current=temperature_2m,cloud_cover,wind_speed_10m,wind_direction_10m,precipitation,weather_code,visibility,snow_depth'

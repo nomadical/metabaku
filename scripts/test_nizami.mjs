@@ -1,9 +1,9 @@
 // Checks the Nizami crossing (src/nizamiCore.mjs): node scripts/test_nizami.mjs
-import { PASSAGE } from '../src/wingedHouseCore.mjs?v=2'
+import { PASSAGE } from '../src/wingedHouseCore.mjs?v=3'
 import { PASSAGE as THROUGH } from '../src/scrollHouseCore.mjs?v=2'
 import { PASSAGE as BEHIND } from '../src/passageHouseCore.mjs?v=2'
 import { PASSAGE as MADO } from '../src/madoHouseCore.mjs?v=2'
-import { PASSAGE as ONWARD } from '../src/laneHousesCore.mjs?v=2'
+import { PASSAGE as ONWARD } from '../src/laneHousesCore.mjs?v=3'
 import fs from 'node:fs'
 import * as N from '../src/nizamiCore.mjs'
 let bad = 0
@@ -46,7 +46,7 @@ ok('but not through its walls', !reach([176, 192], N.uv(12, 9)))
 }
 ok('street furniture stands clear of the houses', N.street().every(s => !house.some(P => N.inside(s.p, P) || N.edgeDist(s.p, P) < 1)), N.street().filter(s => house.some(P => N.inside(s.p, P) || N.edgeDist(s.p, P) < 1)))
 ok('and on the paving', N.street().every(s => N.inside(s.p, N.PAVED)), N.street().filter(s => !N.inside(s.p, N.PAVED)))
-ok('the paving keeps out of the houses, but for the open passage', !before.some(P => Math.hypot(P[0][0] - 250, P[0][1] - 200) < 250 && N.PAVED.some(p => ![...PASSAGE, ...ONWARD, ...THROUGH, ...BEHIND, ...MADO].includes(p) && N.inside(p, P) && N.edgeDist(p, P) > 0.5)))
+ok('the paving keeps out of the houses, but for the open passage', !before.some(P => Math.hypot(P[0][0] - 250, P[0][1] - 200) < 250 && N.PAVED.some(p => ![...PASSAGE, ...ONWARD, ...THROUGH, ...BEHIND, ...MADO].some(q => q[0] === p[0] && q[1] === p[1]) && N.inside(p, P) && N.edgeDist(p, P) > 0.5)))
 const walks = read('roads.json').paths.flatMap(w => { const P = w.p.map(N.toLocal); return P.slice(1).flatMap((b, i) => { const a = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return L > 400 ? [] : Array.from({ length: Math.ceil(L * 2) + 1 }, (_, k) => [a[0] + (b[0] - a[0]) * k / Math.ceil(L * 2), a[1] + (b[1] - a[1]) * k / Math.ceil(L * 2)]) }) }).filter(p => p[0] > 80 && p[0] < 425 && p[1] > 100 && p[1] < 300)
 for (const t of N.TERRACES) { const P = N.planters(t); ok(`terrace at ${t.a} clear of the footpaths and houses`, !walks.some(p => N.inside(p, P) || N.edgeDist(p, P) < 0.5) && !before.some(H => P.some(p => N.inside(p, H)))) }
 ok('no footpath through the lion fountain', !walks.some(p => Math.hypot(p[0] - N.LIONS.at[0], p[1] - N.LIONS.at[1]) < N.LIONS.r + 0.3))
