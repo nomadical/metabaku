@@ -49,7 +49,7 @@ import { martyrsMosque, siniqqala, bibiHeybat } from './cityMosques.mjs?v=6'
 import { gymnasticsArena } from './arenas.mjs?v=14'
 import { loadGLB, solidify, cityLike, mergeByMaterial, atlasModel, atlasPending, joinAtlases, singlePass } from './glb.mjs?v=24'
 import { flagSquare, FLAG_BASE } from './flagSquare.mjs?v=17'
-import { hilton } from './boulevard.mjs?v=20'
+import { hilton } from './boulevard.mjs?v=21'
 import { wear } from './surfaceScan.mjs?v=2'
 import { buildMaidenInside, uRave, RAVE_GLSL } from './maidenInside.mjs?v=1'
 

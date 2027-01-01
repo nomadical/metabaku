@@ -5,7 +5,7 @@
 // Pitches get their surface, markings and goals or hoops by sport; playgrounds a rubber surface and a
 // climbing frame with a slide, swings and a dome. Furniture is instanced in 500 m tiles (hidden far off).
 import * as THREE from 'three'
-import { surfaceKind } from './surfaceWeather.mjs?v=3'
+import { surfaceKind } from './surfaceWeather.mjs?v=4'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import earcut from '../lib/earcut-2.2.4.mjs'
 import { terrainMode } from './terrain.mjs?v=18'
