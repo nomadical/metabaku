@@ -560,7 +560,7 @@
 		import { headwayOf, keepTrip } from './src/busService.mjs?v=1'
 		import { buildNetwork, busesAt, attachSignals, attachLanes } from './src/busSim.mjs?v=24'
 		import earcut from './lib/earcut-2.2.4.mjs'
-		import { gbaTiler, GBA_TILE, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=18'
+		import { gbaTiler, GBA_TILE, gbaColliders, gbaFarMaterial } from './src/gbaBuildings.mjs?v=19'
 		import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
 		import { buildMetro, trainsAt } from './src/metroSim.mjs?v=6'
 		import { createMetroCars } from './src/metroCars.mjs?v=27'
@@ -682,7 +682,7 @@
 		import { CornerShade, addShade } from './src/cornerShade.mjs?v=1'
 		import { inView } from './src/viewSieve.mjs?v=1'
 		import { createDress } from './src/dress.mjs?v=4'
-		import { createStreetFronts } from './src/streetFronts.mjs?v=3'
+		import { createStreetFronts } from './src/streetFronts.mjs?v=4'
 		import { awayShapes } from './src/awayShapes.mjs?v=1'
 		import { shed } from './src/lean.mjs?v=1'
 		import { buildNizami } from './src/nizami.mjs?v=9'
@@ -1035,7 +1035,7 @@
 		// the GBA houses: downloaded, parsed and built into tiles by a worker (gbaWorker.mjs), started now
 		const GBA_URL = new URL('./data/buildings_gba.json?v=27', location.href).href
 		let gbaWorker = null
-		if (!LITE) try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=27', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
+		if (!LITE) try { gbaWorker = new Worker(new URL('./src/gbaWorker.mjs?v=28', location.href), { type: 'module' }); gbaWorker.postMessage({ fetch: GBA_URL }) } catch (e) { gbaWorker = null }
 		// the bus lane worker (laneWorker.mjs), started now so it has loaded by the time it gets the roads: a
 		// worker's script loads through this thread, which is then busy building the city for seconds
 		// the streets' geometry, built by a worker from the start (streetWorker.mjs): it reads the roads itself

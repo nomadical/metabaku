@@ -3,7 +3,7 @@
 // Messages in: { fetch: url } (start downloading at once), then { proj, terrain, pitched } (build), then { near: key }
 // for each detailed tile as the camera nears it (houseStream.mjs).
 // Messages out: gbaTiler's { houses, far, keys }, or null if the file failed; then { key, tile } for each one asked for.
-import { gbaTiler } from './gbaCore.mjs?v=8'
+import { gbaTiler } from './gbaCore.mjs?v=9'
 import { fetchGba } from './packed.mjs?v=4'
 import { makeGround } from './groundSample.mjs?v=5'
 import { makePalette, Rgb } from './palette.mjs?v=14'

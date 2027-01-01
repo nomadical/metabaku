@@ -97,7 +97,8 @@ export function ismailiyya(P) {
 	const ws0 = K.walls(P), main = facing(ws0.filter(w => w.L > 30), 335), side = facing(ws0.filter(w => w.L < 17 && w.L > 14), 241)
 	const A = main.at(main.L), B = main.at(0), C = side.at(side.L), e = [C[0] - A[0], C[1] - A[1]], D = [B[0] + e[0], B[1] + e[1]] // the palace proper: a slice along the street
 	const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1
-	const wing = [C, ...P.filter(p => ![A, B, C].some(q => near(p, q))), D]
+	const after = P.findIndex(p => near(p, B)) + 1 // round the outline from the palace's corner on, or the walls cross
+	const wing = [D, ...[...P.slice(after), ...P.slice(0, after)].filter(p => ![A, B, C].some(q => near(p, q))), C]
 	const twist = (p, y0, y1, r) => { // a rope of stone
 		const n = Math.round((y1 - y0) / 0.5), s = (y1 - y0) / n, prof = []
 		for (let i = 0; i < n; i++) prof.push([r * 0.86, y0 + s * i], [r * 1.12, y0 + s * (i + 0.5)])
@@ -146,7 +147,10 @@ export function ismailiyya(P) {
 		for (const x of [x1, x2]) mosaic(w, x - 2.8, x + 2.8, 15.7, 16.3, 0.12); for (const x of [0.9, L / 2, L - 0.9]) star(w, x, 4.9, 0.6, 0.14); spire(w.at(x1 > L / 2 ? 0 : L, 0)); twist(w.at(L, 0), 7.6, H - 1.8, 0.3); w.box(L * 0.49 - 0.3, L * 0.49 + 0.3, 7, H - 0.7, 0, 0.2, S)
 	}
 	{ const w = K.plane(D, B); w.skin(0, w.L, 0, H, [hall(w.L * 0.72)], 0xa9835a, { t: 0.6, bar: T }); w.box(0, w.L, H - 0.3, H, 0, 0.2, T); K.plane(C, D).skin(0, main.L, 12, H, [], S) }
-	K.slab([A, B, D, C], H - 0.4, H - 0.05, 0x9a8a70)
+	{ // the roof, 4 cm inside the walls: flush with them its edge and the back wall would fight for the same plane
+		const R = [A, B, D, C], c = [0, 1].map(k => (A[k] + B[k] + C[k] + D[k]) / 4)
+		K.slab(R.map(p => { const l = Math.hypot(p[0] - c[0], p[1] - c[1]), q = 1 - 0.08 / l; return [c[0] + (p[0] - c[0]) * q, c[1] + (p[1] - c[1]) * q] }), H - 0.4, H - 0.05, 0x9a8a70)
+	}
 	for (const w of K.walls(wing)) {
 		if (near(w.at(0), C) && near(w.at(w.L), D) || near(w.at(0), D) && near(w.at(w.L), C)) continue
 		const B2 = w.L > 5 ? bays(0.6, w.L - 0.6, 2.9) : []

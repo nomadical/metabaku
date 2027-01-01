@@ -3,7 +3,7 @@
 // them, to a metre or two; the backs, which few photos show, are kept simple.
 import { statelyKit, facing, bays, COURSED, PLAIN, BRICK, TILE, LOZENGE, SCALE } from './statelyKit.mjs?v=2'
 import { olympicStadium, historyMuseum } from './statelyMore.mjs?v=1'
-import { tazaPir, ismailiyya, academy, nationalLibrary, dramaTheatre } from './statelyHalls.mjs?v=1'
+import { tazaPir, ismailiyya, academy, nationalLibrary, dramaTheatre } from './statelyHalls.mjs?v=2'
 
 // ---------- the Nizami Museum of Literature ----------
 // cream walls behind white pilasters, blue tiles, and in the front to the poet's garden six tall ogee arches with six
