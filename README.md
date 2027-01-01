@@ -80,7 +80,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
   - INFORMATION TECHNOLOGIES AND DATA MANAGE: [model](https://3dwarehouse.sketchup.com/model/86f7b80f-8c16-4fab-8854-d2c3a01c3618) by Teymur H.
   - Elmalr29: [model](https://3dwarehouse.sketchup.com/model/f05d383e53044c3a3356da06127cf844) by mlgroup.az
   - 15 mərtəbə: [model](https://3dwarehouse.sketchup.com/model/ade58d9e4248767ef34ddbca80cde56b) by Optimus
-  - Central Election Commission: [model](https://3dwarehouse.sketchup.com/model/153fa54995c30be92a3a2d6c0c07d411) by Teymur H.
   - Elmlar2: [model](https://3dwarehouse.sketchup.com/model/77a3a87d8da2f716306fccccdbefb2aa) by mlgroup.az
   - Nəsirəddin Tusi adına Klinika: [model](https://3dwarehouse.sketchup.com/model/348b72130b106dfb17161c5721dfa78f) by N.TUSI KLINI
   - H.Cavid pr.54: [model](https://3dwarehouse.sketchup.com/model/599b63cd86b2d9ac49f171d4bc6dd66) by mlgroup.az
