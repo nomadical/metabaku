@@ -3,8 +3,8 @@
 import * as THREE from './three.mjs?v=1'
 import { KIOSK as Q, kioskAt } from './wingedHouseCore.mjs?v=1'
 import { strip, SKIN } from './reliefKitCore.mjs?v=1'
-import { front, curve, tube, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=3'
-import { sheet, lathe } from './xaqani.mjs?v=2'
+import { front, curve, tube, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=4'
+import { sheet, lathe } from './xaqani.mjs?v=3'
 
 const S = SKIN, BLACK = 0x1b1e1d, SOFT = 0x272b29, GREEN = 0x15584c, W = Q.w, D = S - Q.d, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z)
 const rnd = (a, b = 0) => { const v = Math.sin(a * 91.7 + b * 12.9898) * 43758.5453; return v - Math.floor(v) }

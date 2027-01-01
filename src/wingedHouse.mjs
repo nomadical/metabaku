@@ -4,9 +4,9 @@
 import * as THREE from './three.mjs?v=1'
 import * as K from './wingedHouseCore.mjs?v=1'
 import { SKIN } from './reliefKitCore.mjs?v=1'
-import { groundFloor, storeys, stoneRail, room, innerWall, slab, downpipe, spots, potted, rnd, TINT } from './grooved.mjs?v=2'
-import { front, curve, tube, scroll, pierce, pediment, cooler, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=3'
-import { sheet, lathe } from './xaqani.mjs?v=2'
+import { groundFloor, storeys, stoneRail, room, innerWall, slab, downpipe, spots, potted, rnd, TINT } from './grooved.mjs?v=3'
+import { front, curve, tube, scroll, pierce, pediment, cooler, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=4'
+import { sheet, lathe } from './xaqani.mjs?v=3'
 
 const S = SKIN, Y = K.Y, FIGURE = 0xc9aa86
 const T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z)

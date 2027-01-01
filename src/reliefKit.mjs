@@ -5,6 +5,7 @@
 // strip's own relief.
 import * as THREE from './three.mjs?v=1'
 import { SKIN, Z0, ZR, Y0, YR, relief } from './reliefKitCore.mjs?v=1'
+import { ask } from './farCells.mjs?v=1'
 
 export const STONE = 0xd6bc94, TRIMS = 0xdfc9a5, BASE = 0xa9967a, IRON = 0x17181a, PVC = 0xe9e8e3, WOOD = 0x8a4a22, GREY = 0x3b3c40
 export const WALL = 0, CARVED = 1, PAINTED = 2, GLOWING = 2.5, METAL = 3, LEAF = 4 // what a surface is made of
@@ -301,7 +302,8 @@ function glassMaterial(uRelief, long, uNight, uOn, deep, mirror) {
 
 export function sill(G, x, y, w) { G.as(CARVED, TRIMS); G.mould(x - w / 2 - 0.22, x + w / 2 + 0.22, y - 0.13, [[0, 0], [0.04, 0], [0.08, 0.05], [0.17, 0.06], [0.17, 0.11], [0.15, 0.13], [-SKIN + 0.12, 0.14]]); for (const s of [-1, 1]) { G.box(x + s * (w / 2 + 0.05) - 0.08, x + s * (w / 2 + 0.05) + 0.08, y - 0.4, y - 0.13, SKIN - 0.02, SKIN + 0.1); G.geo(new THREE.CylinderGeometry(0.05, 0.05, 0.16, 8, 1, false).rotateZ(Math.PI / 2).translate(x + s * (w / 2 + 0.05), y - 0.38, SKIN + 0.06)) } }
 
-// A front in relief, twice: as seen from far off, made with the page, and as seen from near by, eight times as much. That
+// A front in relief, three times: as seen from across the street, made with the page; from there again, as seen from over
+// the roofs, where what is smaller than a hand's breadth or two can't be told (thinShape.mjs); and from near by, eight times as much. That
 // one is made when somebody comes close, off the main thread (reliefWorker.mjs), and dropped when he is well away: all of
 // Nizami at once took 6 s of the start and 350 MB.
 // paint(G, panes, on): draws it on a builder; G.fine: from near by. It puts the glass of the storeys on panes, [x0, x1, y0,
@@ -313,6 +315,7 @@ export function sill(G, x, y, w) { G.as(CARVED, TRIMS); G.mould(x - w / 2 - 0.22
 // deep: some of it is set back more than half a metre, open to the sky above this height and under a porch below it;
 // mirror: the colour of coated glass
 // -> { group, materials, update(night 0..1, hour), far(eye, zoom: above 1 for a wide lens, below for a long one) }
+const AFAR = [190, 200], THIN = [0.2, 0.2, 0.12] // m: thin beyond here (the gap as below); corners this close along, up and out of the wall are one
 const NEAR = [62, 55], MAKE = 95, DROP = 140 // m: shown from near by up to here (the gap keeps it from switching to and fro), made, dropped
 const none = () => {}, isIron = k => k === METAL || k === LEAF, isStone = k => !isIron(k)
 let nearOnly = false
@@ -349,7 +352,7 @@ function next() {
 	if (busy || !wanted.size) return
 	const job = busy = [...wanted].sort((a, b) => a.d - b.d)[0]; wanted.delete(job)
 	const done = parts => { busy = null; job.got(parts); next() }, here = why => { if (why) console.warn('reliefWorker', why); worker = false; done(nearParts(job.strip, job.o)) }
-	if (worker === null) try { worker = new Worker(new URL('./reliefWorker.mjs?v=2', import.meta.url), { type: 'module' }) } catch (e) { return here(e) }
+	if (worker === null) try { worker = new Worker(new URL('./reliefWorker.mjs?v=3', import.meta.url), { type: 'module' }) } catch (e) { return here(e) }
 	if (!worker) return void setTimeout(here, 0)
 	const O = job.o.at([0, 0]); worker.onmessage = e => e.data.error ? here(e.data.error) : done(e.data); worker.onerror = e => { e.preventDefault(); worker.terminate(); here(e.message || 'did not start') }
 	worker.postMessage({ name: job.name, args: job.o.args, y: job.o.y, O, ex: job.o.at([1, 0])[0] - O[0], ez: job.o.at([0, 1])[1] - O[1] })
@@ -360,7 +363,8 @@ export function front(name, strip, o) {
 	const { paint, tint, at, y, wash = [0, 0, 0], deep = 0, mirror = 0 } = o, G = builder(strip, false), painted = []; G.tint = tint; paint(G, painted, f => f)
 	const panes = o.panes || painted, rough = picture(reliefOf(strip, G, 0.07)), uRelief = { value: rough }, uFlood = { value: 0 }, uNight = { value: 0 }, uOn = { value: 0.5 }, group = new THREE.Group(); group.name = name
 	const mat = stoneMaterial(uRelief, strip.END, uFlood, wash, deep), solid = (what, g) => { const m = new THREE.Mesh(g, mat); m.name = what; m.receiveShadow = true; group.add(m); return m }
-	const empty = () => geometry(place(strip, at, y, { kind: [] }, isStone)), body = solid('stone-near', empty()), iron = solid('iron-near', empty()), farBody = solid('stone-far', geometry(place(strip, at, y, G, () => true))); body.visible = iron.visible = false
+	const empty = () => geometry(place(strip, at, y, { kind: [] }, isStone)), body = solid('stone-near', empty()), iron = solid('iron-near', empty()), farBody = solid('stone-far', geometry(place(strip, at, y, G, () => true))), away = solid('stone-away', empty()); body.visible = iron.visible = away.visible = false
+	let thin = false; ask(farBody.geometry, { on: 'aP', cell: THIN, apart: 'color', spare: 0.02, bars: [METAL, LEAF].map(k => Math.round(k / 10 * 255)) }, ([o]) => { away.geometry = o.away; thin = true })
 	const cuts = builder(strip).cuts, P = { pos: [], nor: [], col: [], kind: [] }, W = [], Q = []
 	for (const [x0, x1, y0, y1, z, s, a, b, c, d, e = z] of panes) { const X = cuts(x0, x1), l = Math.hypot(e - z, x1 - x0); for (let i = 1; i < X.length; i++) for (const [x, v] of [[X[i - 1], y0], [X[i], y0], [X[i], y1], [X[i - 1], y0], [X[i], y1], [X[i - 1], y1]]) { P.pos.push(x, v, z + (e - z) * (x - x0) / (x1 - x0)); P.nor.push((z - e) / l, 0, (x1 - x0) / l); P.col.push(1, 1, 1); P.kind.push(0); W.push(a, b, c, d); Q.push(s) } }
 	const { position, normal, aP, aT } = place(strip, at, y, P, () => true), glass = new THREE.Mesh(geometry({ position, normal, aP, aT, aW: [new Float32Array(W), 4], aS: [new Float32Array(Q), 1] }), glassMaterial(uRelief, strip.END, uNight, uOn, deep, mirror)); glass.receiveShadow = true; group.add(glass)
@@ -375,7 +379,7 @@ export function front(name, strip, o) {
 		far(eye, zoom = 1) {
 			const d = job.d = Math.min(...marks.map(q => Math.hypot(q[0] - eye.x, y + 6 - eye.y, q[1] - eye.z))) * zoom
 			if (state === 'none' && d < MAKE) { state = 'asked'; wanted.add(job); next() } else if (d > DROP && state === 'asked' && wanted.delete(job)) state = 'none'; else if (d > DROP && state === 'here') { state = 'none'; swap(null, rough) }
-			const close = state === 'here' && d < NEAR[body.visible ? 0 : 1]; body.visible = iron.visible = close; farBody.visible = !close
+			const close = state === 'here' && d < NEAR[body.visible ? 0 : 1]; body.visible = iron.visible = close; away.visible = thin && !close && d > AFAR[away.visible ? 0 : 1]; farBody.visible = !close && !away.visible
 		},
 	}
 }
