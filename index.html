@@ -568,8 +568,8 @@
 		import { pickNames } from './src/stationLabels.mjs?v=1'
 		import { createWalkStart } from './src/walkStart.mjs?v=1'
 		import { createWalk } from './src/walk.mjs?v=15'
-		import { createPlay } from './src/play.mjs?v=2'
-		import { createPlayWorld } from './src/playWorld.mjs?v=1'
+		import { createPlay } from './src/play.mjs?v=3'
+		import { createPlayWorld } from './src/playWorld.mjs?v=2'
 		import { createCloseCars } from './src/closeCars.mjs?v=5'
 		import { createTouchPad } from './src/touchPad.mjs?v=4'
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=2'
@@ -614,7 +614,7 @@
 		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=29'
 		import { buildFountains } from './src/fountains.mjs?v=10'
 		import { buildMonuments } from './src/monuments.mjs?v=28'
-		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=24'
+		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=25'
 		import { buildBusModel, ikarusGeometry } from './src/busModel.mjs?v=3'
 		import { installHaze, updateHaze, cityGlow, HAZE } from './src/haze.mjs?v=2'
 		import { antennaSpots, buildAntennas } from './src/antennas.mjs?v=1'
@@ -626,11 +626,11 @@
 		import { gpuName, isSoftware, liteChoice, mayAuto, readSaved, switchLite } from './src/lite.mjs?v=4'
 		import { buildKiosks } from './src/kiosks.mjs?v=2'
 		import { bakuSeconds } from './src/metroSim.mjs?v=6'
-		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=19'
-		import { podiumTop } from './src/flamePodium.mjs?v=22'
+		import { buildStreetLights, buildFlameTowers, isFlameTower, buildLampHeads } from './src/nightLayers.mjs?v=20'
+		import { podiumTop } from './src/flamePodium.mjs?v=23'
 		import { buildFunicular } from './src/funicular.mjs?v=14'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=12'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=153'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=154'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=15'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=18'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=24'
@@ -665,7 +665,7 @@
 		import { buildTunnelPortals } from './src/tunnels.mjs?v=30'
 		import { junctionAsphalt } from './src/gores.mjs?v=4'
 		import { buildElevation } from './src/elevation.mjs?v=31'
-		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=23'
+		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=24'
 		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=15'
 		import { standOn } from './src/stand.mjs?v=2'
 		import { buildBalconies } from './src/balconies.mjs?v=10'
@@ -680,6 +680,8 @@
 		import { CornerShade, addShade } from './src/cornerShade.mjs?v=1'
 		import { inView } from './src/viewSieve.mjs?v=1'
 		import { createDress } from './src/dress.mjs?v=4'
+		import { createFurniture } from './src/furniture.mjs?v=1'
+		import { lampPosts, POSTS } from './src/lampPostsCore.mjs?v=1'
 		import { createKerbs } from './src/kerbs.mjs?v=2'
 		import { createStreetFronts } from './src/streetFronts.mjs?v=6'
 		import { awayShapes } from './src/awayShapes.mjs?v=1'
@@ -783,6 +785,7 @@
 		// light mode (lite.mjs): ?lite, the panel's button, or a browser that draws without a graphics card
 		const GPU = gpuName(renderer.getContext()), lite = liteChoice({ search: location.search, saved: readSaved(), gpu: GPU, phone: TOUCH }), LITE = lite.on, NO_GPU = isSoftware(GPU)
 		const SMALL = TOUCH || LITE
+		const PLAIN_FURNITURE = /[?&]plainfurniture\b/.test(location.search)
 		renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1 : SMALL ? 1.5 : 2))
 		renderer.toneMapping = THREE.ACESFilmicToneMapping
 		renderer.toneMappingExposure = 0.9
@@ -1514,7 +1517,7 @@
 		scene.add(nizami.group)
 		const inFountains = (x, z) => inSquare(x / KX + LON0, -z / KY + LAT0)
 		if (parkDetailDoc?.ponds) parkDetailDoc.ponds = parkDetailDoc.ponds.filter(r => !inSquare(...r[0]))
-		const parkDetail = parkDetailDoc && !LITE ? buildParkDetail(parkDetailDoc, { green: greenDoc.parks, sea: waterDoc.sea, paths: roadsDoc.paths, roads: roadsDoc.roads, proj, hwOf, ground, avoid: (x, z) => nearMonument(x, z) || inFountains(x, z) }) : null
+		const parkDetail = parkDetailDoc && !LITE ? buildParkDetail(parkDetailDoc, { green: greenDoc.parks, sea: waterDoc.sea, paths: roadsDoc.paths, roads: roadsDoc.roads, proj, hwOf, ground, avoid: (x, z) => nearMonument(x, z) || inFountains(x, z), bare: !SMALL && !PLAIN_FURNITURE }) : null
 		if (parkDetail) scene.add(parkDetail.group), freeze(parkDetail.group)
 		// their lanterns as glowing heads at night, seen from afar like the street lights (nightLayers.mjs)
 		const parkLamps = parkDetail ? buildLampHeads(parkDetail.lampSpots.map(([x, z, b]) => [x, ground(x, z) + 4.55, z, b]), uNight) : null
@@ -2008,17 +2011,23 @@
 		scene.add(railTrains)
 
 		// street lights along the real OSM road network
-		const streets = buildStreetLights(roadsDoc, proj, uNight, elev, detailDoc.venues && (ring => (x, z) => insideRing(x, z, ring))(detailDoc.oldCity.map(p => proj(...p))))
+		const kiosksDoc = LITE ? null : await fetch('./data/kiosks.json?v=1').then(r => r.ok ? r.json() : null).catch(() => null)
+		// each on a post at the kerb (lampPostsCore.mjs), none in the Old City, on Nizami Street and by Fountains Square, which have their own
+		const ownLamps = [...square.lamps, ...nizami.lamps], oldRing = detailDoc.venues && detailDoc.oldCity.map(p => proj(...p))
+		const posts = lampPosts(roadsDoc, proj, { elev, centre: CENTRE, houses: streetFronts ? streetFronts.outlines : null, areas: junctionAsphalt(roadsDoc.roads.filter(r => r.p.length > 1 && !elev?.of(r)), proj, hwOf, roadsDoc.minor || [], kerbLaneOf), skip: (x, z) => oldRing && insideRing(x, z, oldRing) || ownLamps.some(l => Math.abs(l[0] - x) < 15 && Math.abs(l[2] - z) < 15),
+			off: [...trunks.map(([x, z]) => [x, z, 0.5]), ...signals.poles.map(([x, z]) => [x, z, 1.5]), ...(kiosksDoc?.kiosks || []).map(([lon, lat]) => [...proj(lon, lat), 2.6])] })
+		const streets = buildStreetLights(roadsDoc, proj, uNight, posts)
+		// the posts themselves, the wires of the lanes, the parks' lamps, benches and bins (furniture.mjs); ?plainfurniture: without them, to compare
+		const furniture = PLAIN_FURNITURE ? null : createFurniture({ scene, ground, uNight, posts, small: SMALL, park: parkDetail && !SMALL ? { lamps: parkDetail.lamps, benches: parkDetail.benches, bins: parkDetail.bins } : null, houses: streetFronts ? streetFronts.outlines : null })
 		scene.add(streets.group)
 		const streaks = buildLampStreaks([...streets.lampSpots, ...(parkDetail ? parkDetail.lampSpots.map(([x, z, b]) => [x, 4.55, z, 1, 0.86, 0.66, 0.15 + 0.85 * b]) : [])], terrain.uniforms) // the lamps in wet streets; faint in the parks, over lawns
 		scene.add(streaks.mesh)
 		// kiosks by the bus stops, lit all night (kiosks.mjs)
-		const kiosksDoc = LITE ? null : await fetch('./data/kiosks.json?v=1').then(r => r.ok ? r.json() : null).catch(() => null)
 		const kiosks = kiosksDoc && buildKiosks(kiosksDoc, proj, ground, uNight)
 		if (kiosks) { terrainMode(kiosks.group, 'off'); scene.add(kiosks.group) }
-		// and their light on the ground and the walls beside them (lampLight.mjs); a street lamp's y is 7 m over the ground or the deck it stands on
+		// and their light on the ground and the walls beside them (lampLight.mjs)
 		const lampLight = createLampLight([
-			...streets.lamps.map(([x, y, z, s, w]) => [x, ground(x, z) + y - 7, z, 7, s, w]),
+			...streets.lamps.map(([x, up, z, h, s, w]) => [x, ground(x, z) + up, z, h, s, w]),
 			...(parkDetail ? parkDetail.lampSpots.map(([x, z, b]) => [x, ground(x, z), z, 4.55, 0.55 + 0.35 * b, 1]) : []),
 			...oldLamps.map(([x, y, z, h]) => [x, y - h, z, h, 0.62, 0.35]),
 			...(kiosks ? kiosks.lamps : []),
@@ -2081,7 +2090,7 @@
 		const theWorld = () => playWorld ??= createPlayWorld({
 			ground, ways: traffic.sim.ways, solids: walk.solids, cars: traffic.sim.cars, take: traffic.sim.take,
 			parked: parkedCars.spots, unpark: i => { parkedCars.show(i, false); return parkedCars.colour(i) },
-			posts: streets.lamps.map(([x, , z]) => [x, z, 0.12]),
+			posts: posts.filter(p => p.up < 0.5).map(p => [p.x, p.z, POSTS[p.kind].r, true]),
 			trees: { n: inventory ? inventory.trees.length : rowSpots.length, x: inventory ? Float32Array.from(inventory.trees, t => t.x) : Float32Array.from(rowSpots, t => t[0]), z: inventory ? Float32Array.from(inventory.trees, t => t.z) : Float32Array.from(rowSpots, t => t[1]) },
 		})
 		const closeCars = createCloseCars({ parked: parkedCars, ground, spotsBy: (...at) => theWorld().spotsBy(...at), gone: i => !!playWorld?.gone(i) })
@@ -2607,7 +2616,7 @@
 		// loading screen meanwhile. On phones they don't cast shadows: ~4.5M more vertices in the shadow pass.
 		gbaReady.then(r => r && setTimeout(() => {
 			gbaHouses = r.houses
-			kerbs?.again()
+			kerbs?.again(); furniture?.again()
 			streetFronts?.addMany(gbaHouses, i => gbaHouse(gbaHouses, i, { wallColour })) // their walls in relief near by as well
 			const gbaMesh = new THREE.Mesh(new THREE.BufferGeometry(), buildingMat)
 			terrainMode(gbaMesh, 'base')
@@ -2964,6 +2973,7 @@
 			prof.mark('traffic')
 			streetFronts?.update(camera, uNight.value, (virtual / 3.6e6 + 4) % 24, !longAgo())
 			kerbs?.update(camera, !longAgo())
+			if (furniture?.update(camera, !longAgo(), renderer.domElement.height)) renderer.shadowMap.needsUpdate = true
 			dressed?.update(camera.position, !longAgo())
 			pedestrians.update(dtSec, { car: play.player, cam: camera.position, hour: virtual / 3600000 + 4, above: camera.position.y - ground(camera.position.x, camera.position.z) })
 			prof.mark('pedestrians')
@@ -3099,7 +3109,7 @@
 			interior.resize(innerWidth, innerHeight)
 		})
 		function date0() { return new Date(virtual) }
-		window.__scene = { kerbs, streetFronts, dressed, awayWalls, get streetLod() { return streetLod }, parked: parkedCars, ground, play, theWorld, closeCars, walk, prof, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), houseTiles: () => gbaLod && gbaLod.stats(), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
+		window.__scene = { kerbs, furniture, streetFronts, dressed, awayWalls, get streetLod() { return streetLod }, parked: parkedCars, ground, play, theWorld, closeCars, walk, prof, cine, director, glass, stage, antennas, antennaList, kiosks, ikarus, pedestrians, standIns, lampLight, AA, composer, nightSky, moonDir, sun, flicker: flicker && Object.assign(flicker.createScan({ renderer, scene, camera, prof }), { selfCheck: flicker.selfCheck }), prof, sound, notes, pickPoint, walk, landmarkTiny, dpr, glints, traffic, pedestrians, interior, metroCars, monuments, parkDetail, batching, parkTrees, gbaForce: v => gbaLod && gbaLod.force(v), houseTiles: () => gbaLod && gbaLod.stats(), groundLod, ground, terrain, elev, streetTrees, parkedCars, treeFit, inventory, balconies, setSpeed, cine, camera, controls, renderer, bloom, streets, flames, landmarks, weather, updateSun, refreshEnv, setTime: t => { virtual = t }, scene, THREE, get fleet() { return fleet } }
 	</script>
 </body>
 </html>

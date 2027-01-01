@@ -4,11 +4,20 @@
 // junction starts at its own offset. The clock is uSig, seconds mod CYCLE; `nodes` hands the same
 // phases to the bus simulation, so buses wait at red.
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { key } from './streetsCore.mjs?v=9'
 import { signalApproaches, CYCLE, GREEN, AMBER } from './signalsCore.mjs?v=9'
 
 export { CYCLE, GREEN, AMBER }
 const POLE_R = 0.09, HEAD = [0.34, 1.0, 0.26], LAMP_R = 0.11, LAMP_DY = 0.31
+
+// the housing: a box with its edges taken off, a rim round each lamp and a hood over it
+function headShape() {
+	const [w, h, d] = HEAD, c = 0.05, S = new THREE.Shape([[-w / 2 + c, -h / 2], [w / 2 - c, -h / 2], [w / 2, -h / 2 + c], [w / 2, h / 2 - c], [w / 2 - c, h / 2], [-w / 2 + c, h / 2], [-w / 2, h / 2 - c], [-w / 2, -h / 2 + c]].map(p => new THREE.Vector2(...p)))
+	const L = [new THREE.ExtrudeGeometry(S, { depth: d, bevelEnabled: false }).translate(0, 0, -d / 2)]
+	for (let l = 0; l < 3; l++) for (const r of [0.006, -0.006]) { const g = new THREE.CylinderGeometry(LAMP_R + 0.018 + r, LAMP_R + 0.018 + r, 0.17, 10, 1, true, Math.PI * 0.42, Math.PI * 1.16).rotateX(Math.PI / 2).translate(0, (1 - l) * LAMP_DY, d / 2 + 0.085).toNonIndexed(); if (r < 0) { const p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i += 3) { const a = [p.getX(i), p.getY(i), p.getZ(i)]; p.setXYZ(i, p.getX(i + 1), p.getY(i + 1), p.getZ(i + 1)); p.setXYZ(i + 1, ...a) } for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i)) } L.push(g) } // both sides of the sheet
+	return mergeGeometries(L.map(g => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); return g }))
+}
 
 export function buildSignals(doc, proj, uSig) {
 	const poles = [], arms_ = [], heads = [], lamps = []
@@ -38,11 +47,11 @@ export function buildSignals(doc, proj, uSig) {
 
 	const group = new THREE.Group(), dummy = new THREE.Object3D()
 	const metal = new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.6, metalness: 0.5 })
-	const poleMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(POLE_R, POLE_R * 1.3, 1, 6).translate(0, 0.5, 0), metal, poles.length)
+	const poleMesh = new THREE.InstancedMesh(new THREE.LatheGeometry([[0.2, 0], [0.2, 0.012], [POLE_R * 1.5, 0.014], [POLE_R * 1.5, 0.2], [POLE_R * 1.1, 0.215], [POLE_R * 0.85, 1], [0, 1.003]].map(p => new THREE.Vector2(...p)), 10), metal, poles.length)
 	poles.forEach((p, i) => { dummy.position.set(p.x, 0.3, p.z); dummy.rotation.set(0, 0, 0); dummy.scale.set(1, p.h, 1); dummy.updateMatrix(); poleMesh.setMatrixAt(i, dummy.matrix) })
 	const armMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 5).rotateZ(Math.PI / 2), metal, arms_.length)
 	arms_.forEach((a, i) => { dummy.position.set(a.x, a.y, a.z); dummy.rotation.set(0, Math.atan2(-a.rz, a.rx), 0); dummy.scale.set(a.len, 1, 1); dummy.updateMatrix(); armMesh.setMatrixAt(i, dummy.matrix) })
-	const headMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(...HEAD), new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.5 }), heads.length)
+	const headMesh = new THREE.InstancedMesh(headShape(), new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.5 }), heads.length)
 	heads.forEach((h, i) => { dummy.position.set(h.x, h.y, h.z); dummy.rotation.set(0, h.face, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); headMesh.setMatrixAt(i, dummy.matrix) })
 	for (const m of [poleMesh, armMesh, headMesh]) { m.castShadow = true; m.receiveShadow = true; group.add(m) }
 
@@ -70,5 +79,5 @@ export function buildSignals(doc, proj, uSig) {
 	const lampMesh = new THREE.InstancedMesh(lampGeo, lampMat, lamps.length)
 	lamps.forEach((l, i) => { dummy.position.set(l.x, l.y, l.z); dummy.rotation.set(0, l.face, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); lampMesh.setMatrixAt(i, dummy.matrix) })
 	group.add(lampMesh)
-	return { group, count: heads.length, nodes }
+	return { group, count: heads.length, nodes, poles: poles.map(p => [p.x, p.z]) }
 }
