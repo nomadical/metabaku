@@ -295,11 +295,12 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 		shell(tl.m, house, lay, (part, f) => (tl.fits[part] ||= []).push({ ...f, wood: f.tint }))
 		shell(tl.far, house, lay, () => {}, true)
 		const wood = lay.style.wood ? rgb(lay.style.wood) : TIMBERS[Math.floor(house.r * 331) % TIMBERS.length]
-		laid.push({ P: house.P, r: house.r, lay, tl })
-		for (const f of lay.fits) { const part = f.w > 4.2 && PARTS[f.part + 'w'] ? f.part + 'w' : f.part; (tl.fits[part] ||= []).push({ ...f, wood }) }
+		laid.push({ P: house.P, r: house.r, lay, tl, h: house.h, base: house.base, id: house.id, from: house.from, front: house.front })
+		for (const f of lay.fits) { const part = f.w > 4.2 && PARTS[f.part + 'w'] ? f.part + 'w' : f.part; (tl.fits[part] ||= []).push({ ...f, wood, of: house.id }) }
 	}
 	const life = more && more({ houses: laid, roofs: index })
 	for (const l of life?.lamps || []) (l.house.tl.fits.lamp ||= []).push(l)
+	const HANGS = ['balcony', 'pipe', 'ac', 'step'], hung = new Map() // what comes off a house while it stands in relief (streetFronts.mjs)
 	const kin = p => p.replace(/w$/, ''), geos = {}, list = [], M = new THREE.Matrix4(), c = new THREE.Color(), count = {}
 	for (const tl of tiles.values()) {
 		const mesh = new THREE.Mesh(tl.m.geometry(tl.o), mat), far = new THREE.Mesh(tl.far.geometry(tl.o), mat)
@@ -320,6 +321,7 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 				im.setMatrixAt(k, M)
 				im.setColorAt(k, kin(part) === 'box' ? c.setRGB(...f.wood) : Array.isArray(f.tint) ? c.setRGB(...f.tint) : c.setScalar(part === 'ac' || part === 'pot' ? 0.8 + 0.3 * ((k * 0.618) % 1) : 1))
 			})
+			if (HANGS.includes(kin(part))) F.forEach((f, k) => { if (f.of && !f.of.oc) { if (!hung.has(f.of)) hung.set(f.of, []); hung.get(f.of).push([im, k, im.instanceMatrix.array.slice(k * 16, k * 16 + 16)]) } })
 			im.position.set(tl.o[0], 0, tl.o[1]); im.receiveShadow = true; im.name = 'old-houses-' + part; im.userData.past = tl.oc && !['ac', 'dish', 'tank'].includes(part)
 			im.computeBoundingSphere(); group.add(im); parts.push([part, im])
 			if (FAR[kin(part)]) { im.userData.near = geos[part]; im.userData.plain = geos[part + '-far'] ||= mergeGeometries(FAR[kin(part)]()) }
@@ -330,6 +332,8 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 	group.traverse(m => { m.userData.noLift = true })
 	terrainMode(group, 'off')
 	return {
+		laid, // as they stand, for streetFronts.mjs
+		bare(id, on) { for (const [im, k, m] of hung.get(id) || []) { if (on) im.instanceMatrix.array.fill(0, k * 16, k * 16 + 15); else im.instanceMatrix.array.set(m, k * 16); im.instanceMatrix.needsUpdate = true } },
 		group, count, houses: houses.length, life, walls: list.map(tl => tl.mesh),
 		// where the lanterns' light is: [x, y, z, height over the ground]
 		lamps: laid.flatMap(h => h.lay.fits.filter(f => f.part === 'lamp')).concat(life?.lamps || []).map(f => { const x = f.x + f.nx * 0.56, z = f.z + f.nz * 0.56, y = f.y + 0.2; return [x, y, z, y - ground(x, z)] }),

@@ -5,7 +5,7 @@
 // below, the Khan restaurant above, the Irish pub on the roof). The third and the last bay on the square stand behind a kiosk
 // and trees there: their place is worked out from the piers. No three.js: cornerCafe.mjs draws it, scripts/test_corner_cafe.mjs
 // checks this.
-import { strip } from './reliefKitCore.mjs?v=1'
+import { strip } from './reliefKitCore.mjs?v=2'
 
 const E = [122.3, 156.8], N = [105.4, 147.5], C = [120.5, 118.4], O = [139.6, 125.6]
 export const WALLS = [[E, N], [N, C], [C, O]], LEN = WALLS.map(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1])) // 0: Nizami, 1: the square, 2: the lane

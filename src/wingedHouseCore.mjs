@@ -5,7 +5,7 @@
 // a covered passage; Entrée's front is inside it, its window stands over the stairs to a shop below ground, and
 // after the next column comes one archway through to the yard, with a market in it. Sizes are good to some 0.4 m; the depths of the archway and the back of the kiosk are guesses. No three.js: wingedHouse.mjs and pressKiosk.mjs draw them,
 // scripts/test_winged_house.mjs checks this.
-import { strip } from './reliefKitCore.mjs?v=1'
+import { strip } from './reliefKitCore.mjs?v=2'
 
 const S = [214.7, 120.2], P = [207.4, 130], Q = [202.2, 131.6], W = [191.4, 127.8]
 export const WALLS = [[S, P], [P, Q], [Q, W]], LEN = WALLS.map(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]))

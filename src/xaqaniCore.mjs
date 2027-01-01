@@ -3,7 +3,7 @@
 // 2022 and visitors' photos of 2025 and 2026 on the map (reference only). How many arches stand right of the porch on Rəsul
 // Rza is counted from the side and the map's wall is too short for a fifth; the wing past the great entrance on Xaqani is
 // taken to be like the near one; heights are read off by eye. No three.js: xaqani.mjs draws it, scripts/test_xaqani.mjs checks it.
-import { strip } from './reliefKitCore.mjs?v=1'
+import { strip } from './reliefKitCore.mjs?v=2'
 
 export const A = [204.6, 153.8], B = [224.1, 125.2], C = [228.8, 124], D = [269, 137.7] // left to right as the streets see it
 export const WALLS = [[A, B], [B, C], [C, D]]

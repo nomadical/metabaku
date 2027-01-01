@@ -30,8 +30,9 @@ export function strip(walls, turn = 4.7) {
 // over 0.15 m and 0.7 m (what stands in a hollow is darker) and the dirt that rain leaves under every ledge.
 // pos: x, y, z a corner, nine numbers a triangle; END: the strip's length; use(i): does triangle i count. -> { data: RGBA bytes, w, h }
 export const Z0 = -0.5, ZR = 2.5, Y0 = -1, YR = 21
-export function relief(END, pos, use, px = 0.035) {
-	const w = Math.min(4096, Math.ceil(END / px)), h = Math.ceil(YR / px), sx = w / END, sy = h / YR, H = new Float32Array(w * h).fill(Z0)
+// tall: metres from Y0 up that it shows
+export function relief(END, pos, use, px = 0.035, tall = YR) {
+	const w = Math.min(4096, Math.ceil(END / px)), h = Math.ceil(tall / px), sx = w / END, sy = h / tall, H = new Float32Array(w * h).fill(Z0)
 	for (let i = 0, n = pos.length / 9; i < n; i++) {
 		if (!use(i)) continue
 		const o = i * 9, ax = pos[o] * sx, ay = (pos[o + 1] - Y0) * sy, az = pos[o + 2], bx = pos[o + 3] * sx, by = (pos[o + 4] - Y0) * sy, bz = pos[o + 5], cx = pos[o + 6] * sx, cy = (pos[o + 7] - Y0) * sy, cz = pos[o + 8]

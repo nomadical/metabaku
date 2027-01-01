@@ -1,8 +1,8 @@
 // Draws Nizami 50 (layout and sources: nizami50Core.mjs) with the parts of reliefKit.mjs.
 import * as THREE from './three.mjs?v=1'
-import * as K from './nizami50Core.mjs?v=2'
-import { SKIN } from './reliefKitCore.mjs?v=1'
-import { front, curve, tube, scroll, pediment, balusters, plants, balcony, cooler, column, pilaster, joinery, sill, pierce, shopHole, shopFront, barredHole, barred, doorHole, doorway, doorStone, foliage, COURSE, SURROUND, STONE, TRIMS, BASE, IRON, GREY, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=5'
+import * as K from './nizami50Core.mjs?v=3'
+import { SKIN } from './reliefKitCore.mjs?v=2'
+import { front, curve, tube, scroll, pediment, balusters, plants, balcony, cooler, column, pilaster, joinery, sill, pierce, shopHole, shopFront, barredHole, barred, doorHole, doorway, doorStone, foliage, COURSE, SURROUND, STONE, TRIMS, BASE, IRON, GREY, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=6'
 
 // at: metres round the square's ORIGIN -> [x, z]; y: the paving's height; shop: what draws a shop window's glass and
 // lettering on the first, straight wall (nizami.mjs); wing: { bays, shop, sign }, the same for the one down Rəsul Rza, x along

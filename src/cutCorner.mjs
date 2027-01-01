@@ -2,9 +2,9 @@
 // parts of reliefKit.mjs: a banded ground floor, a pedimented porch of pilasters on each side and on the corner, plain
 // balconies on boards, and the pipes, coolers and patched window frames that have come since.
 import * as THREE from './three.mjs?v=1'
-import * as K from './cutCornerCore.mjs?v=1'
-import { SKIN } from './reliefKitCore.mjs?v=1'
-import { front, curve, tube, scroll, pierce, bands, round, pediment, balusters, plants, cooler, pilaster, joinery, sill, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=5'
+import * as K from './cutCornerCore.mjs?v=2'
+import { SKIN } from './reliefKitCore.mjs?v=2'
+import { front, curve, tube, scroll, pierce, bands, round, pediment, balusters, plants, cooler, pilaster, joinery, sill, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=6'
 
 const S = SKIN, TINT = { [STONE]: 0xccba9b, [TRIMS]: 0xd9ccb2, [BASE]: 0x9f8764 }, BOARDS = 0x7d3d26, DOOR = 0x3a2115 // greyer than its neighbours, brown at the foot (photo)
 const rnd = (a, b) => { const v = Math.sin(a * 91.7 + b * 12.9898) * 43758.5453; return v - Math.floor(v) }

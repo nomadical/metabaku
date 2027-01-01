@@ -2,10 +2,10 @@
 // scrollHouseCore.mjs) with the parts of reliefKit.mjs and grooved.mjs, and what is its own: carved shields, long
 // brackets with a drop of leaves, columns under curved hoods, rails with rings of petals.
 import * as THREE from './three.mjs?v=1'
-import * as K from './scrollHouseCore.mjs?v=1'
-import { SKIN } from './reliefKitCore.mjs?v=1'
-import { courses, potted, TINT } from './grooved.mjs?v=4'
-import { front, pierce, curve, tube, scroll, bands, round, balusters, column, cooler, joinery, shopFront, barred, doorway, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=5'
+import * as K from './scrollHouseCore.mjs?v=2'
+import { SKIN } from './reliefKitCore.mjs?v=2'
+import { courses, potted, TINT } from './grooved.mjs?v=5'
+import { front, pierce, curve, tube, scroll, bands, round, balusters, column, cooler, joinery, shopFront, barred, doorway, STONE, TRIMS, BASE, IRON, WALL, CARVED, PAINTED, METAL } from './reliefKit.mjs?v=6'
 
 const S = SKIN, Y = K.Y, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), BLACK = 0x1b1c1e
 

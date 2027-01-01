@@ -1,11 +1,11 @@
 // Draws the front of the four-storey house over the passage (layout and sources: passageHouseCore.mjs) with the parts of the
 // house of scrolls next to it, which is one work with it.
 import * as THREE from './three.mjs?v=1'
-import * as K from './passageHouseCore.mjs?v=1'
-import { SKIN } from './reliefKitCore.mjs?v=1'
-import { TINT, potted } from './grooved.mjs?v=4'
-import { street, storeys, pipe } from './scrollHouse.mjs?v=4'
-import { front, scroll, cooler, foliage, TRIMS, IRON, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=5'
+import * as K from './passageHouseCore.mjs?v=2'
+import { SKIN } from './reliefKitCore.mjs?v=2'
+import { TINT, potted } from './grooved.mjs?v=5'
+import { street, storeys, pipe } from './scrollHouse.mjs?v=5'
+import { front, scroll, cooler, foliage, TRIMS, IRON, CARVED, PAINTED, GLOWING, METAL } from './reliefKit.mjs?v=6'
 
 const S = SKIN, Y = K.Y
 export function buildPassageHouse({ at, y }) { // as reliefKit.mjs' front()

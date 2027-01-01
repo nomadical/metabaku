@@ -2,7 +2,7 @@
 // rounded corner of the house across, and Urfa Sofrası, which one can walk into. k: as in nizamiEast.mjs
 import * as THREE from 'three'
 import { paint, lathe, ball, box } from './fountainsSquare.mjs?v=3'
-import * as N from './nizamiCore.mjs?v=5'
+import * as N from './nizamiCore.mjs?v=6'
 
 const COPPER = 0xb06a3a, CREAM = 0xe9dcc2, RED = 0x8f2a1f, TILE = [0x2f7f8f, 0xe8e2d0, 0xb5442f, 0x2c4a78]
 

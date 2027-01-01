@@ -6,15 +6,15 @@
 // shop; places mapped without a name get the word for what they are. No three.js: nizami.mjs draws it,
 // scripts/test_nizami.mjs checks it. Metres east and north of Fountains Square's ORIGIN.
 import { toLonLat, toLocal, inside, edgeDist } from './fountainsSquareCore.mjs?v=1'
-import { CORNER, P as CUT0, Q as CUT1 } from './cutCornerCore.mjs?v=1'
-import { hollowed } from './xaqaniCore.mjs?v=1'
-import { opened, KIOSK, kioskAt, PASSAGE, solids as wingedSolids } from './wingedHouseCore.mjs?v=2'
-import { opened as openedScroll, solids as scrollSolids, PASSAGE as THROUGH } from './scrollHouseCore.mjs?v=1'
-import { opened as openedPassage, solids as passageSolids } from './passageHouseCore.mjs?v=1'
-import { solids as cafeSolids, blunted } from './cornerCafeCore.mjs?v=1'
-import { solids as ozsutSolids } from './sapphireHousesCore.mjs?v=1'
-import { opened as openedMado, solids as madoSolids, split, PASSAGE as MADO } from './madoHouseCore.mjs?v=1'
-import { opened as openedLane, solids as laneSolids, MIDDLE, PASSAGE as ONWARD } from './laneHousesCore.mjs?v=2'
+import { CORNER, P as CUT0, Q as CUT1 } from './cutCornerCore.mjs?v=2'
+import { hollowed } from './xaqaniCore.mjs?v=2'
+import { opened, KIOSK, kioskAt, PASSAGE, solids as wingedSolids } from './wingedHouseCore.mjs?v=3'
+import { opened as openedScroll, solids as scrollSolids, PASSAGE as THROUGH } from './scrollHouseCore.mjs?v=2'
+import { opened as openedPassage, solids as passageSolids } from './passageHouseCore.mjs?v=2'
+import { solids as cafeSolids, blunted } from './cornerCafeCore.mjs?v=2'
+import { solids as ozsutSolids } from './sapphireHousesCore.mjs?v=2'
+import { opened as openedMado, solids as madoSolids, split, PASSAGE as MADO } from './madoHouseCore.mjs?v=2'
+import { opened as openedLane, solids as laneSolids, MIDDLE, PASSAGE as ONWARD } from './laneHousesCore.mjs?v=3'
 
 export const GH = 4.4 // the ground storey's height
 export const KINDS = ['clothes', 'shoes', 'jewelry', 'pharmacy', 'optician', 'books', 'food', 'houseware', 'flowers']

@@ -4,7 +4,7 @@
 // blur was found: it is given the same parts in the same order, which is a guess, as are sizes (good to some 0.3 m) and
 // how much of the corner is cut off (the map draws it whole). No three.js: cutCorner.mjs draws it,
 // scripts/test_cut_corner.mjs checks it.
-import { strip } from './reliefKitCore.mjs?v=1'
+import { strip } from './reliefKitCore.mjs?v=2'
 
 const S = [314.7, 202.6], C = [306.7, 228.2], W = [275.5, 217.5], CUT = 2.1
 const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), from = (a, b, d) => a.map((v, i) => v + (b[i] - v) * d / len(a, b))
