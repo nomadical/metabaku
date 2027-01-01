@@ -14,15 +14,14 @@
 //
 // Needs Chrome (CHROME=<path> picks another binary); no packages: it serves the files itself, on this computer only, while
 // it runs (the page's workers, which bring streets and stone, get nothing over the DevTools protocol). About half a second a view, after up to a minute of loading. Exits 0 whatever it finds: a place is a lead, look at it first.
-import { spawn } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname, extname, normalize } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'node:http'
 import { places } from '../src/flickerCore.mjs'
 import { viewHash } from '../src/notesCore.mjs'
 import { SIGHTS } from '../src/sights.mjs'
+import { startChrome } from './lib/chrome.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d }
@@ -47,14 +46,12 @@ const files = createServer((q, r) => {
 })
 await new Promise(r => files.listen(0, '127.0.0.1', r))
 const url = `http://127.0.0.1:${files.address().port}/index.html`
-const port = 9300 + Math.floor(Math.random() * 600), profile = mkdtempSync(join(tmpdir(), 'baku-flicker-')), sleep = ms => new Promise(r => setTimeout(r, ms))
-const proc = spawn(process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
-	'--window-size=1280,800', '--force-device-scale-factor=1', '--ignore-gpu-blocklist', '--enable-gpu', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: 'ignore' })
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+const { proc, port, close } = startChrome('baku-flicker', ['--headless=new',
+	'--window-size=1280,800', '--force-device-scale-factor=1', '--ignore-gpu-blocklist', '--enable-gpu', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'])
 async function done(code, why) {
 	if (why) console.error(why)
-	proc.kill()
-	await Promise.race([new Promise(r => proc.once('exit', r)), sleep(3000)])
-	try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }) } catch {}
+	await close()
 	process.exit(code)
 }
 let stop = false, scanning = false
