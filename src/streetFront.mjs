@@ -4,7 +4,7 @@
 import * as THREE from './three.mjs?v=1'
 import { SKIN, relief, Y0 } from './reliefKitCore.mjs?v=2'
 import { builder, place, glassParts, curve, tube, scroll, pierce, bands, pediment, pilaster, balcony, cooler, joinery, sill, COURSE, SURROUND, STONE, TRIMS, BASE, IRON, GREY, WALL, CARVED, PAINTED, GLOWING, METAL, LEAF } from './reliefKit.mjs?v=6'
-import { layout, riseOf, GAP, LOOKS } from './streetFrontCore.mjs?v=1'
+import { layout, riseOf, GAP, LOOKS } from './streetFrontCore.mjs?v=2'
 
 const S = SKIN, rnd = (a, b = 0) => { const v = Math.sin(a * 91.7 + b * 12.9898) * 43758.5453; return v - Math.floor(v) }
 const CLOTH = [0x7a2a26, 0x2f4f3c, 0x8a7a5c, 0x26405e, 0xb9b2a0], DOORS = [0x3a2115, 0x4b2f1c, 0x2e3a33, 0x3c3d40]
@@ -39,21 +39,28 @@ export function draw(G, panes, shops, L) {
 
 		// ---- the foot and the ground storey ----
 		const head = Math.max(...openings.filter(o => o.wall === w && !o.f).map(o => o.y1), 2.6)
-		if (!from) for (const [a, b, l, r] of spans(w, 0, 0.5)) { G.as(CARVED, BASE); run(G, a, b, -0.6, [[0.1, 0], [0.1, 1.05], [0.06, 1.12], [0, 1.14]], l, r) }
+		if (L.soviet) { // the cellar's wall, a vent in each bay
+			for (const [a, b, l, r] of spans(w, 0, 0.7, 0.02)) { G.as(CARVED, BASE); run(G, a, b, -0.6, [[0.07, 0], [0.07, 1.32], [0, 1.37]], l, r) }
+			if (w.street) for (const { x } of w.bays) if (!openings.some(o => o.wall === w && o.low && o.y0 < 0.6 && x > o.x0 - 0.3 && x < o.x1 + 0.3)) { G.as(PAINTED, 0x12110f); G.box(x - 0.25, x + 0.25, 0.3, 0.55, S, S + 0.075); G.as(METAL, 0x55524c); for (let i = -2; i < 3; i++) G.box(x + i * 0.1 - 0.008, x + i * 0.1 + 0.008, 0.3, 0.55, S + 0.07, S + 0.09) }
+		} else if (!from) for (const [a, b, l, r] of spans(w, 0, 0.5)) { G.as(CARVED, BASE); run(G, a, b, -0.6, [[0.1, 0], [0.1, 1.05], [0.06, 1.12], [0, 1.14]], l, r) }
 		if (rich && !from && lots.foot === 'banded' && fh > 3) {
 			const y0 = 0.58, H0 = Math.min(fh - 0.22, head + 0.35) - y0, N = Math.max(3, Math.round(H0 / 0.42)), H = H0 / N
 			for (let k = 0; k < N; k++) for (const [a, b, l, r] of spans(w, y0 + k * H, y0 + (k + 1) * H, 0.24)) { G.as(CARVED, STONE, 0.95 + 0.09 * rnd(k, Math.round(a))); run(G, a, b, y0 + k * H, [[0, 0.018], [0.04, 0.022], [0.05, 0.045], [0.05, H - 0.045], [0.04, H - 0.022], [0, H - 0.018]], l, r) }
 		}
 		// ---- courses, the corner's stones, piers ----
 		G.as(CARVED, TRIMS)
-		if (stone) for (let f = 1; f < grid.n; f++) { if (f > 1 && !hist && f < grid.n - 1) continue; if (f * fh > top - 0.6 || f * fh < from) continue; run(G, x0, x1, f * fh - 0.04, rich ? COURSE : [[0, 0], [0.06, 0.02], [0.06, 0.16], [0, 0.2]], m0, m1) } else for (let f = 1; f < grid.n; f++) run(G, x0, x1, f * fh - 0.25, [[0, 0], [0.045, 0.01], [0.045, 0.24], [0, 0.25]], m0, m1)
+		if (L.soviet) { if (!L.sawn) { // the mastic smeared over the seams between the panels
+			const seam = f => { G.as(CARVED, STONE, f % 3 ? 0.62 : 0.5) }
+			for (let f = 1; f < grid.n; f++) { seam(f); for (const [a, b, l, r] of spans(w, f * fh - 0.03, f * fh + 0.03, 0.02)) run(G, a, b, f * fh - 0.03, [[0, 0], [0.014, 0.012], [0.014, 0.048], [0, 0.06]], l, r) }
+			for (const [i, x] of w.seams.entries()) if (!openings.some(o => o.wall === w && !o.f && x > o.x0 - 0.1 && x < o.x1 + 0.1)) { seam(i); G.box(x - 0.028, x + 0.028, 0.78, h - 0.2, S - 0.01, S + 0.012) }
+		} } else if (stone) for (let f = 1; f < grid.n; f++) { if (f > 1 && !hist && f < grid.n - 1) continue; if (f * fh > top - 0.6 || f * fh < from) continue; run(G, x0, x1, f * fh - 0.04, rich ? COURSE : [[0, 0], [0.06, 0.02], [0.06, 0.16], [0, 0.2]], m0, m1) } else for (let f = 1; f < grid.n; f++) run(G, x0, x1, f * fh - 0.25, [[0, 0], [0.045, 0.01], [0.045, 0.24], [0, 0.25]], m0, m1)
 		if (rich && grid.n > 1) {
 			const y0 = fh + 0.3, y1 = top - 0.02, ww = grid.ww, at = w.bays.slice(1).map((c, i) => (c.x + w.bays[i].x) / 2), taken = x => openings.some(o => o.wall === w && o.f && x > o.x0 - 0.42 && x < o.x1 + 0.42)
 			if (lots.piers === 'pilasters') at.forEach((x, i) => { if ((i + 1) % 2 === 0 && !taken(x)) pilaster(G, x, y0, y1, 0.44) })
 			if (lots.piers !== 'none') for (const [x, m, s] of [[x0, m0, 1], [x1, m1, -1]]) { const a = Math.min(x, x + s * 0.62), b = a + 0.62; if (w.L > 4 && !openings.some(o => o.wall === w && o.f && o.x1 + 0.28 > a && o.x0 - 0.28 < b)) { G.as(CARVED, TRIMS); if (lots.corners) for (let k = 0, H = 0.46; y0 + (k + 1) * H < y1; k++) { const e = k % 2 ? 0.4 : 0.6; G.as(CARVED, TRIMS, 0.94 + 0.1 * rnd(k, x)); run(G, s > 0 ? x : x - e, s > 0 ? x + e : x, y0 + k * H, [[0, 0.01], [0.06, 0.03], [0.06, H - 0.03], [0, H - 0.01]], s > 0 ? m : 0, s > 0 ? 0 : m) } else slab(G, a, b, y0, y1, 0.08, s > 0 ? m : 0, s > 0 ? 0 : m) } }
 		}
 		// ---- the cornice and what stands on it ----
-		G.as(CARVED, TRIMS); const kind = w.street ? lots.cornice : 'plain', cy = pitch ? h - 0.6 : stone ? top - 0.02 : h - 0.42; run(G, x0, x1, cy, stone ? CORNICE[kind] : [[0, 0], [0.05, 0.02], [0.05, 0.2], [0.11, 0.26], [0.11, 0.38], [0, 0.42]], m0, m1)
+		G.as(CARVED, TRIMS); const kind = w.street ? lots.cornice : 'plain', cy = pitch ? h - 0.6 : stone ? top - 0.02 : h - 0.42; run(G, x0, x1, cy, stone ? CORNICE[kind] : L.soviet ? [[0, 0.24], [0.07, 0.25], [0.07, 0.43], [-S - 0.12, 0.44]] : [[0, 0], [0.05, 0.02], [0.05, 0.2], [0.11, 0.26], [0.11, 0.38], [0, 0.42]], m0, m1)
 		if (kind === 'teeth') for (let x = x0 + 0.05; x < x1 - 0.1; x += G.fine ? 0.2 : 0.4) G.box(x, x + 0.11, cy + 0.06, cy + 0.2, S, S + 0.14)
 		if (kind === 'brackets') { const n = Math.max(2, Math.round((x1 - x0) / 0.72)); for (let i = 0; i < n; i++) { const x = x0 + (i + 0.5) * (x1 - x0) / n; for (const [d, a, b] of [[0.44, 0.2, 0.31], [0.34, 0.08, 0.2], [0.2, -0.08, 0.08]]) G.box(x - 0.085, x + 0.085, cy + a, cy + b, S, S + d); if (G.fine && cy < 9) G.geo(new THREE.CylinderGeometry(0.06, 0.06, 0.19, 9).rotateZ(Math.PI / 2).translate(x, cy + 0.06, S + 0.3)) } }
 		if (stone && !pitch && h - cy > 1) {
@@ -63,7 +70,7 @@ export function draw(G, panes, shops, L) {
 		}
 		// ---- pipes, cables, gas ----
 		const pipe = x => { const z = S + 0.12; G.as(PAINTED, [0xbdb6a6, 0x9a958a, 0xa08a62][Math.floor(seed * 3) % 3]); G.geo(tube([[x, cy - 0.05, z + 0.25], [x, cy - 0.35, z], [x, fh + 0.45, z], [x, fh + 0.1, z + 0.12], [x, fh - 0.3, z + 0.02], [x, 0.4, z + 0.04], [x, 0.16, z + 0.18]], 0.055, 26, 8)); G.geo(new THREE.CylinderGeometry(0.14, 0.06, 0.26, 10).translate(x, cy - 0.16, z + 0.14)); G.as(METAL, 0x6d675c); for (let y = 1.4; y < cy - 0.6; y += 2.1) G.box(x - 0.075, x + 0.075, y, y + 0.05, S - 0.02, z + 0.065) }
-		if (w.L > 5 && !from) for (const x of w.L > 16 ? [x0 + 0.24, x1 - 0.24] : [rnd(seed, w.i) < 0.5 ? x0 + 0.24 : x1 - 0.24]) if (!openings.some(o => o.wall === w && x > o.x0 - 0.12 && x < o.x1 + 0.12)) pipe(x)
+		if (w.L > 5 && !from && !w.blind) for (const x of w.L > 16 ? [x0 + 0.24, x1 - 0.24] : [rnd(seed, w.i) < 0.5 ? x0 + 0.24 : x1 - 0.24]) if (!openings.some(o => o.wall === w && x > o.x0 - 0.12 && x < o.x1 + 0.12)) pipe(x)
 		if (w.L > 6 && (lots.gas || !w.street)) { const y = fh - 0.3, z = S + 0.17, a = x0 + 0.5, b = x1 - 0.5; if (!openings.some(o => o.wall === w && !o.f && o.y1 > y - 0.1)) { G.as(PAINTED, 0xb8943a); G.geo(tube([[a, 0.9, z], [a, y - 0.15, z], [a + 0.12, y, z], [(a + b) / 2, y, z], [b, y, z]], 0.024, 30, 6)) } }
 		if (w.L > 8 && G.fine) { G.as(METAL, 0x24231f); for (let c = 0; c < 2; c++) { const y = 2 * fh - 0.34 - c * 0.07, Q = []; if (y > top - 0.5) break; for (let i = 0; i <= 16; i++) Q.push([x0 + 0.4 + (w.L - 0.8) * i / 16, y - 0.07 * Math.abs(Math.sin(i / 16 * Math.PI * (4 + c))), S + 0.1 + 0.03 * c]); G.geo(tube(Q, 0.008, 48, 4)) } }
 	}
@@ -77,7 +84,7 @@ export function draw(G, panes, shops, L) {
 		const { x, y0, y1 } = o, w = o.x1 - o.x0, r = riseOf(o), fine = o.street && stone, first = o.f === 1, room = top - 0.3 - y1, above = Math.min(room, (o.f + 1) * fh - y1 - 0.02)
 		joinery(G, panes, { x0: o.x0, x1: o.x1, y0, y1, kind: o.kind, door: o.door, f: 1 }, o.id % 1013)
 		G.as(CARVED, TRIMS)
-		if (!fine) G.frame(o.x0, o.x1, y0, y1, [[0.12, 0], [0.12, 0.035], [0, 0.035], [0, 0]], !o.door)
+		if (L.soviet && !L.sawn) ; else if (!fine) G.frame(o.x0, o.x1, y0, y1, [[0.12, 0], [0.12, 0.035], [0, 0.035], [0, 0]], !o.door)
 		else if (r) bands(G, { x0: o.x0, x1: o.x1, y1, rise: r }, y0, [[0, 0.07, 0.07], [0.07, 0.19, 0.115], [0.19, 0.26, 0.135]])
 		else G.frame(o.x0, o.x1, y0, y1, lots.wealth > 0.5 ? SURROUND : [[0.17, 0], [0.17, 0.05], [0.13, 0.07], [0.05, 0.07], [0.04, 0.04], [0, 0.03], [0, 0]], !o.door)
 		if (!o.door) { if (fine) sill(G, x, y0, w); else { G.as(PAINTED, 0xcfc8ba); G.box(o.x0 - 0.1, o.x1 + 0.1, y0 - 0.06, y0, S - 0.15, S + 0.12) } }
@@ -87,6 +94,7 @@ export function draw(G, panes, shops, L) {
 			else if (hood !== 'none' && hood !== 'key' && above > 0.5) { G.as(CARVED, TRIMS); G.mould(x - w / 2 - 0.24, x + w / 2 + 0.24, y - 0.01, [[0, 0], [0.04, 0.02], [0.07, 0.07], [0.17, 0.11], [0.17, 0.17], [0, 0.21]]); if (first) for (const s of [-1, 1]) small(x + s * (w / 2 + 0.14), y + 0.01, 0.12, 0.36, 0.13) }
 			else if (hood === 'key' || (r && above > 0.3)) scroll(G, x, y1 + Math.min(0.36, above), 0.24, Math.min(0.5, above + 0.12), 0.2)
 		}
+		if (o.dish) { const X = o.x0 - 0.45, Y = y0 + 0.5; G.as(METAL, 0xb9bab6); G.geo(new THREE.SphereGeometry(0.42, 12, 3, 0, Math.PI * 2, 0, 0.95).scale(1, 0.55, 1).rotateX(-Math.PI / 2 - 0.5).rotateY(0.4).translate(X, Y, S + 0.34)); G.as(METAL, IRON); G.geo(tube([[X, Y - 0.1, S], [X, Y - 0.1, S + 0.3], [X, Y - 0.02, S + 0.4]], 0.018, 4, 5)); G.geo(tube([[X, Y - 0.25, S + 0.36], [X + 0.12, Y + 0.02, S + 0.82]], 0.01, 2, 4)) }
 		if (o.cooler) cooler(G, Math.min(o.x1 + 0.62, o.wall.x1 - 0.5), y0 + 0.1, o.id)
 	}
 	for (const b of L.balconies) { G.fine = full && b.f < 2; const low = openings.find(o => o.wall === b.wall && Math.abs(o.x - b.x) < 0.1 && o.f === b.f - 1); balcony(G, b.x, b.y + 0.1, b.w, b.d, b.seed, !low || low.x1 - low.x0 < b.w - 1.15 || low.y1 < b.y - 1.5) }
@@ -110,6 +118,15 @@ export function draw(G, panes, shops, L) {
 			if (r) { panes.push([x0, x1, spring, y1, 0.07, 0.99 / 0.7548 + id, x0, x1, spring - 1, y1]); G.as(METAL, IRON); for (let i = 1; i < 4; i++) { const c = x0 + (x1 - x0) * i / 4; G.box(c - 0.015, c + 0.015, spring, y1, 0.08, 0.12) } }
 			if (G.fine && !o.shop.shut && rnd(id, 4) < 0.38) { const c = CLOTH[id % 5], n = 10, aw = y1 + 0.08, D = 1.15, W = x1 - x0 + 0.5, q0 = x - W / 2; for (let i = 0; i < n; i++) { const p = q0 + W * i / n, q = q0 + W * (i + 1) / n; G.as(PAINTED, c, i % 2 && id % 2 ? 1.7 : 1); const s = [0, 0.84, 0.54]; G.quad([p, aw, S + 0.02], [q, aw, S + 0.02], [q, aw - 0.62, S + D], [p, aw - 0.62, S + D], s); G.quad([p, aw - 0.015, S + 0.02], [q, aw - 0.015, S + 0.02], [q, aw - 0.635, S + D], [p, aw - 0.635, S + D], s.map(v => -v)); for (const k of [-1, 1]) G.quad([p, aw - 0.62, S + D], [q, aw - 0.62, S + D], [q - 0.02, aw - 0.83, S + D + 0.01], [p + 0.02, aw - 0.83, S + D + 0.01], [0, 0, k]) } G.as(METAL, 0x8b8c8a); for (const e of [q0 + 0.06, q0 + W - 0.06]) G.geo(tube([[e, aw - 0.66, S], [e, aw - 0.63, S + D]], 0.014, 1, 5)) }
 			else if (G.fine && o.shop.name) { G.as(METAL, IRON); for (const s of [-0.6, 0.6]) { G.geo(tube([[x + s, y1 + 0.2, S], [x + s, y1 + 0.3, S + 0.2], [x + s, y1 + 0.2, S + 0.36]], 0.012, 6, 5)); G.geo(new THREE.CylinderGeometry(0.03, 0.065, 0.12, 9).rotateX(0.7).translate(x + s, y1 + 0.15, S + 0.38)) } }
+		} else if (o.t === 'entry') { // a stairwell's steel door under its slab
+			const c = [0x3a4a3c, 0x4a3326, 0x46484b][id % 3], t = y1 - 0.06; G.as(PAINTED, c); G.box(x0, x1, lift, t, 0.1, 0.15); for (const e of [x0, x1 - 0.06]) G.box(e, e + 0.06, lift, t, 0.1, 0.2); G.box(x0, x1, t - 0.06, y1, 0.1, 0.2)
+			G.as(PAINTED, c, 1.2); for (const [p, q] of [[0.12, 0.95], [1.1, 1.95]]) G.frame(x0 + 0.2, x1 - 0.36, lift + p, lift + q, [[0.03, 0], [0.025, 0.015], [0, 0.015], [-0.02, 0]], false, 0.15); G.box(x1 - 0.36, x1 - 0.33, lift, t, 0.15, 0.17)
+			G.as(METAL, 0xb8b6ae); G.box(x1 - 0.47, x1 - 0.44, lift + 0.95, lift + 1.2, 0.15, 0.21); G.box(x0 - 0.3, x0 - 0.16, lift + 1.25, lift + 1.5, S, S + 0.03) // its handle, the bells
+			G.as(CARVED, TRIMS); const k = lift + 2.36; G.box(x - 1.25, x + 1.25, k, k + 0.16, S - 0.02, S + 1.25); G.as(METAL, 0x6f7376); G.box(x - 1.28, x + 1.28, k + 0.14, k + 0.2, S - 0.02, S + 1.28)
+			if (id % 2) { G.as(METAL, 0x5d6164); for (const s of [-1, 1]) G.geo(tube([[x + s * 1.12, lift - 0.3, S + 1.12], [x + s * 1.12, k, S + 1.12]], 0.04, 1, 8)) } else { G.as(CARVED, STONE); G.box(x - 1.25, x - 1.1, -0.6, k, S - 0.02, S + 1.2) }
+			G.as(CARVED, BASE); G.box(x - 1.25, x + 1.25, -0.6, lift + 0.06, 0, S + 1.25); G.box(x - 1.25, x + 1.25, -0.6, lift - 0.06, S, S + 1.6)
+			G.as(GLOWING, 0xf2e3bd); G.geo(new THREE.SphereGeometry(0.08, 10, 6).translate(x + 0.3, k - 0.07, S + 0.4))
+			G.as(PAINTED, 0x24406e); G.box(x1 + 0.2, x1 + 0.5, lift + 1.75, lift + 1.95, S, S + 0.02)
 		} else if (o.t === 'portal') {
 			const t = Math.min(lift + 2.45, spring - 0.25), c = DOORS[Math.floor(seed * 40) % 4], w = (x1 - x0) / 2; G.as(PAINTED, c); G.box(x0, x1, lift, t, 0.02, 0.07); G.box(x0, x1, t, t + 0.1, 0.02, 0.15); G.box(x - 0.025, x + 0.025, lift, t, 0.07, 0.11); for (const e of [x0, x1 - 0.07]) G.box(e, e + 0.07, lift, t, 0.06, 0.14)
 			for (const s of [-1, 1]) for (const [p, q] of [[0.12, 0.3], [0.37, 0.66], [0.73, 0.94]]) { const k = x + s * (w / 2 - 0.02), e = w / 2 - 0.12, H = t - lift; G.as(PAINTED, c, 1.25); G.frame(k - e, k + e, lift + p * H, lift + q * H, [[0.035, 0], [0.03, 0.025], [0, 0.025], [-0.03, 0]], false, 0.07) }
