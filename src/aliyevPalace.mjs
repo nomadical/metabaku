@@ -2,7 +2,7 @@
 // side's mirror image), the roof's fittings, the rooms.
 import * as THREE from 'three'
 import { raise, curve, CUT, CLAD, METAL, PAVED, ROOF, PLASTER } from './buildKit.mjs?v=6'
-import { plan } from './cityMosques.mjs?v=5'
+import { plan } from './cityMosques.mjs?v=6'
 import * as K from './aliyevPalaceCore.mjs?v=1'
 
 const STONE = 0xe4d8bf, TRIM = 0xe9e0cc, RED = 0xc24c30, GRANITE = 0x8f6659, WALL = 0xb9b0a0, PAVING = 0xb4aea2, FRAME = 0x5a6064, SHEET = 0x9b9ea1, CANOPY = 0xc3dcd3, LETTERS = 0xa4a7a9, WHITE = 0xe9e7e0

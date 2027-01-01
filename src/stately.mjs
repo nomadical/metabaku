@@ -195,15 +195,20 @@ export function houseOfGovernment(P) {
 
 // ---------- the State Philharmonic ----------
 // yellow and white: a rotunda under a scaled dome between two bell towers, a long wing with timber galleries,
-// and at the garden's gate a ten-sided pavilion one goes in by
+// and at the garden's gate a ten-sided pavilion one goes in by. The plot falls 8 m to the lower street: there the yellow
+// walls go on down over a basement with small windows (photo of 2016); its depth is the terrain's, its windows a guess
 export function philharmonic(P) {
 	const K = statelyKit(41), Y = 0xd9a13c, W = 0xefe8d4, ROOF = 0x9c8648, WOOD = 0x54331f, GOLD = 0xc99a3b, STONE = 0xbdb39d
 	const O = P[0], at = (e, n) => [O[0] + e, O[1] - n]
 	const crown = (w, y, hex = W) => { w.cornice(0, w.L, y - 0.7, 0.9, 0.55, hex, { gap: 0.55 }); w.balustrade(0, w.L, y + 0.2, hex, { h: 1, bay: 4.4 }) }
 	const urn = (p, y) => K.lathe(...p, [[0.3, y], [0.34, y + 0.25], [0.14, y + 0.4], [0.4, y + 0.9], [0.42, y + 1.15], [0.16, y + 1.35], [0, y + 1.8]], W, { seg: 8 })
-	// the low body with its terrace
-	const body = [at(0, 0), at(11.6, -18.5), at(7, -26.9), at(4, -41), at(-0.7, -55.3), at(-6.7, -66.8), at(43, -90.4), at(69.6, -39.6)]
-	for (const w of K.walls(body)) {
+	const DOWN = -5.4, below = w => { w.skin(0, w.L, DOWN, 0, w.L < 3 ? [] : bays(0, w.L, 4.4).map(o => ({ x: o.x, y: -1.9, w: 1.2, h: 1, k: 'seg', frame: 0.16, trim: W, bars: [2, 1] })), Y); w.box(0, w.L, -0.12, 0.06, 0, 0.14, W) }
+	// the low body with its terrace, up to the wing's back wall (the wing has the street side to itself)
+	const a = at(-6.7, -66.8), b = at(43, -90.4), dx = (b[0] - a[0]) / 55, dz = (b[1] - a[1]) / 55, D = 13, wing = [a, b, [b[0] + dz * D, b[1] - dx * D], [a[0] + dz * D, a[1] - dx * D]]
+	const body = [at(0, 0), at(11.6, -18.5), at(7, -26.9), at(4, -41), wing[3], wing[2], at(69.6, -39.6)]
+	for (const [i, w] of K.walls(body).entries()) {
+		if (i === 4) continue // inside the wing
+		below(w)
 		if (w.L < 6) { w.skin(0, w.L, 0, 7.4, [], Y); continue }
 		const B = bays(0, w.L, 4.6)
 		w.skin(0, w.L, 0, 7.4, B.map(o => ({ x: o.x, y: 1.5, w: 1.9, h: 3.9, k: 'round', frame: 0.28, trim: W, bars: [2, 4] })), Y)
@@ -213,6 +218,7 @@ export function philharmonic(P) {
 	// the hall: the rotunda in two storeys, then its dome
 	const c = at(5, -41), R = 14.2
 	for (const w of K.walls(K.gon(...c, R, 22))) {
+		below(w)
 		const M = w.L / 2
 		w.skin(0, w.L, 0, 6.4, [{ x: M, y: 1.6, w: 1.7, h: 3.5, frame: 0.24, trim: W, bars: [2, 3] }], Y); w.box(0, w.L, 0, 0.9, 0, 0.25, STONE)
 		w.pilaster(0, 0.7, 0.9, 6.3, 0.35, W); w.cornice(0, w.L, 6.2, 0.8, 0.5, W, { gap: 0.5 }); w.balustrade(0, w.L, 7, W, { h: 0.9, bay: 4.1, z: 0.3 })
@@ -235,7 +241,7 @@ export function philharmonic(P) {
 		K.lathe(...p, [[1.65, 30.1], [1.65, 30.5], [1.35, 30.6], [1.2, 31.2], [0.7, 31.7], [0.3, 31.9]], W, { seg: 16 }); K.lathe(...p, [[0.35, 31.8], [0.16, 32.1], [0.42, 32.6], [0.34, 33.3], [0.12, 33.5], [0.18, 33.8], [0, 34]], GOLD, { seg: 8 })
 	}
 	// the wing to the south: two storeys over a basement, timber galleries hung on the upper one
-	const a = at(-6.7, -66.8), b = at(43, -90.4), dx = (b[0] - a[0]) / 55, dz = (b[1] - a[1]) / 55, D = 13, wing = [a, b, [b[0] + dz * D, b[1] - dx * D], [a[0] + dz * D, a[1] - dx * D]], H = 13.6
+	const H = 13.6
 	const gallery = (w, x0, x1, y0, y1, d) => {
 		w.box(x0, x1, y0, y0 + 1, 0, d, WOOD); w.box(x0 - 0.15, x1 + 0.15, y1 - 0.5, y1, 0, d + 0.2, WOOD); w.box(x0 + 0.1, x1 - 0.1, y0 + 1, y1 - 0.5, 0, d - 0.12, 0x6f6a5a)
 		for (const o of bays(x0, x1, 1.5)) { w.box(o.a - 0.09, o.a + 0.09, y0 + 1, y1 - 0.5, d - 0.14, d, WOOD); w.fine(o.x - 0.04, o.x + 0.04, y0 + 1, y1 - 0.5, d - 0.12, d - 0.03, WOOD); w.ring({ x: o.x, y: y0 + 1, w: o.s - 0.2, h: y1 - y0 - 1.5, k: 'round' }, 0.1, d - 0.12, 0.08, WOOD) }
@@ -243,6 +249,7 @@ export function philharmonic(P) {
 	}
 	const ww = K.walls(wing), south = facing(ww, 205)
 	for (const w of ww) {
+		below(w)
 		const B = bays(0, w.L, 4.2), open = []
 		for (const o of B) open.push({ x: o.x, y: 0.5, w: 1.3, h: 1.1, k: 'seg', frame: 0.14, trim: W, bars: [2, 1] }, { x: o.x, y: 3.1, w: 1.5, h: 2.8, frame: 0.22, trim: W, hood: true, bars: [2, 3] }, { x: o.x, y: 8.5, w: 1.6, h: 3.1, k: 'round', frame: 0.24, trim: W, bars: [2, 3] })
 		w.skin(0, w.L, 0, H, open, Y); w.box(0, w.L, 2.1, 2.4, 0, 0.2, W); w.box(0, w.L, 7.1, 7.6, 0, 0.3, W); crown(w, H)
@@ -259,7 +266,7 @@ export function philharmonic(P) {
 		for (const x of [0, w.L]) { w.box(x - 0.16, x + 0.16, 0.45, 5.9, 0, 0.3, W) } for (const [p, q] of [[0.2, M - 1.3], [M + 1.3, w.L - 0.2]]) w.panel(p, q, 0.7, 5.6, 0.03, Y, LOZENGE)
 		w.box(0, w.L, 5.9, 6.5, 0, 0.25, W); for (const o of bays(0, w.L, 0.7)) w.put(K.disc(0.24).translate(o.x, 6.2, 0.27), W, PLAIN, 0, 0, K.small); w.cornice(0, w.L, 6.4, 0.8, 0.6, W, { gap: 0.45 })
 	}
-	K.lathe(...g, [[7.5, 0], [7.5, 0.22], [7, 0.23], [7, 0.45], [0, 0.46]], 0x6e4a3e, { seg: 10, from: 0.1 })
+	K.lathe(...g, [[7.5, DOWN], [7.5, 0.22], [7, 0.23], [7, 0.45], [0, 0.46]], 0x6e4a3e, { seg: 10, from: 0.1 })
 	K.lathe(...g, [[7.1, 7.1], [6.6, 7.6], [5.3, 8.5], [3.4, 9.2], [1.9, 9.5]], ROOF, { seg: 30, st: SCALE, a: 0.36 }); K.lathe(...g, [[1.9, 9.4], [1.9, 9.7], [1.6, 9.8], [1.6, 10.5], [1.9, 10.7], [1.2, 11.2], [0.2, 11.5], [0.1, 12.2], [0, 12.2]], GOLD, { seg: 14 })
 	return K
 }

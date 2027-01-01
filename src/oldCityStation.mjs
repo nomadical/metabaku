@@ -7,8 +7,8 @@
 // The ground falls 2.5 m from the north corner to the south one: each corner stands on its own.
 // The point's height is measured from both panoramas (14 m); the canopy's place is from the aerial image, its height by eye.
 import * as THREE from 'three'
-import { Mesher } from './stadiumMall.mjs?v=18'
-import { baseOf } from './terrain.mjs?v=17'
+import { Mesher } from './stadiumMall.mjs?v=19'
+import { baseOf } from './terrain.mjs?v=18'
 
 const SLOPE = 0x7f939a, WALL = 0x24443f, WHITE = 0xd3d6d4, STONE = 0xc2b394, DECK = 0xa7abab, DARK = 0x23292b
 

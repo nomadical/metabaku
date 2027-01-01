@@ -3,9 +3,9 @@
 // when he is well away. The nearest come first, and there are never more than MOST at once. Not on phones or in light mode.
 import * as THREE from 'three'
 import { stoneMaterial, glassMaterial, geometry, picture } from './reliefKit.mjs?v=6'
-import { glassMaterial as shopGlass } from './nizami.mjs?v=8'
+import { glassMaterial as shopGlass } from './nizami.mjs?v=9'
 import { seenWalls, canFront, photoOf, LOOKS } from './streetFrontCore.mjs?v=1'
-import { terrainMode } from './terrain.mjs?v=17'
+import { terrainMode } from './terrain.mjs?v=18'
 import { surfaceKind } from './surfaceWeather.mjs?v=3'
 
 const MAKE = 88, SHOW = 66, HIDE = 74, DROP = 125, MOST = 26, TRIS = 4e6, CELL = 48, STEP = 5 // m; houses; triangles; the grid's square; how far one goes before looking again

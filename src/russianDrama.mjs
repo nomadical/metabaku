@@ -2,7 +2,7 @@
 // walls, the far end of the side street's front, the rooms. The poet's head is a rough relief, not a likeness.
 import * as THREE from 'three'
 import { raise, T, facing, CUT, METAL, PLASTER, ROOF, WOOD } from './buildKit.mjs?v=6'
-import { plan } from './cityMosques.mjs?v=5'
+import { plan } from './cityMosques.mjs?v=6'
 import * as K from './russianDramaCore.mjs?v=6'
 
 const PANEL = 0xe3d3a8, CREAM = 0xdfc68c, FOOT = 0x74383a, JOINT = 0x8f8468, FRAME = 0x5b2a24, DOOR = 0x4a1f1a, BRONZE = 0x3c3630, WHITE = 0xf1efe8, SHEET = 0xd9d8d2, STEP = 0xcfc0a4

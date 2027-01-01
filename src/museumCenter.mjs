@@ -7,8 +7,8 @@
 // the foot of the wall on the east. The size here is the roof's in aerial imagery, and the bays agree with it.
 // Heights are scaled from a photo square to the front: 20.4 m to the parapet, good to a metre; the dome's top (26.5 m) to
 // about two. Guesses: the courts' walls, the back's small windows, the lighting. Capitals are simplified.
-import { plan } from './cityMosques.mjs?v=5'
-import { frontKit, GLASS, PANE, DIM, LIT } from './frontKit.mjs?v=4'
+import { plan } from './cityMosques.mjs?v=6'
+import { frontKit, GLASS, PANE, DIM, LIT } from './frontKit.mjs?v=5'
 import { stone, PAVE, ASHLAR, CARVED, RUSTIC, PLAIN, UNLIT, IRON } from './stoneKit.mjs?v=4'
 
 const WALL = 0xcdb291, SHAFT = 0xdcc2a0, TRIM = 0xd8bd9a, FOOTING = 0xc0a486, STEPS = 0xb18e7e, WOOD = 0x5a3226, BAR = 0x5b4a3c, ROOF = 0xa39b8e, LEAD = 0xa9a89f, LAMP = 0xf2ecd8, DARK = 0x3a3a38

@@ -2,9 +2,10 @@
 // minaret on each mapped mosque, and boats in Baku Bay.
 // Positions and outlines are OSM (data/city_detail.json); the forms are generic, hand-modelled.
 import * as THREE from 'three'
+import { runsOf } from './stand.mjs?v=2'
 import { wear } from './surfaceScan.mjs?v=2'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { buildSightDetail, sightBuildingKeys, sightKey } from './sightDetail.mjs?v=32'
+import { buildSightDetail, sightBuildingKeys, sightKey } from './sightDetail.mjs?v=33'
 import { palaceSolids } from './shirvanshahsCore.mjs?v=2'
 import { landmarkSolids } from './oldLandmarksCore.mjs?v=4'
 import { yanarDagSolids } from './yanarDagCore.mjs?v=3'
@@ -40,7 +41,14 @@ function paint(g, hex) {
 }
 const place = (g, x, y, z, ry = 0) => { g.rotateY(ry); g.translate(x, y, z); return g }
 // merge primitives into one geometry: drop uvs, make all non-indexed so mixed kinds combine
-const merge = parts => mergeGeometries(parts.map(p => { p.deleteAttribute('uv'); return p.index ? p.toNonIndexed() : p }))
+// every part remembers its building (userData.on, see mark), for one level under each (baseFromFootprints)
+const merge = parts => {
+	const runs = runsOf(parts.map(p => [p.userData.on, p.index ? p.index.count : p.attributes.position.count]))
+	const g = mergeGeometries(parts.map(p => { p.deleteAttribute('uv'); return p.index ? p.toNonIndexed() : p }))
+	g.userData = { runs }
+	return g
+}
+const mark = (parts, from, key) => { for (let i = from; i < parts.length; i++) parts[i].userData.on = key }
 
 // ---------- Old City (İçərişəhər) fortress walls ----------
 // Absheron limestone in coursed blocks, tan, ochre and grey brown by turns as photos of 2025 show them (reference only); the Maiden Tower's colours
@@ -340,8 +348,9 @@ function buildMosques(points, buildings, proj, uNight) {
 		const P = openRing(b.r).map(([x, y]) => proj(x, y))
 		const C = centroid(P)
 		const rIn = edgeDist(C[0], C[1], P)
+		const from = parts.length, key = 'mosque ' + idx
 		const old = OLD_CITY_MOSQUES.find(m => Math.hypot(m.at[0] - lon, m.at[1] - lat) < 0.0002)
-		if (old) { oldCityMosque(parts, P, C, rIn, b.h, old.minaret); return }
+		if (old) { oldCityMosque(parts, P, C, rIn, b.h, old.minaret); mark(parts, from, key); return }
 		if (rIn < 3) return
 		const h = b.h, r = Math.min(Math.max(rIn * 0.75, 3), 14)
 		const domeCol = DOMES[idx % DOMES.length]
@@ -359,13 +368,15 @@ function buildMosques(points, buildings, proj, uNight) {
 		parts.push(paint(place(new THREE.CylinderGeometry(2.2, 1.5, 0.9, 12), mx, H * 0.78, mz), STONE)) // şərəfə balcony
 		parts.push(paint(place(new THREE.CylinderGeometry(1.0, 1.15, H * 0.14, 12), mx, H * 0.78 + H * 0.07, mz), STONE))
 		parts.push(paint(place(new THREE.ConeGeometry(1.25, H * 0.1, 12), mx, H * 0.92 + H * 0.05, mz), domeCol))
+		mark(parts, from, key)
 	})
 	// the Old City's bathhouses: low stone domes over their halls
 	for (const at of OLD_CITY_HAMMAMS) {
 		const b = under(...at)
 		if (!b || used.has(b)) continue
 		used.add(b)
-		hammamDomes(parts, openRing(b.r).map(([x, y]) => proj(x, y)), b.h)
+		const from = parts.length
+		hammamDomes(parts, openRing(b.r).map(([x, y]) => proj(x, y)), b.h); mark(parts, from, 'bath ' + at)
 	}
 	if (!parts.length) return null
 	const g = merge(parts)

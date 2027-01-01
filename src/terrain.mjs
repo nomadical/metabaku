@@ -7,6 +7,7 @@
 //  - TERRAIN_OFF: not at all (the sea, objects placed on the CPU with ground() already added)
 // ground(x, z) on the CPU is the same lookup as the shader's, for cameras, labels and picking.
 import * as THREE from 'three'
+import { levelRuns, skirts } from './stand.mjs?v=2'
 import { makeGround, unpackPatch } from './groundSample.mjs?v=5'
 import { curvature, tessellateArrays } from './drapeCore.mjs?v=6'
 import { terrainFromBin } from './packed.mjs?v=4'
@@ -203,10 +204,11 @@ export class FootprintIndex {
 }
 
 // per-vertex bases for a merged mesh of objects on building footprints (mosques, sights...): a vertex on
-// a footprint takes that footprint's base, any other the ground under it; the mesh is switched to 'base'
+// a footprint takes that footprint's base, any other the ground under it; the mesh is switched to 'base'.
+// Where the geometry says which building its vertices belong to (userData.runs), each building stands on one level.
 export function baseFromFootprints(obj, ground, index, tol = 4) {
 	obj.updateMatrixWorld(true)
-	const v = new THREE.Vector3()
+	const v = new THREE.Vector3(), whole = []
 	obj.traverse(o => {
 		if (!o.isMesh || o.isInstancedMesh || !o.geometry.attributes.position) return
 		const pos = o.geometry.attributes.position, a = new Float32Array(pos.count)
@@ -215,9 +217,24 @@ export function baseFromFootprints(obj, ground, index, tol = 4) {
 			const b = index.at(v.x, v.z, tol)
 			a[i] = b === null ? ground(v.x, v.z) : b
 		}
+		if (o.geometry.userData.runs) whole.push({ o, runs: o.geometry.userData.runs, bases: a })
 		o.geometry.setAttribute('aTBase', new THREE.BufferAttribute(a, 1))
 		terrainMode(o, 'base')
 	})
+	levelRuns(whole)
+	for (const { o, runs, bases } of whole) { // and its walls reach the ground
+		const g = o.geometry, n = bases.length, P = new Float32Array(n * 3)
+		for (let i = 0; i < n; i++) v.fromBufferAttribute(g.attributes.position, i).applyMatrix4(o.matrixWorld).toArray(P, i * 3)
+		const more = skirts(P, bases, runs, ground)
+		if (!more.length) continue
+		for (const [name, A] of Object.entries(g.attributes)) {
+			const k = A.itemSize, arr = new A.array.constructor((n + more.length) * k)
+			arr.set(A.array)
+			more.forEach(([from, drop], i) => { for (let c = 0; c < k; c++) arr[(n + i) * k + c] = A.array[from * k + c] - (name === 'position' && c === 1 ? drop : 0) })
+			g.setAttribute(name, new THREE.BufferAttribute(arr, k, A.normalized))
+		}
+		g.boundingBox = g.boundingSphere = null
+	}
 }
 // one base for a whole object (a landmark model): lowest ground under its ring, as aTBase
 export function baseConstant(obj, base) {

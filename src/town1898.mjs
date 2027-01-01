@@ -4,8 +4,8 @@
 // who goes where, is ours. What stands still is instanced in squares of TILE metres, each drawn within its reach.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { terrainMode } from './terrain.mjs?v=17'
-import { part, box, rod, ball, beam, person, horse, wheel, sitting, phaeton, moving, HOOF } from './embankment1898.mjs?v=3'
+import { terrainMode } from './terrain.mjs?v=18'
+import { part, box, rod, ball, beam, person, horse, wheel, sitting, phaeton, moving, HOOF } from './embankment1898.mjs?v=4'
 import { populate, nearby, CART, DONKEY, CAMEL, CAB } from './town1898Core.mjs?v=1'
 import { busy } from './embankment1898Core.mjs?v=1'
 
