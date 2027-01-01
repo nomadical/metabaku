@@ -117,7 +117,7 @@ function obb(P) {
 }
 const SURF = { soccer: 0x3f7f3a, football: 0x3f7f3a, futsal: 0x3c6e8f, tennis: 0x9e4a32, basketball: 0x8a5a3c, volleyball: 0xb07c45, multi: 0x456b8a, chess: 0x8f8a80, skateboard: 0x8f8a80 }
 
-export function buildParkDetail(doc, { paths, roads, proj, hwOf, ground, green = [], sea = null, avoid = () => false }) {
+export function buildParkDetail(doc, { paths, roads, proj, hwOf, ground, green = [], sea = null, avoid = () => false, bare = false }) {
 	const P2 = ([lon, lat]) => proj(lon, lat)
 	// parks (leisure=park/garden) in a grid for "is this point in a park"
 	const parkGrid = new Grid(100)
@@ -239,10 +239,12 @@ export function buildParkDetail(doc, { paths, roads, proj, hwOf, ground, green =
 	const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0)
 	const kinds = []
 	const instance = (spots, geo, material, { far, shadow, y = 0.16 }) => kinds.push({ spots, geo: plain(geo), material, far, shadow, y })
+	if (!bare) { // bare: the lamps, benches and bins stand in furniture.mjs instead
 	instance(lamps, lampPost(), mat, { far: 900, shadow: 250 })
 	instance(lamps, lantern(), glowMat, { far: 900, shadow: 0 }) // with its post: past that a lantern is under a pixel, and at night the lamp heads (nightLayers.mjs) are the glow
 	instance(benches, bench(), mat, { far: 450, shadow: 150 })
 	instance(bins, bin(), mat, { far: 300, shadow: 0 })
+	}
 	instance(posts, fountainPost(), mat, { far: 300, shadow: 0 })
 	const batchOf = (ks, material) => {
 		let ni = 0, nv = 0, nx = 0
@@ -264,7 +266,7 @@ export function buildParkDetail(doc, { paths, roads, proj, hwOf, ground, green =
 	const casterMat = mat.clone(); casterMat.defines = { TERRAIN_OFF: '' }
 	const main = batchOf(kinds.filter(k => k.material === mat), mat), glow = batchOf(kinds.filter(k => k.material === glowMat), glowMat)
 	const caster = batchOf(kinds.filter(k => k.shadow), casterMat)
-	main.receiveShadow = glow.receiveShadow = true
+	for (const b of [main, glow]) if (b) b.receiveShadow = true
 	if (caster) { caster.castShadow = true; caster.layers.set(SHADOW_LAYER); caster.visible = false; terrainMode(caster, 'off') } // its depth material too: the ground is in the matrices
 	// the tiles: per kind, the copies in each 500 m square
 	for (const k of kinds) {
@@ -280,7 +282,7 @@ export function buildParkDetail(doc, { paths, roads, proj, hwOf, ground, green =
 	// shown: near enough (update) and, for the main view, in its frustum (just before the batch draws)
 	const frustum = new THREE.Frustum(), pm = new THREE.Matrix4()
 	const show = (t, on) => { if (t.vis !== on) { t.vis = on; for (const id of t.ids) t.batch.setVisibleAt(id, on) } }
-	for (const b of [main, glow]) b.onBeforeRender = function (renderer, scene, camera, geometry, material, g) {
+	for (const b of [main, glow]) if (b) b.onBeforeRender = function (renderer, scene, camera, geometry, material, g) {
 		if (camera.isPerspectiveCamera) {
 			frustum.setFromProjectionMatrix(pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth)
 			for (const t of list) if (t.batch === this) show(t, t.near && frustum.intersectsSphere(t.sphere))
@@ -422,6 +424,7 @@ export function buildParkDetail(doc, { paths, roads, proj, hwOf, ground, green =
 		group, surfaces,
 		// lantern spots for the night layer's lamp heads: [x, z, 1 on the seaside promenade]
 		lampSpots: lamps.map(([x, z], i) => [x, z, promenade.has(i) ? 1 : 0]),
+		lamps, benches, bins,
 		counts: { lamps: lamps.length, benches: benches.length, bins: bins.length, pitches: doc.pitches.length, playgrounds: doc.play.length + doc.playPts.length },
 		update(cam, night) {
 			glowMat.emissiveIntensity = 1.6 * night
