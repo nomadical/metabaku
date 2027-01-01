@@ -10,37 +10,28 @@
 // with Node's own fetch and WebSocket. CHROME=<path> picks another browser binary. Counts (draws, triangles)
 // are the same on every machine; times depend on the machine and on headless rendering, so compare runs made
 // on the same machine, and not while it is busy: a load average over 4 (before or after the run) is warned about.
-import { spawn, execSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir, loadavg } from 'node:os'
+import { execSync } from 'node:child_process'
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
+import { loadavg } from 'node:os'
 import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { startChrome } from './lib/chrome.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d }
 const url = arg('url', 'http://localhost:8765/index.html') + '?bench' + (process.argv.includes('--lite') ? '&lite' : '&lite=0') // --lite: light mode (src/lite.mjs)
 const compare = arg('compare', null)
 const headed = process.argv.includes('--headed'), phone = process.argv.includes('--phone') // --phone: a phone's screen and touch, so the page's phone settings; the counts are a phone's, the times this machine's
-const chrome = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-const port = 9300 + Math.floor(Math.random() * 600)
 
 const loadBefore = loadavg()[0]
-const profile = mkdtempSync(join(tmpdir(), 'baku-bench-'))
-const proc = spawn(chrome, [
+const { port, close } = startChrome('baku-bench', [
 	...(headed ? [] : ['--headless=new']),
-	`--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
 	'--window-size=1440,810', '--force-device-scale-factor=2',
 	'--screen-info={2880x1800 devicePixelRatio=2}', // headless Chrome's own screen is 400 x 300 points at this scale: the page took it for a phone
 	'--ignore-gpu-blocklist', '--enable-gpu', '--enable-precise-memory-info',
 	'--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
-	'--no-first-run', '--no-default-browser-check', 'about:blank',
-], { stdio: 'ignore' })
-const done = async code => {
-	try { proc.kill() } catch {}
-	await new Promise(r => { proc.once('exit', r); setTimeout(r, 3000) })
-	try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }) } catch {}
-	process.exit(code)
-}
+])
+const done = async code => { await close(); process.exit(code) }
 process.on('SIGINT', () => done(130))
 
 const sleep = ms => new Promise(r => setTimeout(r, ms))
@@ -80,10 +71,10 @@ let res = null
 while (!res && Date.now() - t0 < 8 * 60000) {
 	await sleep(2000)
 	const err = await evaluate(`document.getElementById('loading')?.textContent?.includes('rror') ? document.getElementById('loading').textContent : ''`)
-	if (err) { console.error('page failed to load: ' + err); done(1) }
+	if (err) { console.error('page failed to load: ' + err); await done(1) }
 	res = await evaluate('window.__benchResult && JSON.stringify(window.__benchResult)')
 }
-if (!res) { console.error('no result after 8 minutes'); done(1) }
+if (!res) { console.error('no result after 8 minutes'); await done(1) }
 const result = JSON.parse(res)
 result.gpu = await evaluate(`(() => { const gl = document.createElement('canvas').getContext('webgl2'); const e = gl && gl.getExtension('WEBGL_debug_renderer_info'); return e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : null })()`)
 
@@ -122,4 +113,4 @@ if (errors.length) console.log(`\npage errors (${errors.length}):\n  ` + [...new
 if (Math.max(...result.loadAvg) > 4) console.log(`\nwarning: the machine was busy (load average ${result.loadAvg.join(' before, ')} after): times are not comparable, counts are`)
 console.log(`\nwritten ${file}`)
 ws.close()
-done(0)
+await done(0)
