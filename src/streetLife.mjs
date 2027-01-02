@@ -12,7 +12,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { terrainMode } from './terrain.mjs?v=18'
 import { beside, LINES } from './mehelle.mjs?v=10'
-import { carGeometry, carMaterial } from './parkedCars.mjs?v=32'
+import { carGeometry, carMaterial } from './parkedCars.mjs?v=33'
 
 const BAKU = 4 * 3600e3
 // days from `date` to this year's Novruz (20 March), Baku time: negative before it

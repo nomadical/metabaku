@@ -21,10 +21,10 @@ function chains(lines) {
 	}
 	return L
 }
-function rounded(P) { // corners cut twice, then a point every DS
+export function rounded(P, ds = DS) { // corners cut twice, then a point every ds
 	for (let k = 0; k < 2; k++) P = [P[0], ...P.slice(1).flatMap((b, i) => { const a = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = Math.min(0.25, 1.5 / L), q = s => [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s]; return [...(i ? [q(t)] : []), ...(i < P.length - 2 ? [q(1 - t)] : [])] }), P.at(-1)]
 	const at = [0]; for (let i = 1; i < P.length; i++) at.push(at[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]))
-	const n = Math.max(2, Math.round(at.at(-1) / DS)), out = []
+	const n = Math.max(2, Math.round(at.at(-1) / ds)), out = []
 	for (let i = 0, k = 1; i <= n; i++) { const s = at.at(-1) * i / n; while (k < P.length - 1 && at[k] < s) k++; const t = (s - at[k - 1]) / (at[k] - at[k - 1] || 1); out.push([P[k - 1][0] + (P[k][0] - P[k - 1][0]) * t, P[k - 1][1] + (P[k][1] - P[k - 1][1]) * t]) }
 	return out
 }
