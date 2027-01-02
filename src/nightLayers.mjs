@@ -1,11 +1,11 @@
 // Night layers: street lights from the OSM road network, and the Flame Towers with their LED fire facade.
 import * as THREE from 'three'
+import { POSTS } from './lampPostsCore.mjs?v=1'
 import { plan, middle } from './flameShape.mjs?v=1'
 
 // ---------- street lights ----------
 // rank 0 motorway/trunk, 1 primary, 2 secondary/tertiary, 3 residential
 const RANK_GLOW = [1.0, 0.85, 0.6, 0.3]
-const LAMP_SPACING = [26, 30, 34, 46]
 const SODIUM = new THREE.Color(1.0, 0.56, 0.22), LED = new THREE.Color(1.0, 0.76, 0.46)
 
 // lamp heads: soft additive sprites, world-sized but never smaller than ~1.6 px so the grid survives at altitude
@@ -21,9 +21,10 @@ function lampHeadMaterial(uNight) {
 				vCol = color;
 				vec4 mv = modelViewMatrix * vec4(position, 1.0);
 				gl_Position = projectionMatrix * mv;
-				gl_PointSize = max(size * uScale / -mv.z, 1.6);
+				float off = smoothstep(15.0, 260.0, -mv.z); // near by the lantern itself is seen: only a small halo round it
+				gl_PointSize = max(size * mix(0.16, 1.0, off) * uScale / -mv.z, 1.6);
 				// distant lamps pile up into a solid band at the horizon: thin them out with distance
-				vFade = clamp(1.0 - (-mv.z - 4000.0) / 14000.0, 0.12, 1.0);
+				vFade = clamp(1.0 - (-mv.z - 4000.0) / 14000.0, 0.12, 1.0) * mix(0.4, 1.0, off);
 				#include <logdepthbuf_vertex>
 			}`,
 		fragmentShader: `
@@ -63,38 +64,22 @@ export function buildLampHeads(spots, uNight, warm = 0) {
 	}
 }
 
-// skip(x, z): no lamps there, the place has its own (the Old City)
-export function buildStreetLights(doc, proj, uNight, elev = null, skip = null) {
+// posts: lampPosts() (lampPostsCore.mjs): the lanterns hang there
+export function buildStreetLights(doc, proj, uNight, posts) {
 	const group = new THREE.Group()
 	const lp = [], lc = [], pp = [], pc = [], ps = []
-	let seed = 1
-	const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
 	for (const r of doc.roads) {
-		const P = r.p.map(([lon, lat]) => proj(lon, lat))
-		const E = elev?.of(r) // bridges and ramps: lamps ride the deck
-		let u0 = 0
-		const base = r.k <= 1 ? SODIUM : LED
-		const g = RANK_GLOW[r.k]
-		const spacing = LAMP_SPACING[r.k]
-		let carry = rnd() * spacing
+		const P = r.p.map(([lon, lat]) => proj(lon, lat)), base = r.k <= 1 ? SODIUM : LED, g = RANK_GLOW[r.k]
 		for (let i = 1; i < P.length; i++) {
-			const [x1, z1] = P[i - 1], [x2, z2] = P[i]
-			lp.push(x1, 0.6, z1, x2, 0.6, z2)
+			lp.push(P[i - 1][0], 0.6, P[i - 1][1], P[i][0], 0.6, P[i][1])
 			lc.push(base.r * g, base.g * g, base.b * g, base.r * g, base.g * g, base.b * g)
-			const L = Math.hypot(x2 - x1, z2 - z1)
-			let d = carry
-			while (d < L) {
-				const t = d / L
-				const x = x1 + (x2 - x1) * t, z = z1 + (z2 - z1) * t, j = 0.85 + rnd() * 0.3
-				d += spacing
-				if (skip?.(x, z)) continue
-				pp.push(x, 7 + (E ? E.h(u0 + d - spacing) : 0), z)
-				pc.push(base.r * j, base.g * j, base.b * j)
-				ps.push(r.k <= 1 ? 14 : r.k === 2 ? 11 : 8)
-			}
-			carry = d - L
-			u0 += L
 		}
+	}
+	for (const p of posts) {
+		const base = p.k <= 1 ? SODIUM : LED
+		pp.push(p.hx, p.up + p.y + POSTS[p.kind].h, p.hz)
+		pc.push(base.r * p.j, base.g * p.j, base.b * p.j)
+		ps.push(p.k <= 1 ? 14 : p.k === 2 ? 11 : 8)
 	}
 	// glowing road surface
 	const lg = new THREE.BufferGeometry()
@@ -119,10 +104,10 @@ export function buildStreetLights(doc, proj, uNight, elev = null, skip = null) {
 	return {
 		group,
 		count: pp.length / 3,
-		// every lamp, also those on bridges: [x, height over the ground (7 + the deck's), z, strength, white 0..1], for their light on the ground (lampLight.mjs)
-		lamps: ps.map((s, i) => [pp[i * 3], pp[i * 3 + 1], pp[i * 3 + 2], s / 11, s >= 14 ? 0 : 1]),
+		// every lamp, also those on bridges: [x, the post's foot over the ground, z, the lantern over the foot, strength, white 0..1], for their light on the ground (lampLight.mjs)
+		lamps: posts.map((p, i) => [p.hx, p.up, p.hz, p.y + POSTS[p.kind].h, ps[i] / 11, p.k <= 1 ? 0 : 1]),
 		// [x, height, z, r, g, b, strength] of the lamps standing on the ground, for their reflections (surfaceWeather.mjs)
-		lampSpots: ps.map((s, i) => [pp[i * 3], pp[i * 3 + 1], pp[i * 3 + 2], pc[i * 3], pc[i * 3 + 1], pc[i * 3 + 2], s / 11]).filter(l => l[1] < 7.5),
+		lampSpots: posts.flatMap((p, i) => p.up < 0.5 ? [[p.hx, pp[i * 3 + 1], p.hz, pc[i * 3], pc[i * 3 + 1], pc[i * 3 + 2], ps[i] / 11]] : []),
 		update(night, viewportHeight) {
 			roadMat.opacity = 0.03 + 0.42 * night
 			lampMat.uniforms.uScale.value = viewportHeight / 2

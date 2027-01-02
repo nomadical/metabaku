@@ -18,7 +18,7 @@ function grid(size) {
 }
 
 // ground(x, z); ways: trafficSim's; solids(x, z, r): prisms { P, holes, bottom, top } near by; cars: the traffic's; take(car): out
-// of the traffic; parked: [[x, z, heading, kind]]; unpark(i): not drawn any more; posts: [[x, z, r]];
+// of the traffic; parked: [[x, z, heading, kind]]; unpark(i): not drawn any more; posts: [[x, z, r, true: stands at a kerb, known to be off the street]];
 // trees: { n, x, z } (typed arrays, too many for a grid)
 export function createPlayWorld({ ground, ways, solids, cars = [], take = () => {}, parked = [], unpark = () => {}, posts = [], trees = null }) {
 	const segs = grid(SEG), postGrid = grid(CELL), spotGrid = grid(CELL), gone = new Set()
@@ -28,7 +28,7 @@ export function createPlayWorld({ ground, ways, solids, cars = [], take = () => 
 		const s = { w, a, l, ex: (b[0] - a[0]) / l, ez: (b[1] - a[1]) / l, u: w.u0 + w.cum[i - 1], hw: w.hw + 0.6 }
 		segs.add(Math.min(a[0], b[0]) - s.hw, Math.min(a[1], b[1]) - s.hw, Math.max(a[0], b[0]) + s.hw, Math.max(a[1], b[1]) + s.hw, s)
 	}
-	for (const p of posts) if (!road(p[0], p[1])) postGrid.add(p[0], p[1], p[0], p[1], p) // a lamp hanging over the street has its post elsewhere
+	for (const p of posts) if (p[3] || !road(p[0], p[1])) postGrid.add(p[0], p[1], p[0], p[1], p) // a lamp hanging over the street has its post elsewhere
 	parked.forEach((p, i) => spotGrid.add(p[0], p[1], p[0], p[1], i))
 	// the trunks within reach, picked out again when one has gone a way
 	let trunks = [], trunksAt = null
