@@ -568,7 +568,7 @@
 		import { createWalk } from './src/walk.mjs?v=15'
 		import { createPlay } from './src/play.mjs?v=5'
 		import { createPlayWorld } from './src/playWorld.mjs?v=4'
-		import { createCloseCars } from './src/closeCars.mjs?v=6'
+		import { createCloseCars } from './src/closeCars.mjs?v=7'
 		import { createTouchPad } from './src/touchPad.mjs?v=4'
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=2'
 		import { createNav } from './src/nav.mjs?v=1'
@@ -582,10 +582,10 @@
 		import { buildRailPlatforms } from './src/railPlatforms.mjs?v=1'
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
 		import { buildTerrainLod, GROUND_CELLS, NEAR_MIN as STREETS_NEAR } from './src/terrainLod.mjs?v=8'
-		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=40'
+		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=41'
 		import { seenLook } from './src/seenLooks.mjs?v=2'
-		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=32'
-		import { buildTraffic } from './src/traffic.mjs?v=36'
+		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=33'
+		import { buildTraffic } from './src/traffic.mjs?v=37'
 		import { buildPedestrians } from './src/pedestrians.mjs?v=38'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
@@ -593,7 +593,7 @@
 		import { buildCats } from './src/cats.mjs?v=9'
 		import { buildMehelle } from './src/mehelle.mjs?v=10'
 		import { buildTirtir } from './src/tirtir.mjs?v=9'
-		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=29'
+		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=30'
 		import { buildScenes } from './src/streetScenes.mjs?v=10'
 		import { buildGhostTram } from './src/ghostTram.mjs?v=8'
 		import { buildPumpjacks } from './src/pumpjacks.mjs?v=8'
@@ -660,18 +660,18 @@
 		import { createTrails } from './src/trails.mjs?v=12'
 		import { createTinyCull } from './src/tinyCull.mjs?v=2'
 		import { detailGround, detailGrass, detailSea, FACADE_DAY, NOISE, AA_STEP } from './src/surfaceDetail.mjs?v=28'
-		import { buildStreets, streetMeshes, streetMaterials, hwOf, kerbLaneOf } from './src/streets.mjs?v=42'
-		import { buildTunnelPortals } from './src/tunnels.mjs?v=30'
+		import { buildStreets, streetMeshes, streetMaterials, hwOf, travelHwOf, kerbLaneOf, oldCityPaving, oldCityTest } from './src/streets.mjs?v=43'
+		import { buildTunnelPortals } from './src/tunnels.mjs?v=31'
 		import { junctionAsphalt } from './src/gores.mjs?v=4'
-		import { buildElevation } from './src/elevation.mjs?v=31'
+		import { buildElevation } from './src/elevation.mjs?v=32'
 		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=25'
 		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=15'
 		import { standOn } from './src/stand.mjs?v=2'
 		import { buildBalconies } from './src/balconies.mjs?v=11'
 		import { inside as insideRing, parapetSteps } from './src/oldHousesCore.mjs?v=7'
-		import { buildOldHouses } from './src/oldHouses.mjs?v=23'
+		import { buildOldHouses } from './src/oldHouses.mjs?v=24'
 		import { layLife, lifeLines, keptOff, SCENES } from './src/oldLifeCore.mjs?v=6'
-		import { buildOldLife } from './src/oldLife.mjs?v=22'
+		import { buildOldLife } from './src/oldLife.mjs?v=23'
 		import { palaceSolids } from './src/shirvanshahsCore.mjs?v=2'
 		import { monumentSolids, offMonuments } from './src/oldMonumentsCore.mjs?v=3'
 		import { landmarkSolids } from './src/oldLandmarksCore.mjs?v=4'
@@ -693,8 +693,9 @@
 		import { prepare as prepareNizami, clearPaving, LIONS, PAVED, offSteps } from './src/nizamiCore.mjs?v=6'
 		import { inSquare, SQUARE, plant, toLocal, toLonLat } from './src/fountainsSquareCore.mjs?v=1'
 		import { oldCitySteps } from './src/oldCitySteps.mjs?v=8'
-		import { layStairs, stairWays } from './src/oldStairsCore.mjs?v=1'
-		import { buildOldStairs } from './src/oldStairs.mjs?v=1'
+		import { layStairs, stairWays } from './src/oldStairsCore.mjs?v=2'
+		import { layLanes, oldWays } from './src/oldLanesCore.mjs?v=1'
+		import { buildOldStairs } from './src/oldStairs.mjs?v=2'
 		import { loadTerrain, installTerrain, terrainMode, baseOf, FootprintIndex, baseFromFootprints, baseConstant, drapeFine, liftBounds } from './src/terrain.mjs?v=18'
 		import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 		import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
@@ -1371,20 +1372,25 @@
 		// its stairs, from wall to wall (oldStairsCore.mjs); ?plainstairs: a plain tread for every 16 cm, as before
 		const builtOld = [...palaceSolids(), ...monumentSolids(), ...landmarkSolids()].map(c => { const O = proj(49.85, 40.375); return { up: c.bottom < 1 && c.top > 1.2, P: c.P.map(([x, z]) => [x + O[0], z + O[1]]) } })
 		const stairs = detailDoc.steps && !/[?&]plainstairs\b/.test(location.search) ? layStairs(detailDoc.steps.map(l => l.map(p => proj(...p))), { ground, walls: [...buildingsDoc.buildings.map(b => b.r.slice(0, -1).map(p => proj(...p))), ...builtOld.filter(c => c.up).map(c => c.P)], ...stairWays(roadsDoc, detailDoc.steps, p => proj(...p), hwOf) }) : null
+		// its paving: setts, slabs and bands by the lanes' own run, and the streets' raised pavements (oldLanesCore.mjs); ?plainlanes: yellow blocks all over, as before
+		const lanes = detailDoc.oldCity && !/[?&]plainlanes\b/.test(location.search) ? layLanes({ ...oldWays(roadsDoc, p => proj(...p), oldCityTest(detailDoc.oldCity), hwOf, travelHwOf), ring: detailDoc.oldCity.slice(0, -1).map(p => proj(...p)), ground, taken: (x, z) => !!stairs?.near(x, z, 0.4),
+			walls: [...buildingsDoc.buildings.filter(b => b.oc || b.k === 9).map(b => b.r.slice(0, -1).map(p => proj(...p))), ...builtOld.filter(c => c.up).map(c => c.P)] }) : null
+		if (lanes) oldCityPaving(lanes.map)
+		const laneUp = (x, z) => lanes?.up(x, z) || 0, onLane = (x, z) => ground(x, z) + Math.max(0, laneUp(x, z) - 0.2)
 		const oldTown = buildOldHouses(oldHouses, buildingsDoc.buildings.filter(b => b.base != null && (b.k === 9 || byFront(b))).map(b => { const P = b.r.map(([lon, lat]) => proj(lon, lat)); P.pop(); return { id: b, P, top: b.base + b.h } }), ground, {
-			uNight, uLit, small: SMALL, covered: (x, z) => !!stairs?.near(x, z, 0.3), flood: [...proj(...toLonLat([235, 205])), 180], // m round it, lit from below at night
+			uNight, uLit, small: SMALL, covered: (x, z) => !!stairs?.near(x, z, 0.3), lift: (x, z) => Math.max(0, laneUp(x, z) - 0.2), flood: [...proj(...toLonLat([235, 205])), 180], // m round it, lit from below at night
 			// and what stands in the lanes: signs, café tables, goods, more lamps (oldLifeCore.mjs)
 			more: detailDoc.venues && !LITE ? ({ houses, roofs }) => {
 				const pt = p => proj(...p), ring = detailDoc.oldCity.map(pt), off = keptOff(builtOld.map(c => c.P), detailDoc.walls.map(w => w.p.map(pt)))
 				const trees = (registerDoc ? registerDoc.trees.filter(t => Number.isFinite(t[1])).map(t => proj(t[1], t[2])) : Array.from({ length: treeDoc.n }, (_, i) => [treeDoc.x[i], treeDoc.z[i]])).filter(p => insideRing(...p, ring))
-				return layLife({ venues: detailDoc.venues.map(([k, n, ...p]) => [k, n, ...pt(p)]), houses, roofs, ground, ring, lines: lifeLines(roadsDoc, pt, ring, hwOf), keepOff: (x, z) => off(x, z) || !!stairs?.near(x, z, 0.5), points: [...SCENES.map(pt), ...trees] })
+				return layLife({ venues: detailDoc.venues.map(([k, n, ...p]) => [k, n, ...pt(p)]), houses, roofs, ground: onLane, ring, lines: lifeLines(roadsDoc, pt, ring, hwOf), keepOff: (x, z) => off(x, z) || !!stairs?.near(x, z, 0.5), points: [...SCENES.map(pt), ...trees] })
 			} : null,
 		})
 		oldTown.group.userData.past = 'some' // the Old City's houses, not the ones copied from photos elsewhere
 		scene.add(oldTown.group)
 		// those copied from photos outside it stand in relief too close by; on Nizami over the shops, which nizami.mjs has drawn, and not where a whole front is its own
 		if (streetFronts) for (const H of oldTown.laid) { if (H.id?.oc || H.from) continue; const on = H.front?.name === 'Nizami'; if (on && !H.front.faces.some(f => !f.yard && /[a-z]/i.test(f.rows.join('')))) continue; streetFronts.copy(H, on ? 4.4 : 0, v => oldTown.bare(H.id, v)) }
-		const oldLife = oldTown.life && buildOldLife(oldTown.life, ground, { uNight, small: SMALL }), oldLamps = [...oldTown.lamps, ...(oldLife ? oldLife.lamps : [])]
+		const oldLife = oldTown.life && buildOldLife(oldTown.life, onLane, { uNight, small: SMALL }), oldLamps = [...oldTown.lamps, ...(oldLife ? oldLife.lamps : [])]
 		if (oldLife) scene.add(oldLife.group)
 		const oldLampHeads = buildLampHeads(oldLamps.map(([x, y, z]) => [x, y, z]), uNight, 0.8); scene.add(oldLampHeads.points)
 
@@ -1442,6 +1448,7 @@
 		for (const o of [oldMonuments(proj, ground, uNight), jumaMosque(proj, ground, uNight), oldLandmarks(proj, ground, uNight)]) { o.userData.past = true; scene.add(o) } // stood in 1898 too (baku1898.mjs)
 		scene.add(teaGarden(proj, ground, uNight))
 		{ const steps = stairs ? buildOldStairs(stairs) : detailDoc.steps && oldCitySteps(detailDoc.steps, proj, ground); if (steps) { steps.userData.past = true; scene.add(steps) } }
+		if (lanes) { const o = buildOldStairs(lanes, 'old-pavements'); o.userData.past = true; scene.add(o) }
 
 		// real weather (Open-Meteo): clouds, rain/snow, haze, wind for the flag
 		const elWeather = document.getElementById('weather'), elWind = document.getElementById('wind')
@@ -1609,7 +1616,7 @@
 		const traffic = buildTraffic(roadsDoc, proj, { elev, signalNodes: signals.nodes, ground, capacity: LITE ? 300 : SMALL ? 700 : 2600, radius: LITE ? 500 : SMALL ? 800 : 1400 })
 		scene.add(traffic.group)
 		// people strolling on the Seaside Boulevard, and on the pavements and paths of the city around the camera (pedestrians.mjs)
-		const stairUp = (x, z, y) => { const t = stairs?.at(x, z) ?? null; return t === null ? 0 : Math.max(0, t - ground(x, z) - y) } // how much higher than y over the ground one stands on a stair
+		const stairUp = (x, z, y) => { const t = stairs?.at(x, z) ?? null; return t === null ? Math.max(0, laneUp(x, z) - y) : Math.max(0, t - ground(x, z) - y) } // how much higher than y over the ground one stands on a stair
 		const pedestrians = buildPedestrians({ paths: roadsDoc.paths, parks: greenDoc.parks, rail: landmarksDoc.boulevardRail?.lines || [], sea: waterDoc.sea, proj, small: SMALL, people: ['man', 'woman', 'student', 'boss', 'elder', 'beard', 'girlfriend', 'mother', 'matron', 'scarf', 'boy', 'girl'].map(n => ({ name: n, mesh: new URL(`./data/models/people/${n}.bin?v=3`, location.href), near: new URL(`./data/models/people/${n}.near.bin?v=3`, location.href), face: new URL(`./data/models/people/${n}.webp?v=2`, location.href) })), regularUrl: new URL('./data/models/eyyub.glb?v=5', location.href), crowdUrl: new URL('./data/models/crowd.glb?v=1', location.href),
 			lift: (x, z, y) => (nizami.lift ? nizami.lift(x, z) : 0) || stairUp(x, z, y) || (kerbs ? kerbs.up(x, z, y) : 0),
 			city: { doc: roadsDoc, busy: [nizami.busy], hwOf, skip: r => !!elev?.of(r), skipPath: p => !!(p.b || elev?.ofPath(p)), walls: walkColliders(detailDoc, buildingsDoc.buildings, proj), centre: CENTRE, crossings: traffic.sim.crossings } })

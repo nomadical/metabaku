@@ -7,7 +7,7 @@
 // saloons, as in the 1990s.
 import { inView } from './viewSieve.mjs?v=1'
 import * as THREE from 'three'
-import { carGeometry, carMaterial, PAINT as CAR_PAINT } from './parkedCars.mjs?v=32'
+import { carGeometry, carMaterial, PAINT as CAR_PAINT } from './parkedCars.mjs?v=33'
 import { lanesOf, travelHwOf, medianLimits } from './streetsCore.mjs?v=9'
 import { CYCLE, GREEN, AMBER } from './signalsCore.mjs?v=9'
 import { createTraffic } from './trafficSim.mjs?v=5'

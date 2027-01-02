@@ -271,7 +271,7 @@ const TIMBERS = [[0.13, 0.095, 0.075], [0.26, 0.12, 0.06], [0.075, 0.07, 0.066],
 
 // houses: [{ id, P, holes, h, base, foot, wall }]; roofs: every building there, [{ id, P, top }]
 // more({ houses, roofs }): what else stands in the lanes, asked once the houses are laid out; its `lamps` hang on the houses too
-export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = false, more = null, flood = null, covered = null }) {
+export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = false, more = null, flood = null, covered = null, lift = null }) {
 	const group = new THREE.Group(), index = K.roofIndex(roofs), tiles = new Map(), mat = material({ uNight, uLit, flood })
 	const fitMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05, flatShading: true, envMapIntensity: 0.35, side: THREE.DoubleSide })
 	const lampMat = fitMat.clone(); lampMat.emissive = new THREE.Color(0xffb866)
@@ -318,7 +318,7 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 			const im = new THREE.InstancedMesh(geos[part], part === 'lamp' ? lampMat : kin(part) === 'box' ? boxMat : fitMat, F.length)
 			F.forEach((f, k) => {
 				const sx = f.w || f.s || 1, sy = f.h || f.s || 1, sz = f.s || (f.d ? f.d / K.BALCONY : 1)
-				M.set(f.nz * sx, 0, f.nx * sz, f.x - tl.o[0], 0, sy, 0, f.y, -f.nx * sx, 0, f.nz * sz, f.z - tl.o[1], 0, 0, 0, 1)
+				M.set(f.nz * sx, 0, f.nx * sz, f.x - tl.o[0], 0, sy, 0, f.y + (lift && part === 'pot' ? lift(f.x, f.z) : 0), -f.nx * sx, 0, f.nz * sz, f.z - tl.o[1], 0, 0, 0, 1)
 				im.setMatrixAt(k, M)
 				im.setColorAt(k, kin(part) === 'box' ? c.setRGB(...f.wood) : Array.isArray(f.tint) ? c.setRGB(...f.tint) : c.setScalar(part === 'ac' || part === 'pot' ? 0.8 + 0.3 * ((k * 0.618) % 1) : 1))
 			})

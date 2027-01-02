@@ -52,12 +52,13 @@ function stone() {
 	m.customProgramCacheKey = () => 'old-stairs'
 	return m
 }
-// laid: layStairs()
-export function buildOldStairs(laid) {
+// laid: layStairs(), or layLanes() for the streets' pavements, in the same stone
+let mat = null
+export function buildOldStairs(laid, name = 'old-stairs') {
 	const g = new THREE.BufferGeometry()
 	g.setAttribute('position', new THREE.Float32BufferAttribute(laid.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(Int8Array.from(laid.nor, v => Math.round(v * 127)), 3, true)); g.setAttribute('aSt', new THREE.Float32BufferAttribute(laid.aux, 4)); g.setIndex(laid.idx)
-	const m = stone(), mesh = new THREE.Mesh(g, m)
-	mesh.name = 'old-stairs'; mesh.castShadow = mesh.receiveShadow = true
+	const m = mat ||= stone(), mesh = new THREE.Mesh(g, m)
+	mesh.name = name; mesh.castShadow = mesh.receiveShadow = true
 	terrainMode(mesh, 'off'); surfaceKind(m, 'pave')
 	return mesh
 }
