@@ -1,13 +1,13 @@
 // Landmarks: hand-made models placed on real OSM positions/footprints (data/landmarks.json):
 // TV Tower, National Flag Square flagpole + flag, Baku Eye, Crystal Hall LED facade,
 // Heydar Aliyev Center shell, and blinking aviation lights on tall buildings.
-import { isFlameTower, flameTips } from './nightLayers.mjs?v=21'
+import { isFlameTower, flameTips } from './nightLayers.mjs?v=22'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { tvTower, crystalHall } from './skyline.mjs?v=1'
 import { terrainMode } from './terrain.mjs?v=18'
 import { bahramovStadium, ganjlikMall } from './stadiumMall.mjs?v=19'
-import { flamePodium, podiumTop } from './flamePodium.mjs?v=24'
+import { flamePodium, podiumTop } from './flamePodium.mjs?v=25'
 import { denizMall } from './denizMall.mjs?v=15'
 import { conventionCenter } from './conventionCenter.mjs?v=16'
 import { marriott } from './marriott.mjs?v=3'
