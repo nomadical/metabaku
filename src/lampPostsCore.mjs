@@ -30,12 +30,10 @@ export function wallBy(P, x, z) {
 	return { d: inside ? -d : d, x: px, z: pz }
 }
 
-// doc: roads.json; elev: of(road) -> { h(u) } on bridges and ramps; skip(x, z): no lamps there, the place has its own; houses(x0, z0,
-// x1, z1): outlines; areas: the asphalt of the junctions between the streets ([[x, z], ...] each); off: [[x, z, r], ...] what stands by the kerbs already.
-// -> [{ x, z (the foot), hx, hz (the lantern), up (the deck's height), y (the foot's, over ground and deck), kind, k, dx, dz (towards the
-// street), j (0.85..1.15, its brightness), next (the wire pole after it, or -1) }]
-export function lampPosts(doc, proj, { elev = null, skip = null, houses = null, areas = [], off = [], centre = [0, 0] } = {}) {
-	const streets = grid(), things = grid(8), corners = grid(), out = []
+// The ground by the streets and what stands on it, for whatever is put up there (here the lamps, in signsCore.mjs signs and bus shelters).
+// -> { roads, streets (a grid of their pieces), room(x, z, r, id of its own street, up), put(x, z, r) }
+export function bySide(doc, proj, { elev = null, houses = null, areas = [], off = [] } = {}) {
+	const streets = grid(), things = grid(8), corners = grid()
 	const roads = doc.roads.map((r, id) => ({ r, id, hw: hwOf(r), E: elev?.of(r), P: r.p.map(([lon, lat]) => proj(lon, lat)) }))
 	for (const { id, hw, E, P } of roads) {
 		let u = 0
@@ -54,6 +52,15 @@ export function lampPosts(doc, proj, { elev = null, skip = null, houses = null, 
 		if (houses) for (const P of houses(x - 1, z - 1, x + 1, z + 1)) if (wallBy(P, x, z).d < r + 0.05) return false
 		return true
 	}
+	return { roads, streets, room, put: (x, z, r) => things.put(x - r, z - r, x + r, z + r, [x, z, r]) }
+}
+
+// doc: roads.json; elev: of(road) -> { h(u) } on bridges and ramps; skip(x, z): no lamps there, the place has its own; houses(x0, z0,
+// x1, z1): outlines; areas: the asphalt of the junctions between the streets ([[x, z], ...] each); off: [[x, z, r], ...] what stands by the kerbs already.
+// -> [{ x, z (the foot), hx, hz (the lantern), up (the deck's height), y (the foot's, over ground and deck), kind, k, dx, dz (towards the
+// street), j (0.85..1.15, its brightness), next (the wire pole after it, or -1) }]
+export function lampPosts(doc, proj, { elev = null, skip = null, houses = null, areas = [], off = [], centre = [0, 0] } = {}) {
+	const { roads, room, put } = bySide(doc, proj, { elev, houses, areas, off }), out = []
 	let seed = 1
 	const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
 	for (const { r, id, hw, E, P } of roads) {
@@ -72,7 +79,7 @@ export function lampPosts(doc, proj, { elev = null, skip = null, houses = null, 
 				if (got) break
 			} }
 			if (!got) { was = -1; continue }
-			things.put(got.x - APART, got.z - APART, got.x + APART, got.z + APART, [got.x, got.z, APART])
+			put(got.x, got.z, APART)
 			if (kind === POLE) { if (was >= 0 && Math.hypot(out[was].x - got.x, out[was].z - got.z) < SPAN) out[was].next = out.length; was = out.length }
 			out.push(got)
 		}
