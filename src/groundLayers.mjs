@@ -1,6 +1,7 @@
 // Ground detail from OSM: asphalt road surfaces, parks/green areas, and instanced trees.
 import * as THREE from 'three'
-import { crownLight } from './toon.mjs?v=8'
+import { crownLight, swaying } from './toon.mjs?v=8'
+import { KINDS, kindOf, greenOf } from './treeKinds.mjs?v=1'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 import earcut from '../lib/earcut-2.2.4.mjs'
 
@@ -101,6 +102,9 @@ export function canopyTest(t, { slack = 1.5, near = 3 } = {}) {
 	}
 }
 
+// the plain tree's size at scale 1, and how much of a one-metre tree's swaying it takes (toon.mjs)
+export const PLAIN = { r: 3.2, h: 9.8 }
+const SWAY = PLAIN.r / PLAIN.h ** 2
 // real trees, one instance each: crown width from the canopy the tree covers, height from the canopy
 // height map; `keep(i)` filters (phones, trees a street-row tree already stands for); light: a crown of 20 faces, not 80 (phones)
 export function buildTrees(t, keep = () => true, light = false) {
@@ -116,12 +120,13 @@ export function buildTrees(t, keep = () => true, light = false) {
 	trunk.translate(0, 1.5, 0)
 	// trunk vertices darker via a colour attribute so one material serves both
 	const tint = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c[0]; a[i * 3 + 1] = c[1]; a[i * 3 + 2] = c[2] } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g }
+	const wood = (g, v) => g.setAttribute('bark', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(v), 1)) // the trunk keeps its own colour (toon.mjs)
 	// the crown's light painted in: dark and bluish below, sunny on top (as toon.mjs's crownLight)
 	const lit = g => { tint(g, [1, 1, 1]); const p = g.attributes.position; for (let i = 0; i < p.count; i++) g.attributes.color.setXYZ(i, ...crownLight(2.6, 9.4)(0, p.getY(i))); return g }
-	const geo = BufferGeometryUtils.mergeGeometries([lit(canopy), tint(trunk.toNonIndexed(), [0.45, 0.3, 0.2])], false)
+	const geo = BufferGeometryUtils.mergeGeometries([wood(lit(canopy), 0), wood(tint(trunk.toNonIndexed(), [0.1, 0.066, 0.045]), 1)], false)
 	geo.computeVertexNormals()
-	const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.9, flatShading: true, envMapIntensity: 0.3 })
-	const mesh = new THREE.InstancedMesh(geo, mat, count)
+	const mat = swaying(new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.9, flatShading: true, envMapIntensity: 0.3 }), SWAY)
+	const mesh = new THREE.InstancedMesh(geo, mat, count), kinds = mesh.userData.tags = new Uint8Array(count) // what each is near by: a number of treeKinds.mjs
 	const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Color(), up = new THREE.Vector3(0, 1, 0)
 	for (let j = 0; j < count; j++) {
 		const i = pts[j]
@@ -138,7 +143,9 @@ export function buildTrees(t, keep = () => true, light = false) {
 		q.setFromAxisAngle(up, rnd() * Math.PI * 2)
 		m.compose(v.set(t.x[i], 0, t.z[i]), q, s.set(kx, ky, kx))
 		mesh.setMatrixAt(j, m)
-		mesh.setColorAt(j, c.setHSL(0.22 + rnd() * 0.1, 0.45 + rnd() * 0.2, 0.11 + rnd() * 0.07))
+		const kind = kindOf(t.x[i], t.z[i], ky * PLAIN.h, kx * PLAIN.r)
+		kinds[j] = KINDS.indexOf(kind)
+		mesh.setColorAt(j, c.setHSL(...greenOf(kind, t.x[i], t.z[i])))
 	}
 	mesh.castShadow = true
 	mesh.receiveShadow = true

@@ -6,12 +6,12 @@
 // Any measurement may be null. A missing one is estimated for the drawing only: the info card shows it as unknown.
 import * as THREE from 'three'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
-import { tileInstances } from './tiles.mjs?v=12'
+import { tileInstances } from './tiles.mjs?v=13'
 import { batchTiles } from './batch.mjs?v=5'
 import { lump, tinted, crownLight, swaying } from './toon.mjs?v=8'
 import { spreadTwins } from './treeFit.mjs?v=6'
-import { FORMS, speciesLook } from './crownSpecies.mjs?v=1'
-import { leafKind, foldingLumps, buildLeafTrees, uLeaf } from './leafTrees.mjs?v=14'
+import { FORMS, speciesLook } from './crownSpecies.mjs?v=2'
+import { leafKind, foldingLumps, buildLeafTrees, uLeaf } from './leafTrees.mjs?v=15'
 
 export { speciesLook }
 
@@ -152,7 +152,7 @@ export function buildInventoryTrees(doc, proj, ground, { fit = null, lodDist = 1
 		delete fitted.free; delete fitted.inWall; delete fitted.crown // they hold the fit's road and wall grids: only the counts are kept
 	}
 	const drawn = trees.filter(t => !t.hidden)
-	for (const t of drawn) (byForm[t.leaf ? t.look.form + ' ' + t.leaf : t.look.form] ||= []).push(t) // those that get leaves near by: a set of their own
+	for (const t of drawn) (byForm[t.leaf ? t.look.form + ' leaf' : t.look.form] ||= []).push(t) // those that get leaves near by: a set of their own
 	const material = swaying(new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.9, flatShading: true, side: THREE.DoubleSide, envMapIntensity: 0.3 }))
 	const group = new THREE.Group(), sets = [], tileTrees = [], TILE = 500
 	const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Color(), up = new THREE.Vector3(0, 1, 0)

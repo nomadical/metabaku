@@ -569,13 +569,13 @@
 		import { createWalk } from './src/walk.mjs?v=15'
 		import { createPlay } from './src/play.mjs?v=3'
 		import { createPlayWorld } from './src/playWorld.mjs?v=2'
-		import { createCloseCars } from './src/closeCars.mjs?v=5'
+		import { createCloseCars } from './src/closeCars.mjs?v=6'
 		import { createTouchPad } from './src/touchPad.mjs?v=4'
 		import { buildBikeLanes } from './src/bikeLanes.mjs?v=2'
 		import { createNav } from './src/nav.mjs?v=1'
-		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry } from './src/groundLayers.mjs?v=18'
+		import { buildGreen, buildTrees, decodeTrees, canopyTest, treeLodGeometry, PLAIN } from './src/groundLayers.mjs?v=19'
 		import { houseStream } from './src/houseStream.mjs?v=2'
-		import { tileMesh, adoptTiles, tileInstances } from './src/tiles.mjs?v=12'
+		import { tileMesh, adoptTiles, tileInstances } from './src/tiles.mjs?v=13'
 		import { batchTiles, batching } from './src/batch.mjs?v=5'
 		const BATCH = !new URLSearchParams(location.search).has('nobatch') // ?nobatch: one draw per tile, for comparison
 		import { stoneStyle, stoneSeen, stonePale, stoneGrid, STALIN } from './src/stoneStyle.mjs?v=6'
@@ -583,10 +583,10 @@
 		import { buildRailPlatforms } from './src/railPlatforms.mjs?v=1'
 		import { buildOilTanks } from './src/oilTanks.mjs?v=5'
 		import { buildTerrainLod, GROUND_CELLS, NEAR_MIN as STREETS_NEAR } from './src/terrainLod.mjs?v=8'
-		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=39'
+		import { streetTreeSpots, buildStreetTrees } from './src/streetTrees.mjs?v=40'
 		import { seenLook } from './src/seenLooks.mjs?v=2'
-		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=31'
-		import { buildTraffic } from './src/traffic.mjs?v=35'
+		import { parkedCarSpots, buildParkedCars } from './src/parkedCars.mjs?v=32'
+		import { buildTraffic } from './src/traffic.mjs?v=36'
 		import { buildPedestrians } from './src/pedestrians.mjs?v=37'
 		import { cheatCodes } from './src/cheats.mjs?v=1'
 		import { withTower } from './src/maidenCore.mjs?v=1'
@@ -594,7 +594,7 @@
 		import { buildCats } from './src/cats.mjs?v=9'
 		import { buildMehelle } from './src/mehelle.mjs?v=10'
 		import { buildTirtir } from './src/tirtir.mjs?v=9'
-		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=28'
+		import { buildBonfires, buildPigeons, buildWedding } from './src/streetLife.mjs?v=29'
 		import { buildScenes } from './src/streetScenes.mjs?v=10'
 		import { buildGhostTram } from './src/ghostTram.mjs?v=8'
 		import { buildPumpjacks } from './src/pumpjacks.mjs?v=8'
@@ -609,8 +609,9 @@
 		import { fitTrees, fitTreesToHouses } from './src/treeFit.mjs?v=6'
 		import { toonU, grade, paintSky } from './src/toon.mjs?v=8'
 		import { LOOK, installCelShading, inkLines } from './src/look.mjs?v=3'
-		import { crownTrees } from './src/crownSpecies.mjs?v=1'
-		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=29'
+		import { crownTrees } from './src/crownSpecies.mjs?v=2'
+		import { foldingLumps } from './src/leafTrees.mjs?v=15'
+		import { buildInventoryTrees, treeCard } from './src/inventoryTrees.mjs?v=30'
 		import { buildFountains } from './src/fountains.mjs?v=10'
 		import { buildMonuments } from './src/monuments.mjs?v=28'
 		import { buildParkDetail, SHADOW_LAYER } from './src/parkDetail.mjs?v=25'
@@ -667,7 +668,7 @@
 		import { buildSignals, CYCLE as SIG_CYCLE, GREEN as SIG_GREEN } from './src/signals.mjs?v=24'
 		import { BuildingWriter, pitchedRoof, setbackTiers, balconySlots, sovietType, SOV_WW } from './src/buildingGeo.mjs?v=15'
 		import { standOn } from './src/stand.mjs?v=2'
-		import { buildBalconies } from './src/balconies.mjs?v=10'
+		import { buildBalconies } from './src/balconies.mjs?v=11'
 		import { inside as insideRing, parapetSteps } from './src/oldHousesCore.mjs?v=7'
 		import { buildOldHouses } from './src/oldHouses.mjs?v=22'
 		import { layLife, lifeLines, keptOff, SCENES } from './src/oldLifeCore.mjs?v=6'
@@ -1577,7 +1578,11 @@
 		const trunks = SMALL ? [] : [...rowSpots.map(([x, z]) => [x, z]), ...(inventory ? inventory.trees.map(t => [t.x, t.z]) : []), ...Array.from({ length: treeDoc.n }, (_, i) => i).filter(plainTree).map(i => [treeDoc.x[i], treeDoc.z[i]])] // for the pits round them (kerbs.mjs)
 		delete treeFit.free; delete treeFit.inWall; delete treeFit.crown // they hold the fit's road and wall grids (tens of MB): only drop is kept
 		// in 500 m tiles: octahedra beyond ~1.2 km, none beyond ~3.5 km (under a pixel; the parks' green stays), shadows within 1.5 km
+		// near the eye these too stand in branches and leaves (leafTrees.mjs), of a kind guessed from their size (treeKinds.mjs)
+		const leafed = inventory?.leaves && foldingLumps(trees.mesh.material, PLAIN.r / PLAIN.h ** 2)
+		if (leafed) trees.mesh.material = leafed.material
 		const parkTrees = tileInstances(trees.mesh, { lodGeometry: treeLod, lodDist: 1200, far: 3500, shadowDist: 1500 })
+		if (leafed) { for (const t of parkTrees.tiles) t.near.customDepthMaterial = leafed.depth; inventory.leaves.also({ tiles: parkTrees.tiles, size: 500, ...PLAIN }) }
 		const streetTrees = buildStreetTrees(rowSpots, trees.mesh.geometry, trees.mesh.material, treeLod)
 		// kerbs, pavements, yards and footpaths as they are built, near the eye (kerbs.mjs); ?plainkerbs: without them, ?plainyards: without the yards and footpaths, to compare
 		const ringM = r => r.slice(0, -1).map(c => proj(...c))
@@ -2090,7 +2095,7 @@
 			ground, ways: traffic.sim.ways, solids: walk.solids, cars: traffic.sim.cars, take: traffic.sim.take,
 			parked: parkedCars.spots, unpark: i => { parkedCars.show(i, false); return parkedCars.colour(i) },
 			posts: posts.filter(p => p.up < 0.5).map(p => [p.x, p.z, POSTS[p.kind].r, true]),
-			trees: { n: inventory ? inventory.trees.length : rowSpots.length, x: inventory ? Float32Array.from(inventory.trees, t => t.x) : Float32Array.from(rowSpots, t => t[0]), z: inventory ? Float32Array.from(inventory.trees, t => t.z) : Float32Array.from(rowSpots, t => t[1]) },
+			trees: trunks.length ? { n: trunks.length, x: Float32Array.from(trunks, t => t[0]), z: Float32Array.from(trunks, t => t[1]) } : { n: rowSpots.length, x: Float32Array.from(rowSpots, t => t[0]), z: Float32Array.from(rowSpots, t => t[1]) },
 		})
 		const closeCars = createCloseCars({ parked: parkedCars, ground, spotsBy: (...at) => theWorld().spotsBy(...at), gone: i => !!playWorld?.gone(i) })
 		scene.add(closeCars.group)
