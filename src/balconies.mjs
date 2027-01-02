@@ -2,7 +2,7 @@
 // enclosures most Baku blocks have grown since the 1990s. Instanced per 300 m tile; tiles further than
 // MAX_DIST from the camera are hidden, the rest are frustum-culled by three.
 import * as THREE from 'three'
-import { lodOf } from './tiles.mjs?v=12'
+import { lodOf } from './tiles.mjs?v=13'
 import { toonU } from './toon.mjs?v=8'
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 

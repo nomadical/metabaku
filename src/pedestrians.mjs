@@ -494,7 +494,7 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 
 	const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v3 = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color()
 	const FACE2 = FACE * FACE
-	let drawn = 0
+	let drawn = 0, aside = null
 
 	function update(dt, { cam, hour, y = 0.08, above = 0, car = null }) { // above: the camera over the ground, m; car: the player's, { x, z, vx, vz, hw }
 		dt = Math.min(Math.max(dt, 0), 0.25)
@@ -532,9 +532,10 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 			// standing still: a group turns in to talk (each to the group's middle, the middle one of three to one of
 			// the others), someone alone on the promenade to the sea
 			const still = w.wait > 0 && w.v < 0.3
+			const o0 = w.o - (w.n - 1) * 0.31, o1 = w.o + (w.n - 1) * 0.31, past = aside && aside(bx - hz * o0, bz + hx * o0, bx - hz * o1, bz + hx * o1) // round a bus shelter
 			w.members.forEach((m, i) => {
 				const o = w.o + (i - (w.n - 1) / 2) * 0.62
-				const tx = bx - hz * o, tz = bz + hx * o
+				const tx = bx - hz * o + (past ? past[0] : 0), tz = bz + hx * o + (past ? past[1] : 0)
 				if (!m.placed) { m.x = tx; m.z = tz; m.h = Math.atan2(hx, hz); m.placed = true }
 				else {
 					// eased, so the corners of the paths are rounded off
@@ -588,7 +589,7 @@ export function buildPedestrians({ paths, parks, rail, sea, proj, small = false,
 		return drawn
 	}
 	return {
-		group, update, net, guests, get real() { return real }, get coming() { return coming }, setFaces, addHouses, addDraws,
+		group, update, net, guests, get real() { return real }, get coming() { return coming }, setFaces, addHouses, addDraws, stepAside(f) { aside = f },
 		get city() { return { net: cityNet, people: nCity, strollers } },
 		get faces() { return wantFaces },
 		get count() { return walkers.reduce((a, w) => a + (w.on ? w.n : 0), 0) },

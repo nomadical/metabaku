@@ -4,7 +4,7 @@
 // small (phones, light mode): the streets' posts in their plain form only, no wires.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { POSTS, GRAND, BELLS, SCROLL, LOOP, TUBE, POLE, hash, wallBy } from './lampPostsCore.mjs?v=1'
+import { POSTS, GRAND, BELLS, SCROLL, LOOP, TUBE, POLE, hash, wallBy } from './lampPostsCore.mjs?v=2'
 import { NOISE } from './surfaceDetail.mjs?v=28'
 import { surfaceKind } from './surfaceWeather.mjs?v=4'
 
@@ -96,6 +96,8 @@ const bin = () => { const t = 0x202425, L = [[turn([[0.2, 0.02], [0.21, 0.05], [
 const benchFar = () => [[bar(1.86, 0.04, 0.42, 0, 0.44, 0.1), WOOD, SLAT], [new THREE.BoxGeometry(1.86, 0.04, 0.42).rotateX(1.15).translate(0, 0.68, -0.24), WOOD, SLAT], ...[-0.84, 0.84].flatMap(x => [[bar(0.04, 0.42, 0.5, x, 0.21, 0), BLACK, IRON], [bar(0.04, 0.05, 0.55, x, 0.68, 0.08), BLACK, IRON]])]
 const binFar = () => [[turn([[0.21, 0], [0.23, 0.72], [0.24, 0.9], [0.05, 1.08], [0, 1.08]], 7), 0x202425, IRON]]
 
+// for other things of the same stuff (signs.mjs)
+export const SHOP = { IRON, GILT, STEEL, SLAT, CONCRETE, GLASS, turn, rod, bar, ring, whole, stuffs }
 // ---------- what they are made of ----------
 function stuffs(uNight) {
 	const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.2, envMapIntensity: 0.5 })
@@ -115,7 +117,7 @@ function stuffs(uNight) {
 				else if (k < 2.5) { float rust = smoothstep(0.62, 0.9, a * 0.5 + b * 0.35 + 0.2 * low) * close; c *= mix(0.8, 1.12, sdNoise(q * 15.0)); c = mix(c, vec3(0.23, 0.115, 0.055), rust * 0.85); fuRough = mix(0.5, 0.95, rust); fuMetal = 0.5 * (1.0 - rust); }
 				else if (k < 3.5) { float g = sdNoise(vec2(vL.x * 3.0 + vOwn * 9.0, (vL.y + vL.z) * 120.0)); c *= mix(0.62, 1.25, g) * mix(0.8, 1.15, a); c = mix(c, vec3(0.28, 0.25, 0.21), smoothstep(0.55, 0.8, a) * 0.45); fuRough = 0.55; }
 				else if (k < 4.5) { float g = sdNoise(vec2(atan(vL.z, vL.x) * 7.0 + vOwn * 9.0, vL.y * 1.3)), crack = smoothstep(0.1, 0.0, abs(sdNoise(vec2(atan(vL.z, vL.x) * 3.0 + vOwn * 20.0, vL.y * 0.5)) - 0.5)); c = mix(c, vec3(0.30, 0.275, 0.24), vOwn * 0.7) * mix(0.65, 1.25, g); c *= 1.0 - 0.6 * crack * close; fuRough = 0.95; }
-				else if (k < 5.5) { c *= mix(0.75, 1.12, a) * mix(0.85, 1.12, b); c = mix(c, c * vec3(0.7, 0.66, 0.6), low); fuRough = 0.95; }
+				else if (k < 5.5) { a = sdNoise(vec2(vL.x + vL.y * 0.7, vL.z + vL.y) * 2.6 + vOwn * 37.0); b = sdNoise(vec2(vL.x - vL.y, vL.z + vL.y * 0.8) * 38.0); c *= mix(0.75, 1.12, a) * mix(0.85, 1.12, b); c = mix(c, c * vec3(0.7, 0.66, 0.6), low); fuRough = 0.95; }
 				else if (k < 6.5) { fuRough = 0.22; fuGlow = vec3(1.0, 0.77, 0.47) * 3.2 * smoothstep(0.25, 0.6, uNight); c *= mix(0.85, 1.0, a); }
 				else { c *= mix(0.8, 1.05, a); fuRough = 0.25; }
 				diffuseColor.rgb = c;

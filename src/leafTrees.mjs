@@ -1,5 +1,5 @@
-// Pines, planes, cypresses and olives (43,000 of the register's 71,000 trees), palms and shrubs with branches and leaves in place of the
-// lumps, near the camera.
+// Trees, palms and shrubs with branches and leaves in place of the lumps, near the camera: those with a species, and the many more
+// that only satellite photos know, of a kind guessed in treeKinds.mjs.
 // Shapes: data/models/leaf_trees.bin (scripts/build_leaf_trees.mjs), fetched when the camera first comes near; palms and shrubs: leafShapes.mjs.
 // Which tree stands where, its height and its crown stay the register's (inventoryTrees.mjs).
 // ?trees=plain: the lumps everywhere, to compare.
@@ -7,12 +7,14 @@ import * as THREE from 'three'
 import { swaying } from './toon.mjs?v=8'
 import { wear } from './surfaceScan.mjs?v=2'
 import { palm, shrub } from './leafShapes.mjs?v=1'
+import { KINDS } from './treeKinds.mjs?v=1'
 
 const FILE = new URL('../data/models/leaf_trees.bin?v=5', import.meta.url)
-const KIND = { pinus: 'pine', platanus: 'plane', cupressus: 'cypress', mediterranean: 'cypress', leylandi: 'cypress', olea: 'olive' } // 'Mediterranean cypress', 'Leylandi': as the register writes them
+const KIND = { pinus: 'pine', cedrus: 'pine', platanus: 'plane', acer: 'plane', cupressus: 'cypress', mediterranean: 'cypress', leylandi: 'cypress', olea: 'olive', elaeagnus: 'olive',
+	ailanthus: 'ash', fraxinus: 'ash', juglans: 'ash', robinia: 'ash', gleditsia: 'ash', acacia: 'acacia', albizia: 'acacia', sophora: 'acacia', styphnolobium: 'acacia', melia: 'acacia', koelreuteria: 'acacia', pistacia: 'acacia' } // 'Mediterranean cypress', 'Leylandi': as the register writes them
 export const LEAFY = new URLSearchParams(globalThis.location?.search ?? '').get('trees') !== 'plain'
-// the other broad-leaved trees borrow the plane's branches, the other narrow ones the cypress's: nearer the truth than lumps
-const LIKE = { broad: 'plane', spreading: 'plane', column: 'cypress', palm: 'palm', shrub: 'shrub' }
+// the others by their shape: small-leaved and tall like an elm, or low and wide like a mulberry; narrow ones as cypresses: nearer the truth than lumps
+const LIKE = { broad: 'elm', spreading: 'mulberry', cone: 'pine', column: 'cypress', palm: 'palm', shrub: 'shrub' }
 export function leafKind(latin, form) {
 	return LEAFY && (KIND[(latin || '').trim().toLowerCase().split(/\s+/)[0]] || LIKE[form]) || null
 }
@@ -27,9 +29,29 @@ const folding = sh => {
 	sh.uniforms.uLeaf = uLeaf
 	sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 uLeaf;').replace('#include <project_vertex>', FOLD + '\n#include <project_vertex>')
 }
-// the lumps' material and their shadows', for the trees that have leaves near by
-export function foldingLumps(material) {
-	const m = swaying(material.clone()), sway = m.onBeforeCompile, key = m.customProgramCacheKey()
+// trees that borrow another's branches, with leaves of their own (a picture of the sheet) and plain grey-brown bark
+const FROM = { elm: ['plane', 1, 6], mulberry: ['olive', 3, 6], ash: ['plane', 1, 7], acacia: ['olive', 3, 7] }
+function borrowed(G, was, cell) {
+	return Object.fromEntries(Object.entries(G).map(([level, list]) => [level, list.map(g0 => {
+		const g = new THREE.BufferGeometry(), uv = g0.attributes.uv.clone(), col = g0.attributes.color.clone(), bark = g0.attributes.bark
+		for (const k of ['normal', 'bark']) g.setAttribute(k, g0.attributes[k]) // shared
+		const pos = was === 3 ? g0.attributes.position.clone() : g0.attributes.position
+		g.setAttribute('position', pos)
+		if (was === 3) for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), t = Math.min(1, y / 0.1); pos.setY(i, y + 0.31 * t * t * (3 - 2 * t) * (1 - y)) } // street trees are pruned: a clear trunk, where the olive forks at the knee
+		const low = i => !bark.getX(i) && g0.attributes.position.getY(i) < 0.17, I = g0.index.array // and no twigs hanging down to the knee
+		g.setIndex(was === 3 ? new THREE.BufferAttribute(I.filter((_, i) => { const t = i - i % 3; return !low(I[t]) && !low(I[t + 1]) && !low(I[t + 2]) }), 1) : g0.index)
+		for (let i = 0; i < uv.count; i++) {
+			if (bark.getX(i)) { const l = (col.getX(i) + col.getY(i) + col.getZ(i)) / 3, k = 0.075 + l * 0.34; col.setXYZ(i, k * 1.12, k * 0.9, k * 0.72) }
+			else if (uv.getY(i) > 0.01 || Math.abs(uv.getX(i) - 0.5) > 0.01) uv.setX(i, uv.getX(i) + (cell - was) / CELLS)
+		}
+		g.setAttribute('uv', uv); g.setAttribute('color', col)
+		return g
+	})]))
+}
+
+// the lumps' material and their shadows', for the trees that have leaves near by; sway: for lumps taller than one metre, see toon.mjs
+export function foldingLumps(material, sway1 = 1) {
+	const m = swaying(material.clone(), sway1), sway = m.onBeforeCompile, key = m.customProgramCacheKey()
 	m.onBeforeCompile = sh => { sway(sh); folding(sh) }
 	m.customProgramCacheKey = () => key + '-fold'
 	const depth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide })
@@ -60,8 +82,8 @@ export function readLeafTrees(buf) {
 }
 
 // The leaves, painted here side by side: a pine shoot in needles, a twig of plane leaves, a cypress spray, a twig of olive
-// leaves, a palm's frond, a privet twig, all growing up from the bottom edge; near white, since each tree brings its own green
-const CELL = 512, CELLS = 6, HALF = 256 // painted in units of half a pixel's worth: 256 to a picture
+// leaves, a palm's frond, a privet twig, a mulberry's oval leaves, an acacia's feathered ones, all growing up from the bottom edge; near white, since each tree brings its own green
+const CELL = 512, CELLS = 8, HALF = 256 // painted in units of half a pixel's worth: 256 to a picture
 function paintLeaves() {
 	const cv = document.createElement('canvas'); cv.width = CELL * CELLS; cv.height = CELL
 	const c = cv.getContext('2d', { willReadFrequently: true })
@@ -147,6 +169,35 @@ function paintLeaves() {
 		}
 	}
 	c.restore()
+	// oval leaves with a point, a finger long, hanging in two rows from thin twigs (mulberry, elm)
+	const fan = (o, list) => list.map(([x0, y0, x1, y1, w]) => { c.lineWidth = w; c.beginPath(); c.moveTo(o + x0, y0); c.lineTo(o + x1, y1); c.stroke(); return [o + x0, y0, x1 - x0, y1 - y0] })
+	c.save(); c.beginPath(); c.rect(HALF * 6, 0, HALF, HALF); c.clip()
+	c.strokeStyle = 'rgb(112,98,76)'
+	const thin = fan(HALF * 6, [[128, 254, 126, 26, 3], [128, 226, 40, 168, 2], [128, 214, 214, 160, 2], [127, 168, 52, 84, 1.8], [127, 156, 204, 78, 1.8], [127, 110, 84, 30, 1.5], [127, 104, 170, 28, 1.5]])
+	for (let i = 0; i < 168; i++) {
+		const [x0, y0, dx, dy] = thin[i % 7], t = 0.14 + 0.88 * R(), k = i % 2 ? 1 : -1, a = Math.atan2(dx, -dy) + k * (0.7 + 0.7 * R()), L = 17 + 9 * R(), w = L * (0.3 + 0.07 * R()), l = 128 + 92 * R(), off = 9 * R()
+		c.save(); c.translate(Math.min(Math.max(x0 + dx * t + k * off, HALF * 6 + 17), HALF * 7 - 17), Math.max(y0 + dy * t, 20)); c.rotate(a)
+		c.fillStyle = grey(l, 5); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(-w * 1.5, -L * 0.12, -w * 1.1, -L * 0.66, 0, -L); c.bezierCurveTo(w * 1.1, -L * 0.66, w * 1.5, -L * 0.12, 0, 0); c.fill()
+		c.strokeStyle = grey(Math.min(238, l + 24), 6); c.lineWidth = 0.6; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -L * 0.92); c.stroke()
+		c.restore()
+	}
+	c.restore()
+	// feathered leaves: a stalk with small leaflets in pairs, a dozen of them to a twig (acacia, ash, tree of heaven)
+	c.save(); c.beginPath(); c.rect(HALF * 7, 0, HALF, HALF); c.clip()
+	c.strokeStyle = 'rgb(118,104,80)'
+	const ribs = fan(HALF * 7, [[128, 254, 130, 70, 3], [128, 220, 70, 150, 2], [128, 206, 190, 142, 2]])
+	for (let i = 0; i < 40; i++) {
+		const [x0, y0, dx, dy] = ribs[i % 3], t = 0.2 + 0.8 * R(), k = i % 2 ? 1 : -1, a = Math.atan2(dx, -dy) + k * (0.25 + 1.15 * R()) * (1.15 - 0.5 * t), L = 62 + 30 * R(), l = 125 + 85 * R(), x = x0 + dx * t, y = y0 + dy * t, bend = k * 0.012 * R()
+		c.save(); c.translate(x, y); c.rotate(a)
+		c.strokeStyle = grey(l - 14, 6); c.lineWidth = 1; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -L); c.stroke()
+		for (let j = 1; j < 11; j++) for (const s of j === 10 ? [0] : [-1, 1]) {
+			const q = L * (0.1 + 0.09 * j), len = (13 + 3 * R()) * (1 - 0.35 * Math.abs(j / 10 - 0.45)), m = Math.min(232, l + 18 * (R() - 0.3))
+			c.save(); c.translate(bend * q * q, -q); c.rotate(s * (1.05 + 0.25 * R())); c.fillStyle = grey(m, 5)
+			c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-3.6, -len * 0.45, 0, -len); c.quadraticCurveTo(3.6, -len * 0.45, 0, 0); c.fill(); c.restore()
+		}
+		c.restore()
+	}
+	c.restore()
 	return c.getImageData(0, 0, CELL * CELLS, CELL).data
 }
 // its smaller copies by hand: averaged as usual, leaves would thin out with distance, so each keeps the share of the picture they cover
@@ -206,7 +257,7 @@ function leafMaterial() {
 
 const hash = n => { const v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v) }
 // leaves shade each other and came out about half as bright as the lumps, a dark patch round the camera seen from above
-const GAIN = { pine: 1.7, plane: 1.55, cypress: 1.5, olive: 1.95, palm: 1.6, shrub: 1.6 }
+const GAIN = { pine: 1.5, plane: 1.55, cypress: 1.5, olive: 1.95, palm: 1.6, shrub: 1.6, elm: 1.5, mulberry: 1.5, ash: 1.5, acacia: 1.5 }
 // trees: [{ x, z, h, r, hidden, leaf: 'pine' | 'plane' | 'cypress' | 'olive', tint: Color }]. Within `reach` m of the camera each has leaves,
 // within `full` m the full model, but no more than `most` trees, `mostFull` of them full: the nearest. In the thickest
 // parks (2,300 such trees within 250 m) the leaves therefore end sooner. update(camera position) -> true when what casts shadows changed
@@ -219,14 +270,35 @@ export function buildLeafTrees(trees, ground, { full = 90, reach = 250, load = 7
 		return false
 	}
 	const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), last = new THREE.Vector3(Infinity, 0, 0), c = new THREE.Color()
+	const WIDEST = { pine: 0.4, cypress: 0.24, elm: 0.5, ash: 0.5, plane: 0.5 } // crown radius over height: satellite crowns run together, and a shape pulled wide shows its cards
+	// trees that exist only as numbers in tiles (tiles.mjs: { near: InstancedMesh with userData.tags, tx, tz } of `size` m), { r, h } a tree's size at scale 1:
+	// 250,000 of them, looked through tile by tile, those near the camera lent an object
+	let crowds = null, lent = 0
+	const pool = []
+	const inReach = (t, x, z, r) => Math.hypot(Math.max(Math.abs(t.x - x) - crowds.size / 2, 0), Math.max(Math.abs(t.z - z) - crowds.size / 2, 0)) < r
+	function lend(cam, R) {
+		lent = 0
+		for (const t of crowds.tiles) {
+			if (!inReach(t, cam.x, cam.z, R)) continue
+			const M = t.near.instanceMatrix.array, C = t.near.instanceColor.array, K = t.near.userData.tags
+			for (let i = 0; i < t.near.count; i++) {
+				const o = i * 16, k = Math.hypot(M[o], M[o + 2]); if (!k) continue // left out: scaled to nothing
+				const d = Math.hypot(M[o + 12] - cam.x, M[o + 14] - cam.z); if (d >= R) continue
+				const p = pool[lent] ||= { tint: new THREE.Color() }; lent++
+				p.x = M[o + 12]; p.z = M[o + 14]; p.h = M[o + 5] * crowds.h; p.leaf = KINDS[K[i]]; p.r = Math.min(k * crowds.r, (WIDEST[p.leaf] || 0.56) * p.h); p.d = d; p.tint.fromArray(C, i * 3)
+				near.push(p)
+			}
+		}
+	}
 	const near = [] // the trees with leaves, nearest first: what stands behind them is hidden before it is painted
 	let sets = null, asked = false, stale = true, on = true
 	async function fetchThem() {
 		const r = await fetch(FILE)
 		if (!r.ok) throw new Error('HTTP ' + r.status)
-		const shapes = { ...readLeafTrees(await r.arrayBuffer()), palm: grown(palm), shrub: grown(shrub) }, material = leafMaterial(), made = {}
+		const shapes = { ...readLeafTrees(await r.arrayBuffer()), palm: grown(palm), shrub: grown(shrub) }; for (const [k, [from, was, cell]] of Object.entries(FROM)) shapes[k] = borrowed(shapes[from], was, cell)
+		const material = leafMaterial(), made = {}
 		for (const [kind, G] of Object.entries(shapes)) {
-			const n = trees.reduce((a, t) => a + (t.leaf === kind), 0)
+			const n = crowds ? Infinity : trees.reduce((a, t) => a + (t.leaf === kind), 0)
 			made[kind] = Object.fromEntries(Object.entries(G).map(([level, list]) => [level, list.map(g => {
 				const mesh = new THREE.InstancedMesh(g, material, Math.max(1, Math.min(n, level === 'full' ? mostFull : most)))
 				mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.setColorAt(0, new THREE.Color()); mesh.instanceColor.setUsage(THREE.DynamicDrawUsage)
@@ -240,7 +312,7 @@ export function buildLeafTrees(trees, ground, { full = 90, reach = 250, load = 7
 	}
 	function update(cam) {
 		if (!sets) {
-			if (!asked && cam.y - ground(cam.x, cam.z) < load && around(cam.x, cam.z, load, () => true)) { asked = true; fetchThem().catch(e => console.warn('trees stay plain:', e)) }
+			if (!asked && cam.y - ground(cam.x, cam.z) < load && (around(cam.x, cam.z, load, () => true) || crowds?.tiles.some(t => inReach(t, cam.x, cam.z, load)))) { asked = true; fetchThem().catch(e => console.warn('trees stay plain:', e)) }
 			return false
 		}
 		if (!stale && last.distanceToSquared(cam) < 9) return false
@@ -251,6 +323,7 @@ export function buildLeafTrees(trees, ground, { full = 90, reach = 250, load = 7
 		let R = on ? Math.sqrt(Math.max(reach * reach - dy * dy, 0)) : 0, fulls = 0
 		near.length = 0
 		if (R) around(cam.x, cam.z, R, a => { for (const t of a) { t.d = Math.hypot(t.x - cam.x, t.z - cam.z); if (!t.hidden && t.d < R) near.push(t) } })
+		if (R && crowds) lend(cam, R)
 		near.sort((a, b) => a.d - b.d)
 		if (near.length > most) { R = (near[most - 1].d + near[most].d) / 2; near.length = most } // the lumps begin between the two
 		uLeaf.value.set(cam.x, cam.z, R)
@@ -264,5 +337,5 @@ export function buildLeafTrees(trees, ground, { full = 90, reach = 250, load = 7
 			for (const a of [x.instanceMatrix, x.instanceColor]) { a.clearUpdateRanges(); a.addUpdateRange(0, x.count * a.itemSize); a.needsUpdate = true } }
 		return now > 0 || before > 0
 	}
-	return { group, update, refresh() { stale = true }, trees, get ready() { return !!sets }, show(v, o = {}) { on = v; full = o.full ?? full; reach = o.reach ?? reach; most = Math.min(o.most ?? most, 900); mostFull = Math.min(o.mostFull ?? mostFull, 240); stale = true } } // tests: show(false) the lumps again, or other distances
+	return { group, update, also(c) { crowds = c; stale = true }, refresh() { stale = true }, trees, get ready() { return !!sets }, show(v, o = {}) { on = v; full = o.full ?? full; reach = o.reach ?? reach; most = Math.min(o.most ?? most, 900); mostFull = Math.min(o.mostFull ?? mostFull, 240); stale = true } } // tests: show(false) the lumps again, or other distances
 }
