@@ -87,7 +87,6 @@ Checks, no packages needed (Node 24+): `node scripts/scan_flicker.mjs` (opens th
   - Жилой комплекс AZINKO: [model](https://3dwarehouse.sketchup.com/model/201d3b40a8fd237928d9312cf8e19ede) by Teymur H.
   - AZINKO: [model](https://3dwarehouse.sketchup.com/model/32f46273a19bd4f428d9312cf8e19ede) by Teymur H.
   - ARAL GROUP  ,ESRA PLAZA,   BAKI  AZERBAY: [model](https://3dwarehouse.sketchup.com/model/aec702aeb0476f997ea30b45d1e6f8c4) by Tural C.
-  - Ministry of Labour and Social Protection: [model](https://3dwarehouse.sketchup.com/model/b4de3e41343f1c162a3a2d6c0c07d411) by Teymur H.
   - AZURE Yeni Həyat: [model](https://3dwarehouse.sketchup.com/model/89b1b5d0c346f36aafbf15b2d31b847d) by MikeIvy
   - School 247 on Həsən Seyidzadə street: [model](https://3dwarehouse.sketchup.com/model/10ecef5a22b9495df916c17a8d98e70f) by Shaig Agayev
   - AFEN Plaza: [model](https://3dwarehouse.sketchup.com/model/11ef962d202dba0030929c39ef04fbc5) by SH M.
