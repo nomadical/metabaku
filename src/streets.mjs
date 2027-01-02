@@ -8,7 +8,7 @@ import * as THREE from 'three'
 import { NOISE } from './surfaceDetail.mjs?v=28'
 import { surfaceKind } from './surfaceWeather.mjs?v=4'
 import { streetArrays } from './streetsCore.mjs?v=9'
-export { key, lanesOf, travelHwOf, sideOf, hwOf, kerbLaneOf, streetArrays } from './streetsCore.mjs?v=9'
+export { key, lanesOf, travelHwOf, sideOf, hwOf, kerbLaneOf, oldCityTest, streetArrays } from './streetsCore.mjs?v=9'
 
 const ASPHALT_GLSL = `
 	float u = vRd.x, s = vRd.y, hw = vRd.z, clr = vRd.w;
@@ -64,8 +64,59 @@ const ASPHALT_GLSL = `
 const PAVE_GLSL = `
 	float u = vPv.x, a = vPv.y, kind = vPv.z;
 	float dist = length(vViewPosition), near = 1.0 - smoothstep(150.0, 700.0, dist);
-	if (kind > 3.5) {
-		// the Old City's lanes (kind 4): worn Absheron limestone setts, about 0.35 x 0.25 m in staggered rows,
+	if (kind > 3.5 && uOldAt.z > 0.5) {
+		// the Old City (kind 4) as oldLanesCore.mjs maps it: which way this spot belongs to, how far along and across it, how far the wall is
+		vec2 p = sdW.xz - uOldAt.xy, px2 = fwidth(sdW.xz); float px = max(px2.x, px2.y), u = 0.0, s = 0.0, best = 1e3, hw = 1.2, seed = 0.5, lane = 1.6, type = 3.0, wall = 4.0; vec2 dir = vec2(1.0, 0.0);
+		ivec2 c = ivec2(floor(p));
+		if (c.x >= 0 && c.y >= 0 && c.x < int(uOldAt.z) - 1 && c.y < int(uOldAt.w) - 1) {
+			ivec4 m = texelFetch(uOld, c, 0); int per = int(uOldAt.z) / 2; vec2 o = p - uOldMid;
+			for (int k = 0; k < 2; k++) {
+				int n = (k == 0 ? m.x : m.y) - 1; if (n < 0) continue;
+				ivec2 at = ivec2((n % per) * 2, int(uOldAt.w) + n / per); vec4 ab = vec4(texelFetch(uOld, at, 0)) * 0.01; ivec4 q = texelFetch(uOld, at + ivec2(1, 0), 0);
+				vec2 d = ab.zw - ab.xy; float L = length(d); d /= L; vec2 r = o - ab.xy; float t = dot(r, d), far = length(r - d * clamp(t, 0.0, L)) - (q.x == 1 ? float(q.y) * 0.01 : 0.9);
+				if (far < best) { best = far; dir = d; u = t + float(q.z) * 0.1; s = dot(r, vec2(-d.y, d.x)); type = float(q.x); hw = float(q.y) * 0.01; seed = float(q.w / 10) * 0.001; lane = 1.0 + float(q.w % 10) / 3.0; }
+			}
+			vec2 g = p - 0.5; ivec2 b = ivec2(floor(g)); vec2 f = g - vec2(b); b = max(b, ivec2(0)); // the wall's distance, smooth
+			wall = 0.01 * mix(mix(float(texelFetch(uOld, b, 0).z), float(texelFetch(uOld, b + ivec2(1, 0), 0).z), f.x), mix(float(texelFetch(uOld, b + ivec2(0, 1), 0).z), float(texelFetch(uOld, b + ivec2(1, 1), 0).z), f.x), f.y);
+		}
+		float as = abs(s), blot = sdNoise(sdW.xz / 1.9), big = sdFbm(sdW.xz / 19.0), fine = sdNoise(sdW.xz * 9.0), close = 1.0 - smoothstep(6.0, 18.0, dist), grit = mix(0.5, sdNoise(sdW.xz * 75.0), close);
+		// what lies here: 0 setts, 1 slabs, 2 a band of pale blocks along the way
+		float what = type > 2.5 && type < 3.5 ? 1.0 : 0.0, side = 1.0; vec2 sz = vec2(0.5, 0.78);
+		if (type < 1.5) { if (as > hw) what = 1.0; else if (abs(as - lane - 0.1) < 0.17 || as > hw - 0.2) what = 2.0; }
+		else if (type < 2.5) { if (hw > 1.5 && abs(as - hw) < 0.15) what = 2.0; }
+		else if (type > 3.5 && as < 0.62) { what = 1.0; sz = vec2(0.72, 0.62); }
+		if (type > 1.5 && what < 0.5 && wall < 0.34) { what = 2.0; } // a course of slabs at the walls' foot
+		vec3 col; float rough = 0.9; vec2 lean = vec2(0.0);
+		if (what < 0.5) { // basalt setts in rows across the way, the rows a little crooked, each stone rounded off and polished
+			float v = (u + 0.07 * (sdNoise(vec2(s * 0.9, u * 0.35)) - 0.5) + 0.012 * s * s * step(s * s, 16.0)) / 0.128, row = floor(v), x = s / 0.19 + sdHash(vec2(row, seed * 77.0)) * 0.6 + 0.5 * mod(row, 2.0); vec2 id = vec2(floor(x), row), f = vec2(fract(x) - 0.5, fract(v) - 0.5) * vec2(0.19, 0.128);
+			float r = sdHash(id * 0.731 + 3.7), r2 = sdHash(id * 1.37 + 11.1), blur = smoothstep(0.035, 0.11, px); vec2 e = vec2(0.095, 0.064) - abs(f) - 0.006 * r2; float ed = min(e.x, e.y) - 0.012 * (1.0 - smoothstep(0.0, 0.03, max(e.x, e.y))), joint = 1.0 - smoothstep(0.005 - px * 0.5, 0.011 + px * 0.5, ed);
+			vec3 st = mix(vec3(0.112, 0.108, 0.100), vec3(0.215, 0.204, 0.186), r); st = mix(st, vec3(0.215, 0.175, 0.14), step(0.88, r2) * 0.8); vec3 sand = vec3(0.150, 0.130, 0.098) * mix(0.55, 1.2, big);
+			col = mix(mix(st * mix(0.82, 1.2, grit) * mix(0.9, 1.1, fine), sand, joint * 0.85), vec3(0.158, 0.149, 0.134), blur);
+			rough = mix(mix(0.58, 0.95, joint), 0.78, blur);
+			lean = (vec2(r, r2) - 0.5) * 0.09 * (1.0 - blur) + sign(f) * (1.0 - smoothstep(0.004, 0.03, e)) * 0.42 * (1.0 - blur) * (1.0 - joint);
+		} else { // limestone: slabs in rows across, or blocks along
+			vec2 q = what > 1.5 ? vec2(u, 0.0) : vec2(s, u); float row = what > 1.5 ? 5.0 : floor(q.y / sz.x), len = what > 1.5 ? 0.52 : sz.y * (0.75 + 0.5 * sdHash(vec2(row, seed * 31.0))), x = q.x / len + sdHash(vec2(row * 1.3, seed * 13.0 + 2.0)); vec2 id = vec2(floor(x), row);
+			if (type > 3.5 && what < 1.5) { x = (s + 0.62) / 1.24; id.x = 0.0; len = 1.24; }
+			float ex = (0.5 - abs(fract(x) - 0.5)) * len, ey = what > 1.5 ? 1.0 : (0.5 - abs(fract(q.y / sz.x) - 0.5)) * sz.x, ed = min(ex, ey), r = sdHash(id * 1.93 + 4.1), r2 = sdHash(id * 0.77 + 19.0), blur = smoothstep(0.05, 0.3, px);
+			col = mix(vec3(0.43, 0.36, 0.265), vec3(0.56, 0.43, 0.28), 0.2 + 0.7 * r) * mix(mix(0.8, 1.12, r2), 1.0, blur);
+			float vein = sdNoise(vec2(dot(q, vec2(0.8, 0.6)) * 13.0 + 3.0 * fine, dot(q, vec2(-0.6, 0.8)) * 1.6) + r * 50.0); col *= 1.0 - 0.38 * step(0.84, r2) * smoothstep(0.5, 0.7, vein) * (1.0 - blur); // now and then a banded one
+			float joint = (1.0 - smoothstep(0.004, 0.004 + max(px, 0.004), ed)) * min(1.0, 0.012 / max(px, 0.001)), worn = (1.0 - smoothstep(0.0, 0.04, ed + 0.03 * (fine - 0.4))) * (1.0 - blur);
+			col *= mix(1.0, 0.36, joint) * mix(1.0, 0.86, worn) * mix(0.84, 1.14, grit) * mix(0.9, 1.08, fine);
+			if (r > 0.93) { float k = abs(fract(x) - 0.5 + (q.y / sz.x - row - 0.5) * (r2 - 0.5) * 0.8 + 0.06 * (fine - 0.5)) * len; col *= 1.0 - 0.5 * (1.0 - smoothstep(0.002, 0.003 + px, k)) * (1.0 - blur); } // cracked
+			rough = mix(0.84, 0.66, smoothstep(0.45, 0.8, blot)); lean = (vec2(r, r2) - 0.5) * 0.035 * (1.0 - blur);
+		}
+		// covers of cast iron, and across the streets a grille for the rain
+		if (type > 0.5) {
+			float n = floor(u / 21.0), r = sdHash(vec2(n, seed * 91.0)); vec2 m = vec2(s - (r - 0.5) * (type < 1.5 ? 2.0 : 0.4), u - (n + 0.25 + 0.5 * r) * 21.0); float d = length(m);
+			if (d < 0.35 && r > 0.3) { float rib = mix(step(0.5, fract(d * 15.0)) * step(0.35, fract(atan(m.y, m.x) * 2.55)), 0.4, smoothstep(0.004, 0.02, px)); col = d > 0.305 ? vec3(0.2, 0.185, 0.16) : vec3(0.085, 0.08, 0.074) * mix(0.75, 1.4, rib) * mix(0.8, 1.2, blot); rough = 0.55; lean = vec2(0.0); }
+			if (type < 1.5 && as < hw - 0.05) { float g = u - (floor(u / 43.0) + 0.35 + 0.3 * seed) * 43.0; if (abs(g) < 0.17) { float slot = mix(step(0.45, fract(s / 0.055)) * step(abs(g), 0.12), 0.45, smoothstep(0.01, 0.04, px)); col = mix(vec3(0.10, 0.095, 0.09), vec3(0.012), slot); rough = 0.6; lean = vec2(0.0); } }
+		}
+		col *= mix(0.84, 1.08, big) * mix(0.9, 1.06, blot); // patches, old repairs
+		col *= mix(0.66, 1.0, smoothstep(0.0, 0.5, wall + 0.18 * (fine - 0.5))); col = mix(col, col * vec3(0.72, 0.8, 0.58), (1.0 - smoothstep(0.05, 0.3, wall + 0.2 * (blot - 0.5))) * smoothstep(0.45, 0.7, big)); // damp and green at the walls' foot
+		col *= 1.0 - 0.28 * smoothstep(0.87, 0.9, sdNoise(sdW.xz * 5.3 + 7.0)) * close; // trodden gum
+		diffuseColor.rgb = col; ocRough = rough; ocLean = vec2(-dir.y, dir.x) * lean.x + dir * lean.y;
+	} else if (kind > 3.5) {
+		// before that map is there (?plainlanes): worn Absheron limestone setts, about 0.35 x 0.25 m in staggered rows,
 		// each its own shade, dark sand in the joints, smoothed and darkened down the middle where people walk
 		vec2 q = sdW.xz / vec2(0.36, 0.26);
 		vec2 qw = fwidth(q); float fine = smoothstep(0.3, 0.8, max(qw.x, qw.y)); // setts smaller than a pixel: their average
@@ -93,7 +144,12 @@ const PAVE_GLSL = `
 	}
 `
 
-function patch(mat, attrs, body, key) {
+// the Old City's map (oldLanesCore.mjs): whole numbers, a cell a metre. x0, z0, cells across and down; its middle from there
+const whole = (data, w, h) => { const t = new THREE.DataTexture(data, w, h, THREE.RGBAIntegerFormat, THREE.ShortType); t.internalFormat = 'RGBA16I'; t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true; return t }
+const OLD = { uOld: { value: whole(new Int16Array(4), 1, 1) }, uOldAt: { value: new THREE.Vector4() }, uOldMid: { value: new THREE.Vector2() } }
+export function oldCityPaving({ data, w, h, rows, x0, z0, cx, cz }) { OLD.uOld.value.dispose(); OLD.uOld.value = whole(data, w, h + rows); OLD.uOldAt.value.set(x0, z0, w, h); OLD.uOldMid.value.set(cx - x0, cz - z0) }
+
+function patch(mat, attrs, body, key, old = false) {
 	mat.onBeforeCompile = (sh) => {
 		const decl = attrs.map(([n, t]) => `varying ${t} v${n.slice(1)};`).join('\n')
 		sh.vertexShader = sh.vertexShader
@@ -102,6 +158,11 @@ function patch(mat, attrs, body, key) {
 		sh.fragmentShader = sh.fragmentShader
 			.replace('#include <common>', '#include <common>\nvarying vec3 sdW;\n' + decl + '\n' + NOISE)
 			.replace('#include <color_fragment>', '#include <color_fragment>\n{' + body + '}')
+		if (!old) return
+		Object.assign(sh.uniforms, OLD)
+		sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform highp isampler2D uOld; uniform vec4 uOldAt; uniform vec2 uOldMid; float ocRough = -1.0; vec2 ocLean = vec2(0.0);')
+			.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = ocRough < 0.0 ? roughness : ocRough;')
+			.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (ocRough >= 0.0) normal = normalize(normal + (viewMatrix * vec4(ocLean.x, 0.0, ocLean.y, 0.0)).xyz);')
 	}
 	mat.customProgramCacheKey = () => key
 }
@@ -119,7 +180,7 @@ export function streetMaterials() {
 	const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x2c2e32, roughness: 0.93, envMapIntensity: 0.3 })
 	patch(asphaltMat, [['aRd', 'vec4'], ['aRx', 'vec4']], ASPHALT_GLSL, 'streets-asphalt')
 	const paveMat = new THREE.MeshStandardMaterial({ color: 0x8f8a80, roughness: 0.9, envMapIntensity: 0.3 })
-	patch(paveMat, [['aPv', 'vec3']], PAVE_GLSL, 'streets-pave')
+	patch(paveMat, [['aPv', 'vec3']], PAVE_GLSL, 'streets-pave', true)
 	surfaceKind(asphaltMat, 'road'); surfaceKind(paveMat, 'pave')
 	return { asphaltMat, paveMat }
 }
