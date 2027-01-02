@@ -6,7 +6,7 @@ import { fetchJSON } from './packed.mjs?v=4'
 import { clearPaving } from './nizamiCore.mjs?v=6'
 import { elevationProfiles } from './elevationCore.mjs?v=9'
 import { makeGround } from './groundSample.mjs?v=5'
-import { kerbs } from './kerbsCore.mjs?v=2'
+import { kerbs } from './kerbsCore.mjs?v=3'
 
 let ready = null, relief = () => 0
 async function begin(m) {

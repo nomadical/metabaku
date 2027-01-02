@@ -2,7 +2,7 @@
 // kerbsCore.mjs in a worker), over the flat ones of streets.mjs. They rise out of those as somebody comes near (REACH) and sink again
 // behind, so nothing jumps. up(x, z, y): how much higher than y one stands there just now, for the people. Not on phones or in light mode.
 import * as THREE from 'three'
-import { CELL, heightAt } from './kerbsCore.mjs?v=2'
+import { CELL, heightAt } from './kerbsCore.mjs?v=3'
 import { NOISE } from './surfaceDetail.mjs?v=28'
 import { surfaceKind } from './surfaceWeather.mjs?v=4'
 
@@ -127,7 +127,7 @@ export function createKerbs({ scene, ground, setup, houses = () => [], trees = [
 	for (const t of trees) { const k = key(Math.floor(t[0] / CELL), Math.floor(t[1] / CELL)), L = woods.get(k); if (L) L.push(t); else woods.set(k, [t]) }
 	let worker = null, busy = false, dirty = true, on = false, failed = 0
 	try {
-		worker = new Worker(new URL('./kerbsWorker.mjs?v=2', import.meta.url), { type: 'module' }); worker.postMessage(setup)
+		worker = new Worker(new URL('./kerbsWorker.mjs?v=3', import.meta.url), { type: 'module' }); worker.postMessage(setup)
 		worker.onerror = e => { e.preventDefault(); console.warn('kerbsWorker', e.message); worker.terminate(); worker = null }
 		worker.onmessage = ({ data: d }) => { busy = false; dirty = true; const c = cells.get(key(d.i, d.j)); if (d.error) { failed++; console.warn('kerbsWorker', d.error) } if (c) { c.state = 'here'; if (d.cell) show(c, d.cell) } }
 	} catch (e) { console.warn('kerbs:', e.message); worker = null }
