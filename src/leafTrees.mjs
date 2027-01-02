@@ -9,7 +9,7 @@ import { wear } from './surfaceScan.mjs?v=2'
 import { palm, shrub } from './leafShapes.mjs?v=1'
 import { KINDS } from './treeKinds.mjs?v=1'
 
-const FILE = new URL('../data/models/leaf_trees.bin?v=5', import.meta.url)
+const FILE = new URL('../data/models/leaf_trees.bin?v=6', import.meta.url), SHEET = new URL('../data/models/leaf_sheet.png?v=1', import.meta.url)
 const KIND = { pinus: 'pine', cedrus: 'pine', platanus: 'plane', acer: 'plane', cupressus: 'cypress', mediterranean: 'cypress', leylandi: 'cypress', olea: 'olive', elaeagnus: 'olive',
 	ailanthus: 'ash', fraxinus: 'ash', juglans: 'ash', robinia: 'ash', gleditsia: 'ash', acacia: 'acacia', albizia: 'acacia', sophora: 'acacia', styphnolobium: 'acacia', melia: 'acacia', koelreuteria: 'acacia', pistacia: 'acacia' } // 'Mediterranean cypress', 'Leylandi': as the register writes them
 export const LEAFY = new URLSearchParams(globalThis.location?.search ?? '').get('trees') !== 'plain'
@@ -29,25 +29,6 @@ const folding = sh => {
 	sh.uniforms.uLeaf = uLeaf
 	sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 uLeaf;').replace('#include <project_vertex>', FOLD + '\n#include <project_vertex>')
 }
-// trees that borrow another's branches, with leaves of their own (a picture of the sheet) and plain grey-brown bark
-const FROM = { elm: ['plane', 1, 6], mulberry: ['olive', 3, 6], ash: ['plane', 1, 7], acacia: ['olive', 3, 7] }
-function borrowed(G, was, cell) {
-	return Object.fromEntries(Object.entries(G).map(([level, list]) => [level, list.map(g0 => {
-		const g = new THREE.BufferGeometry(), uv = g0.attributes.uv.clone(), col = g0.attributes.color.clone(), bark = g0.attributes.bark
-		for (const k of ['normal', 'bark']) g.setAttribute(k, g0.attributes[k]) // shared
-		const pos = was === 3 ? g0.attributes.position.clone() : g0.attributes.position
-		g.setAttribute('position', pos)
-		if (was === 3) for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), t = Math.min(1, y / 0.1); pos.setY(i, y + 0.31 * t * t * (3 - 2 * t) * (1 - y)) } // street trees are pruned: a clear trunk, where the olive forks at the knee
-		const low = i => !bark.getX(i) && g0.attributes.position.getY(i) < 0.17, I = g0.index.array // and no twigs hanging down to the knee
-		g.setIndex(was === 3 ? new THREE.BufferAttribute(I.filter((_, i) => { const t = i - i % 3; return !low(I[t]) && !low(I[t + 1]) && !low(I[t + 2]) }), 1) : g0.index)
-		for (let i = 0; i < uv.count; i++) {
-			if (bark.getX(i)) { const l = (col.getX(i) + col.getY(i) + col.getZ(i)) / 3, k = 0.075 + l * 0.34; col.setXYZ(i, k * 1.12, k * 0.9, k * 0.72) }
-			else if (uv.getY(i) > 0.01 || Math.abs(uv.getX(i) - 0.5) > 0.01) uv.setX(i, uv.getX(i) + (cell - was) / CELLS)
-		}
-		g.setAttribute('uv', uv); g.setAttribute('color', col)
-		return g
-	})]))
-}
 
 // the lumps' material and their shadows', for the trees that have leaves near by; sway: for lumps taller than one metre, see toon.mjs
 export function foldingLumps(material, sway1 = 1) {
@@ -60,93 +41,36 @@ export function foldingLumps(material, sway1 = 1) {
 	return { material: m, depth }
 }
 
-// the file was made for a sheet of four pictures side by side, now there are CELLS; the plain spot in its middle stays the middle
-const sheet = a => { for (let i = 0; i < a.count; i++) if (a.getY(i) > 0.01 || Math.abs(a.getX(i) - 0.5) > 0.01) a.setX(i, a.getX(i) * 4 / CELLS) }
 const grown = f => { const make = (seed, light) => { const S = f(seed, light, f === palm ? 4 : 5, CELLS), g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', S.pos, 3], ['normal', S.nor, 3], ['uv', S.uv, 2], ['color', S.col, 3], ['bark', S.bark, 1]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); g.setIndex(S.idx); return g }
 	return { full: [7, 41].map(s => make(s, false)), light: [7, 41].map(s => make(s, true)) } }
 
 export function readLeafTrees(buf) {
 	const dv = new DataView(buf)
-	if (dv.getUint32(0) !== 0x4c545231) throw new Error('leaf trees: bad header') // 'LTR1'
+	if (dv.getUint32(0) !== 0x4c545232) throw new Error('leaf trees: bad header') // 'LTR2'
 	const len = dv.getUint32(4, true), { models } = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, len))), out = {}
 	for (const { name, light, nv, nt, at } of models) {
 		let o = 8 + len + at
 		const take = (T, n) => { const a = new T(buf, o, n); o += Math.ceil(a.byteLength / 4) * 4; return a }
-		const P = take(Int16Array, nv * 3), I = take(Uint16Array, nt * 3), N = take(Int8Array, nv * 3), U = take(Uint8Array, nv * 2), C = take(Uint8Array, nv * 3), B = take(Uint8Array, nv)
+		const P = take(Int16Array, nv * 3), I = take(Uint16Array, nt * 3), N = take(Int8Array, nv * 3), U = take(Uint16Array, nv * 2), C = take(Uint8Array, nv * 3), B = take(Uint8Array, nv)
 		const g = new THREE.BufferGeometry(), set = (k, a, n, by) => g.setAttribute(k, new THREE.BufferAttribute(Float32Array.from(a, v => v / by), n))
-		set('position', P, 3, 16000); set('normal', N, 3, 127); set('uv', U, 2, 255); sheet(g.attributes.uv); set('color', C, 3, 150); set('bark', B, 1, 1)
+		set('position', P, 3, 16000); set('normal', N, 3, 127); set('uv', U, 2, 65535); set('color', C, 3, 150); set('bark', B, 1, 1)
 		g.setIndex(new THREE.BufferAttribute(I.slice(), 1))
 		;((out[name] ||= { full: [], light: [] })[light ? 'light' : 'full']).push(g)
 	}
 	return out
 }
 
-// The leaves, painted here side by side: a pine shoot in needles, a twig of plane leaves, a cypress spray, a twig of olive
-// leaves, a palm's frond, a privet twig, a mulberry's oval leaves, an acacia's feathered ones, all growing up from the bottom edge; near white, since each tree brings its own green
-const CELL = 512, CELLS = 8, HALF = 256 // painted in units of half a pixel's worth: 256 to a picture
-function paintLeaves() {
+// The leaves, side by side, all growing up from the bottom edge, near white, since each tree brings its own green: the trees' twigs as
+// TreeGen draws them (data/models/leaf_sheet.png, scripts/build_leaf_trees.mjs: pine, plane, cypress, olive, then two left empty, mulberry,
+// acacia, elm, ash), and painted here into the two empty ones a palm's frond and a privet twig
+const CELL = 512, CELLS = 10, HALF = 256 // painted in units of half a pixel's worth: 256 to a picture
+function paintLeaves(twigs) {
 	const cv = document.createElement('canvas'); cv.width = CELL * CELLS; cv.height = CELL
 	const c = cv.getContext('2d', { willReadFrequently: true })
 	let s = 7
 	const R = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296 }, grey = (l, warm = 0) => `rgb(${l + warm},${l},${l - 22 - warm})`
+	c.drawImage(twigs, 0, 0)
 	c.lineCap = 'round'; c.scale(CELL / HALF, CELL / HALF)
-	// a branch end: straight shoots fanning out from the foot, each a narrow brush of needles that ends in a point, so
-	// that small and far away the edge still is a row of points
-	const shoot = (a, len) => {
-		const sa = Math.sin(a), ca = Math.cos(a), n = Math.round(len * 1.25)
-		for (let i = 0; i < n; i++) {
-			const t = 0.12 + 0.88 * i / n, b = a + (i % 2 ? 1 : -1) * (0.35 + 0.55 * R()) * (1.15 - 0.65 * t), L = (30 + 16 * R()) * (1 - 0.3 * t), x = 128 + sa * len * t, y = 256 - ca * len * t
-			c.strokeStyle = grey(95 + 60 * t + 95 * R(), 5); c.lineWidth = 1.1 + 0.7 * R()
-			c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.sin(b) * L, y - Math.cos(b) * L); c.stroke()
-		}
-	}
-	c.save(); c.beginPath(); c.rect(0, 0, HALF, HALF); c.clip()
-	for (const [a, l] of [[-0.98, 104], [0.92, 116], [-0.72, 152], [0.66, 138], [-0.46, 160], [0.42, 184], [-0.22, 206], [0.2, 176], [-0.02, 214]]) shoot(a, l)
-	c.restore()
-	// a plane's leaf: five pointed lobes, the middle one longest
-	const leaf = (x, y, a, r) => {
-		c.save(); c.translate(x, y); c.rotate(a)
-		const l = 165 + 80 * R(), P = [[0, 0], [-0.5, 0.02], [-0.92, -0.2], [-0.52, -0.42], [-0.72, -0.86], [-0.3, -0.72], [0, -1.25], [0.3, -0.72], [0.72, -0.86], [0.52, -0.42], [0.92, -0.2], [0.5, 0.02]]
-		c.fillStyle = grey(l, 4); c.beginPath(); P.forEach(([u, v], i) => c[i ? 'lineTo' : 'moveTo'](u * r, v * r)); c.closePath(); c.fill()
-		c.strokeStyle = grey(l + 22, 6); c.lineWidth = 0.6
-		for (const [u, v] of [[0, -1.1], [-0.62, -0.72], [0.62, -0.72], [-0.75, -0.18], [0.75, -0.18]]) { c.beginPath(); c.moveTo(0, 0); c.lineTo(u * r, v * r); c.stroke() }
-		c.restore()
-	}
-	c.save(); c.beginPath(); c.rect(HALF, 0, HALF, HALF); c.clip()
-	c.strokeStyle = 'rgb(128,112,84)'
-	const twigs = [[384, 254, 384, 40, 3.4], [384, 215, 306, 150, 2.4], [384, 205, 462, 146, 2.4], [384, 150, 318, 74, 2], [384, 140, 450, 70, 2]]
-	for (const [x0, y0, x1, y1, w] of twigs) { c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke() }
-	// leaves the size they are, a hand across on a spray of a metre and a half: in tufts along the twigs, sky between the tufts
-	for (let i = 0; i < 150; i++) {
-		const [x0, y0, x1, y1] = twigs[i % 5], t = 0.18 + 0.86 * R(), a = R() * Math.PI * 2, d = 26 * Math.sqrt(R()) * (0.7 + 0.5 * t), x = x0 + (x1 - x0) * t + Math.cos(a) * d, y = y0 + (y1 - y0) * t + Math.sin(a) * d
-		leaf(Math.min(Math.max(x, HALF + 15), HALF * 2 - 15), Math.min(Math.max(y, 17), 236), (R() - 0.5) * 2.4 + Math.cos(a) * 0.8, 10.5 + 5.5 * R())
-	}
-	c.restore()
-	// a cypress spray: a plume of short upright twigs, all scales, no single leaf to be seen
-	c.save(); c.beginPath(); c.rect(HALF * 2, 0, HALF, HALF); c.clip()
-	const twig = (x, y, a, len, w) => {
-		for (let i = 0, n = Math.round(len / 3.2); i < n; i++) {
-			const t = i / n, b = a + (i % 2 ? 1 : -1) * (0.35 + 0.3 * R()), L = (15 + 9 * R()) * (1.1 - 0.7 * t), px = x + Math.sin(a) * len * t, py = y - Math.cos(a) * len * t
-			c.strokeStyle = grey(105 + 60 * t + 80 * R(), 4); c.lineWidth = w * (0.8 + 0.5 * R())
-			c.beginPath(); c.moveTo(px, py); c.lineTo(px + Math.sin(b) * L, py - Math.cos(b) * L); c.stroke()
-		}
-	}
-	for (let i = 0; i < 26; i++) { const t = i / 25, k = i % 2 ? 1 : -1; twig(640 + k * (8 + 30 * R()) * (1 - t), 252 - 150 * t, k * (0.12 + 0.62 * R()) * (1 - 0.65 * t), (62 + 46 * R()) * (1 - 0.15 * t), 4.2) }
-	twig(640, 254, 0, 232, 4.6)
-	c.restore()
-	// an olive twig: narrow leaves in pairs, grey-green, some showing their silver underside
-	c.save(); c.beginPath(); c.rect(HALF * 3, 0, HALF, HALF); c.clip()
-	for (const [a, len] of [[-1, 120], [0.96, 126], [-0.62, 172], [0.58, 164], [-0.28, 204], [0.26, 196], [0, 214]]) {
-		c.strokeStyle = 'rgb(140,130,112)'; c.lineWidth = 2
-		c.beginPath(); c.moveTo(896, 254); c.lineTo(896 + Math.sin(a) * len, 254 - Math.cos(a) * len); c.stroke()
-		for (let i = 0, n = Math.round(len / 7); i < n; i++) {
-			const t = 0.16 + 0.84 * i / (n - 1), b = a + (i % 2 ? 1 : -1) * (0.5 + 0.55 * R()) * (1.1 - 0.75 * t), L = 32 + 14 * R(), l = R() < 0.22 ? 212 : 130 + 60 * R()
-			c.save(); c.translate(896 + Math.sin(a) * len * t, 254 - Math.cos(a) * len * t); c.rotate(b)
-			c.fillStyle = `rgb(${l},${l},${l - 8})`; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-5.6, -L * 0.5, 0, -L); c.quadraticCurveTo(5.6, -L * 0.5, 0, 0); c.fill()
-			c.restore()
-		}
-	}
-	c.restore()
 	// a palm's frond: the rib up the middle, narrow leaflets to both sides, longest a third of the way up
 	c.save(); c.beginPath(); c.rect(HALF * 4, 0, HALF, HALF); c.clip()
 	for (let i = 0; i < 128; i++) {
@@ -169,41 +93,12 @@ function paintLeaves() {
 		}
 	}
 	c.restore()
-	// oval leaves with a point, a finger long, hanging in two rows from thin twigs (mulberry, elm)
-	const fan = (o, list) => list.map(([x0, y0, x1, y1, w]) => { c.lineWidth = w; c.beginPath(); c.moveTo(o + x0, y0); c.lineTo(o + x1, y1); c.stroke(); return [o + x0, y0, x1 - x0, y1 - y0] })
-	c.save(); c.beginPath(); c.rect(HALF * 6, 0, HALF, HALF); c.clip()
-	c.strokeStyle = 'rgb(112,98,76)'
-	const thin = fan(HALF * 6, [[128, 254, 126, 26, 3], [128, 226, 40, 168, 2], [128, 214, 214, 160, 2], [127, 168, 52, 84, 1.8], [127, 156, 204, 78, 1.8], [127, 110, 84, 30, 1.5], [127, 104, 170, 28, 1.5]])
-	for (let i = 0; i < 168; i++) {
-		const [x0, y0, dx, dy] = thin[i % 7], t = 0.14 + 0.88 * R(), k = i % 2 ? 1 : -1, a = Math.atan2(dx, -dy) + k * (0.7 + 0.7 * R()), L = 17 + 9 * R(), w = L * (0.3 + 0.07 * R()), l = 128 + 92 * R(), off = 9 * R()
-		c.save(); c.translate(Math.min(Math.max(x0 + dx * t + k * off, HALF * 6 + 17), HALF * 7 - 17), Math.max(y0 + dy * t, 20)); c.rotate(a)
-		c.fillStyle = grey(l, 5); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(-w * 1.5, -L * 0.12, -w * 1.1, -L * 0.66, 0, -L); c.bezierCurveTo(w * 1.1, -L * 0.66, w * 1.5, -L * 0.12, 0, 0); c.fill()
-		c.strokeStyle = grey(Math.min(238, l + 24), 6); c.lineWidth = 0.6; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -L * 0.92); c.stroke()
-		c.restore()
-	}
-	c.restore()
-	// feathered leaves: a stalk with small leaflets in pairs, a dozen of them to a twig (acacia, ash, tree of heaven)
-	c.save(); c.beginPath(); c.rect(HALF * 7, 0, HALF, HALF); c.clip()
-	c.strokeStyle = 'rgb(118,104,80)'
-	const ribs = fan(HALF * 7, [[128, 254, 130, 70, 3], [128, 220, 70, 150, 2], [128, 206, 190, 142, 2]])
-	for (let i = 0; i < 40; i++) {
-		const [x0, y0, dx, dy] = ribs[i % 3], t = 0.2 + 0.8 * R(), k = i % 2 ? 1 : -1, a = Math.atan2(dx, -dy) + k * (0.25 + 1.15 * R()) * (1.15 - 0.5 * t), L = 62 + 30 * R(), l = 125 + 85 * R(), x = x0 + dx * t, y = y0 + dy * t, bend = k * 0.012 * R()
-		c.save(); c.translate(x, y); c.rotate(a)
-		c.strokeStyle = grey(l - 14, 6); c.lineWidth = 1; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -L); c.stroke()
-		for (let j = 1; j < 11; j++) for (const s of j === 10 ? [0] : [-1, 1]) {
-			const q = L * (0.1 + 0.09 * j), len = (13 + 3 * R()) * (1 - 0.35 * Math.abs(j / 10 - 0.45)), m = Math.min(232, l + 18 * (R() - 0.3))
-			c.save(); c.translate(bend * q * q, -q); c.rotate(s * (1.05 + 0.25 * R())); c.fillStyle = grey(m, 5)
-			c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-3.6, -len * 0.45, 0, -len); c.quadraticCurveTo(3.6, -len * 0.45, 0, 0); c.fill(); c.restore()
-		}
-		c.restore()
-	}
-	c.restore()
 	return c.getImageData(0, 0, CELL * CELLS, CELL).data
 }
 // its smaller copies by hand: averaged as usual, leaves would thin out with distance, so each keeps the share of the picture they cover
 const CUT = 0.4
-function leafTexture() {
-	const px = paintLeaves(), W = CELL * CELLS, all = [...Array(CELLS).keys()]
+function leafTexture(twigs) {
+	const px = paintLeaves(twigs), W = CELL * CELLS, all = [...Array(CELLS).keys()]
 	let w = W, h = CELL, a = new Float32Array(w * h * 4)
 	for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = ((h - 1 - y) * w + x) * 4, o = (y * w + x) * 4, k = px[i + 3] / 255; a[o] = px[i] * k; a[o + 1] = px[i + 1] * k; a[o + 2] = px[i + 2] * k; a[o + 3] = k }
 	// one quarter's own pixels; the last copies are narrower than four, and quarters share them
@@ -236,8 +131,8 @@ function leafTexture() {
 	t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true
 	return t
 }
-function leafMaterial() {
-	const m = swaying(new THREE.MeshStandardMaterial({ map: leafTexture(), alphaTest: CUT, alphaToCoverage: true, vertexColors: true, roughness: 0.85, side: THREE.DoubleSide, envMapIntensity: 0.3 }))
+function leafMaterial(twigs) {
+	const m = swaying(new THREE.MeshStandardMaterial({ map: leafTexture(twigs), alphaTest: CUT, alphaToCoverage: true, vertexColors: true, roughness: 0.85, side: THREE.DoubleSide, envMapIntensity: 0.3 }))
 	const sway = m.onBeforeCompile, key = m.customProgramCacheKey()
 	m.onBeforeCompile = sh => {
 		sway(sh)
@@ -293,10 +188,10 @@ export function buildLeafTrees(trees, ground, { full = 90, reach = 250, load = 7
 	const near = [] // the trees with leaves, nearest first: what stands behind them is hidden before it is painted
 	let sets = null, asked = false, stale = true, on = true
 	async function fetchThem() {
-		const r = await fetch(FILE)
+		const [r, twigs] = await Promise.all([fetch(FILE), new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('no leaf sheet')); i.src = SHEET })])
 		if (!r.ok) throw new Error('HTTP ' + r.status)
-		const shapes = { ...readLeafTrees(await r.arrayBuffer()), palm: grown(palm), shrub: grown(shrub) }; for (const [k, [from, was, cell]] of Object.entries(FROM)) shapes[k] = borrowed(shapes[from], was, cell)
-		const material = leafMaterial(), made = {}
+		const shapes = { ...readLeafTrees(await r.arrayBuffer()), palm: grown(palm), shrub: grown(shrub) }
+		const material = leafMaterial(twigs), made = {}
 		for (const [kind, G] of Object.entries(shapes)) {
 			const n = crowds ? Infinity : trees.reduce((a, t) => a + (t.leaf === kind), 0)
 			made[kind] = Object.fromEntries(Object.entries(G).map(([level, list]) => [level, list.map(g => {
