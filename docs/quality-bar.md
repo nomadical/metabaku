@@ -24,7 +24,7 @@ What follows is how to get there, learnt from that house. It is a working method
 | Interiors | Skirting, door frames, fittings, lamps that light the room, things on the tables | The arcade's vaults (`src/arcadeInside.mjs`) are there; rooms are plain boxes |
 | People | Natural proportions, faces, clothes with folds, varied age and build, natural walk and idling | Twelve people within 150 m, young and old, slim and heavy, a boy and a girl, some with bags or phones, walking, standing, talking, and in Nizami's walk-in shops and cafés sitting, eating, browsing, serving (`src/people.mjs`, `src/shopPeople.mjs`). Still to come: more faces, children in the shops; cartoon figures remain on phones and further off |
 | Cars, buses, trains | Panel gaps, glass, wheels, lights, interiors seen through the windows | To be reviewed |
-| Trees and plants | Bark, branches, leaves with light through them | Near by: scanned bark, branches, life-size leaves the sun shines through, on trees, palms and shrubs (`src/leafTrees.mjs`, `src/leafShapes.mjs`). Beyond 250 m, on phones and in light mode: rounded low-poly lumps |
+| Trees and plants | Bark, branches, leaves with light through them | Near by: scanned bark, branches, life-size leaves the sun shines through, on all trees, palms and shrubs (`src/leafTrees.mjs`, `src/leafShapes.mjs`). Nine in ten trees are known from satellite photos only: their kind is guessed from their size (`src/treeKinds.mjs`). Ten kinds: pine, plane, cypress, olive, elm, mulberry, ash, acacia, palm, shrub. Beyond 250 m, on phones and in light mode: rounded low-poly lumps |
 
 ## What it may cost
 
@@ -43,6 +43,6 @@ The game is a web page with about 200,000 buildings, so this cannot be everywher
 3. People.
 4. Shop windows (*done 2026-12-29*) and the rooms one can walk into.
 5. Street furniture, paving, trees, vehicles.
-6. The rest of the centre with the kit. *Ordinary houses, city-wide, in a first form 2027-01-01* (`src/streetFronts.mjs`; `?plainfronts` shows the page without them). *Soviet blocks and the satellite-derived houses done 2027-01-01.* *Kerbs and pavements in a first form 2027-01-01* (`?plainkerbs` shows the page without them). *Yards, footpaths and stairs in a first form 2027-01-01*, after 40 street photos (`src/yardsCore.mjs`; `?plainyards`). *Street furniture in a first form 2027-01-01*, after 48 more (`?plainfurniture`). Next: road signs, bus stops and rubbish containers, the plain trees by the kerbs.
+6. The rest of the centre with the kit. *Ordinary houses, city-wide, in a first form 2027-01-01* (`src/streetFronts.mjs`; `?plainfronts` shows the page without them). *Soviet blocks and the satellite-derived houses done 2027-01-01.* *Kerbs and pavements in a first form 2027-01-01* (`?plainkerbs` shows the page without them). *Yards, footpaths and stairs in a first form 2027-01-01*, after 40 street photos (`src/yardsCore.mjs`; `?plainyards`). *Street furniture in a first form 2027-01-01*, after 48 more (`?plainfurniture`). *Leaves on every tree 2027-01-02* (`?trees=plain` shows the lumps). Next: road signs, bus stops and rubbish containers.
 
 `docs/realism-plan.md` says which building gets which style; this says how good each should look.

@@ -66,7 +66,7 @@ export function tileInstances(mesh, { size = 500, midGeometry = null, midDist = 
 		const k = Math.floor(m.elements[12] / size) + ',' + Math.floor(m.elements[14] / size)
 		let b = buckets.get(k); if (!b) buckets.set(k, b = []); b.push(i)
 	}
-	const list = [], c = new THREE.Color(), full = mesh.geometry
+	const list = [], c = new THREE.Color(), full = mesh.geometry, tags = mesh.userData.tags // a number per instance, which goes along with it: near.userData.tags
 	for (const [k, idx] of buckets) {
 		const [tx, tz] = k.split(',').map(Number)
 		const near = new THREE.InstancedMesh(mesh.geometry, mesh.material, idx.length)
@@ -74,6 +74,7 @@ export function tileInstances(mesh, { size = 500, midGeometry = null, midDist = 
 			mesh.getMatrixAt(i, m); near.setMatrixAt(j, m)
 			if (mesh.instanceColor) { mesh.getColorAt(i, c); near.setColorAt(j, c) }
 		})
+		if (tags) near.userData.tags = Uint8Array.from(idx, i => tags[i])
 		near.castShadow = mesh.castShadow; near.receiveShadow = mesh.receiveShadow
 		near.computeBoundingSphere()
 		const lod = lodGeometry ? lodOf(near, lodGeometry) : null

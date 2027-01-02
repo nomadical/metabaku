@@ -3,7 +3,7 @@
 
 // full: height (m) of a full-grown city tree; r0 + r1 x trunk cm: crown radius (m); hsl: foliage
 export const FORMS = {
-	pine: { full: 14, r0: 0.6, r1: 0.075, hsl: [0.3, 0.38, 0.11] },
+	pine: { full: 14, r0: 0.6, r1: 0.075, hsl: [0.265, 0.3, 0.105] },
 	cone: { full: 15, r0: 0.6, r1: 0.06, hsl: [0.34, 0.32, 0.11] },
 	column: { full: 13, r0: 0.35, r1: 0.02, hsl: [0.32, 0.4, 0.09] },
 	palm: { full: 9, r0: 1.5, r1: 0.015, hsl: [0.25, 0.42, 0.15] },
