@@ -4,13 +4,13 @@
 // small (phones, light mode): the streets' posts in their plain form only, no wires.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { POSTS, GRAND, BELLS, SCROLL, LOOP, TUBE, POLE, hash, wallBy } from './lampPostsCore.mjs?v=2'
+import { POSTS, GRAND, BELLS, SCROLL, LOOP, TUBE, POLE, hash, wallBy } from './lampPostsCore.mjs?v=3'
 import { NOISE } from './surfaceDetail.mjs?v=28'
 import { surfaceKind } from './surfaceWeather.mjs?v=4'
 
 const CELL = 96, NEAR = 48, STEP = 8, WIRES = 170 // m: a square; whole this near; filled anew after this much way; wires as far as this
-// what a face is made of: painted iron, gilt, bare steel, varnished slats, a timber pole, concrete, glass, china
-const IRON = 0, GILT = 1, STEEL = 2, SLAT = 3, TIMBER = 4, CONCRETE = 5, GLASS = 6, CHINA = 7
+// what a face is made of: painted iron, gilt, bare steel, varnished slats, a timber pole, concrete, glass, china, plastic, old zinc
+const IRON = 0, GILT = 1, STEEL = 2, SLAT = 3, TIMBER = 4, CONCRETE = 5, GLASS = 6, CHINA = 7, PLASTIC = 8, OLD = 9
 const BLACK = 0x17191a, GREY = 0x53585b, GOLD = 0x9a7433, ZINC = 0x8d9192, WOOD = 0x80502c, MILK = 0xf1ead9
 
 // how far a wire pole leans, and which way
@@ -96,8 +96,8 @@ const bin = () => { const t = 0x202425, L = [[turn([[0.2, 0.02], [0.21, 0.05], [
 const benchFar = () => [[bar(1.86, 0.04, 0.42, 0, 0.44, 0.1), WOOD, SLAT], [new THREE.BoxGeometry(1.86, 0.04, 0.42).rotateX(1.15).translate(0, 0.68, -0.24), WOOD, SLAT], ...[-0.84, 0.84].flatMap(x => [[bar(0.04, 0.42, 0.5, x, 0.21, 0), BLACK, IRON], [bar(0.04, 0.05, 0.55, x, 0.68, 0.08), BLACK, IRON]])]
 const binFar = () => [[turn([[0.21, 0], [0.23, 0.72], [0.24, 0.9], [0.05, 1.08], [0, 1.08]], 7), 0x202425, IRON]]
 
-// for other things of the same stuff (signs.mjs)
-export const SHOP = { IRON, GILT, STEEL, SLAT, CONCRETE, GLASS, turn, rod, bar, ring, whole, stuffs }
+// for other things of the same stuff (signs.mjs, rubbish.mjs)
+export const SHOP = { IRON, GILT, STEEL, SLAT, CONCRETE, GLASS, PLASTIC, OLD, turn, rod, bar, ring, whole, stuffs }
 // ---------- what they are made of ----------
 function stuffs(uNight) {
 	const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.2, envMapIntensity: 0.5 })
@@ -119,7 +119,15 @@ function stuffs(uNight) {
 				else if (k < 4.5) { float g = sdNoise(vec2(atan(vL.z, vL.x) * 7.0 + vOwn * 9.0, vL.y * 1.3)), crack = smoothstep(0.1, 0.0, abs(sdNoise(vec2(atan(vL.z, vL.x) * 3.0 + vOwn * 20.0, vL.y * 0.5)) - 0.5)); c = mix(c, vec3(0.30, 0.275, 0.24), vOwn * 0.7) * mix(0.65, 1.25, g); c *= 1.0 - 0.6 * crack * close; fuRough = 0.95; }
 				else if (k < 5.5) { a = sdNoise(vec2(vL.x + vL.y * 0.7, vL.z + vL.y) * 2.6 + vOwn * 37.0); b = sdNoise(vec2(vL.x - vL.y, vL.z + vL.y * 0.8) * 38.0); c *= mix(0.75, 1.12, a) * mix(0.85, 1.12, b); c = mix(c, c * vec3(0.7, 0.66, 0.6), low); fuRough = 0.95; }
 				else if (k < 6.5) { fuRough = 0.22; fuGlow = vec3(1.0, 0.77, 0.47) * 3.2 * smoothstep(0.25, 0.6, uNight); c *= mix(0.85, 1.0, a); }
-				else { c *= mix(0.8, 1.05, a); fuRough = 0.25; }
+				else if (k < 7.5) { c *= mix(0.8, 1.05, a); fuRough = 0.25; }
+				else if (k > 8.5) { // zinc after twenty years of lorries: dull, run down with rust from every edge, dark below
+					vec2 w = vec2(vL.x * 1.3 + vL.z, vL.y) + vOwn * 37.0; float big = sdNoise(w * 2.3), mid = sdNoise(w * 9.0), fine = sdNoise(w * 46.0), run = sdNoise(vec2(w.x * 17.0, w.y * 1.4)), edge = smoothstep(0.86, 1.02, vL.y) * 0.16;
+					float rust = smoothstep(0.55, 0.76, big * 0.42 + mid * 0.33 + fine * 0.2 + edge + 0.1 * low + 0.1 * vOwn), stain = smoothstep(0.45, 0.85, run) * (0.35 + 0.4 * vOwn);
+					c *= mix(0.72, 1.12, mid) * mix(0.9, 1.08, fine); c = mix(c, c * vec3(0.78, 0.6, 0.42), stain); c = mix(c, mix(vec3(0.1, 0.05, 0.027), vec3(0.19, 0.105, 0.055), fine), rust * 0.8); c = mix(c, vec3(0.12, 0.1, 0.08), low * 0.45 * mid); fuRough = mix(0.62, 0.95, max(rust, stain)); fuMetal = 0.25 * (1.0 - rust); }
+				else { // plastic: paler where the sun was, scratched, run down with dirt
+					float run = sdNoise(vec2((vL.x + vL.z) * 16.0 + vOwn * 37.0, vL.y * 1.1)), up = smoothstep(0.9, 1.35, vL.y), nick = smoothstep(0.74, 0.86, sdNoise(vec2(q.x * 9.0 + q.y * 30.0, q.y * 60.0 - q.x * 70.0))) * close;
+					c = mix(c, vec3(dot(c, vec3(0.33))) * 1.5, 0.05 + 0.13 * up * vOwn) * mix(0.84, 1.1, a); c = mix(c, c * vec3(0.5, 0.46, 0.4), smoothstep(0.5, 0.85, run) * 0.4); c = mix(c, vec3(0.2, 0.17, 0.13), low * (0.14 + 0.3 * b * b)); c = mix(c, c * 1.5 + 0.03, nick * 0.16); fuRough = mix(0.48, 0.8, max(low, run * 0.6));
+				}
 				diffuseColor.rgb = c;
 			}`)
 			.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = fuRough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = fuMetal;')

@@ -5,9 +5,9 @@
 // small (phones, light mode): signs close by only, shelters without names.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { SHOP } from './furniture.mjs?v=2'
-import { wallBy } from './lampPostsCore.mjs?v=2'
-import { SHELTER } from './signsCore.mjs?v=1'
+import { SHOP } from './furniture.mjs?v=3'
+import { wallBy } from './lampPostsCore.mjs?v=3'
+import { SHELTER } from './signsCore.mjs?v=2'
 import { surfaceKind } from './surfaceWeather.mjs?v=4'
 
 const { IRON, STEEL, SLAT, CONCRETE, GLASS, turn, rod, bar, ring, whole, stuffs } = SHOP
@@ -93,7 +93,7 @@ const pole = fine => [[turn([[0.03, -0.5], [0.03, 2.86], [0, 2.87]], fine ? 10 :
 function plate(s, h = s, off = 0.045) { const a = new THREE.PlaneGeometry(s, h).translate(0, 0, off), b = new THREE.PlaneGeometry(s, h).rotateY(Math.PI).translate(0, 0, off - 0.006), u = b.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, 1 - u.getX(i)); const k = (g, v) => g.setAttribute('aBack', new THREE.Float32BufferAttribute(new Float32Array(4).fill(v), 1)); return mergeGeometries([k(a, 0), k(b, 1)]) }
 
 // a picture of a sheet, one cell to a copy; glow: how brightly it shines by night
-function pictured(map, cols, rows, glow, key) {
+export function pictured(map, cols, rows, glow, key) {
 	const m = new THREE.MeshStandardMaterial({ map, roughness: 0.5, metalness: 0, envMapIntensity: 0.4, alphaTest: 0.5 }), u = { value: 0 }
 	m.onBeforeCompile = sh => {
 		sh.uniforms.uNight = m.userData.night || u

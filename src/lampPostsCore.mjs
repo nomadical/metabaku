@@ -30,10 +30,8 @@ export function wallBy(P, x, z) {
 	return { d: inside ? -d : d, x: px, z: pz }
 }
 
-// The ground by the streets and what stands on it, for whatever is put up there (here the lamps, in signsCore.mjs signs and bus shelters).
-// -> { roads, streets (a grid of their pieces), room(x, z, r, id of its own street, up), put(x, z, r) }
-export function bySide(doc, proj, { elev = null, houses = null, areas = [], off = [] } = {}) {
-	const streets = grid(), things = grid(8), corners = grid()
+function ground(doc, proj, elev, areas) {
+	const streets = grid(), corners = grid()
 	const roads = doc.roads.map((r, id) => ({ r, id, hw: hwOf(r), E: elev?.of(r), P: r.p.map(([lon, lat]) => proj(lon, lat)) }))
 	for (const { id, hw, E, P } of roads) {
 		let u = 0
@@ -42,6 +40,15 @@ export function bySide(doc, proj, { elev = null, houses = null, areas = [], off 
 	const at = ([lon, lat]) => proj(lon, lat)
 	for (const m of doc.minor || []) { const P = m.p.map(at); for (let i = 1; i < P.length; i++) { const [ax, az] = P[i - 1], [bx, bz] = P[i], l = Math.hypot(bx - ax, bz - az); if (l > 0.01) streets.put(Math.min(ax, bx) - 3.2, Math.min(az, bz) - 3.2, Math.max(ax, bx) + 3.2, Math.max(az, bz) + 3.2, { id: -1, hw: MINOR_HW, E: null, u: 0, ax, az, ex: (bx - ax) / l, ez: (bz - az) / l, l }) } }
 	for (const A of areas) { const X = A.map(p => p[0]), Z = A.map(p => p[1]); corners.put(Math.min(...X) - 0.5, Math.min(...Z) - 0.5, Math.max(...X) + 0.5, Math.max(...Z) + 0.5, A) }
+	return { roads, streets, corners }
+}
+
+// The ground by the streets and what stands on it, for whatever is put up there (here the lamps, in signsCore.mjs signs and bus shelters).
+// -> { roads, streets (a grid of their pieces), room(x, z, r, id of its own street, up), put(x, z, r) }
+// shared: an empty object, the same for all who ask about the same streets: the ground is then sorted only once
+export function bySide(doc, proj, { elev = null, houses = null, areas = [], off = [], shared = null } = {}) {
+	const things = grid(8), { roads, streets, corners } = shared?.ground || ground(doc, proj, elev, areas)
+	if (shared) shared.ground = { roads, streets, corners }
 	for (const [x, z, r] of off) things.put(x - r - 0.3, z - r - 0.3, x + r + 0.3, z + r + 0.3, [x, z, r])
 	// room for a post of radius r there, over a deck `up` high
 	const room = (x, z, r, id, up) => {
@@ -59,8 +66,8 @@ export function bySide(doc, proj, { elev = null, houses = null, areas = [], off 
 // x1, z1): outlines; areas: the asphalt of the junctions between the streets ([[x, z], ...] each); off: [[x, z, r], ...] what stands by the kerbs already.
 // -> [{ x, z (the foot), hx, hz (the lantern), up (the deck's height), y (the foot's, over ground and deck), kind, k, dx, dz (towards the
 // street), j (0.85..1.15, its brightness), next (the wire pole after it, or -1) }]
-export function lampPosts(doc, proj, { elev = null, skip = null, houses = null, areas = [], off = [], centre = [0, 0] } = {}) {
-	const { roads, room, put } = bySide(doc, proj, { elev, houses, areas, off }), out = []
+export function lampPosts(doc, proj, { elev = null, skip = null, houses = null, areas = [], off = [], centre = [0, 0], shared = null } = {}) {
+	const { roads, room, put } = bySide(doc, proj, { elev, houses, areas, off, shared }), out = []
 	let seed = 1
 	const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
 	for (const { r, id, hw, E, P } of roads) {

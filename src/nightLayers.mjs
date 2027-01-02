@@ -1,6 +1,6 @@
 // Night layers: street lights from the OSM road network, and the Flame Towers with their LED fire facade.
 import * as THREE from 'three'
-import { POSTS } from './lampPostsCore.mjs?v=2'
+import { POSTS } from './lampPostsCore.mjs?v=3'
 import { plan, middle } from './flameShape.mjs?v=1'
 
 // ---------- street lights ----------

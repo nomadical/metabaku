@@ -3,7 +3,7 @@
 // allowed, the zebra's sign before every zebra; "no stopping", by far the commonest in the centre (as Mapillary's photos count them), along the
 // bigger streets by lot. So none of them contradicts the street it stands in, but which real corner has which sign is a guess.
 // The stops are OSM's, with their names and the routes that call; a shelter where there is room for it behind the kerb, else a pole.
-import { bySide, hash } from './lampPostsCore.mjs?v=2'
+import { bySide, hash } from './lampPostsCore.mjs?v=3'
 import { ROAD_Y } from './streetsCore.mjs?v=9'
 
 // the plates, in the order of their pictures (signs.mjs)
@@ -31,8 +31,8 @@ export function roundShelters(stops) {
 // doc: roads.json; routes: bus_routes_osm.json's; the rest as for lampPosts.
 // -> { signs: [{ x, z, y, nx, nz (the way it faces), plates: [1 or 2 numbers], stop (a number, or -1) }],
 //      stops: [{ x, z, y, nx, nz (towards the street), name, lines: ['5', ...], shelter: true | false }] }
-export function streetSigns(doc, proj, { elev = null, skip = null, houses = null, areas = [], off = [], routes = [], centre = [0, 0] } = {}) {
-	const { roads, streets, room, put } = bySide(doc, proj, { elev, houses, areas, off }), signs = [], stops = []
+export function streetSigns(doc, proj, { elev = null, skip = null, houses = null, areas = [], off = [], routes = [], centre = [0, 0], shared = null } = {}) {
+	const { roads, streets, room, put } = bySide(doc, proj, { elev, houses, areas, off, shared }), signs = [], stops = []
 	const level = (R, u) => !R.E || R.E.h(u) < 0.3
 	for (const R of roads) { R.L = [0]; for (let i = 1; i < R.P.length; i++) R.L.push(R.L[i - 1] + Math.hypot(R.P[i][0] - R.P[i - 1][0], R.P[i][1] - R.P[i - 1][1])); R.whole = R.L[R.L.length - 1] }
 	const on = (R, d) => { const { P, L } = R; let i = 1; while (i < P.length - 1 && L[i] < d) i++; const l = L[i] - L[i - 1] || 1, t = (d - L[i - 1]) / l; return { x: P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t, z: P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t, tx: (P[i][0] - P[i - 1][0]) / l, tz: (P[i][1] - P[i - 1][1]) / l } }

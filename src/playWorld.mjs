@@ -183,5 +183,6 @@ export function createPlayWorld({ ground, ways, solids, cars = [], take = () => 
 		for (const l of loose) test(l.body, l.y, l.kind)
 		return best
 	}
-	return { carTop, gone: i => gone.has(i), road, under, settle, update, loose, free, carBy, claim, room, lane, walls, onRoad, trunksBy, spotOutline, spotsBy: (x, z, r) => [...spotGrid.near(x, z, r)].filter(i => !gone.has(i)), segsBy: (x, z, r) => segs.near(x, z, r) }
+	const addPosts = L => { for (const p of L) postGrid.add(p[0], p[1], p[0], p[1], p) } // what was put up later, known to be off the street
+	return { addPosts, carTop, gone: i => gone.has(i), road, under, settle, update, loose, free, carBy, claim, room, lane, walls, onRoad, trunksBy, spotOutline, spotsBy: (x, z, r) => [...spotGrid.near(x, z, r)].filter(i => !gone.has(i)), segsBy: (x, z, r) => segs.near(x, z, r) }
 }
