@@ -6,7 +6,8 @@
 //   along the houses;
 //   paths: in parks small grey setts between granite edgings a little proud of them, elsewhere concrete slabs; stairs with real steps.
 // Guesses: which lane has kerbs and which are painted, on which side the pipe runs, where covers and weeds are, how many steps a stair has.
-import { across, along, boxOf, clamp, hash, ring, Squares, step, strip, CELL, KIND, TOP } from './kerbsCore.mjs?v=2'
+import { across, along, boxOf, clamp, hash, ring, Squares, step, strip, CELL, KIND, TOP } from './kerbsCore.mjs?v=3'
+import { NumberSquares } from './stretches.mjs?v=1'
 
 export const YARD = 0.25, PATH = 0.2, PATH_HW = 1.2, RISE = 0.15 // m over the bare ground: a yard's surface, a path's; half a path; a stair's riser
 // FRONT: how far a house's relief front stands out of its outline
@@ -14,11 +15,11 @@ const MINOR_K = 4, STAIR_HW = 1.65, FAR = 6.5, EDGE = 0.12, KERB = 0.15, APRON =
 // a smooth random value, 0..1
 const noise = (x, z) => { const i = Math.floor(x), j = Math.floor(z), a = x - i, b = z - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v }
 
-// lanes: the stretches of living streets and service lanes; parks, plazas, avoid (pitches, playgrounds, ponds): rings in metres; models:
+// all: the stretches of the city (stretches.mjs), to which the paths are added; lanes: the numbers of those of living streets and service lanes; parks, plazas, avoid (pitches, playgrounds, ponds): rings in metres; models:
 // outlines of the buildings with a model of their own, which often has its own forecourt: nothing but the lanes as they are within OWN metres
-export function yards(doc, at, elev, inOld, lanes, { parks = [], plazas = [], avoid = [], models = [] } = {}) {
-	const near = new Squares(), ways = new Squares(), green = new Squares(), shutIn = new Squares()
-	for (const g of lanes) near.put(boxOf([[g.ax, g.az], [g.ax + g.ux * g.l, g.az + g.uz * g.l]]), FAR + 3, g)
+export function yards(doc, at, elev, inOld, all, lanes, { parks = [], plazas = [], avoid = [], models = [] } = {}) {
+	const near = new NumberSquares(all, CELL), ways = new NumberSquares(all, CELL), green = new Squares(), shutIn = new Squares()
+	for (const i of lanes) { const g = all.make(i); near.put(boxOf([[g.ax, g.az], [g.ax + g.ux * g.l, g.az + g.uz * g.l]]), FAR + 3, i) }
 	for (const P of parks) if (P.length > 2) green.put(boxOf(P), 1, { P, b: boxOf(P) })
 	for (const P of [...plazas, ...avoid]) if (P.length > 2) shutIn.put(boxOf(P), 1, { P, b: boxOf(P) })
 	const owned = new Squares(); for (const P of models) if (P.length > 2) owned.put(boxOf(P), OWN + 1, { P, b: boxOf(P) })
@@ -26,12 +27,13 @@ export function yards(doc, at, elev, inOld, lanes, { parks = [], plazas = [], av
 	let id = 0
 	for (const p of doc.paths || []) {
 		id++; if (p.p.length < 2 || p.b || elev?.ofPath(p) || inOld(p)) continue
-		const P = p.p.map(at), m = P[P.length >> 1], a = P[(P.length >> 1) - 1], x = (m[0] + a[0]) / 2, z = (m[1] + a[1]) / 2, park = inPark(Math.floor(x / CELL), Math.floor(z / CELL), x, z) < 0; let u = 0
-		for (let i = 1; i < P.length; i++) { const [ax, az] = P[i - 1], [bx, bz] = P[i], l = Math.hypot(bx - ax, bz - az); if (l < 0.01) continue; ways.put(boxOf([P[i - 1], P[i]]), 3, { ax, az, ux: (bx - ax) / l, uz: (bz - az) / l, l, r: PATH_HW, l0: PATH_HW, l1: PATH_HW, u, id, park, stair: !!p.s, kind: park ? KIND.paver : KIND.slab, first: i > 1, last: i < P.length - 1 }); u += l }
+		const P = p.p.map(at), m = P[P.length >> 1], a = P[(P.length >> 1) - 1], x = (m[0] + a[0]) / 2, z = (m[1] + a[1]) / 2, park = inPark(Math.floor(x / CELL), Math.floor(z / CELL), x, z) < 0, way = { r: PATH_HW, id, park, stair: !!p.s, kind: park ? KIND.paver : KIND.slab }; let u = 0
+		for (let i = 1; i < P.length; i++) { const [ax, az] = P[i - 1], [bx, bz] = P[i], l = Math.hypot(bx - ax, bz - az); if (l < 0.01) continue; ways.put(boxOf([P[i - 1], P[i]]), 3, all.add(way, { ax, az, ux: (bx - ax) / l, uz: (bz - az) / l, l, u, first: i > 1, last: i < P.length - 1 })); u += l }
 	}
+	near.fit(); ways.fit()
 
 	// T: what kerbsCore.mjs has for the square: its builder and how far the streets, their pavements and the houses are
-	return { any: (i, j) => near.at(i, j).length > 0 || ways.at(i, j).length > 0, make }
+	return { any: (i, j) => near.has(i, j) || ways.has(i, j), make }
 	function make(ci, cj, T) {
 		const { X0, Z0, out, vert, quad, face, block, march, thin, stones, skirt, manhole, gutter, shut, mine, S, A, paved, houses, relief } = T
 		const L = near.at(ci, cj), lanesHere = L.filter(g => g.k !== MINOR_K), courts = L.filter(g => g.k === MINOR_K), W = ways.at(ci, cj), big = S.filter(g => !L.includes(g) && !g.n), slips = S.filter(g => g.n && !L.includes(g)), Gr = green.at(ci, cj), Sh = shutIn.at(ci, cj), Ow = owned.at(ci, cj)

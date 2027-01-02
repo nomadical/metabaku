@@ -2,7 +2,7 @@
 // three views, the engine's note and the lamps. Arrows or WASD drive, Space is the handbrake, C changes the view, H the horn.
 import * as THREE from 'three'
 import { CarBody, CARS } from './carBody.mjs?v=1'
-import { ROAD } from './playWorld.mjs?v=1'
+import { ROAD } from './playWorld.mjs?v=3'
 import { buildCar } from './zhiguli.mjs?v=1'
 import { terrainMode } from './terrain.mjs?v=18'
 

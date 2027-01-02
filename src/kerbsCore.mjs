@@ -5,7 +5,8 @@
 // Guesses: which street has which paving (by its rank and a lot), where hatches and gullies are, which trees have a grille.
 import { lanesOf, hwOf, kerbLaneOf, medianLimits, oldCityTest, SIDEWALK_W, ROAD_Y, MINOR_Y } from './streetsCore.mjs?v=9'
 import { junctionAsphalt } from './gores.mjs?v=4'
-import { yards } from './yardsCore.mjs?v=1' // (each needs the other: nothing of either is used before both are read)
+import { Stretches, Rings, NumberSquares } from './stretches.mjs?v=1'
+import { yards } from './yardsCore.mjs?v=2' // (each needs the other: nothing of either is used before both are read)
 
 export const CELL = 48, TOP = 0.38, DROPPED = 0.02 // m: a square's side; the pavement over the bare ground; a dropped kerb over the road
 export const KIND = { granite: 0, slab: 1, sett: 2, kerb: 3, iron: 4, earth: 5, hole: 6, worn: 7, soil: 8, apron: 9, concrete: 10, paver: 11, stair: 12, weed: 13, gas: 14 }
@@ -46,43 +47,52 @@ export function strip(g, x, z, r, l0, l1, round0, round1) {
 // doc: data/roads.json after clearPaving, with oldCity; elev: elevationProfiles; zones: rings paved by other modules; low: lines laid
 // on the pavement at road height (bicycle lanes); green: { parks, plazas, avoid } for the yards and footpaths (yardsCore.mjs), none without it.
 // -> { cell(i, j, { houses, trees, relief }) }, relief(x, z): the ground's height, for stairs
-export function kerbs(doc, proj, elev, { zones = [], low = [], green = null } = {}) {
+export function kerbs(doc, proj, elev, more) { return squares(layOut(doc, proj, elev, more)) }
+
+// where everything is. Apart from squares(), whose cell() stays for good and would keep the whole street map with it
+function layOut(doc, proj, elev, { zones = [], low = [], green = null } = {}) {
 	const at = ([a, b]) => proj(a, b), inOld = oldCityTest(doc.oldCity), roads = doc.roads.filter(r => r.p.length > 1 && !inOld(r)), ends = new Map()
 	const inner = medianLimits(roads, proj), middle = medianLimits(roads, proj, { middle: 2 * Math.max(...SIDEWALK_W) })
-	const asphalt = new Squares(), areas = new Squares(), zebras = new Squares(), flat = new Squares(), closed = new Squares()
+	const all = new Stretches(), asphalt = new NumberSquares(all, CELL), corners = new Rings(), areas = new NumberSquares(corners, CELL), zebras = new Squares(), flat = new Squares(), closed = new Squares()
 	for (const r of roads) for (const c of [r.p[0], r.p[r.p.length - 1]]) { const k = c[0] + ',' + c[1]; ends.set(k, (ends.get(k) || 0) + 1) }
 	for (const r of roads) for (const c of r.p.slice(1, -1)) { const k = c[0] + ',' + c[1]; if (ends.has(k)) ends.set(k, ends.get(k) + 2) }
-	const lanes = [], marks = new Set((doc.crossings || []).map(c => c[0] + ',' + c[1])); let way = 0
+	const lanes = [], marks = new Set((doc.crossings || []).map(c => c[0] + ',' + c[1])); let ways = 0
 	for (const r of roads) {
-		const P = r.p.map(at), hw = hwOf(r), up = !!elev?.of(r), walked = !r.n && !r.m && !up, sw = walked ? SIDEWALK_W[r.k] : 0, id = way++, n = P.length
+		const P = r.p.map(at), hw = hwOf(r), up = !!elev?.of(r), walked = !r.n && !r.m && !up, sw = walked ? SIDEWALK_W[r.k] : 0, id = ways++, n = P.length
 		// by rank: the avenues in granite, side streets in slabs or small setts, a street all alike
 		const key = hash(Math.round(P[0][0] / 400), Math.round(P[0][1] / 400)), kind = r.k <= 1 ? KIND.granite : r.k === 2 ? (key < 0.6 ? KIND.granite : KIND.slab) : key < 0.45 ? KIND.slab : key < 0.8 ? KIND.sett : KIND.granite
+		const way = { r: hw, sw, y: ROAD_Y[r.k], k: r.k, kind, id, lanes: lanesOf(r), n: !!r.n, up }
 		const bend = i => i > 0 && i < n - 1, meets = i => ends.get(r.p[i][0] + ',' + r.p[i][1]) === 2; let u = 0
 		for (let i = 1; i < n; i++) {
 			const [ax, az] = P[i - 1], [bx, bz] = P[i], L = Math.hypot(bx - ax, bz - az); if (L < 0.01) continue
 			const ux = (bx - ax) / L, uz = (bz - az) / L, parts = r.o && !r.n ? Math.max(1, Math.ceil(L / 10)) : 1
 			const lefts = Array.from({ length: parts + 1 }, (_, k) => { const x = ax + (bx - ax) * k / parts, z = az + (bz - az) * k / parts, lw = Math.max(Math.min(hw, inner(r, x, z, ux, uz)), Math.min(hw, 1.5)); return [lw, clamp(middle(r, x, z, ux, uz) - lw, 0, sw)] })
 			for (let k = 0; k < parts; k++) {
-				const l = L / parts, g = { ax: ax + ux * l * k, az: az + uz * l * k, ux, uz, l, r: hw, l0: lefts[k][0], l1: lefts[k + 1][0], p0: lefts[k][1], p1: lefts[k + 1][1], sw, u: u + l * k, y: ROAD_Y[r.k], k: r.k, kind, id, lanes: lanesOf(r), n: !!r.n, up, first: k > 0 || bend(i - 1), last: k < parts - 1 || bend(i) }
+				const l = L / parts, g = { ax: ax + ux * l * k, az: az + uz * l * k, ux, uz, l, u: u + l * k, first: k > 0 || bend(i - 1), last: k < parts - 1 || bend(i) }
 				g.pfirst = g.first || meets(i - 1); g.plast = g.last || meets(i)
+				if (r.o && !r.n) { g.l0 = lefts[k][0]; g.l1 = lefts[k + 1][0]; g.p0 = lefts[k][1]; g.p1 = lefts[k + 1][1] } // elsewhere the left is as the right
 				g.narrow = sw > 0 && r.o && Math.max(g.p0, g.p1) < 0.75 // the strip between two halves: laid as kerbs alone
-				asphalt.put(boxOf([[g.ax, g.az], [g.ax + ux * l, g.az + uz * l]]), hw + sw + 2, g); if (r.n && !up) lanes.push(g)
+				asphalt.put(boxOf([[g.ax, g.az], [g.ax + ux * l, g.az + uz * l]]), hw + sw + 2, all.add(way, g)); if (r.n && !up) lanes.push(all.length - 1)
 			}
 			if (walked) for (const e of i === 1 ? [0, 1] : [1]) { const c = r.p[i - 1 + e]; if (marks.has(c[0] + ',' + c[1])) { const q = P[i - 1 + e]; zebras.put([q[0], q[1], q[0], q[1]], hw + 8, { x: q[0], z: q[1], ux, uz, reach: hw + sw + 2, y: ROAD_Y[r.k] + DROPPED }) } }
 			u += L
 		}
 	}
 	const level = roads.filter(r => !elev?.of(r)), minor = (doc.minor || []).filter(m => m.p.length > 1 && !inOld(m))
-	for (const m of minor) { const P = m.p.map(at), id = way++; let u = 0; for (let i = 1; i < P.length; i++) { const [ax, az] = P[i - 1], [bx, bz] = P[i], l = Math.hypot(bx - ax, bz - az); if (l < 0.01) continue; const g = { ax, az, ux: (bx - ax) / l, uz: (bz - az) / l, l, r: MINOR_HW, l0: MINOR_HW, l1: MINOR_HW, sw: 0, u, id, y: MINOR_Y, k: 4, n: true, first: i > 1, last: i < P.length - 1 }; asphalt.put(boxOf([P[i - 1], P[i]]), MINOR_HW + 2, g); lanes.push(g); u += l } }
-	for (const P of junctionAsphalt(level, proj, hwOf, doc.minor || [], kerbLaneOf)) if (P.length > 2) areas.put(boxOf(P), 2, P)
+	for (const m of minor) { const P = m.p.map(at), way = { r: MINOR_HW, sw: 0, y: MINOR_Y, k: 4, id: ways++, n: true }; let u = 0; for (let i = 1; i < P.length; i++) { const [ax, az] = P[i - 1], [bx, bz] = P[i], l = Math.hypot(bx - ax, bz - az); if (l < 0.01) continue; const g = { ax, az, ux: (bx - ax) / l, uz: (bz - az) / l, l, u, first: i > 1, last: i < P.length - 1 }; asphalt.put(boxOf([P[i - 1], P[i]]), MINOR_HW + 2, all.add(way, g)); lanes.push(all.length - 1); u += l } }
+	for (const P of junctionAsphalt(level, proj, hwOf, doc.minor || [], kerbLaneOf)) if (P.length > 2) areas.put(boxOf(P), 2, corners.add(P))
 	for (const P of zones) closed.put(boxOf(P), 2, P)
 	if (doc.oldCity) { const P = doc.oldCity.slice(0, -1).map(at); closed.put(boxOf(P), 2, P) }
 	for (const P of low) for (let i = 1; i < P.length; i++) flat.put(boxOf([P[i - 1], P[i]]), 3, [P[i - 1], P[i]])
 
-	const Y = green && yards(doc, at, elev, inOld, lanes, green)
+	const Y = green && yards(doc, at, elev, inOld, all, lanes, green)
+	for (const q of [all, asphalt, corners, areas]) q.fit()
+	return { all, corners, asphalt, areas, zebras, flat, closed, Y }
+}
 
+function squares({ all, corners, asphalt, areas, zebras, flat, closed, Y }) {
 	function cell(ci, cj, { houses = [], trees = [], relief = null } = {}) {
-		const X0 = ci * CELL, Z0 = cj * CELL, S = asphalt.at(ci, cj), W = S.filter(g => g.sw > 0); if (!W.length && !Y?.any(ci, cj)) return null
+		all.forget(); corners.forget(); const X0 = ci * CELL, Z0 = cj * CELL, S = asphalt.at(ci, cj), W = S.filter(g => g.sw > 0); if (!W.length && !Y?.any(ci, cj)) return null
 		for (const P of houses) P.box = boxOf(P)
 		const A = areas.at(ci, cj), B = [...closed.at(ci, cj).map(P => [P, 0, boxOf(P)]), ...houses.map(P => [P, IN, boxOf(P)])], Zb = zebras.at(ci, cj), F = flat.at(ci, cj)
 		const road = (x, z) => { const d = black(x, z); return d < LEAST && houses.length ? Math.max(d, bare(x, z) < 0 ? LEAST - wall(x, z) : -1e3) : d }
