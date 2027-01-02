@@ -629,7 +629,7 @@
 		import { podiumTop } from './src/flamePodium.mjs?v=24'
 		import { buildFunicular } from './src/funicular.mjs?v=14'
 		import { buildMartyrsLane } from './src/martyrsLane.mjs?v=12'
-		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=156'
+		import { buildLandmarks, makeLandmarkFilter, terracedResidence } from './src/landmarks.mjs?v=157'
 		import { buildBayilCastle, onBayilIsland } from './src/bayilCastle.mjs?v=15'
 		import { buildOutlyingSights } from './src/outlyingSights.mjs?v=18'
 		import { setModelDay, setModelRenderer, singlePass } from './src/glb.mjs?v=24'
@@ -1034,7 +1034,7 @@
 		// canopy map, and 34% still do when all are moved 25 m aside
 		const REGISTER = /[?&]register\b/.test(location.search) && !LITE
 		const parkDetailReq = fetchJSON('./data/park_detail.json?v=5')
-		const monumentsReq = fetch('./data/monuments.json?v=9').then(r => r.ok ? r.json() : {}).catch(() => ({}))
+		const monumentsReq = fetch('./data/monuments.json?v=10').then(r => r.ok ? r.json() : {}).catch(() => ({}))
 		const terrainReq = loadTerrain(new URLSearchParams(location.search).has('flat') ? null : './data/terrain') // ?flat: the old flat city, for comparison
 		// the GBA houses: downloaded, parsed and built into tiles by a worker (gbaWorker.mjs), started now
 		const GBA_URL = new URL('./data/buildings_gba.json?v=27', location.href).href
@@ -1069,7 +1069,7 @@
 			fetch('./data/metro.json').then(r => r.json()),
 			must(ROADS_URL),
 			must('./data/green.json?v=6'),
-			fetch('./data/landmarks.json?v=66').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=64').then(r => r.json()).then(w => ({ ...d, warehouse: w.models }))),
+			fetch('./data/landmarks.json?v=67').then(r => r.json()).then(d => fetch('./data/warehouse.json?v=64').then(r => r.json()).then(w => ({ ...d, warehouse: w.models }))),
 			must('./data/rail.json?v=2'),
 			fetch('./data/piers.json?v=2').then(r => r.ok ? r.json() : { areas: [], lines: [] }).catch(() => ({ areas: [], lines: [] })),
 			fetch(DETAIL_URL).then(r => r.ok ? r.json() : {}).catch(() => ({})),
@@ -1405,6 +1405,7 @@
 				if (box.isEmpty()) c.copy(ch.position); else box.getCenter(c)
 				const b = lm.at(c.x, c.z, 150) ?? ground(c.x, c.z)
 				let geo = false; ch.traverse(o => { if (o.geometry) geo = true })
+				for (const c of ch.userData.solids || []) { c.bottom += b; c.top += b } // what one walks on goes up with it
 				if (geo) baseConstant(ch, b); else ch.position.y += b // the Maiden Tower: its model loads later, on a lifted holder
 			}
 		}
@@ -2081,7 +2082,7 @@
 			camera, canvas: renderer.domElement, ground: (x, z) => longAgo() ? then98.ground(x, z) : ground(x, z), starts: (...at) => longAgo() ? [] : walkStarts(...at),
 			colliders: () => {
 				const old = longAgo() && detailDoc.oldCity?.map(p => proj(...p))
-				const all = [...square.solids, ...nizami.solids, ...walkColliders(detailDoc, buildingsDoc.buildings, proj).map(c => { const b = c.base ?? (c.on ? ground(...c.on) : baseOf(ground, c.P)); return { ...c, bottom: c.bottom + b, top: c.top + b } }), ...(oldTown.life && !old ? oldTown.life.solids.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) })) : []), ...(kiosks && !old ? kiosks.solids.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) })) : []), ...(gbaHouses && !old ? gbaColliders(gbaHouses) : [])].filter(c => !old || c.P.some(p => insideRing(...p, old))) // in 1898, of today's only the Old City
+				const all = [...square.solids, ...nizami.solids, ...landmarks.group.children.flatMap(g => g.userData.solids || []), ...walkColliders(detailDoc, buildingsDoc.buildings, proj).map(c => { const b = c.base ?? (c.on ? ground(...c.on) : baseOf(ground, c.P)); return { ...c, bottom: c.bottom + b, top: c.top + b } }), ...(oldTown.life && !old ? oldTown.life.solids.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) })) : []), ...(kiosks && !old ? kiosks.solids.map(c => ({ ...c, bottom: c.bottom + ground(...c.on), top: c.top + ground(...c.on) })) : []), ...(gbaHouses && !old ? gbaColliders(gbaHouses) : [])].filter(c => !old || c.P.some(p => insideRing(...p, old))) // in 1898, of today's only the Old City
 				if (old) all.push(...then98.solids)
 				// the Maiden Tower can be gone into: its stairs, door and hall in place of its outline (maidenCore.mjs)
 				const m = landmarks.maiden

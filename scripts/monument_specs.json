@@ -24,7 +24,7 @@
 "n12763079681": {"kind": "stele", "shape": "slab", "fh": 1.6, "w": 5, "d": 0.4, "ph": 0, "stone": "white", "apron": 0, "src": "letter sign"},
 "n12965484696": {"kind": "sculpture", "shape": "column", "fh": 2.5, "w": 1, "ph": 0.5, "metal": "bronze"},
 "n11818731969": {"kind": "stele", "shape": "slab", "fh": 1.2, "w": 1, "d": 0.4, "ph": 0, "stone": "grey", "apron": 0},
-"n4540883889": {"kind": "standing", "fh": 3.5, "ph": 3.5, "ped": "tall", "metal": "bronze", "coat": "dress", "arms": ["down", "raised"], "src": "az.wikipedia Azad qadın"},
+"n4540883889": {"at": [49.8312347, 40.3788381], "up": 0.77, "flowers": 0, "apron": 0, "pw": 3, "model": "free_woman", "own": 1, "kind": "standing", "facing": 163, "fh": 4, "ph": 10, "ped": "none", "metal": "bronze", "src": "az.wikipedia Azad qadın; Google Maps panoramas of May 2026 and February 2019, press photos, viewed 2027-01-02"},
 "n11878621828": {"kind": "standing", "fh": 3, "ph": 3.5, "ped": "column", "stone": "lime", "metal": "dark", "coat": "coat", "arms": ["down", "forward"], "src": "Commons"},
 "n10792801008": {"kind": "stele", "shape": "slab", "fh": 1.5, "w": 1.2, "d": 0.4, "ph": 0.2, "note": "unidentified"},
 "n1845151385": {"kind": "standing", "fh": 6.5, "ph": 3, "ped": "rock", "stone": "pink", "metal": "grey", "coat": "robe", "arms": ["down", "out"], "src": "az.wikipedia Nəsiminin heykəli; Commons"},

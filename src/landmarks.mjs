@@ -28,6 +28,7 @@ import { supremeCourt } from './supremeCourt.mjs?v=9'
 import { mirvari } from './mirvari.mjs?v=8'
 import { businessCentre } from './businessCentre.mjs?v=9'
 import { labourMinistry } from './labourMinistry.mjs?v=1'
+import { freeWoman } from './freeWoman.mjs?v=1'
 import { policeHeadquarters } from './policeHeadquarters.mjs?v=1'
 import { electionCommission } from './electionCommission.mjs?v=1'
 import { bakuPalace } from './bakuPalace.mjs?v=2'
@@ -798,6 +799,7 @@ export function buildLandmarks(doc, buildings, proj, uNight, uTime, baseAt = () 
 	if (doc.carousel) group.add(carousel(doc.carousel, proj, uNight, uTime, ground, { small }))
 	if (doc.mirvari) group.add(mirvari(doc.mirvari, proj, uNight, ground, { small }))
 	if (doc.businessCentre) group.add(businessCentre(doc.businessCentre, proj, uNight, ground, { small }))
+	if (doc.freeWoman) group.add(freeWoman(doc.freeWoman, proj, uNight, ground, { small }))
 	if (doc.labourMinistry) group.add(labourMinistry(doc.labourMinistry, proj, uNight, ground, { small }))
 	if (doc.policeHeadquarters) group.add(policeHeadquarters(doc.policeHeadquarters, proj, uNight, ground, { small }))
 	if (doc.electionCommission) group.add(electionCommission(doc.electionCommission, proj, uNight, ground, { small }))
