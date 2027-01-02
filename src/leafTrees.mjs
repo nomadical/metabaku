@@ -9,7 +9,7 @@ import { wear } from './surfaceScan.mjs?v=2'
 import { palm, shrub } from './leafShapes.mjs?v=1'
 import { KINDS } from './treeKinds.mjs?v=1'
 
-const FILE = new URL('../data/models/leaf_trees.bin?v=6', import.meta.url), SHEET = new URL('../data/models/leaf_sheet.png?v=1', import.meta.url)
+const FILE = new URL('../data/models/leaf_trees.bin?v=7', import.meta.url), SHEET = new URL('../data/models/leaf_sheet.png?v=2', import.meta.url)
 const KIND = { pinus: 'pine', cedrus: 'pine', platanus: 'plane', acer: 'plane', cupressus: 'cypress', mediterranean: 'cypress', leylandi: 'cypress', olea: 'olive', elaeagnus: 'olive',
 	ailanthus: 'ash', fraxinus: 'ash', juglans: 'ash', robinia: 'ash', gleditsia: 'ash', acacia: 'acacia', albizia: 'acacia', sophora: 'acacia', styphnolobium: 'acacia', melia: 'acacia', koelreuteria: 'acacia', pistacia: 'acacia' } // 'Mediterranean cypress', 'Leylandi': as the register writes them
 export const LEAFY = new URLSearchParams(globalThis.location?.search ?? '').get('trees') !== 'plain'

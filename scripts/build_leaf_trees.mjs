@@ -8,7 +8,7 @@
 // TreeGen gives each species its branches, where its twigs sit and how they turn, and the picture of a twig in leaf; chosen
 // and put together here: which twigs a tree keeps at our number of triangles, their light, the bark's colours, and the
 // sheet of twig pictures, where each kind's leaves are brought down to life size (TreeGen draws few, large ones).
-// Species: the register's genus -> the nearest TreeGen has (Pinus brutia for the Eldar pine, its subspecies; Robinia for
+// Species: the register's genus -> the nearest TreeGen has (for the Eldar pine the two of its pines that grow as it does; Robinia for
 // "acacia", as the street tree is called here). Sizes, bark colours and the clear trunks of street trees set by eye. Not measured.
 // Unit trees: 1 m tall, crown radius 1 m, as in src/inventoryTrees.mjs, so the same sizes fit them.
 // File: 'LTR2', u32 length of the JSON, the JSON (padded to 4 bytes): { models: [{ name, light, nv, nt, at }] }; at `at`
@@ -38,11 +38,15 @@ const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t) }
 
 // cell: its picture on the leaf sheet (src/leafTrees.mjs); species, height (m, a grown city tree), grow: TreeGen's recipe;
 // (radius: the trunk's, m); cards: how many twigs (full, light); limbs: how many boughs the light one keeps beside the trunk;
-// leaf: how much smaller than TreeGen's a leaf is in life (1: as drawn); core: a dark body inside (the cypress is solid); cover: see `size` below;
+// shapes: what the second, third… shape has of its own; leaf: how much smaller than TreeGen's a leaf is in life (1: as drawn);
+// needles: see twigCell; lift: how far twigs turn to the sky (0); core: a dark body inside (the cypress is solid); cover: see `size` below;
 // gain: the cards' brightness; bark(height 0..1, a patch's lot 0..1) -> colour
 const CELLS = 10
 const KINDS = {
-	pine: { cell: 0, species: 'Turkish Pine', height: 13, seeds: [11, 47], cards: [400, 80], limbs: 12, leaf: 0.42, gain: 1.45, cover: 3.4, grow: { radius: 0.21 },
+	// after grown Eldar pines on Wikimedia Commons (Pinus brutia var. eldarica, Pinus eldarica): a bare trunk forking into reddish limbs, over them
+	// a flat umbrella of tufts that stand up, dark below and lit on top. TreeGen's stone pine and Aleppo pine grow so; its Turkish pine is a round-headed tree
+	pine: { cell: 0, species: 'Italian Stone Pine', shapes: [{}, { species: 'Aleppo Pine' }], height: 13, seeds: [11, 47], cards: [400, 80], limbs: 12,
+		needles: 0.12, lift: 0.45, gain: 1.8, cover: 4.6, grow: { radius: 0.3 },
 		bark: (y, k) => mix([0.15, 0.1, 0.075], [0.3, 0.17, 0.1], clamp(y * 1.3 - 0.2) * (0.7 + 0.3 * k)) }, // grey-brown, reddish higher up
 	plane: { cell: 1, species: 'Oriental Plane', height: 17, seeds: [5, 29], cards: [420, 84], limbs: 14, leaf: 0.55, gain: 1.05, grow: { radius: 0.33 },
 		bark: (y, k) => k < 0.34 ? [0.27, 0.24, 0.17] : k < 0.62 ? [0.2, 0.19, 0.13] : k < 0.85 ? [0.36, 0.33, 0.25] : [0.15, 0.13, 0.09] }, // it flakes: cream, olive and grey patches
@@ -87,10 +91,10 @@ function twigCell(K, map, R, s) { // s: a TreeGen twig's size on the picture
 			for (let k = 0; k < 4; k++) acc[o + k] = c[k] + acc[o + k] * (1 - c[3])
 		}
 	}
-	const line = (x0, y0, x1, y1, w0, w1) => { // a bare twig, w in picture pixels
+	const line = (x0, y0, x1, y1, w0, w1, c0 = [118, 100, 78], c1 = c0) => { // a bare twig, w in picture pixels
 		const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * W)
 		for (let i = 0; i <= n; i++) { const t = i / n, cx = (x0 + (x1 - x0) * t) * W, cy = (y0 + (y1 - y0) * t) * W, r = (w0 + (w1 - w0) * t) * S / 2
-			for (let py = Math.floor(cy - r); py <= cy + r; py++) for (let px = Math.floor(cx - r); px <= cx + r; px++) if (px >= 0 && py >= 0 && px < W && py < W && Math.hypot(px + 0.5 - cx, py + 0.5 - cy) <= r) acc.set([118, 100, 78, 1], (py * W + px) * 4) }
+			for (let py = Math.floor(cy - r); py <= cy + r; py++) for (let px = Math.floor(cx - r); px <= cx + r; px++) if (px >= 0 && py >= 0 && px < W && py < W && Math.hypot(px + 0.5 - cx, py + 0.5 - cy) <= r) acc.set([c0[0] + (c1[0] - c0[0]) * t, c0[1] + (c1[1] - c0[1]) * t, c0[2] + (c1[2] - c0[2]) * t, 1], (py * W + px) * 4) }
 	}
 	// a bough: twigs left and right of a stem and one at its end, each a bough again until it is one of TreeGen's twigs at life size
 	let k = 0
@@ -105,7 +109,28 @@ function twigCell(K, map, R, s) { // s: a TreeGen twig's size on the picture
 		}
 		stamp(k++ % 3, x + Math.sin(a) * stem, y + Math.cos(a) * stem, a, s, R() < 0.5)
 	}
-	bough(0.5, 0, 0, 1, 5)
+	// a pine's shoot: TreeGen's twig holds a hundred tufts too small to tell from leaves, so the needles are drawn here, K.needles of the picture long,
+	// in loose brushes over the outer half of each shoot, pointing forward, dark at the shoot and light at their ends
+	const brushes = []
+	const shoot = (x, y, a, len, w, deep) => {
+		line(x, y, x + Math.sin(a) * len, y + Math.cos(a) * len, w, w * 0.55, [120, 92, 70], [150, 112, 82])
+		if (deep) for (let i = 0, n = 3 + (R() < 0.5 ? 1 : 0); i < n; i++) {
+			const t = 0.08 + 0.7 * (i + R()) / n
+			const b = a + (i % 2 ? 1 : -1) * (0.45 + 0.4 * R()), px = x + Math.sin(a) * len * t, py = y + Math.cos(a) * len * t, dx = Math.sin(b), dy = Math.cos(b), m = K.needles * 1.2
+			const room = Math.min(dx > 0 ? (1 - m - px) / dx : dx < 0 ? (m - px) / dx : 9, dy > 0 ? (1 - m - py) / dy : dy < 0 ? (m - py) / dy : 9) // needles and all stay on the picture
+			if (room > 0.03) shoot(px, py, b, Math.min(len * (0.62 - 0.3 * t), room), w * 0.6, deep - 1)
+		}
+		brushes.push([x, y, a, len])
+	}
+	const brush = ([x, y, a, len]) => {
+		for (let i = 0, n = Math.round(45 + 130 * len); i < n; i++) {
+			const t = 1 - 0.75 * R() ** 1.4, b = a + (R() < 0.5 ? 1 : -1) * (0.2 + 0.75 * R()) * (1.15 - 0.5 * t), l = K.needles * (0.7 + 0.45 * R()), lit = 0.75 + 0.5 * R()
+			const px = x + Math.sin(a) * len * t, py = y + Math.cos(a) * len * t
+			line(px, py, px + Math.sin(b) * l, py + Math.cos(b) * l, 2.1, 1.3, [62 * lit, 60 * lit, 50 * lit], [205 * lit, 200 * lit, 170 * lit])
+		}
+	}
+	if (K.needles) { shoot(0.5, 0, 0, 0.85, 5, 3); brushes.sort((p, q) => q[1] + q[3] - p[1] - p[3]).forEach(brush) } // the lower ones over the upper
+	else bough(0.5, 0, 0, 1, 5)
 	for (let y = 0; y < CELL; y++) for (let x = 0; x < CELL; x++) {
 		const c = [0, 0, 0, 0]
 		for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const o = ((y * S + dy) * W + x * S + dx) * 4; for (let k = 0; k < 4; k++) c[k] += acc[o + k] / 4 }
@@ -153,14 +178,23 @@ function pieces(g) {
 
 for (const [name, K] of Object.entries(KINDS)) for (const seed of K.seeds) {
 	const first = seed === K.seeds[0]
-	const tree = G.createTree({ species: K.species, seed, height: K.height, branchCards: 'single', organ: 'none', resolution: first ? 1024 : 128, ...K.grow }), [, leaf] = tree.children
+	const own = K.shapes?.[K.seeds.indexOf(seed)] || {}
+	const tree = G.createTree({ species: own.species || K.species, seed, height: K.height, branchCards: 'single', organ: 'none', resolution: first ? 1024 : 128, ...K.grow, ...own.grow }), [, leaf] = tree.children
 	const LP = leaf.geometry.attributes.position, twigs = G.getLeafTransforms(tree), per = LP.count / twigs.length
 	if (per !== 6 || leaf.geometry.index.count !== twigs.length * 12) throw new Error(name + ': TreeGen draws its twigs otherwise now') // three across, foot and tip, folded along the middle
 	// to 1 m tall, 19 of 20 twig ends within 1 m of the crown's middle line
-	const tips = twigs.map((_, i) => new THREE.Vector3().fromBufferAttribute(LP, i * 6 + 4)), feet = twigs.map((_, i) => new THREE.Vector3().fromBufferAttribute(LP, i * 6 + 1))
+	const cards = twigs.map((_, i) => {
+		const V = Array.from({ length: 6 }, (_, k) => new THREE.Vector3().fromBufferAttribute(LP, i * 6 + k))
+		if (K.lift) { // turned towards the sky about its foot, as a pine's shoots stand
+			const dir = V[4].clone().sub(V[1]).normalize(), q = new THREE.Quaternion().setFromUnitVectors(dir, dir.clone().lerp(new THREE.Vector3(0, 1, 0), K.lift).normalize())
+			const foot = V[1].clone(); for (const p of V) p.sub(foot).applyQuaternion(q).add(foot)
+		}
+		return V
+	})
+	const tips = cards.map(V => V[4]), feet = cards.map(V => V[1])
 	const cx = tips.reduce((a, p) => a + p.x, 0) / tips.length, cz = tips.reduce((a, p) => a + p.z, 0) / tips.length
 	const far = tips.map(p => Math.hypot(p.x - cx, p.z - cz)).sort((a, b) => a - b), rad = far[Math.floor(far.length * 0.95)] * 1.04
-	let top = 0; for (let i = 0; i < LP.count; i++) top = Math.max(top, LP.getY(i))
+	const top = Math.max(...cards.flat().map(p => p.y))
 	const to = v => new THREE.Vector3(v.x / rad - cx / rad * smooth(v.y / top * 2.5), v.y / top, v.z / rad - cz / rad * smooth(v.y / top * 2.5)) // the crown over its foot, the trunk leaning to it
 	const lows = tips.map(p => p.y / top).sort((a, b) => a - b), y0 = lows[Math.floor(lows.length * 0.03)], mid = new THREE.Vector3(0, y0 + (1 - y0) * 0.45, 0), aspect = top / rad
 	// lit as one round crown, not card by card; q in unit-tree space
@@ -194,7 +228,8 @@ for (const [name, K] of Object.entries(KINDS)) for (const seed of K.seeds) {
 		const woodTris = idx.length / 3
 		const put = (q, u, v, shade) => {
 			const h = smooth((q.y - y0) / (1 - y0)), n = round(q)
-			pos.push(q.x, clamp(q.y, 0.03, 1), q.z); nor.push(n.x, n.y, n.z); uv.push((K.cell + 0.02 + u * 0.96) / CELLS, 0.02 + v * 0.97); bark.push(0)
+			const out = Math.min(1, 2 / Math.hypot(q.x, q.z)) // a stray twig far out stays within what the file holds
+			pos.push(q.x * out, clamp(q.y, 0.03, 1), q.z * out); nor.push(n.x, n.y, n.z); uv.push((K.cell + 0.02 + u * 0.96) / CELLS, 0.02 + v * 0.97); bark.push(0)
 			col.push((0.6 + 0.66 * h) * shade, (0.64 + 0.58 * h) * shade, (0.6 + 0.2 * h) * shade) // toon.mjs's painted light
 		}
 		if (K.core) { // a dark solid body inside: rings as wide as the twigs' feet stand out at each height
@@ -208,7 +243,7 @@ for (const [name, K] of Object.entries(KINDS)) for (const seed of K.seeds) {
 		// cards: TreeGen's folded twig cards, fewer of them and as much larger as keeps the crown closed
 		const n = Math.min(K.cards[light ? 1 : 0], order.length), grow = size(n, light ? 4.2 : 3), T = rnd(seed * 31 + 5)
 		for (const i of order.slice(0, n)) {
-			const V = Array.from({ length: 6 }, (_, k) => new THREE.Vector3().fromBufferAttribute(LP, i * 6 + k)), c = V[1].clone().lerp(V[4], 0.75) // grown from near its tip, inwards: the crown keeps its outline
+			const V = cards[i].map(p => p.clone()), c = V[1].clone().lerp(V[4], 0.75) // grown from near its tip, inwards: the crown keeps its outline
 			const glow = 0.82 + 0.3 * T(), flip = T() < 0.5, b = pos.length / 3, deep = 0.5 + 0.5 * smooth(skin(to(c)) * 1.25 - 0.1)
 			V.forEach((p, k) => { const q = to(p.sub(c).multiplyScalar(grow).add(c)), u = (k % 3) / 2, v = k < 3 ? 0 : 1; put(q, flip ? 1 - u : u, v, (0.5 + 0.5 * v) * glow * deep * K.gain) }) // dark at the foot
 			if (light) idx.push(b, b + 3, b + 2, b + 2, b + 3, b + 5) // flat, the middle left out
