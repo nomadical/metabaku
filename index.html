@@ -669,9 +669,11 @@
 		import { standOn } from './src/stand.mjs?v=2'
 		import { buildBalconies } from './src/balconies.mjs?v=11'
 		import { inside as insideRing, parapetSteps } from './src/oldHousesCore.mjs?v=7'
-		import { buildOldHouses } from './src/oldHouses.mjs?v=24'
+		import { buildOldHouses } from './src/oldHouses.mjs?v=25'
 		import { layLife, lifeLines, keptOff, SCENES } from './src/oldLifeCore.mjs?v=6'
-		import { buildOldLife } from './src/oldLife.mjs?v=23'
+		import { layVines } from './src/oldVinesCore.mjs?v=1'
+		import { buildOldVines } from './src/oldVines.mjs?v=1'
+		import { buildOldLife } from './src/oldLife.mjs?v=24'
 		import { palaceSolids } from './src/shirvanshahsCore.mjs?v=2'
 		import { monumentSolids, offMonuments } from './src/oldMonumentsCore.mjs?v=3'
 		import { landmarkSolids } from './src/oldLandmarksCore.mjs?v=4'
@@ -1392,6 +1394,15 @@
 		if (streetFronts) for (const H of oldTown.laid) { if (H.id?.oc || H.from) continue; const on = H.front?.name === 'Nizami'; if (on && !H.front.faces.some(f => !f.yard && /[a-z]/i.test(f.rows.join('')))) continue; streetFronts.copy(H, on ? 4.4 : 0, v => oldTown.bare(H.id, v)) }
 		const oldLife = oldTown.life && buildOldLife(oldTown.life, onLane, { uNight, small: SMALL }), oldLamps = [...oldTown.lamps, ...(oldLife ? oldLife.lamps : [])]
 		if (oldLife) scene.add(oldLife.group)
+		// vines grown over some of the lanes (oldVinesCore.mjs); ?plainvines: none
+		const oldVines = (() => {
+			if (!detailDoc.oldCity || /[?&]plainvines\b/.test(location.search)) return null
+			const pt = p => proj(...p), life = oldTown.life, ring = detailDoc.oldCity.map(pt), W = oldWays(roadsDoc, pt, oldCityTest(detailDoc.oldCity), hwOf, travelHwOf), off = keptOff(builtOld.map(c => c.P), detailDoc.walls.map(w => w.p.map(pt)))
+			const trees = (registerDoc ? registerDoc.trees.filter(t => Number.isFinite(t[1])).map(t => proj(t[1], t[2])) : Array.from({ length: treeDoc.n }, (_, i) => [treeDoc.x[i], treeDoc.z[i]])).filter(p => insideRing(...p, ring))
+			return buildOldVines(layVines({ ways: [...W.minor, ...W.paths], houses: oldTown.laid.filter(h => h.id?.oc), roofs: oldTown.roofs, ground, keepOff: (x, z) => off(x, z) || !!stairs?.near(x, z, 0.5), thick: SMALL ? 0.6 : 1,
+				hung: [...oldTown.lamps.map(([x, y, z]) => [x, y, z]), ...(life ? [...life.signs.map(s => [s.x, s.y, s.z, s.w / 2]), ...life.posts.map(p => [p.x, p.y + 3, p.z]), ...life.items.filter(i => i.part === 'parasol' || i.part === 'leanTo').map(i => [i.x, i.y + 2.5, i.z, 2])] : []), ...trees.map(([x, z]) => [x, ground(x, z) + 3, z, 1.6])] }), { reach: SMALL ? 220 : 420 })
+		})()
+		if (oldVines) scene.add(oldVines.group)
 		const oldLampHeads = buildLampHeads(oldLamps.map(([x, y, z]) => [x, y, z]), uNight, 0.8); scene.add(oldLampHeads.points)
 
 		// Flame Towers: their real outlines drawn up into flames (src/flameShape.mjs), LED fire facade at night
@@ -2582,7 +2593,7 @@
 			for (const o of [buildingMesh, green.mesh, streets.group, streetSurf.group, streetsFar && streetsFar.group, groundLod && groundLod.group]) if (o) o.traverse(m => { if (m.isMesh && m.userData.tile !== undefined) tiles.push(m) })
 			batchTiles(tiles)
 		}
-		freeze(balconies.group, antennas.group, kiosks && kiosks.group, oldTown.group, oldLife && oldLife.group, streetTrees.mesh, parkedCars.mesh, parkTrees.group, inventory && inventory.group, groundLod && groundLod.group, streetSurf.group, streetsFar && streetsFar.group, buildingMesh, green.mesh)
+		freeze(balconies.group, antennas.group, kiosks && kiosks.group, oldTown.group, oldLife && oldLife.group, oldVines && oldVines.group, streetTrees.mesh, parkedCars.mesh, parkTrees.group, inventory && inventory.group, groundLod && groundLod.group, streetSurf.group, streetsFar && streetsFar.group, buildingMesh, green.mesh)
 		singlePass(scene)
 		if (streetLod) for (const t0 = performance.now(); performance.now() - t0 < 3000;) { streetLod.update(camera.position); if (!streetLod.stats().asked) break; await new Promise(r => setTimeout(r, 15)) } // those in view, before the curtain goes up
 		await warmUp()
@@ -2989,7 +3000,7 @@
 			streetLod?.update(camera.position); awayWalls.update(camera.position)
 			prof.mark('ground lod')
 			antennas.update(camera.position)
-			const castersChanged = balconies.update(camera.position) | (kiosks ? kiosks.update(camera.position) : false) | (bikes ? bikes.update(camera.position) : false) | oldTown.update(camera.position) | (oldLife ? oldLife.update(camera.position) : false) | streetTrees.update(camera.position) | parkedCars.update(camera.position) | (parkDetail ? parkDetail.update(camera.position, uNight.value) : false) | parkTrees.update(camera.position) | (inventory ? inventory.update(camera.position) : false) | (gbaLod ? gbaLod.update(camera.position) : false)
+			const castersChanged = balconies.update(camera.position) | (kiosks ? kiosks.update(camera.position) : false) | (bikes ? bikes.update(camera.position) : false) | oldTown.update(camera.position) | (oldLife ? oldLife.update(camera.position) : false) | (oldVines ? oldVines.update(camera.position) : false) | streetTrees.update(camera.position) | parkedCars.update(camera.position) | (parkDetail ? parkDetail.update(camera.position, uNight.value) : false) | parkTrees.update(camera.position) | (inventory ? inventory.update(camera.position) : false) | (gbaLod ? gbaLod.update(camera.position) : false)
 			const shadowMoved = sun.castShadow && followShadow()
 			if (castersChanged || shadowMoved || speed > 1 || now - shadowAt > 250) { renderer.shadowMap.needsUpdate = true; shadowAt = now }
 			prof.mark('near detail lods')

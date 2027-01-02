@@ -334,6 +334,7 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 	terrainMode(group, 'off')
 	return {
 		laid, // as they stand, for streetFronts.mjs
+		roofs: index, // (x, z) -> the highest roof there, -Infinity in the open
 		bare(id, on) { for (const [im, k, m] of hung.get(id) || []) { if (on) im.instanceMatrix.array.fill(0, k * 16, k * 16 + 15); else im.instanceMatrix.array.set(m, k * 16); im.instanceMatrix.needsUpdate = true } },
 		group, count, houses: houses.length, life, walls: list.map(tl => tl.mesh),
 		// where the lanterns' light is: [x, y, z, height over the ground]
