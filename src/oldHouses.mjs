@@ -271,7 +271,7 @@ const TIMBERS = [[0.13, 0.095, 0.075], [0.26, 0.12, 0.06], [0.075, 0.07, 0.066],
 
 // houses: [{ id, P, holes, h, base, foot, wall }]; roofs: every building there, [{ id, P, top }]
 // more({ houses, roofs }): what else stands in the lanes, asked once the houses are laid out; its `lamps` hang on the houses too
-export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = false, more = null, flood = null }) {
+export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = false, more = null, flood = null, covered = null }) {
 	const group = new THREE.Group(), index = K.roofIndex(roofs), tiles = new Map(), mat = material({ uNight, uLit, flood })
 	const fitMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05, flatShading: true, envMapIntensity: 0.35, side: THREE.DoubleSide })
 	const lampMat = fitMat.clone(); lampMat.emissive = new THREE.Color(0xffb866)
@@ -310,7 +310,8 @@ export function buildOldHouses(houses, roofs, ground, { uNight, uLit, small = fa
 		mesh.position.set(tl.o[0], 0, tl.o[1]); mesh.castShadow = mesh.receiveShadow = true
 		mesh.name = 'old-houses-walls'; mesh.userData.past = tl.oc; group.add(mesh)
 		const parts = []
-		for (const [part, F] of Object.entries(tl.fits)) {
+		for (const [part, all] of Object.entries(tl.fits)) {
+			const F = covered && part === 'pot' ? all.filter(f => !covered(f.x, f.z)) : all; if (!F.length) continue // no pots where stairs are
 			if (small && (part === 'pot' || part === 'dish')) continue
 			geos[part] ||= mergeGeometries(PARTS[part]())
 			if (kin(part) === 'box' && !geos[part].attributes.aGlass) { const C = geos[part].attributes.color; geos[part].setAttribute('aGlass', new THREE.BufferAttribute(Float32Array.from({ length: C.count }, (_, i) => +(C.getX(i) < 0.5)), 1)) }
