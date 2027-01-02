@@ -3,7 +3,7 @@
 // when he is well away. The nearest come first, and there are never more than MOST at once. Not on phones or in light mode.
 import * as THREE from 'three'
 import { stoneMaterial, glassMaterial, geometry, picture } from './reliefKit.mjs?v=6'
-import { glassMaterial as shopGlass } from './nizami.mjs?v=11'
+import { glassMaterial as shopGlass } from './nizami.mjs?v=12'
 import { seenWalls, canFront, photoOf, LOOKS } from './streetFrontCore.mjs?v=3'
 import { terrainMode } from './terrain.mjs?v=18'
 import { surfaceKind } from './surfaceWeather.mjs?v=4'
